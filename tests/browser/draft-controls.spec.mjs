@@ -15,6 +15,7 @@ test('Go serves enhanced native controls without the React bundle',async ({page}
   await expect(preview).toBeVisible()
   await expect(preview).toHaveCSS('backdrop-filter',/blur\(6px\)/)
   await expect(preview).toHaveAttribute('data-placement','bottom')
+  await expect(preview).toHaveCSS('translate','none')
   expect(await preview.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1)
   await page.getByRole('button',{name:'Close'}).click()
   await expect(trigger).toBeFocused()

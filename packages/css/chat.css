@@ -1,0 +1,70 @@
+@layer fjord {
+  .fj-chat {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:.85rem;
+    padding:1rem;
+    border:1px solid var(--fj-line);
+    border-radius:calc(1.25 * var(--fj-radius));
+    color:var(--fj-text);
+    background:var(--fj-surface);
+    overflow-wrap:anywhere;
+  }
+  .fj-chat > header, .fj-chat-retry, .fj-chat-compose, .fj-chat-prompts {
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+  }
+  .fj-chat-orb {
+    border:none;
+    padding:.25rem;
+    border-radius:50%;
+    background:transparent;
+    cursor:pointer;
+    line-height:0;
+  }
+  .fj-chat > header [role=status], .fj-chat > small, .fj-chat-log strong {
+    display:block;
+    color:var(--fj-muted);
+    font-size:.83rem;
+  }
+  .fj-chat-log {
+    display:grid;
+    gap:.85rem;
+    max-block-size:20rem;
+    overflow:auto;
+    padding:.25rem;
+    scrollbar-gutter:stable;
+  }
+  .fj-chat-log:empty {display:none}
+  .fj-chat-log > div {
+    max-inline-size:90%;
+    justify-self:start;
+    min-inline-size:0;
+  }
+  .fj-chat-log [data-speaker=user] {justify-self:end}
+  .fj-chat-log [data-speaker=user] strong {text-align:end}
+  .fj-chat-log [data-speaker] > div {
+    background:var(--fj-bg);
+    border-radius:var(--fj-radius);
+    margin-block-start:.25rem;
+    padding:.65rem .85rem;
+    line-height:1.5;
+    white-space:pre-wrap;
+  }
+  .fj-chat-log [data-speaker=user] > div {background:var(--fj-primary);color:var(--fj-on-primary)}
+  .fj-chat-retry, .fj-chat-prompts, .fj-chat-compose {flex-wrap:wrap}
+  .fj-chat-retry {justify-content:space-between}
+  .fj-chat-prompts {gap:.45rem}
+  .fj-chat-prompts .fj-button {
+    font-size:.87rem;
+    border-radius:1.3rem;
+    padding:.5rem .85rem;
+    white-space:normal;
+    min-inline-size:0;
+    overflow-wrap:anywhere;
+  }
+  .fj-chat-compose {align-items:end}
+  .fj-chat-compose .fj-input {flex:1 1 8rem;min-inline-size:0;resize:vertical}
+  .fj-chat :is(.fj-chat-log,.fj-chat-orb):focus-visible {outline:3px solid var(--fj-focus);outline-offset:2px}
+}

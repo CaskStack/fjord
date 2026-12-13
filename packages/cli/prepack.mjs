@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile, rename } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
@@ -10,4 +10,7 @@ const { outputFiles } = await build({
   minify: true,
 })
 await mkdir(new URL('./dist/', import.meta.url), { recursive: true })
-await writeFile(new URL('./dist/fjord.css', import.meta.url), outputFiles[0].contents)
+// Concurrent packing processes should never read a partially written stylesheet.
+const temporary = new URL('./dist-' + process.pid + '.tmp', import.meta.url)
+await writeFile(temporary, outputFiles[0].contents)
+await rename(temporary, new URL('./dist/fjord.css', import.meta.url))

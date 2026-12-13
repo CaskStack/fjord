@@ -1,3 +1,7 @@
+@import "./floating.css";
+@import "./chat.css";
+@import "./analytics.css";
+@import "./dashboard.css";
 @import "./notifications.css";
 @import "./kanban.css";
 @import "./tree.css";

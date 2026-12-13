@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign dashboard · Fjord</title>
+  <link rel="stylesheet" href="./fjord.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script defer src="./reports.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="overview">
+      <div>
+        <strong>Fjord / Sample data</strong>
+        <h1>Campaign dashboard</h1>
+      </div>
+      <label class="fj-field">Reporting period
+        <select id="period" class="fj-input">
+          <option value="week">Last 7 days</option>
+          <option value="month">Last 30 days</option>
+        </select>
+      </label>
+    </header>
+    <div id="dashboard"></div>
+    <noscript>Enable JavaScript to view this dashboard.</noscript>
+  </main>
+</body>
+</html>

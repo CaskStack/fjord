@@ -1,0 +1,45 @@
+@layer fjord {
+  .fj-analytics {
+    --fj-series-1: var(--fj-primary);
+    --fj-series-2: light-dark(#6253c4, #b4a3ff);
+    --fj-series-3: light-dark(#c05023, #ffad7b);
+    --fj-series-4: light-dark(#156fac, #85cbff);
+    --fj-series-5: light-dark(#b03b79, #ff93c6);
+    --fj-series-6: light-dark(#857013, #f7dc69);
+    color:var(--fj-text);
+  }
+  .fj-donut { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.75rem; margin-top:.75rem }
+  .fj-donut-wheel { position:relative; width:min(100%,12rem); flex:none }
+  .fj-donut-wheel svg { display:block; width:100% }
+  .fj-donut-wheel circle[stroke-dasharray] { cursor:pointer }
+  .fj-donut-wheel [role=status] {
+    position:absolute; inset:25%; display:flex; flex-direction:column; justify-content:center;
+    text-align:center; color:var(--fj-muted); font-size:.85rem; line-height:1.25; pointer-events:none;
+    overflow:hidden;
+  }
+  .fj-donut-wheel strong { color:var(--fj-text); font-size:1.4rem; letter-spacing:-.04em }
+  .fj-donut-legend { flex:1 1 12rem; min-width:0; display:grid; gap:.25rem }
+  .fj-donut-legend button {
+    display:grid; grid-template-columns:.7rem 1fr minmax(0,auto); align-items:center; gap:.55rem;
+    min-width:0; min-height:2.75rem; text-align:start; cursor:pointer; padding:.55rem;
+    border:1px solid transparent; border-radius:var(--fj-radius); background:none; color:inherit;
+    font:inherit; font-size:.9rem; overflow-wrap:anywhere;
+  }
+  .fj-donut-legend button:hover { border-color:var(--fj-line) }
+  .fj-donut-legend button[aria-pressed=true] {
+    border-color:var(--fj-border); background:color-mix(in srgb,var(--fj-primary) 7%,transparent)
+  }
+  .fj-donut-legend button > span { width:.7rem; height:.7rem; border-radius:50% }
+  .fj-donut-share { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .fj-trend-key { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-block:1rem; font-size:.9rem }
+  .fj-trend-key span { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; color:var(--fj-muted) }
+  .fj-trend-key strong { color:var(--fj-text) }
+  .fj-analytics .fj-chart-targets button[aria-pressed=true] { font-weight:700; text-decoration:underline; color:var(--fj-primary) }
+  @media (forced-colors:active) {
+    .fj-analytics svg {
+      --fj-series-1: CanvasText; --fj-series-2: LinkText; --fj-series-3: CanvasText;
+      --fj-series-4: LinkText; --fj-series-5: CanvasText; --fj-series-6: LinkText;
+    }
+    .fj-donut-legend button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
+  }
+}

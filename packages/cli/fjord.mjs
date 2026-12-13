@@ -4,10 +4,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-const usage = `Usage: fjord init [css|react] [--dir PATH]
+const usage = `Usage: fjord init [css|react|dashboard|dashboard-react] [--dir PATH]
 
   css     Create fjord.css and fjord.html (default).
   react   Create fjord.css and FjordDemo.tsx for React 19.
+  dashboard        Create an offline HTML dashboard.
+  dashboard-react  Create a React 19 dashboard project.
   --dir   Choose a destination. Defaults to the current directory.
 
 No existing file will be overwritten. Dependencies are left unchanged.`
@@ -61,6 +63,23 @@ export default function FjordDemo() {
 }
 `
 
+// Both dashboards use the same document, styles and local sample records.
+function starter(mode) {
+  if (mode === 'css') return {'fjord.html': html}
+  if (mode === 'react') return {'FjordDemo.tsx': react}
+  const asset = name => readFile(new URL('./starters/' + name, import.meta.url))
+  return {
+    'index.html': asset('index.html'),
+    'theme.css': asset('theme.css'),
+    'reports.js': asset('reports.js'),
+    ...(mode === 'dashboard' ? { 'app.js': asset('app.js') } : {
+      'app.jsx': asset('app.jsx'),
+      'package.json': asset('manifest.json'),
+      'build.mjs': asset('build.mjs'),
+    }),
+  }
+}
+
 async function init() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -76,30 +95,33 @@ async function init() {
   if (values.react) modes.push('react')
   if (values.css) modes.push('css')
   const [mode = 'css'] = modes
-  if (command !== 'init' || modes.length > 1 || !['css', 'react'].includes(mode) || values.dir === '') {
+  if (command !== 'init' || modes.length > 1 || !['css', 'react', 'dashboard', 'dashboard-react'].includes(mode) || values.dir === '') {
     throw new Error(usage)
   }
 
   const dir = resolve(values.dir ?? '.')
-  const style = join(dir, 'fjord.css')
-  const demo = join(dir, mode === 'react' ? 'FjordDemo.tsx' : 'fjord.html')
-  // Detect both collisions before writing either file. Exclusive writes also
-  // preserve files created between inspection and installation.
-  for (const target of [style, demo]) {
-    if (lstatSync(target, { throwIfNoEntry: false })) throw new Error('Already exists: ' + target)
-  }
   const bundle = new URL('./dist/fjord.css', import.meta.url)
   if (lstatSync(new URL('./prepack.mjs', import.meta.url), { throwIfNoEntry: false })) {
     await import('./prepack.mjs')
   }
-  const css = await readFile(bundle)
+  const files = { 'fjord.css': readFile(bundle), ...starter(mode) }
+  const entries = await Promise.all(Object.entries(files).map(async ([name, data]) =>
+    [join(dir, name), await data]))
+  // Check every destination before writing anything, then use exclusive writes.
+  for (const [target] of entries) {
+    if (lstatSync(target, { throwIfNoEntry: false })) throw new Error('Already exists: ' + target)
+  }
   await mkdir(dir, { recursive: true })
-  await writeFile(style, css, { flag: 'wx' })
-  await writeFile(demo, mode === 'react' ? react : html, { flag: 'wx' })
-  console.log('Created ' + style + ' and ' + demo)
-  console.log(mode === 'react'
-    ? 'Render FjordDemo in a React 19 app with @caskstack/fjord-react installed.'
-    : 'Open fjord.html in your browser.')
+  for (const [target, data] of entries) {
+    await writeFile(target, data, { flag: 'wx' })
+    console.log('Created ' + target)
+  }
+  console.log({
+    css: 'Open fjord.html in your browser.',
+    react: 'Render FjordDemo in a React 19 app with @caskstack/fjord-react installed.',
+    dashboard: 'Open index.html in your browser.',
+    'dashboard-react': 'From the project directory, run npm install and then npm run dev.',
+  }[mode])
 }
 
 init().catch(error => {

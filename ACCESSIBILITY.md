@@ -1,6 +1,6 @@
 # Accessibility audit
 
-## Sprint 11 scope
+## Sprint 12 scope
 
 The audit exercises the built Studio and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
 
@@ -14,6 +14,8 @@ The audit exercises the built Studio and documentation in Chromium. Each scenari
 | Component playground | 375 × 840 | Light |
 | Campaign composer, Write panel | 1280 × 840 | Light |
 | Campaign composer, Write panel | 375 × 840 | Dark |
+| Campaign dashboard, charts and chat | 1280 × 840 | Light |
+| Campaign dashboard, charts and chat | 375 × 840 | Dark |
 | Campaign workflow, board and notifications | 1280 × 840 | Light |
 | Campaign workflow, board and notifications | 375 × 840 | Dark |
 | Campaign workflow, filters and virtual grid | 1280 × 840 | Dark |
@@ -21,7 +23,7 @@ The audit exercises the built Studio and documentation in Chromium. Each scenari
 
 ## Findings
 
-All twelve scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
+All fourteen scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
 
 | Finding | Change |
 | --- | --- |
@@ -46,4 +48,4 @@ The [audit suite](tests/browser/accessibility.spec.mjs) fails on detected violat
 
 Automated results do not establish WCAG conformance. In particular, axe may report incomplete contrast checks on gradients, illustrations and refracted backgrounds. Review these with the actual content and theme used by each app. Verify visible labels and accessible names with voice input.
 
-Before a production rollout, use a keyboard and screen reader to check focus order, calendar changes, editor formatting announcements, selection counts, validation and file removal. Verify moving a card without dragging, tracking unread updates, expanding tree nodes and navigating from the first to last grid cell as rows enter and leave the DOM. Check zoom and text resizing, Windows forced colors, mobile Safari with VoiceOver, and Firefox with NVDA. This audit does not cover all browser and assistive technology combinations, custom themes, or the complete Laravel and Livewire application flows.
+Before a production rollout, use a keyboard and screen reader to check focus order, calendar changes, editor formatting announcements, selection counts, validation and file removal. Verify moving a card without dragging, tracking unread updates, expanding tree nodes and navigating from the first to last grid cell as rows enter and leave the DOM. Check that moving widgets preserves focus, chart data tables are readable and the chat announces responses and cancellation. Check zoom and text resizing, Windows forced colors, mobile Safari with VoiceOver, and Firefox with NVDA. This audit does not cover all browser and assistive technology combinations, custom themes, or the complete Laravel and Livewire application flows.

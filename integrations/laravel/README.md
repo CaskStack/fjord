@@ -183,6 +183,8 @@ In a Laravel 13 application with Livewire 4 installed, copy each pair you want t
 
 | Sample | Application path |
 | --- | --- |
+| examples/CampaignDashboard.php | app/Livewire/CampaignDashboard.php |
+| examples/livewire/campaign-dashboard.blade.php | resources/views/livewire/campaign-dashboard.blade.php |
 | examples/CampaignPipeline.php | app/Livewire/CampaignPipeline.php |
 | examples/livewire/campaign-pipeline.blade.php | resources/views/livewire/campaign-pipeline.blade.php |
 | examples/ScheduleCheck.php | app/Livewire/ScheduleCheck.php |
@@ -191,6 +193,8 @@ In a Laravel 13 application with Livewire 4 installed, copy each pair you want t
 | examples/livewire/draft-filters.blade.php | resources/views/livewire/draft-filters.blade.php |
 | examples/SubjectCheck.php | app/Livewire/SubjectCheck.php |
 | examples/livewire/subject-check.blade.php | resources/views/livewire/subject-check.blade.php |
+
+Render `<livewire:campaign-dashboard />` to compare the last 7 and 30 days of sample traffic. The live summary totals Email and SMS deliveries and clicks. The click rate divides total clicks by total deliveries. Toggle either widget independently. Reloading restores the default period and both widgets. The [Laravel Go dashboard](../../examples/laravel-go/README.md#campaign-analytics) has matching data and controls.
 
 Render `<livewire:campaign-pipeline />` to move a sample campaign from Brief through Writing to Review and back. The glass select offers adjacent stages. Livewire validates every move and stores the stage and version in the session. Reopen a stale tab and submit to see the current stage and a conflict message. Production systems should authorize moves and check versions atomically in shared storage. The [Laravel Go version](../../examples/laravel-go/README.md#campaign-handoffs) follows the same flow.
 

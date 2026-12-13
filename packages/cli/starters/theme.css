@@ -1,0 +1,18 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top left, #00c48d21, transparent 32rem), var(--fj-bg);
+  color: var(--fj-text);
+  min-height: 100vh;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+main { width: min(92%, 62rem); margin: auto; padding-block: clamp(2rem, 6vw, 5rem) }
+.overview { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; margin-bottom: 2rem }
+.overview strong { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; color: var(--fj-primary) }
+h1 { font-size: clamp(1.65rem, 4.3vw, 3rem); letter-spacing: -.05em; line-height: 1.2; margin: .3em 0 }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem }
+.kpis strong { display: block; font-size: 2rem; letter-spacing: -.04em }
+.summary { margin-block: 1rem }
+.summary h2 { margin: 0 }
+.summary label { display: block; margin-top: 1rem }
+.summary meter { display: block; width: 100%; height: 1.5rem }

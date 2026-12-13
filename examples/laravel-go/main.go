@@ -97,6 +97,7 @@ func application() (*laravel.App, error) {
 		Middleware: draftMiddleware,
 		Routes: laravel.Routes{Web: func(router *routing.Router, _ *config.Config) {
 			router.Get("/", showSubject)
+			router.Get("/dashboard", showDashboard)
 			router.Get("/pipeline", showPipeline)
 			router.Post("/pipeline", moveCampaign)
 			router.Post("/draft", reviews.saveSubject)

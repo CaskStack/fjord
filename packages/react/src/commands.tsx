@@ -136,3 +136,23 @@ export function CommandPalette({
     </dialog>
   </>;
 }
+
+export type ContextCommand = CommandItem & {
+  /** Omit for a global action. A scoped action requires at least one matching context. */
+  contexts?: readonly string[];
+};
+
+export type CommandCenterProps = Omit<CommandPaletteProps, 'items'> & {
+  items: readonly ContextCommand[];
+  activeContexts: readonly string[];
+};
+
+/** Derive the available commands from current page, selection or editing state. */
+export function CommandCenter({ items, activeContexts, title = 'Command center',
+  trigger = 'Actions', rankMatches = true, ...props }: CommandCenterProps) {
+  const active = new Set(activeContexts);
+  const local = items.filter(item => item.contexts?.some(scope => active.has(scope)));
+  const global = items.filter(item => !item.contexts);
+  return <CommandPalette {...props} title={title} trigger={trigger} rankMatches={rankMatches}
+    items={[...local, ...global]} />;
+}

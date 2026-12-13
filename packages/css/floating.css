@@ -1,0 +1,55 @@
+@layer fjord {
+  .fj-liquid.fj-glass-dock.fj-glass-rail {
+    display: inline-flex;
+    flex-direction: column;
+    inline-size: fit-content;
+    border-radius: 1.6rem;
+    padding: .4rem;
+    gap: .35rem;
+  }
+  .fj-glass-dock.fj-glass-rail > a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: .65rem 1rem;
+    border-radius: 1.2rem;
+    justify-content: flex-start;
+    gap: .65rem;
+  }
+  .fj-glass-rail > a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  @media (max-width: 42rem) {
+    .fj-liquid.fj-glass-dock.fj-glass-rail { flex-flow: row wrap; }
+    .fj-glass-dock.fj-glass-rail > a { flex: auto; justify-content: center; }
+  }
+  .fj-liquid.fj-glass-panel {
+    --fj-ice: color-mix(in srgb, var(--fj-surface) 89%, transparent);
+    border-radius: 1.5rem;
+    padding: 1rem 1.25rem 1.25rem;
+    margin: .5rem 0;
+    inline-size: min(24rem, 100%);
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+  .fj-liquid.fj-glass-panel[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: min(24rem, 100vw - 16px);
+    max-block-size: calc(100vh - 16px);
+    max-block-size: calc(100dvh - 16px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .fj-glass-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: .75rem;
+    margin-block-end: 1rem;
+    border-bottom: 1px solid var(--fj-line);
+  }
+  .fj-glass-panel-heading > button.fj-liquid-icon { font-size: 1.45rem; }
+}

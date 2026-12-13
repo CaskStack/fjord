@@ -24,20 +24,41 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 75 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 82 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
-| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup |
-| Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
-| Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane |
-| Feedback | NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
-| Data and scheduling | KanbanBoard, VirtualGrid, Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart |
+| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup, GlassRail, GlassFloatingPanel |
+| Navigation | GlassNav, FloatingToolbar, CommandPalette, CommandCenter, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
+| Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane, DashboardBuilder |
+| Feedback | AssistantChat, NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Data and scheduling | KanbanBoard, VirtualGrid, Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart, TrendChart, DonutChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
 
 In [Schedule](https://caskstack.github.io/fjord/#workspace), choose **Day** to add an event at a specific hour. **Agenda** groups events by date. Set `defaultAgendaRange` to `7`, `30` or `'all'` and use `defaultView="agenda"` to start there.
+
+## Campaign dashboard
+
+[Open the dashboard](https://caskstack.github.io/fjord/docs/#dashboard) or [inspect the example](examples/docs/dashboard.jsx). Switch between 7 and 30 days of sample data. Select a trend point to compare clicks, or choose a donut segment to inspect a channel. The chart tables expose the underlying values.
+
+- Choose **Customize** to move, widen or hide widgets. The example saves only widget layout in this browser when local storage is available. Use **Report actions** to restore hidden widgets, reset the layout or export channel totals as CSV.
+- Use `CommandCenter` to show actions for the active report, page or selection. A matching context puts an action before global commands. Keep authorization checks in the app.
+- Select the orb to change its appearance. The sample chat computes replies locally from the selected period. Connect `AssistantChat` to your service through `respond(message, {signal, history})`, returning a promise of plain text. Pass the abort signal through to the request to support Stop. The host app handles provider credentials, access and transcript retention.
+
+The [Livewire](integrations/laravel/README.md) and [Laravel Go](examples/laravel-go/README.md) dashboards use the same sample totals, reporting periods, channel table and click-rate controls. Widget arrangement and chat are demonstrated in React.
+
+### Start an application
+
+Run either command in a parent directory. The first creates an offline HTML dashboard. The second creates a React 19 project. Both include editable sample data.
+
+```sh
+npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init dashboard --dir my-dashboard
+npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init dashboard-react --dir my-app
+```
+
+Open `my-dashboard/index.html` directly, or run `npm install` and `npm run dev` inside `my-app`. See the [starter guide](packages/cli/README.md) for build instructions.
 
 ## Campaign workflow
 

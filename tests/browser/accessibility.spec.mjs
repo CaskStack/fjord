@@ -14,6 +14,8 @@ const scenarios = [
   ['playground', 375, 'light'],
   ['composer', 1280, 'light'],
   ['composer', 375, 'dark'],
+  ['dashboard', 1280, 'light'],
+  ['dashboard', 375, 'dark'],
   ['workflow', 1280, 'light'],
   ['workflow', 375, 'dark'],
   ['workflow', 1280, 'dark', 'Audience'],

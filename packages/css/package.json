@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-css",
-  "version": "0.11.0-alpha.0",
+  "version": "0.12.0-alpha.0",
   "type": "module",
   "license": "MIT",
   "files": [

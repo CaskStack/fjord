@@ -1,0 +1,86 @@
+@layer fjord {
+  .fj-dashboard {
+    container: fj-dashboard / inline-size;
+    color: var(--fj-text);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fj-dashboard-bar, .fj-dashboard-tools, .fj-dashboard-settings {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0 0 1rem;
+  }
+  .fj-dashboard-bar { justify-content: space-between; }
+  .fj-dashboard-bar > strong { font-size: 1.18rem; letter-spacing: -.025em; }
+  .fj-dashboard-settings {
+    min-inline-size: 0;
+    padding: .75rem;
+    border-radius: var(--fj-radius);
+    border: 1px solid var(--fj-line);
+  }
+  .fj-dashboard-settings legend { font-weight: 600; padding-inline: .35rem; }
+  .fj-dashboard-settings label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .375rem;
+    cursor: pointer;
+  }
+  .fj-dashboard-settings input { margin: 0; inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--fj-primary); }
+  .fj-dashboard-settings + p, .fj-dashboard > p { font-size: .9rem; color: var(--fj-muted); }
+  .fj-dashboard-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr); }
+  @container fj-dashboard (min-width: 40rem) {
+    .fj-dashboard-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .fj-dashboard-widget[data-wide=true] { grid-column: 1 / -1; }
+  }
+  .fj-dashboard-widget {
+    background: var(--fj-surface);
+    border-radius: calc(1.4 * var(--fj-radius));
+    border: 1px solid var(--fj-line);
+    padding: clamp(.75rem, 3cqi, 1.25rem);
+    box-shadow: 0 8px 22px -16px rgb(5 24 56 / 16%);
+    min-inline-size: 0;
+  }
+  .fj-dashboard-widget[data-target] { outline: 3px dashed var(--fj-focus); }
+  .fj-dashboard-widget[data-dragging] { opacity: .65; }
+  .fj-dashboard-title { display: block; margin-block-end: .85rem; }
+  .fj-dashboard-tools { gap: .375rem; }
+  .fj-dashboard-grip {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2rem;
+    min-block-size: 2.5rem;
+    cursor: grab;
+    color: var(--fj-muted);
+    margin-inline-end: auto;
+  }
+  .fj-dashboard-grip svg { pointer-events: none; }
+  .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button {
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    min-block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    cursor: pointer;
+    padding: .5rem .75rem;
+    background: var(--fj-surface);
+    color: var(--fj-primary);
+    border-radius: var(--fj-radius);
+    border: 1px solid var(--fj-border);
+  }
+  .fj-dashboard .fj-dashboard-tools > button[data-step] { padding: .25rem; font-size: 1rem; }
+  .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button:is([aria-pressed=true],[aria-expanded=true]) {
+    background: var(--fj-primary); color: var(--fj-on-primary); border-color: var(--fj-primary);
+  }
+  .fj-dashboard .fj-dashboard-tools > button:disabled { opacity: .45; cursor: default; }
+  .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button:enabled:hover { text-decoration: underline; }
+  .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar,.fj-dashboard-settings) :focus-visible {
+    outline: 3px solid var(--fj-focus); outline-offset: 2px;
+  }
+  .fj-dashboard-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (forced-colors: active) {
+    .fj-dashboard .fj-dashboard-tools > button[aria-pressed=true] { border: 3px double Highlight; }
+  }
+}

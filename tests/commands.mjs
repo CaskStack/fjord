@@ -64,3 +64,20 @@ test('palette shortcut, filtering, wrapped selection and dismissal', async () =>
     delete globalThis.IS_REACT_ACT_ENVIRONMENT
   }
 })
+
+test('command center prioritizes active scopes and removes stale actions when selection changes', async () => {
+  const {CommandCenter} = await import('../packages/react/dist/commands.js')
+  const options = activeContexts => {
+    const items = [
+      {id:'home',label:'Home'},
+      {id:'move',label:'Move',contexts:['card','event']},
+      {id:'edit',label:'Edit',contexts:['card']},
+      {id:'disabled',label:'Hidden',contexts:[]},
+    ].map(item=>({...item,onSelect:()=>{}}))
+    const ui = JSDOM.fragment(renderToStaticMarkup(h(CommandCenter,{items,activeContexts})))
+    return Array.from(ui.querySelectorAll('[role=option]'), el=>el.textContent)
+  }
+  assert.deepEqual(options(['event','card']),['Move','Edit','Home'])
+  assert.deepEqual(options(['event']),['Move','Home'])
+  assert.deepEqual(options([]),['Home'])
+})

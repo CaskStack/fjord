@@ -7,7 +7,7 @@ npm pack --workspace @caskstack/fjord-cli
 node packages/cli/fjord.mjs init css --dir my-demo
 ```
 
-To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.11.0-alpha.0.tgz` from an empty project with the tarball present. Then choose one starter.
+To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.12.0-alpha.0.tgz` from an empty project with the tarball present. Then choose one starter.
 
 ```sh
 ./node_modules/.bin/fjord init css --dir demo
@@ -15,3 +15,28 @@ To install the tarball offline, run `npm install --offline --no-save ./caskstack
 ```
 
 The CSS starter produces a standalone stylesheet and a directly viewable HTML form. The React starter produces the same stylesheet and a TSX component that imports it. Render FjordDemo in an existing React 19 application with the Fjord React workspace package installed. The CLI does not fetch or install dependencies, modify project configuration or replace existing files. Omit the mode to choose CSS or omit the destination to use the current directory.
+
+## Dashboard applications
+
+Open a terminal in a folder where you want to create a project. Choose either command. Use a new directory so build output cannot replace an existing app.
+
+### Standalone HTML
+
+```sh
+npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init dashboard --dir my-dashboard
+```
+
+Open `my-dashboard/index.html` directly in a browser. The reporting period updates delivery totals, visits and channel meters with no server or external resources.
+
+### React 19
+
+```sh
+npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init dashboard-react --dir my-app
+cd my-app
+npm install
+npm run dev
+```
+
+Open the printed local URL. Select Customize to arrange the dashboard and select a channel in the donut chart to inspect it. Layout changes last until reload. The dev server watches JSX. Restart it after editing static assets such as `reports.js`. Run `npm run build` to produce a deployable `dist/` folder.
+
+Both apps include a local stylesheet and sample records in `reports.js`. Edit the records to change the displayed counts. Scaffolding works offline using a previously installed CLI. The React app adds a new `package.json` and needs a separate dependency install. Its Fjord React archive follows the latest deployment. Keep your lockfile and a copy of the matching archive to reproduce a build.

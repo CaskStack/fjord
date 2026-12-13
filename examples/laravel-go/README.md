@@ -18,6 +18,12 @@ go run .
 
 Open [the draft editor](http://127.0.0.1:8088). Enter a subject, select **Save draft** and review the text. Escape closes the dialog without submitting. Confirm a save and refresh to see the saved subject and revision. A separate browser profile starts with an empty draft.
 
+## Campaign analytics
+
+Open [the dashboard](http://127.0.0.1:8088/dashboard). Change **Reporting period** from 7 to 30 days to compare 10% and 15% click rates. Toggle **Show click rate** and **Show channel breakdown** independently. The live summary remains visible even with both widgets hidden.
+
+The [Go handler](dashboard.go) supplies two sample periods. The [React view](Dashboard.tsx) totals clicks and deliveries before calculating the overall rate. Filtering and visibility stay in the browser until reload. The [Livewire dashboard](../../integrations/laravel/README.md#livewire-examples) uses the same figures and controls.
+
 ## Campaign handoffs
 
 Open [the planning example](http://127.0.0.1:8088/pipeline). Choose **Writing** and select **Move campaign**. From Writing, return to Brief or advance to Review. The sample campaign lives in its own session entry and leaves subject edits, approval and sending untouched.

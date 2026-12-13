@@ -1,6 +1,6 @@
 # Fjord UI
 
-An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
+An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs, individual liquid glass controls and optional WebGL2 effects. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
 
 [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
@@ -24,11 +24,12 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 46 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 52 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
+| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
@@ -123,7 +124,44 @@ const gpu = mountWebGLOrb(orb.element)
 gpu.destroy()
 ```
 
-## Glass
+## Liquid glass controls
+
+[Try the interactive draft library](https://caskstack.github.io/fjord/#glass). These controls operate on live page content. Import the Fjord stylesheet once. React 19 applications can use the components directly.
+
+```tsx
+import '@caskstack/fjord-css'
+import { GlassButton, GlassButtonGroup, GlassInput, GlassSelect,
+  GlassSlider, GlassSwitch } from '@caskstack/fjord-react'
+
+export function Filters() {
+  return <form>
+    <GlassInput type="search" name="q" aria-label="Search drafts" />
+    <GlassSelect name="channel" aria-label="Channel">
+      <option>Email</option><option>SMS</option>
+    </GlassSelect>
+    <label><GlassSwitch name="stars" /> Starred only</label>
+    <GlassSlider name="spacing" aria-label="Spacing" min={8} max={32} />
+    <GlassButtonGroup aria-label="View">
+      <button type="submit" name="view" value="grid">Grid</button>
+      <button type="submit" name="view" value="list">List</button>
+    </GlassButtonGroup>
+    <GlassButton type="reset">Reset</GlassButton>
+  </form>
+}
+```
+
+In plain HTML, Blade or Go templates, put `class="fj-liquid"` on native controls. For a switch use `<input type="checkbox" role="switch">`. For segmented buttons use `class="fj-liquid fj-liquid-group"` on their labeled group and keep `aria-pressed` in sync with the selected option. Add refraction to each control with the optional glass package.
+
+```js
+import { mountLiquidGlass } from '@caskstack/fjord-glass'
+const controls = Array.from(document.querySelectorAll('.fj-liquid'), el => mountLiquidGlass(el))
+// When the view unmounts
+controls.forEach(control => control.destroy())
+```
+
+React handles setup and cleanup. The browser samples the live backdrop through a rounded SVG displacement filter. A small generated map encodes only offsets for the edges. No scene image, screen capture or WebGL context is required. Use a varied background with enough text contrast, and set `data-fjord-mode` to match it. SVG filters in backdrop-filter vary by browser. The CSS layer supplies tint, highlights and blur where supported. Reduced motion disables displacement and pointer highlights. Contrast and reduced-transparency preferences switch to solid controls.
+
+### Optional canvas renderer
 
 ```js
 import { mountGlass } from '@caskstack/fjord-glass'

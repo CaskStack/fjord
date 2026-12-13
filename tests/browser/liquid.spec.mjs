@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test'
+
+test('individual controls operate on live drafts without an image or scene canvas', async ({page}) => {
+  await page.setViewportSize({width:375,height:812})
+  await page.goto('/dist/index.html#glass')
+  const demo = page.locator('#liquid-demo')
+  const items = demo.getByRole('listitem')
+  await expect(items).toHaveCount(6)
+  await expect(demo.locator('img,canvas')).toHaveCount(0)
+  const search = demo.getByRole('searchbox')
+  await expect.poll(() => search.evaluate(el => getComputedStyle(el).backdropFilter)).toContain('fj-liquid-')
+  await search.fill('club')
+  await expect(items).toHaveCount(1)
+  await demo.getByRole('button',{name:'Star Club tasting'}).click()
+  await search.clear()
+  await demo.getByRole('combobox').selectOption('SMS')
+  await expect(items).toHaveCount(2)
+  const only = demo.getByRole('switch')
+  await only.press('Space')
+  await expect(only).toBeChecked()
+  await expect(items).toHaveCount(1)
+  await expect(items.first()).toContainText('Club tasting')
+  await demo.getByRole('button',{name:'List',exact:true}).press('Enter')
+  await expect(demo.getByRole('list')).toHaveAttribute('data-layout','List')
+  await demo.getByRole('slider').press('End')
+  await expect(demo.getByRole('list')).toHaveCSS('gap','32px')
+  await demo.getByRole('button',{name:'Reset view'}).click()
+  await expect(items).toHaveCount(6)
+  await expect(only).not.toBeChecked()
+  await expect(demo.getByRole('list')).toHaveCSS('gap','18px')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(() => search.evaluate(el => getComputedStyle(el).backdropFilter)).not.toContain('fj-liquid-')
+  await search.fill('harvest')
+  await expect(items).toHaveCount(1)
+})
+
+test('standalone glass follows native controls and cleans up its filters', async ({page}) => {
+  await page.goto('/packages/css/style.css')
+  const result = await page.evaluate(async () => {
+    const { mountLiquidGlass } = await import('/packages/glass/dist/index.js')
+    const button = document.createElement('button')
+    button.textContent = 'Save'
+    document.body.append(button)
+    const glass = mountLiquidGlass(button)
+    const count = () => document.querySelectorAll('filter').length
+    const mounted = count()
+    glass.destroy()
+    glass.destroy()
+    return [mounted, count(), button.textContent, button.className, button.style.getPropertyValue('--fj-lens')]
+  })
+  expect(result).toEqual([1, 0, 'Save', '', ''])
+})

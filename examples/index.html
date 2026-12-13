@@ -102,26 +102,25 @@
     </section>
 
     <section id="glass">
-      <small>Materials</small>
+      <small>Interactive controls</small>
       <h2>Liquid glass</h2>
-      <p>Switch between the original canvas and a refracted view of the same scene.</p>
-      <div class="panel">
-        <div id="scene">
-          <canvas id="source" width="960" height="720" aria-hidden="true"></canvas>
-          <canvas id="lens" aria-hidden="true"></canvas>
-        </div>
-        <div class="guide">
-          <h3 id="renderer">Canvas preview</h3>
-          <p>The shader samples a canvas you supply. For ordinary page content, use the CSS class <code>fj-glass</code> on a card.</p>
-          <label><input type="checkbox" id="refraction" checked> Enable refraction</label>
-        </div>
-        <pre class="code"><code>import { mountGlass } from '@caskstack/fjord-glass'
+      <p>Search the campaign library, change the layout or star a draft. Each control works independently.</p>
+      <div id="liquid-demo"></div>
+      <details class="glass-code">
+        <summary>Use individual glass controls</summary>
+        <pre><code>import '@caskstack/fjord-css'
+import { GlassButton, GlassInput, GlassSelect, GlassSwitch,
+  GlassSlider, GlassButtonGroup } from '@caskstack/fjord-react'
 
-// Paint the source first. Size the lens with CSS.
-const view = mountGlass(lens, source)
-// When removing the preview
-view.destroy()</code></pre>
-      </div>
+&lt;GlassButton onClick={save}&gt;Save draft&lt;/GlassButton&gt;
+&lt;GlassInput type="search" aria-label="Search drafts" /&gt;
+&lt;GlassSwitch aria-label="Starred only" /&gt;</code></pre>
+        <pre><code>// Plain JavaScript, Blade or Go templates
+import { mountLiquidGlass } from '@caskstack/fjord-glass'
+const glass = mountLiquidGlass(document.querySelector('#save'))
+// On teardown
+glass.destroy()</code></pre>
+      </details>
     </section>
 
     <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Explore a campaign planner built with Fjord’s React components. Changes stay in this preview.</p><div id="catalog"></div></section>

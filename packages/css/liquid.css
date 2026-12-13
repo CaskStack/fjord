@@ -1,0 +1,81 @@
+@layer fjord {
+  .fj-liquid {
+    --fj-ice: light-dark(#ffffff78, #08132e40);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 2.875rem;
+    margin: 0;
+    padding: .65rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid #ffffff50;
+    color: var(--fj-text);
+    font: 600 .94rem/1.3 system-ui, sans-serif;
+    background: var(--fj-surface);
+    box-shadow: inset 0 1px 1px #ffffffe0, inset 0 -2px 3px #ffffff57,
+      inset 0 0 9px #ffffff25, 0 5px 13px #04092129;
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .fj-liquid {
+      background:
+        radial-gradient(ellipse 55% 85% at var(--fj-gleam, 22%) -30%, #ffffff6b, transparent),
+        linear-gradient(165deg, #ffffff30, #ffffff05 55%, #ffffff1c), var(--fj-ice);
+      backdrop-filter: var(--fj-lens, blur(8px)) saturate(145%) blur(1px);
+    }
+  }
+  .fj-liquid::placeholder { color: currentColor; opacity: .87; }
+  select.fj-liquid option { color: CanvasText; background: Canvas; }
+  :is(button,select,input[type=checkbox],input[type=range]).fj-liquid { cursor: pointer; }
+  .fj-liquid:disabled, .fj-liquid-group button:disabled { opacity: .55; cursor: not-allowed; }
+  .fj-liquid:focus-visible, .fj-liquid-group button:focus-visible {
+    outline: 3px solid currentColor; outline-offset: 3px;
+  }
+  .fj-liquid-group { display: inline-flex; gap: .2rem; padding: .25rem; }
+  .fj-liquid-group button {
+    color: inherit; font: inherit; background: transparent;
+    padding: .4rem .9rem; border: none; border-radius: inherit; cursor: pointer;
+  }
+  .fj-liquid-group button[aria-pressed=true], button.fj-liquid[aria-pressed=true] {
+    background: #ffffffeb; color: #162441; box-shadow: 0 2px 6px #0002;
+  }
+  .fj-liquid[role=switch] {
+    appearance: none; inline-size: 3.5rem; block-size: 2rem; min-block-size: 0;
+    padding: 3px; display: inline-grid; align-items: center; flex: none;
+  }
+  .fj-liquid[role=switch]::before {
+    content: ''; background: white; border-radius: 50%; inline-size: 1.5rem; block-size: 1.5rem;
+    box-shadow: 0 1px 5px #0006;
+  }
+  .fj-liquid[role=switch]:checked { background-color: #008868; }
+  .fj-liquid[role=switch]:checked::before { justify-self: end; }
+  .fj-liquid[type=range] { padding: .5rem 1rem; accent-color: var(--fj-primary); }
+  @media (prefers-reduced-motion: no-preference) {
+    button.fj-liquid, .fj-liquid-group button { transition: transform .14s ease, background-color .14s; }
+    button.fj-liquid:enabled:active, .fj-liquid-group button:enabled:active { transform: scale(.96); }
+  }
+  @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .fj-liquid { background: Canvas; color: CanvasText; border: 1px solid CanvasText; backdrop-filter: none; box-shadow: none; }
+    .fj-liquid[role=switch] { appearance: auto; }
+    .fj-liquid[role=switch]::before { display: none; }
+    .fj-liquid-group button[aria-pressed=true], button.fj-liquid[aria-pressed=true] {
+      background: Highlight; color: HighlightText; text-decoration: underline;
+    }
+  }
+}
+
+@layer fjord {
+  .fj-liquid[type=range] { appearance: none; }
+  .fj-liquid[type=range]::-webkit-slider-runnable-track {
+    height: 5px; background: currentColor; border-radius: 5px;
+  }
+  .fj-liquid[type=range]::-moz-range-track {
+    height: 5px; background: currentColor; border-radius: 5px;
+  }
+  .fj-liquid[type=range]::-webkit-slider-thumb {
+    appearance: none; margin-top: -9px; width: 23px; height: 23px; border-radius: 50%;
+    border: 1px solid white; background: var(--fj-primary); box-shadow: 0 2px 6px #0005;
+  }
+  .fj-liquid[type=range]::-moz-range-thumb {
+    width: 23px; height: 23px; border-radius: 50%;
+    border: 1px solid white; background: var(--fj-primary); box-shadow: 0 2px 6px #0005;
+  }
+}

@@ -18,6 +18,40 @@
           background-image:radial-gradient(ellipse var(--fj-rim-light),#fff3,transparent);
           box-shadow:inset 0 1px 1px #fff4,0 3px 9px #06183724;
         }
+        /* Only the view picker travels. Keep every label legible while
+           the lens is between buttons, including across wrapped rows. */
+        @supports (anchor-scope:--fj-view) and (width:anchor-size(width)) {
+          @media (prefers-reduced-motion:no-preference) {
+            .fj-cal-actions.fj-pane:has(>button[aria-pressed=true]:enabled):not([data-fjord-motion=none] *,[data-fjord-motion=none]) {
+              position:relative;
+              isolation:isolate;
+              anchor-scope:--fj-view;
+              & > button[aria-pressed=true] {
+                anchor-name:--fj-view;
+                color:var(--fj-text);
+                text-decoration:underline;
+                text-underline-offset:.23em;
+                background:transparent;
+                box-shadow:none;
+              }
+              &::after {
+                content:"";
+                position:absolute;
+                pointer-events:none;
+                z-index:-1;
+                position-anchor:--fj-view;
+                left:anchor(left);
+                top:anchor(top);
+                width:anchor-size(width);
+                height:anchor-size(height);
+                border-radius:var(--fj-glass-radius,1rem);
+                background:var(--fj-pick-reflections),color-mix(in srgb,var(--fj-primary) 12%,color-mix(in srgb,var(--fj-surface) 53%,transparent));
+                box-shadow:var(--fj-pick-shadow);
+                backdrop-filter:var(--fj-pick-filter);
+              }
+            }
+          }
+        }
         /* Keep the optical filters on containers, not each event or hour. */
         .fj-cal-event,.fj-cal-slot>button,.fj-cal-group>button:first-child {
           background:color-mix(in srgb,var(--fj-surface) 78%,transparent);

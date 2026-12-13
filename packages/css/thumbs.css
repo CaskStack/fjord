@@ -1,9 +1,9 @@
 @layer fjord {
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
-    @supports (backdrop-filter:blur(1px)) {
+    @supports (backdrop-filter:saturate(1.35) blur(.6px)) {
       @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
         :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid) {
-          touch-action:pan-y;
+          touch-action:pan-y pinch-zoom;
           --fj-end:0;
           &:checked { --fj-end:1 }
           &::before {
@@ -18,16 +18,16 @@
             --rise:var(--fj-lift,0);
             --fj-swelling:scale(calc(1 + .35 * var(--rise) + .22 * var(--fj-stretch,0)),calc(1 + .23 * var(--rise) - .12 * var(--fj-stretch,0)));
             --fj-raised:inset 0 1px 2px #fffd,0 1px 3px #06163342,0 calc(2px + 5px * var(--rise)) calc(5px + 6px * var(--rise)) #06163342;
-            --fj-bead:radial-gradient(ellipse at 28% 12%,#fffe,transparent 55%),color-mix(in srgb,var(--fj-surface) calc(100% - 60% * var(--rise)),transparent);
+            --fj-bead:radial-gradient(ellipse at 28% 12%,#fffe,transparent 46%),radial-gradient(ellipse 44% 22% at 75% 98%,#fff9,transparent),color-mix(in srgb,var(--fj-surface) calc(100% - 82% * var(--rise)),transparent);
           }
           :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid)::before {
-            background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+            background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);
           }
           .fj-interval input::-webkit-slider-thumb {
-            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);
           }
           .fj-interval input::-moz-range-thumb {
-            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);
           }
         }
       }

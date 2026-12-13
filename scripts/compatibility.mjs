@@ -52,6 +52,17 @@ for (const engine of [chromium,firefox,webkit]) {
     await page.mouse.up()
     await expect(guests).toHaveAttribute('aria-selected','true')
     await expect(guests).not.toHaveAttribute('data-fj-pulling')
+    const tabs = page.locator('.fc-gallery [role=tablist]')
+    // An unknown transparency query can suppress the whole glass block.
+    // Check the native tab indicator in engines that take the opaque path.
+    if (await page.evaluate(()=>matchMedia('not (prefers-reduced-transparency:reduce)').matches)) {
+      await expect(guests).toHaveCSS('text-decoration-line',/underline/)
+    } else {
+      await expect(guests).toHaveCSS('border-bottom-width','3px')
+      await expect(tabs).toHaveCSS('backdrop-filter','none')
+    }
+    await expect.poll(()=>tabs.evaluate(el=>el.style.getPropertyValue('--fj-selection-lens'))).toBe('')
+    await expect(page.locator('.fc-gallery .fj-stepper input')).toHaveCSS('box-shadow',/inset/)
     const rail = page.locator('.fc-gallery .fj-interval')
     await rail.scrollIntoViewIfNeeded()
     const track = await rail.boundingBox()

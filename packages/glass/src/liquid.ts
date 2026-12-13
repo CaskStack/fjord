@@ -133,15 +133,7 @@ export function observeLiquidGlass(root: HTMLElement | Document = document): Han
   };
 }
 
-function attach(element: HTMLElement) {
-  const doc = element.ownerDocument;
-  const win = doc.defaultView;
-  if (!doc.body || !win?.ResizeObserver || !win.matchMedia) return () => {};
-  const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
-  const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement, quiet) : null;
-  const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
-  const interactive = element.matches('button,.fj-liquid-group,.fj-glass-dock,.fj-glass-toast,.fj-glass-radios .fj-liquid-badge,input:is([type=radio],[type=checkbox]):not([role=switch])');
-  if (!enhanced && !thumb && !interactive) return () => {};
+function displacement(doc: Document) {
   const svg = doc.createElementNS(svgNS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
@@ -159,6 +151,98 @@ function attach(element: HTMLElement) {
   lens.setAttribute('xChannelSelector', 'R');
   lens.setAttribute('yChannelSelector', 'G');
   filter.append(field, lens);
+  svg.append(filter);
+  return {svg,filter,field,lens};
+}
+
+const rails = '.fj-tabs>[role=tablist],.fj-liquid-group,.fj-cal-actions.fj-pane,.fj-glass-dock';
+
+// One temporary field for the traveling pseudo-element, never for its labels.
+// Follow the browser's transition clock, including interrupted or reversed trips.
+export function selections(root: HTMLElement | Document, quiet: MediaQueryList) {
+  const doc = root.ownerDocument ?? root as Document;
+  const win = doc.defaultView!;
+  if (!win.CSS?.supports('backdrop-filter','url("#lens")')) return;
+  const active = new Map<HTMLElement,{trip:Animation; strength:number; start:number; release:()=>void}>();
+  const token = '--fj-selection-lens';
+  const geometry = /^(left|right|top|width|height)$/;
+  function travel(event: Event) {
+    const e = event as TransitionEvent;
+    const host = e.target;
+    if (quiet.matches || e.pseudoElement !== '::after' || !(host instanceof win.HTMLElement) ||
+        !host.getAnimations || !host.matches(rails) || !geometry.test(e.propertyName)) return;
+    const trip = host.getAnimations({subtree:true}).find(a => {
+      const effect = a.effect as KeyframeEffect;
+      return effect?.target === host && effect.pseudoElement === '::after' &&
+        geometry.test((a as CSSTransition).transitionProperty);
+    });
+    if (!trip) return;
+    const current = active.get(host);
+    if (current) {
+      // A reversal starts at the strength already visible, not zero.
+      if (current.trip !== trip) current.start = current.strength;
+      current.trip = trip;
+      return;
+    }
+    // Another observer or a separately bundled React mount owns this rail.
+    if (host.style.getPropertyValue(token)) return;
+    const target = host.querySelector<HTMLElement>(':scope > :is(button[aria-selected=true],button[aria-pressed=true],label:has(>input:checked),a[aria-current]:not([aria-current=false]))');
+    if (!target) return;
+    const w = target.offsetWidth, h = target.offsetHeight;
+    const m = optics(host);
+    if (!w || !h || w*h>65536 || m.solid || !m.motion || !m.refraction) return;
+    const corner = win.getComputedStyle(host,'::after').borderTopLeftRadius;
+    const radius = Math.min(w/2,h/2,parseFloat(corner)||0);
+    let url;
+    try { url = bevel(doc,w,h,radius,m.index); } catch { return; }
+    if (!url || url === 'data:,') return;
+    const {svg,field,lens,filter} = displacement(doc);
+    field.setAttribute('href',url);
+    doc.body.append(svg);
+    host.style.setProperty(token,'url("#'+filter.id+'")');
+    let frame = 0;
+    const stop = watchOptics(host,() => {
+      const state = optics(host);
+      if (state.solid || !state.motion || !state.refraction) release();
+    });
+    const release = () => {
+      stop();
+      win.cancelAnimationFrame(frame);
+      host.style.removeProperty(token);
+      active.delete(host);
+      svg.remove();
+    };
+    const flight = {trip,release,strength:0,start:0};
+    active.set(host,flight);
+    const amplitude = m.depth*m.refraction*Math.min(w,h,48);
+    const tick = () => {
+      const animation = flight.trip;
+      const t = Number(animation.currentTime)/Number(animation.effect?.getComputedTiming().endTime);
+      if (!root.contains(host) || !host.isConnected || quiet.matches || animation.playState !== 'running' || !(t<1)) return release();
+      flight.strength = Math.max(flight.start*(1-t),Math.sin(Math.PI*t));
+      lens.setAttribute('scale',String(flight.strength*amplitude));
+      frame = win.requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  root.addEventListener('transitionrun',travel);
+  return () => {
+    root.removeEventListener('transitionrun',travel);
+    active.forEach(flight=>flight.release());
+  };
+}
+
+function attach(element: HTMLElement) {
+  const doc = element.ownerDocument;
+  const win = doc.defaultView;
+  if (!doc.body || !win?.ResizeObserver || !win.matchMedia) return () => {};
+  const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement, quiet) : null;
+  const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
+  const interactive = element.matches('button,.fj-liquid-group,.fj-glass-dock,.fj-glass-toast,.fj-glass-radios .fj-liquid-badge,input:is([type=radio],[type=checkbox]):not([role=switch])');
+  if (!enhanced && !thumb && !interactive) return () => {};
+  const stopSelection = element.matches(rails) ? selections(element,quiet) : undefined;
+  const {svg,filter,field,lens} = displacement(doc);
   // Split only the backdrop, never the label. Reuse the bevel texture and
   // filter nodes while a designer edits depth or dispersion.
   const channels: SVGElement[] = [];
@@ -193,7 +277,6 @@ function attach(element: HTMLElement) {
     channels[0].setAttribute('scale', String(scale + spread));
     channels[2].setAttribute('scale', String(scale - spread));
   }
-  svg.append(filter);
   if (enhanced) doc.body.append(svg);
   let lastShape = '';
   let track = false;
@@ -264,6 +347,7 @@ function attach(element: HTMLElement) {
   quiet.addEventListener('change', resize);
   return () => {
     observer.disconnect();
+    stopSelection?.();
     release?.();
     thumb?.destroy();
     stop();

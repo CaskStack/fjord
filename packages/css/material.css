@@ -34,10 +34,15 @@
     --fj-height: 1.55;
   }
 
+  :root {
+    --fj-edge:inset 0 1px 1px light-dark(#ffffffac,#ffffff50),inset 0 -1px 1px #fff3;
+  }
   /* The narrow contact shadow anchors the lower edge. The broader cast
      follows the same light direction and spreads with distance. */
   :is(.fj-liquid,.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input,[data-fj-pulling],[data-fj-gleam]) {
-    --fj-z:calc(clamp(0,var(--fj-glass-elevation,var(--fj-height,1)),2) * var(--fj-gather,var(--fj-load,1)));
+    /* Reset relief inside nested cards. A designer elevation is absolute. */
+    --fj-relief:1;
+    --fj-z:calc(clamp(0,var(--fj-glass-elevation,var(--fj-height,1) * var(--fj-relief)),2) * var(--fj-gather,var(--fj-load,1)));
     --fj-cast:0 2px 3px -1px light-dark(#07183229,#01051752),
       calc(2px * var(--fj-z)) calc(9px * var(--fj-z)) calc(17px * var(--fj-z)) calc(-5px * var(--fj-z)) light-dark(#10274942,#00031a99);
   }
@@ -83,6 +88,7 @@
       @media not ((forced-colors: active) or (prefers-contrast: more) or (prefers-reduced-transparency: reduce)) {
         :is(:scope,*):is(.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input) {
           --fj-lens: initial;
+          --fj-wash:none;
           --fj-optical-blur: 6px;
           --fj-ice: var(--fj-material-tint,light-dark(#ffffff42,#08132e2e));
           --fj-round: 1rem;
@@ -91,7 +97,7 @@
           box-shadow: var(--fj-glass-shadow,var(--fj-cast));
           background: radial-gradient(ellipse var(--fj-rim-light,50% 100% at var(--fj-pointer-x,var(--fj-gleam,18%)) var(--fj-pointer-y,var(--fj-glint-y,-25%))),
             rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
-            var(--fj-glass-tint,var(--fj-ice));
+            var(--fj-wash),var(--fj-glass-tint,var(--fj-ice));
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
             blur(var(--fj-glass-blur,var(--fj-material-blur,var(--fj-optical-blur))));
         }
@@ -103,12 +109,21 @@
           --fj-ice: var(--fj-pane-tint,var(--fj-material-tint,var(--fj-surface)));
           color: var(--fj-text);
         }
-        :is(:scope,*):is(.fj-card,.fj-glass) { --fj-round: 1.5rem; }
+        :is(:scope,*):is(.fj-card,.fj-glass) {
+          --fj-round:1.5rem;
+          --fj-relief:1.9;
+        }
+        :is(:scope,*):is(.fj-button,button.fj-liquid) { --fj-relief:.56 }
+        :is(:scope,*):is(.fj-card,.fj-glass,.fj-button,.fj-split-button button.fj-liquid) {
+          box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
+        }
         :is(:scope,*).fj-button:not([data-variant=secondary]) {
-          background-color: color-mix(in srgb,var(--fj-primary) 96%,transparent);
+          /* A denser band protects the label while both ends pick up color. */
+          --fj-wash:linear-gradient(145deg,transparent,color-mix(in srgb,var(--fj-primary) 84%,transparent) 48%,transparent);
+          background-color:color-mix(in srgb,var(--fj-primary) 84%,transparent);
         }
         :is(:scope,*).fj-button:enabled:hover {
-          box-shadow: var(--fj-glass-shadow,var(--fj-cast));
+          box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
         }
         :is(:scope,*).fj-input[aria-invalid=true] { border-color: var(--fj-danger); }
         @media (prefers-reduced-motion:no-preference) {

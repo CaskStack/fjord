@@ -5,15 +5,18 @@
 
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
     @supports (backdrop-filter:blur(1px)) {
-      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
-        /* Preserve the native focus outline and validation border. */
-        :is(:scope,*).fj-input {
-          --fj-well: inset 0 2px 5px #071a3424,var(--fj-cast);
+      /* Inset lighting also works on opaque fallback fields. */
+      @media (forced-colors:none) and (prefers-contrast:no-preference) {
+        :is(:scope,*):is(.fj-input,textarea.fj-liquid,select.fj-liquid,input.fj-liquid:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset])) {
+          --fj-ice:color-mix(in srgb,var(--fj-material-tint) 78%,var(--fj-surface));
+          --fj-well:inset 0 2px 4px light-dark(#14385924,#01071769),0 1px 1px light-dark(#ffffffab,#ffffff26);
           box-shadow:var(--fj-glass-shadow,var(--fj-well));
+          &:focus-visible {
+            box-shadow:var(--fj-glass-shadow,var(--fj-well),0 0 12px color-mix(in srgb,var(--fj-focus) 22%,transparent));
+          }
         }
-        :is(:scope,*).fj-input:focus-visible {
-          box-shadow:var(--fj-well),0 0 16px color-mix(in srgb,var(--fj-focus) 28%,transparent);
-        }
+      }
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
         select.fj-input option { background:Canvas; color:CanvasText }
         .fj-choice-popup,.fj-tokens button {
           border-color:var(--fj-glass-rim,#ffffff30);

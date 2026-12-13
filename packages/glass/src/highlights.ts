@@ -1,3 +1,4 @@
+import { selections } from './liquid.js';
 import { watchOptics } from './optics.js';
 import { thumbs } from './thumbs.js';
 import { pressure, presses, enabled } from './pressure.js';
@@ -6,6 +7,7 @@ export function observeHighlights(root: HTMLElement | Document = document) {
   const win = (root.ownerDocument ?? root as Document).defaultView;
   if (!win?.matchMedia) return { destroy() {} };
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  const stopSelection = selections(root, quiet);
   const stopThumbs = thumbs(root, quiet);
   const release = pressure(root, presses);
   const targets = presses + ',.fj-input';
@@ -47,6 +49,7 @@ export function observeHighlights(root: HTMLElement | Document = document) {
   quiet.addEventListener('change',clear);
   return { destroy() {
     clear();
+    stopSelection?.();
     stopThumbs();
     release();
     root.removeEventListener('pointermove',move);

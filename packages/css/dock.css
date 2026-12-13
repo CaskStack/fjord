@@ -24,7 +24,7 @@
   .fj-glass-dock > a > span { display: inline-flex; }
   .fj-glass-dock > a svg { color: inherit; }
   .fj-glass-dock > a:hover { background-color: #ffffff30; }
-  .fj-glass-dock > a[aria-current] {
+  .fj-glass-dock > a[aria-current]:not([aria-current=false]) {
     background-color: #ffffffed;
     color: #162441;
     box-shadow: 0 2px 6px #0002;
@@ -70,7 +70,7 @@
   }
   .fj-glass-toast > button:hover { background: #ffffff30; }
   @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-    .fj-glass-dock > a[aria-current] { background: Highlight; color: HighlightText; text-decoration: underline; }
+    .fj-glass-dock > a[aria-current]:not([aria-current=false]) { background: Highlight; color: HighlightText; text-decoration: underline; }
     .fj-glass-toast > span { border: 1px solid currentColor; }
   }
 }

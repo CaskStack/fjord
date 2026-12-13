@@ -61,7 +61,7 @@ export default function Controls() {
       {list.map(item=><option key={item} value={item.toLowerCase()}>{item}</option>)}
     </Select>
   return <section className="fc-gallery" aria-label="Invitation studio">
-    <p className="hint">Slide the RSVP switch, then press and pull the Guests tab. Drag either end of Event hours or hold the seat controls. Choose Solid to compare.</p>
+    <p className="hint">Switch between Event, Guests and Art to follow the lens. In Guests, press the seat buttons or drag either end of Event hours. Choose Solid to compare.</p>
     <FjordProvider material={finish} background={backdrop} brandColor="#059b83" data-fjord-motion="spring">
       <div className="fc-picker">
         {pick('Material',finishes,finish,setFinish)}

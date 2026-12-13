@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { GlassDropdown, type GlassDropdownProps } from './overlays.js'
-import { GlassSlider } from './liquid.js'
+import { GlassButton, GlassSlider } from './liquid.js'
 import type { MaterialProps } from './material.js'
 
 type Bounds = MaterialProps & {
@@ -136,8 +136,8 @@ export function Stepper(props: StepperProps) {
   return <div className="fj-field" data-fjord-material={material}>
     <label htmlFor={id}>{label}</label>
     <div className="fj-stepper">
-      <button type="button" className="fj-liquid" disabled={disabled || number<=min}
-        aria-label={'Decrease '+label} onClick={()=>adjust(-1)}>−</button>
+      <GlassButton disabled={disabled || number<=min}
+        aria-label={'Decrease '+label} onClick={()=>adjust(-1)}>−</GlassButton>
       <input id={id} ref={field.ref} type="number" name={name} min={min} max={max} step={step}
         disabled={disabled} value={field.draft ?? number} className="fj-input" required
         onChange={e=>{
@@ -150,8 +150,8 @@ export function Stepper(props: StepperProps) {
           if (field.draft !== undefined && Number.isFinite(n)) field.update(snap(n))
           else field.setDraft(undefined)
         }}/>
-      <button type="button" className="fj-liquid" disabled={disabled || number>=max}
-        aria-label={'Increase '+label} onClick={()=>adjust(1)}>+</button>
+      <GlassButton disabled={disabled || number>=max}
+        aria-label={'Increase '+label} onClick={()=>adjust(1)}>+</GlassButton>
     </div>
   </div>
 }

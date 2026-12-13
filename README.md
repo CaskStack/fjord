@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.21.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.21.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.22.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.22.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -143,6 +143,8 @@ Each numeric control supports `value` with `onChange` or an initial `defaultValu
 Use `floatingLabel` on a text field to keep its label visible after entry. The floating field uses a native label, and preserves help text and errors. CSS anchor positioning lets the selection highlight follow variable-width tabs and single selections. Browsers without this feature retain a static selected state.
 
 In a glass material scope, `FjordProvider` gives pressable controls a moving highlight, directional pull and spring return. Try the [control gallery](https://caskstack.github.io/fjord/docs/#controls). Pull a tab, drag the RSVP switch, then move either end of the event range. Compact targets have less travel than a standalone button. Text entry, scrolling lists, drag handles and reading surfaces stay stationary.
+
+Fields sit below the surface, buttons cast a short shadow and cards float higher. Switch between **Event**, **Guests** and **Art** to see a lens glide beneath the selected label. Supported browsers also refract the backdrop during travel. The effect stops when the selection settles. The [calendar](https://caskstack.github.io/fjord/docs/#schedule) uses the same lens for its view picker.
 
 Set `data-fjord-motion="spring"` for a livelier return, `data-fjord-motion="none"` to disable the animation, or tune button travel with `--fj-glass-elasticity` from 0 to 1. For plain HTML, the optional `observeHighlights(root)` export from `@caskstack/fjord-glass` attaches the same behavior. Call the returned handle's `destroy()` method when unmounting the region. Solid surfaces and reduced motion skip tracking.
 

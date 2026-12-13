@@ -12,7 +12,7 @@
   .fj-split-button:has([data-fj-menu][hidden], [data-fj-menu][aria-expanded=true]) { flex-wrap:wrap;align-items:flex-start }
   .fj-split-button>.fj-glass-dropdown>[data-fj-menu] { height:auto }
   .fj-split-button [data-fj-menu]+.fj-glass-menu { max-inline-size:100%;min-inline-size:min(12rem,100%) }
-  .fj-interval { display:grid;align-items:center;touch-action:pan-y;cursor:pointer;padding:0 20px }
+  .fj-interval { display:grid;align-items:center;touch-action:pan-y pinch-zoom;cursor:pointer;padding:0 20px }
   .fj-interval[data-disabled] { opacity:.6;cursor:not-allowed }
   .fj-interval>div { position:relative;background:var(--fj-border);height:5px;border-radius:1rem;pointer-events:none }
   .fj-interval span { position:absolute;background:var(--fj-primary);height:100% }

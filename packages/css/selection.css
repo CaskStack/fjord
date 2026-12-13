@@ -1,20 +1,41 @@
 /* The checked radio or a single pressed button anchors a decorative lens.
    Multiple selections and browsers without scoped anchors keep static fills. */
 @layer fjord {
-  @supports (anchor-scope: --fj-pick) and (width: anchor-size(width)) {
+  /* Compute the filter on the moving surface. A measured lens belongs to
+     this rail only. Keep the reflected edges clear of the label. */
+  :is(.fj-tabs > [role=tablist],.fj-liquid-group,.fj-cal-actions,.fj-glass-dock) {
+    --fj-selection-lens:initial;
+  }
+  :is(.fj-tabs > [role=tablist],.fj-liquid-group,.fj-cal-actions,.fj-glass-dock)::after {
+    --fj-pick-reflections:radial-gradient(ellipse 65% 6px at 22% 0%,#fffb,transparent),
+      radial-gradient(ellipse 54% 5px at 82% 100%,#fff7,transparent);
+    --fj-pick-shadow:inset 0 1px 1px #fffa,inset 0 -1px 2px #ffffff47,
+      0 1px 2px #03132d33,0 5px 10px -4px #04183047;
+    --fj-pick-filter:var(--fj-selection-lens,) saturate(1.35) blur(1px);
+  }
+  @supports (anchor-scope: --fj-pick) and (width: anchor-size(width)) and (backdrop-filter:blur(1px)) {
     @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
       @scope (:root, [data-fjord-material]:not([data-fjord-material=solid])) to ([data-fjord-material=solid]) {
-        .fj-liquid-group:not([data-fjord-motion=none] *, [data-fjord-motion=none], [data-fjord-preset=contrast] *, [data-fjord-preset=contrast]) {
-          &:is(.fj-segments:has(> label > input:checked:enabled),
+        :is(.fj-cal-actions.fj-pane,.fj-liquid-group,.fj-glass-dock):not([data-fjord-motion=none] *,[data-fjord-motion=none])::after {
+          transition-property:left,top,width,height;
+          transition-duration:var(--fj-glass-speed,var(--fj-tempo,.28s));
+          transition-timing-function:var(--fj-glass-ease,cubic-bezier(.22,1,.36,1));
+        }
+        :is(.fj-liquid-group,.fj-glass-dock):not([data-fjord-motion=none] *, [data-fjord-motion=none], [data-fjord-preset=contrast] *, [data-fjord-preset=contrast]) {
+          &:is(.fj-glass-dock:has(> a[aria-current]:not([aria-current=false])):not(:has(> a[aria-current]:not([aria-current=false]) ~ a[aria-current]:not([aria-current=false]))),
+            .fj-segments:has(> label > input:checked:enabled),
             :has(> button:is([aria-pressed=true],[aria-selected=true]):enabled):not(:has(> button:is([aria-pressed=true],[aria-selected=true]) ~ button:is([aria-pressed=true],[aria-selected=true])))) {
             position: relative;
             isolation: isolate;
             anchor-scope: --fj-pick;
-            & > label:has(> input:checked), & > button:is([aria-pressed=true],[aria-selected=true]) {
+            & > a[aria-current]:not([aria-current=false]), & > label:has(> input:checked), & > button:is([aria-pressed=true],[aria-selected=true]) {
               anchor-name: --fj-pick;
             }
-            & > label > input:checked + span, & > button:is([aria-pressed=true],[aria-selected=true]) {
+            & > a[aria-current]:not([aria-current=false]), & > label > input:checked + span, & > button:is([aria-pressed=true],[aria-selected=true]) {
               --fj-pick-fill:initial;
+              color:var(--fj-text);
+              text-decoration:underline;
+              text-underline-offset:.23em;
               background: none;
               box-shadow: none;
             }
@@ -28,16 +49,10 @@
               top: anchor(top);
               width: anchor-size(width);
               height: anchor-size(height);
-              border-radius: inherit;
-              background: linear-gradient(155deg,#fffffff0,#ffffffaf);
-              box-shadow: inset 0 1px 1px #fff5, 0 2px 6px #0002;
-              transition-property: left,top,width,height;
-              transition-duration: var(--fj-glass-speed,var(--fj-tempo,.28s));
-              transition-timing-function: var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.24,1.08,.52,1)));
-            }
-            &.fj-segments::after {
-              background: radial-gradient(ellipse at 20% -25%,#fff5,transparent 75%),
-                color-mix(in srgb,var(--fj-surface) 94%,transparent);
+              border-radius:var(--fj-pick-radius,inherit);
+              background:var(--fj-pick-reflections),color-mix(in srgb,var(--fj-surface) 46%,transparent);
+              box-shadow:var(--fj-pick-shadow);
+              backdrop-filter:var(--fj-pick-filter);
             }
           }
         }

@@ -15,7 +15,8 @@
     justify-content: flex-start;
     gap: .65rem;
   }
-  .fj-glass-rail > a[aria-current] {
+  .fj-glass-rail { --fj-pick-radius:1.2rem }
+  .fj-glass-rail > a[aria-current]:not([aria-current=false]) {
     text-decoration: underline;
     text-underline-offset: .2em;
   }

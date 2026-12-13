@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.21.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.22.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.21.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.22.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.21.0-beta.0
+
+Update the CSS and React or standalone glass packages together. Existing markup still works. Check custom shadows on fields, actions and cards. Tabs, single selections, current dock links and calendar views can now show a moving lens. Keep one current item per dock and use `aria-current="false"` or omit the attribute on inactive links.
+
+The moving lens requires CSS anchor positioning and backdrop filtering. Browsers without these features and users who prefer reduced motion get a static selection. Engines that cannot evaluate the reduced-transparency query may show opaque surfaces and a static tab indicator. Fields retain their inset lighting. The optional JavaScript refraction runs only during travel in supporting browsers. Test keyboard navigation and switch directions mid-slide in the [gallery](https://caskstack.github.io/fjord/docs/#controls).
 
 ## Coming from 0.20.0-beta.3
 

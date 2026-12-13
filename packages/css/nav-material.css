@@ -26,6 +26,7 @@
         :is(:scope,*).fj-menu[open] > div { margin-block-start:.4rem; background-color:color-mix(in srgb,var(--fj-surface) 89%,transparent) }
         :is(:scope,*).fj-tabs > [role=tablist] {
           isolation:isolate;
+          box-shadow:var(--fj-glass-shadow,inset 0 1px 3px #06244624,0 1px 1px #ffffff63);
           position:relative;
           inline-size:fit-content;
           padding:.25rem;
@@ -36,10 +37,13 @@
           color:var(--fj-text);
           border-radius:inherit;
           min-block-size:2.75rem;
+          font-weight:600;
         }
         :is(:scope,*).fj-tabs > [role=tablist] > button[aria-selected=true] {
           background:var(--fj-surface);
-          color:var(--fj-primary);
+          color:var(--fj-text);
+          text-decoration:underline;
+          text-underline-offset:.23em;
         }
         /* Use the actual tab geometry, including native Go and Blade markup. */
         @supports (anchor-scope:--fj-tab) and (width:anchor-size(width)) {
@@ -58,8 +62,9 @@
             width:anchor-size(width);
             height:anchor-size(height);
             border-radius:inherit;
-            background:color-mix(in srgb,var(--fj-surface) 93%,transparent);
-            box-shadow:inset 0 1px 1px #fff4,0 2px 5px #04142823;
+            background:var(--fj-pick-reflections),color-mix(in srgb,var(--fj-surface) 46%,transparent);
+            box-shadow:var(--fj-pick-shadow);
+            backdrop-filter:var(--fj-pick-filter);
             pointer-events:none;
             @media (prefers-reduced-motion:no-preference) {
               transition-property:inset-inline-start,width;

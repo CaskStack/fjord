@@ -42,11 +42,11 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     stop?.()
     const box = button.getBoundingClientRect()
     // Small checkboxes and day cells should stay beneath the finger.
-    // Tab labels anchor the sliding selection. Keep its pressure response
+    // Rail labels anchor the sliding selection. Keep its pressure response
     // within the rail padding, even for long labels or an outward pull.
-    const tab = button.matches('[role=tablist]>button')
-    const reach = tab ? 1.5 : Math.min(14,box.width*.16)
-    const rise = tab ? 0 : Math.min(10,box.height*.22)
+    const onRail = button.matches('[role=tablist]>button,.fj-glass-dock>a,.fj-liquid-group>:is(label,button),.fj-cal-actions>button[aria-pressed]')
+    const reach = onRail ? 1.5 : Math.min(14,box.width*.16)
+    const rise = onRail ? 0 : Math.min(10,box.height*.22)
     const style = button.style
     button.setAttribute('data-fj-pulling','')
     const damping = motion==='spring' ? 15 : 22
@@ -73,8 +73,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       if ((!frame && !target[2]) || !button!.isConnected) return clear()
       const strain = (Math.abs(x)-Math.abs(y))*.006
       style.setProperty('--fj-pull',x+'px '+y+'px')
-      style.setProperty('--fj-tilt',(tab ? 0 : x*.26)+'deg')
-      style.setProperty('--fj-squish',tab ? '1 '+(1-.05*p) : (1+.07*p+strain)+' '+(1-.038*p-strain*.7))
+      style.setProperty('--fj-tilt',(onRail ? 0 : x*.26)+'deg')
+      style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : (1+.07*p+strain)+' '+(1-.038*p-strain*.7))
       style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
       bend?.(1+.25*p)
     }

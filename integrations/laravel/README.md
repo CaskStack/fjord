@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 14 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 18 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -57,6 +57,48 @@ Each control renders native HTML. The shared stylesheet provides the glass mater
 ```
 
 Use a visible label or an accessible name for every field. Give icon buttons a `label` or `aria-label`. For segmented controls with persistent selection, keep `aria-pressed` on the selected button in sync with your application. Textareas accept a `value` or default slot content. When Livewire owns the content, use `wire:model` alone.
+
+### Navigation, actions and notifications
+
+Copy the small Blade helper and its styles into your Vite project. These files use native HTML controls and work independently of the optional refraction renderer.
+
+```sh
+cp vendor/caskstack/fjord-blade/resources/js/actions.js resources/js/fjord-actions.js
+cp vendor/caskstack/fjord-blade/resources/actions.css resources/css/fjord-actions.css
+```
+
+Import both from your application entry point once. The helper delegates events so controls added by Livewire work without reinstalling listeners.
+
+```js
+import '../css/fjord-actions.css'
+import { installGlassActions } from './fjord-actions.js'
+
+const actions = installGlassActions()
+if (import.meta.hot) import.meta.hot.dispose(() => actions.destroy())
+```
+
+```blade
+<x-fjord::glass-dock label="Campaigns">
+    <a href="/drafts" aria-current="page">Drafts</a>
+    <a href="/reports">Reports</a>
+</x-fjord::glass-dock>
+
+<x-fjord::glass-dropdown label="Actions">
+    <button type="button" commandfor="review" command="show-modal">Review draft</button>
+    <a href="/drafts">All drafts</a>
+</x-fjord::glass-dropdown>
+
+<x-fjord::glass-dialog id="review" title="Review draft" close-label="Close review" wire:ignore.self>
+    <p>Make sure the subject and message are ready.</p>
+    <button type="button" commandfor="review" command="close">Done</button>
+</x-fjord::glass-dialog>
+
+<x-fjord::glass-toast tone="success">Draft saved</x-fjord::glass-toast>
+```
+
+Give each dialog a unique ID. Place it outside the disclosure. Use direct child links and buttons inside the dropdown. Tab follows document order, arrow keys move between actions, and Escape closes the disclosure and returns focus. The browser manages modal focus. For a Livewire dialog, `wire:ignore.self` protects the native open state while its contents update.
+
+Toast tones are `info`, `success` and `error`. Only errors use an urgent alert. The helper dismisses a toast locally. When server state determines visibility, clear the notification in your application as well.
 
 ### Optional refraction
 

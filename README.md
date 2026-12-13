@@ -2,7 +2,7 @@
 
 An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs, individual liquid glass controls and optional WebGL2 effects. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
 
-[Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
+[Documentation](https://caskstack.github.io/fjord/docs/) · [Theme designer](https://caskstack.github.io/fjord/docs/#theme) · [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
 ## Install the alpha
 
@@ -24,12 +24,12 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 57 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 61 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
-| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs |
+| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
@@ -124,6 +124,12 @@ const gpu = mountWebGLOrb(orb.element)
 gpu.destroy()
 ```
 
+## Component reference and theme designer
+
+[Search the reference](https://caskstack.github.io/fjord/docs/) by component name, group or description. Each entry has a direct link, props and a JSX example. Use the [theme designer](https://caskstack.github.io/fjord/docs/#theme) to customize both color modes and preview a campaign card. Check the two displayed foreground and background pairs before exporting CSS. These checks cover the card and primary button text only. Verify other surfaces, especially translucent ones, in your app.
+
+Load the downloaded CSS after Fjord’s styles. Edits survive navigation within the docs until the page reloads. Run `npm run build` to produce the standalone docs at `dist/docs/index.html` and Studio at `dist/index.html`.
+
 ## Liquid glass controls
 
 [Try the interactive draft library](https://caskstack.github.io/fjord/#glass). These controls operate on live page content. Import the Fjord stylesheet once. React 19 applications can use the components directly.
@@ -150,6 +156,17 @@ export function Filters() {
 }
 ```
 
+[Try the live glass toolbar](https://caskstack.github.io/fjord/docs/#GlassDropdown). Choose Actions, then Rename draft to open a dialog. Saving updates the local preview and announces the result. Use the dock to switch between component references.
+
+| Component | Interaction |
+| --- | --- |
+| GlassDock | Native links use the current href to identify the active destination. |
+| GlassDropdown | Actions support arrow keys, Home, End, Escape and disabled items. |
+| GlassDialog | A controlled modal returns focus to its trigger on dismissal. |
+| GlassToast | Notifications persist by default. An optional duration in milliseconds pauses on hover, focus or a hidden page. |
+
+See [the Blade guide](integrations/laravel/README.md) for the matching controls, support files and Livewire setup.
+
 For a multi-panel editor, use `GlassTabs` with a label and an array of items. Supply `defaultIndex` for an initial selection, or pass `index` and `onChange` together to control it. Arrow keys, Home and End move between available tabs. Hidden panels stay mounted so edits survive a tab change. The [Studio example](examples/liquid.jsx) keeps drafts in memory until reload.
 
 ```tsx
@@ -165,7 +182,7 @@ import { GlassTabs, GlassBadge, GlassIconButton, GlassTextarea, GlassCheckbox } 
 ]} />
 ```
 
-[Blade and Livewire](integrations/laravel/README.md) provide ten glass components. The tab widget is React-only. For plain HTML or Go templates, add `class="fj-liquid"` to native controls. For switches use `<input type="checkbox" role="switch">`. For segmented buttons add `class="fj-liquid fj-liquid-group"` to the labeled group and keep `aria-pressed` in sync.
+[Blade and Livewire](integrations/laravel/README.md) provide fourteen glass components. The tab widget is React-only. For plain HTML or Go templates, add `class="fj-liquid"` to native controls. For switches use `<input type="checkbox" role="switch">`. For segmented buttons add `class="fj-liquid fj-liquid-group"` to the labeled group and keep `aria-pressed` in sync.
 
 ```js
 import { observeLiquidGlass } from '@caskstack/fjord-glass'

@@ -1,0 +1,172 @@
+import { createRoot } from 'react-dom/client'
+import { useEffect, useRef, useState } from 'react'
+import { GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import ThemeDesigner from './theme.jsx'
+import { reference } from './reference.js'
+
+const additions = [
+  {name:'GlassDock', description:'Move between destinations using ordinary links in a compact glass navigation bar.',
+    props:'label names the navigation landmark. Give each item a label and href. Set current to the active href. Optional icons are decorative.',
+    code:'<GlassDock label="Sections" current="#drafts" items={[\n  { label: "Drafts", href: "#drafts" },\n  { label: "Reports", href: "#reports" }\n]} />'},
+  {name:'GlassDropdown', description:'Group related actions in a menu that works with a keyboard, a pointer or touch.',
+    props:'label names the trigger. Supply items with label, onSelect and optional disabled. Arrow keys move through available actions. Escape closes the menu.',
+    code:'<GlassDropdown label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
+  {name:'GlassDialog', description:'Keep focus on a short task and return it to the trigger when the dialog closes.',
+    props:'Provide open, title, onClose and children. Use onClose to update application state after dismissal.',
+    code:'<GlassDialog open={open} title="Rename draft" onClose={() => setOpen(false)}>\n  <form onSubmit={save}>\n    <label>Name <input name="title" required /></label>\n    <button type="submit">Save</button>\n  </form>\n</GlassDialog>'},
+  {name:'GlassToast', description:'Announce a result without moving focus away from the current task.',
+    props:'message and onDismiss are required. tone accepts info, success or error. Notifications persist until dismissed unless you set duration in milliseconds.',
+    code:'{saved && <GlassToast message="Draft saved" tone="success"\n  onDismiss={() => setSaved(false)} />}'}]
+const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference]
+const groups = [...new Set(components.map(item => item.group))]
+const studio = 'https://caskstack.github.io/fjord/'
+const repo = 'https://github.com/CaskStack/fjord'
+const destinations = additions.map(item => ({label:item.name.slice(5),href:'#'+item.name}))
+const route = () => location.hash.slice(1) || 'start'
+
+function Code({text}) {
+  const [status, setStatus] = useState('Copy')
+  const ref = useRef(null)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setStatus('Copied')
+    } catch {
+      window.getSelection().selectAllChildren(ref.current)
+      setStatus('Selected')
+    }
+  }
+  return <div className="code-block">
+    <button onClick={copy} aria-live="polite">{status}</button>
+    <pre tabIndex={0}><code ref={ref}>{text}</code></pre>
+  </div>
+}
+
+function Water({page}) {
+  const [title, setTitle] = useState('Winter release')
+  const [open, show] = useState(false)
+  const [message, notify] = useState('')
+  function submit(event) {
+    event.preventDefault()
+    const next = new FormData(event.currentTarget).get('title').trim()
+    if (!next) return
+    setTitle(next)
+    show(false)
+    notify('Draft renamed to ' + next)
+  }
+  return <div className="water" data-fjord-mode="dark">
+    <svg aria-hidden="true" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stopColor="#14294f"/><stop offset=".45" stopColor="#4778a3"/>
+          <stop offset=".61" stopColor="#f6ae97"/><stop offset="1" stopColor="#104472"/>
+        </linearGradient>
+        <linearGradient id="sea" x2="0" y2="1">
+          <stop stopColor="#73bed2"/><stop offset="1" stopColor="#0b435d"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="320" fill="url(#sky)"/>
+      <circle cx="510" cy="142" r="41" fill="#ffebcc"/>
+      <path fill="#55769a" d="M0 191L225 101 303 134 368 96 467 168 549 155 663 85 800 156V240H0Z"/>
+      <path fill="#b4d9ec" d="M322 123L368 96 413 129 374 112 367 117 358 111Z"/>
+      <path fill="#2c567c" d="M0 54L139 115 206 93 264 129 316 132 436 190 561 176 616 136 694 97 800 65V212H0Z"/>
+      <path fill="url(#sea)" d="M0 193H800V320H0Z"/>
+      {Array.from({length:44},(_,i) => <path key={i} stroke="#e3fbff" opacity=".33" d={`M${(i*283)%800} ${195+(i*13)%119}h${10+i%9*9}`} />)}
+      <path fill="#0b3957" d="M0 58L84 94 141 148 221 162 344 209 0 227ZM800 44L714 88 652 163 542 201 800 213Z"/>
+      <path fill="#082b40" d="M0 121L121 188 168 223 262 246 0 297ZM800 123L723 176 690 209 550 243 800 293Z"/>
+    </svg>
+    <div className="water-top">
+      <div><span>Campaign draft</span><strong>{title}</strong></div>
+      <GlassDropdown label="Actions" items={[
+        {label:'Rename draft',onSelect:() => show(true)},
+        {label:'Show notification',onSelect:() => notify('Preview ready')},
+      ]}/>
+    </div>
+    <GlassDialog open={open} title="Rename draft" onClose={() => show(false)}>
+      <form key={String(open)} className="rename" onSubmit={submit}>
+        <label>Draft name<GlassInput name="title" defaultValue={title} required pattern=".*\S.*" maxLength={36}/></label>
+        <GlassButton type="submit">Save changes</GlassButton>
+      </form>
+    </GlassDialog>
+    {message && <GlassToast key={message} tone="success" message={message} onDismiss={() => notify('')} />}
+    <GlassDock label="Glass examples" items={destinations} current={'#'+page}/>
+  </div>
+}
+
+function Intro() {
+  return <>
+    <h2>Install Fjord</h2>
+    <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
+    <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
+    <p>Import the stylesheet once in your application and render a component.</p>
+    <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
+    <h2>Other integrations</h2>
+    <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Install the optional glass package for refraction on dynamically inserted elements.</p>
+    <Code text={'npm install '+studio+'npm/glass.tgz'}/>
+    <Code text={"import { observeLiquidGlass } from '@caskstack/fjord-glass'\nconst glass = observeLiquidGlass(document.body)\n// On teardown\nglass.destroy()"}/>
+    <p><a href={repo+'/tree/main/integrations/laravel'}>Blade and Livewire</a> · <a href={repo+'/tree/main/examples/laravel-go'}>Laravel Go with Inertia</a> · <a href={studio+'npm/SHA256SUMS'}>Package checksums</a></p>
+  </>
+}
+
+function App() {
+  const [page, navigate] = useState(route)
+  const [query, search] = useState('')
+  const [expanded, expand] = useState(false)
+  const [dark, setDark] = useState(false)
+  const main = useRef(null)
+  const field = useRef(null)
+  const item = components.find(x => x.name === page)
+  const selected = item || (page === 'theme' ? {name:'Theme designer',group:'Design',description:'Adjust tokens, check contrast and export your theme.'} :
+    {name:'Fjord UI',group:'Getting started',description:'Build with React, Blade or native HTML. Browse '+components.length+' React components and design a theme for your app.'})
+  const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
+  useEffect(() => {
+    function change() {
+      navigate(route()); expand(false)
+      window.scrollTo(0,0)
+      main.current.focus({preventScroll:true})
+    }
+    window.addEventListener('hashchange',change)
+    return () => window.removeEventListener('hashchange',change)
+  },[])
+  useEffect(() => {document.title = selected.name + ' · Fjord docs'},[selected.name])
+  useEffect(() => {document.documentElement.dataset.fjordMode = dark ? 'dark' : 'light'},[dark])
+  function link(id,label) {
+    return <a key={id} href={'#'+id} aria-current={page===id ? 'page' : undefined}
+      onClick={() => {expand(false); if (id === page) main.current.focus()}}>{label}</a>
+  }
+  const demo = !item && page !== 'theme' || additions.some(x => x.name === page)
+  return <>
+    <a className="docs-skip" href="#content" onClick={e=>{e.preventDefault();main.current.focus()}}>Skip to content</a>
+    <header className="docs-bar">
+      <a href="#start" className="brand"><svg viewBox="0 0 40 32" width="32" height="28" aria-hidden="true"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg>Fjord <span>Docs</span></a>
+      <button className="docs-toggle" aria-expanded={expanded} aria-controls="index" onClick={()=>{expand(!expanded);if(!expanded)requestAnimationFrame(()=>field.current?.focus())}}>Browse</button>
+      <a href={studio}>Studio</a>
+      <button onClick={()=>setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
+    </header>
+    <div className="docs-layout">
+      <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
+        <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
+        {link('start','Getting started')}{link('theme','Theme designer')}
+        {!matches.length && <p>No components found.</p>}
+        {groups.map(group => {
+          const results = matches.filter(x => x.group === group)
+          return results.length > 0 && <section key={group}><h2>{group}</h2>{results.map(x=>link(x.name,x.name))}</section>
+        })}
+      </nav>
+      <main id="content" ref={main} tabIndex={-1}>
+        <div className="crumb">{selected.group} <span>v0.8.0-alpha.0</span></div>
+        <h1>{selected.name}</h1>
+        <p className="lead">{selected.description}</p>
+        {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
+        <div hidden={page !== 'theme'}><ThemeDesigner/></div>
+        {page === 'theme' ? null : item ? <div key={item.name}>
+          <h2>Usage</h2>
+          <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
+          <h2>Props and behavior</h2><p>{item.props}</p>
+          <p><a href="#start">Installation</a> · <a href="#theme">Theme designer</a> · <a href={studio}>Open Studio</a></p>
+        </div> : <Intro/>}
+      </main>
+    </div>
+  </>
+}
+createRoot(document.getElementById('docs')).render(<App/>)

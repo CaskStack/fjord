@@ -1,0 +1,113 @@
+.fj-designer {
+  container-type: inline-size;
+  color: var(--docs-text);
+  font-size: .93rem;
+  line-height: 1.5;
+  min-width: 0;
+}
+.fj-designer *, .fj-designer *::before, .fj-designer *::after { box-sizing: border-box; }
+.fj-designer .fjd-editor, .fj-designer .fjd-export {
+  border: 1px solid var(--docs-line);
+  border-radius: 1.15rem;
+  background: var(--docs-panel);
+  min-width: 0;
+}
+.fj-designer .fjd-editor { display: grid; grid-template-columns: minmax(19rem, 40%) minmax(0, 1fr); }
+.fj-designer .fjd-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.fj-designer .fjd-row strong { margin-inline-end: auto; }
+.fj-designer .fjd-fields, .fj-designer .fjd-export { padding: clamp(.85rem, 3cqw, 1.55rem); }
+.fj-designer .fjd-fields { display: grid; min-width: 0; gap: 1rem; }
+.fj-designer .fjd-set { display: flex; gap: .4rem; flex-wrap: wrap; }
+.fj-designer .fjd-set button, .fj-designer .fjd-export :is(button, a), .fj-designer .fjd-link {
+  border: 1px solid var(--docs-line);
+  border-radius: .65rem;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font: 600 .85rem/1.3 system-ui, sans-serif;
+  color: inherit;
+  background: var(--docs-bg);
+  text-decoration: none;
+  padding: .55rem .65rem;
+  cursor: pointer;
+  min-height: 40px;
+  gap: .45rem;
+}
+.fj-designer .fjd-set button { flex: 1; padding-inline: .35rem; }
+.fj-designer .fjd-set span {
+  width: .85rem; height: .85rem; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.fj-designer .fjd-link { background: transparent; color: var(--docs-muted); border: none; padding-inline: 0; }
+.fj-designer .fjd-set [aria-pressed=true], .fj-designer .fjd-export button {
+  background: color-mix(in srgb, var(--docs-accent) 11%, var(--docs-panel));
+  border-color: var(--docs-accent);
+  color: var(--docs-accent);
+}
+.fj-designer :is(.fjd-fields, .fjd-export) :is(button, a):hover { text-decoration: underline; }
+.fj-designer :is(.fjd-fields, .fjd-export) :focus-visible { outline: 3px solid var(--docs-accent); outline-offset: 2px; }
+.fj-designer .fjd-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.fj-designer .fjd-color { position: relative; }
+.fj-designer .fjd-color label, .fj-designer .fjd-range { display: block; font-size: .84rem; font-weight: 550; }
+.fj-designer .fjd-color input[type=color] {
+  position: absolute; inset-inline-start: .35rem; top: 1.98rem;
+  border: 0; padding: 0; width: 1.9rem; height: 1.9rem; background: transparent; cursor: pointer;
+}
+.fj-designer .fjd-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.fj-designer .fjd-color input::-webkit-color-swatch { border: 1px solid var(--docs-line); border-radius: .4rem; }
+.fj-designer .fjd-color input::-moz-color-swatch { border: 1px solid var(--docs-line); border-radius: .4rem; }
+.fj-designer .fjd-color input[type=text] {
+  display: block; width: 100%; min-width: 0; margin-top: .35rem;
+  padding: 0 .25rem 0 2.6rem; height: 2.65rem;
+  color: var(--docs-text); background: var(--docs-bg); border: 1px solid var(--docs-line);
+  border-radius: .65rem; font: 500 .85rem ui-monospace, monospace;
+}
+.fj-designer .fjd-color small { color: var(--docs-muted); }
+.fj-designer .fjd-range span { float: right; color: var(--docs-muted); font-variant-numeric: tabular-nums; }
+.fj-designer .fjd-range input { width: 100%; display: block; accent-color: var(--docs-accent); margin: .5rem 0 0; cursor: pointer; }
+.fj-designer .fjd-result { display: grid; grid-template-rows: 1fr auto; min-width: 0; border-inline-start: 1px solid var(--docs-line); }
+.fj-designer .fj-designer-preview {
+  display: grid; place-items: center; min-width: 0; padding: clamp(.85rem, 4cqw, 2.75rem);
+  background: radial-gradient(circle, color-mix(in srgb, var(--fj-primary) 15%, transparent) 1px, transparent 1.3px) center / 16px 16px, var(--fj-bg);
+  border-start-end-radius: 1.15rem;
+}
+.fj-designer .fjd-card { width: min(100%, 24rem); min-width: 0; }
+.fj-designer .fjd-card form {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: calc(4 * var(--fj-space)); margin-top: calc(4 * var(--fj-space));
+}
+.fj-designer .fjd-card .fj-field { grid-template-columns: minmax(0, 1fr); }
+.fj-designer .fjd-card input { box-sizing: border-box; }
+.fj-designer .fjd-card button { flex: auto; }
+.fj-designer .fjd-scene {
+  position: relative; overflow: hidden; height: 6.4rem;
+  border-radius: var(--fj-radius); color: var(--fj-primary);
+  background: color-mix(in srgb, var(--fj-primary) 16%, var(--fj-surface));
+}
+.fj-designer .fjd-scene svg { display: block; width: 100%; height: 100%; color: inherit; }
+.fj-designer .fjd-scene .fj-liquid-badge { position: absolute; top: .65rem; left: .65rem; }
+.fj-designer .fjd-ratios {
+  border-top: 1px solid var(--docs-line); font-size: .85rem; color: var(--docs-muted);
+  padding: 1.1rem clamp(.85rem, 3cqw, 1.55rem); font-variant-numeric: tabular-nums;
+}
+.fj-designer .fjd-ratios strong { color: var(--docs-text); }
+.fj-designer .fjd-ratios .fjd-row { margin-top: .45rem; column-gap: 1.4rem; }
+.fj-designer .fjd-ratios [data-pass=true] b { color: var(--docs-accent); }
+.fj-designer .fjd-ratios [data-pass=false] { color: var(--docs-text); text-decoration: underline wavy #ef784f; text-underline-offset: .23rem; }
+.fj-designer .fjd-export { margin-top: 1rem; }
+.fj-designer .fjd-export pre {
+  max-width: 100%; overflow: auto; font: .85rem/1.65 ui-monospace, monospace;
+  padding: 1rem; margin: 1rem 0; border-radius: .7rem; background: var(--docs-bg); color: var(--docs-text);
+}
+.fj-designer .fjd-export p, .fj-designer .fjd-export [role=status] { margin: 0; color: var(--docs-muted); font-size: .87rem; }
+@container (max-width: 43rem) {
+  .fj-designer .fjd-editor { grid-template-columns: minmax(0, 1fr); }
+  .fj-designer .fjd-result { border-inline-start: none; border-top: 1px solid var(--docs-line); }
+  .fj-designer .fj-designer-preview { border-radius: 0; }
+}
+@container (max-width: 18rem) {
+  .fj-designer .fjd-colors { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .fj-designer .fjd-set [aria-pressed=true] { text-decoration: underline; border-color: Highlight; }
+}

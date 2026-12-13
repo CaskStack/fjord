@@ -1,0 +1,289 @@
+// Each snippet uses only its named Fjord export and native HTML elements.
+function section(group, entries) {
+  return entries.map(([name, description, props, code]) => ({ name, group, description, props, code }))
+}
+
+export const reference = [
+  ...section('Forms', [
+    ['Button', 'Trigger an action or submit a form. The default type prevents accidental submission.',
+      'variant accepts primary or secondary. type defaults to button. Native button props pass through.',
+      '<Button type="submit">Save draft</Button>'],
+    ['IconButton', 'Name an action that uses only a symbol or icon.',
+      'label supplies the accessible name. variant defaults to secondary. Pass the icon as children.',
+      '<IconButton label="Print" onClick={() => window.print()}>⎙</IconButton>'],
+    ['ButtonGroup', 'Give related actions a shared accessible name.',
+      'label names the group. Supply native or Fjord buttons as children.',
+      `<ButtonGroup label="Draft actions">
+  <button type="submit">Save</button>
+  <button type="reset">Reset</button>
+</ButtonGroup>`],
+    ['Field', 'Arrange a custom control, visible label and supporting text.',
+      'Accepts native div props. Connect the label and control using matching htmlFor and id values.',
+      `<Field>
+  <label htmlFor="guests">Guests</label>
+  <input id="guests" type="number" min={1} />
+</Field>`],
+    ['Label', 'Associate a visible name with a form control.',
+      'htmlFor points to the input id. You can also nest the input inside the label.',
+      '<Label>Pickup date <input type="date" name="pickup" /></Label>'],
+    ['TextField', 'Collect one line of text with linked help and validation feedback.',
+      'label is required. type supports text, search, email, url, tel and password. description adds help. error marks the input invalid.',
+      `<TextField label="Reply address" name="reply" type="email"
+  description="Replies go to this inbox." required />`],
+    ['Textarea', 'Collect a multiline message with an associated label and optional error.',
+      'Pass label, description, error and native textarea props. Use defaultValue for initial content.',
+      '<Textarea label="Message" name="message" rows={5} maxLength={600} />'],
+    ['Checkbox', 'Let a user opt into an independent choice.',
+      'label names the checkbox. Use defaultChecked for an initial choice or checked and onChange to control it.',
+      '<Checkbox label="Include archived drafts" name="archived" />'],
+    ['RadioGroup', 'Present mutually exclusive choices under a shared legend.',
+      'Provide label, name and options with unique string values. onValueChange receives the selected value. An option can be disabled.',
+      `<RadioGroup label="Channel" name="channel" defaultValue="email"
+  options={[
+    { label: 'Email', value: 'email' },
+    { label: 'SMS', value: 'sms' }
+  ]} />`],
+    ['Switch', 'Express an on or off setting with a labeled native checkbox.',
+      'Use label and native checkbox props. Read event.currentTarget.checked in onChange.',
+      '<Switch label="Show previews" name="previews" defaultChecked />'],
+    ['Select', 'Offer a compact native choice list with built-in field feedback.',
+      'label names the control. Pass option elements as children and use description or error for feedback.',
+      `<Select label="Audience" name="audience">
+  <option value="club">Club members</option>
+  <option value="all">All subscribers</option>
+</Select>`],
+  ]),
+  ...section('Liquid glass', [
+    ['GlassButton', 'Place a translucent action over a varied background.',
+      'Native button props pass through. type defaults to button. Use aria-pressed for a toggle action.',
+      '<GlassButton type="submit">Save draft</GlassButton>'],
+    ['GlassButtonGroup', 'Combine related buttons in a shared glass surface.',
+      'Supply aria-label and child buttons. For persistent choices, keep aria-pressed in sync with selection.',
+      `<GlassButtonGroup aria-label="Message actions">
+  <button type="submit">Save</button>
+  <button type="reset">Reset</button>
+</GlassButtonGroup>`],
+    ['GlassInput', 'Give a native text or search input a refractive edge.',
+      'Use native input props, including type, name and onChange. Supply a visible label or aria-label.',
+      `<GlassInput type="search" name="query"
+  aria-label="Search drafts" placeholder="Search drafts" />`],
+    ['GlassSelect', 'Choose an option with a glass field and the browser’s native picker.',
+      'Accepts native select props and option children. Use a label or aria-label.',
+      `<GlassSelect aria-label="Inbox width" defaultValue="phone">
+  <option value="phone">Phone</option>
+  <option value="wide">Wide</option>
+</GlassSelect>`],
+    ['GlassSlider', 'Adjust a numeric setting on a glass range track.',
+      'Set min, max and step. Read event.currentTarget.valueAsNumber in onChange.',
+      `<label>Spacing
+  <GlassSlider min={8} max={32} step={2} defaultValue={18} />
+</label>`],
+    ['GlassSwitch', 'Show a binary setting with a sliding glass switch.',
+      'Uses a checkbox with the switch role. Supply checked and onChange or set defaultChecked.',
+      '<label><GlassSwitch name="dark" /> Dark inbox</label>'],
+    ['GlassCheckbox', 'Include a single selectable option in a glass form.',
+      'Accepts native checkbox props. Wrap it in a label or connect a label with htmlFor.',
+      '<label><GlassCheckbox name="starred" /> Star this draft</label>'],
+    ['GlassTextarea', 'Write a longer message inside a rounded glass field.',
+      'Use native textarea props such as rows, maxLength and defaultValue. Supply an accessible name.',
+      '<GlassTextarea aria-label="Message" name="body" rows={4} maxLength={600} />'],
+    ['GlassBadge', 'Mark a category or short status with a glass pill.',
+      'Accepts native span props. Pass a brief text label as children.',
+      '<GlassBadge>Scheduled</GlassBadge>'],
+    ['GlassIconButton', 'Fit a named icon action into a compact glass button.',
+      'aria-label is required. Supply an icon as children. Native button props pass through.',
+      `<GlassIconButton aria-label="Print draft" onClick={() => window.print()}>
+  <span aria-hidden="true">⎙</span>
+</GlassIconButton>`],
+    ['GlassTabs', 'Switch glass panels with arrow keys, Home and End while preserving edits.',
+      'Provide label and items with label, content and optional disabled. Use defaultIndex or control the index with index and onChange.',
+      `<GlassTabs label="Campaign" items={[
+  { label: 'Edit', content: <textarea aria-label="Message" /> },
+  { label: 'Review', content: <p>Check the audience.</p> }
+]} />`],
+  ]),
+  ...section('Navigation', [
+    ['GlassNav', 'Place navigation links in a translucent navigation landmark.',
+      'label names the landmark and defaults to Primary. Pass links or controls as children.',
+      `<GlassNav label="Campaigns">
+  <a href="/drafts">Drafts</a>
+  <a href="/reports">Reports</a>
+</GlassNav>`],
+    ['FloatingToolbar', 'Keep actions near the bottom of a scrolling region.',
+      'Set label and pass links or buttons. Place the toolbar after the scrollable content.',
+      `<FloatingToolbar label="Draft actions">
+  <button type="submit">Save</button>
+  <a href="#top">Back to top</a>
+</FloatingToolbar>`],
+    ['CommandPalette', 'Search actions by label and keywords, then activate a result with Enter.',
+      'Each item needs id, label and onSelect. Add keywords for synonyms. Enable shortcut on one palette for Ctrl or Command + K.',
+      `<CommandPalette shortcut items={[{
+  id: 'print', label: 'Print draft',
+  keywords: ['paper'], onSelect: () => window.print()
+}]} />`],
+    ['AppShell', 'Arrange a header, optional sidebar and content with a skip link.',
+      'header and sidebar accept React nodes. mainAs defaults to main. Use div when nested inside an existing main landmark.',
+      `<AppShell header={<strong>North Coast</strong>}
+  sidebar={<a href="/drafts">Drafts</a>}>
+  <h1>Campaigns</h1>
+</AppShell>`],
+    ['Navbar', 'Group primary links in a named navigation landmark.',
+      'label defaults to Primary. Add aria-current to the active link.',
+      `<Navbar label="Main">
+  <a href="/" aria-current="page">Home</a>
+  <a href="/reports">Reports</a>
+</Navbar>`],
+    ['Sidebar', 'Present vertical navigation for a workspace.',
+      'label defaults to Workspace. Pass links as children.',
+      `<Sidebar label="Library">
+  <a href="/drafts">Drafts</a>
+  <a href="/archive">Archive</a>
+</Sidebar>`],
+    ['Breadcrumb', 'Show a path to the current page.',
+      'Each item has a label and optional href. The last item marks the current page.',
+      `<Breadcrumb items={[
+  { label: 'Campaigns', href: '/campaigns' },
+  { label: 'Winter release' }
+]} />`],
+    ['Tabs', 'Switch related panels with the keyboard while keeping their contents mounted.',
+      'Pass items with label and content. defaultIndex starts at zero. onSelect receives the newly selected index.',
+      `<Tabs label="Reports" items={[
+  { label: 'Email', content: <p>240 deliveries</p> },
+  { label: 'SMS', content: <p>80 deliveries</p> }
+]} />`],
+    ['Pagination', 'Move through a one-based sequence with Previous and Next buttons.',
+      'Provide page, totalPages and onPageChange. Update the page in your application when the callback receives a new number.',
+      `<Pagination page={1} totalPages={4}
+  onPageChange={page => window.location.assign('?page=' + page)} />`],
+    ['Menu', 'Reveal a small list of links or buttons. Escape returns focus to the trigger.',
+      'label is the visible disclosure text. Children retain native keyboard behavior.',
+      `<Menu label="Account">
+  <a href="/profile">Profile</a>
+  <a href="/settings">Settings</a>
+</Menu>`],
+    ['PageHeader', 'Introduce a page with a heading and optional actions.',
+      'title renders an h1. description and actions accept React nodes.',
+      `<PageHeader title="Campaigns" description="Upcoming releases"
+  actions={<a href="/new">New draft</a>} />`],
+    ['Toolbar', 'Let users move between actions with arrow keys, Home and End.',
+      'label names the toolbar. Supply enabled buttons or links as focus targets.',
+      `<Toolbar label="Editing">
+  <button type="submit">Save</button>
+  <button type="reset">Reset</button>
+</Toolbar>`],
+  ]),
+  ...section('Surfaces', [
+    ['Popover', 'Reveal contextual help next to its trigger, with an inline fallback.',
+      'trigger sets the button text. Pass the help content as children.',
+      `<Popover trigger="What is reach?">
+  <p>Reach counts unique recipients.</p>
+</Popover>`],
+    ['Card', 'Group related content in a padded surface.',
+      'Set glass for a translucent background. Native div props pass through.',
+      '<Card glass><h2>Audience</h2><p>120 members</p></Card>'],
+    ['Dialog', 'Open a native modal with a heading and built-in close action.',
+      'trigger supplies the button content. title names the dialog. Pass the body as children.',
+      `<Dialog trigger="Preview" title="Message preview">
+  <p>Join us on Saturday.</p>
+</Dialog>`],
+    ['Drawer', 'Show secondary information in a modal side panel.',
+      'Provide trigger content, a title and children. The panel includes a Close button.',
+      `<Drawer trigger="Guide" title="Writing tips">
+  <p>Keep your subject short.</p>
+</Drawer>`],
+    ['Accordion', 'Organize several native disclosures under one group.',
+      'Each item requires a label for the summary and content for the body.',
+      `<Accordion items={[
+  { label: 'Drafts', content: 'Unsent messages' },
+  { label: 'Archive', content: 'Past campaigns' }
+]} />`],
+    ['Collapsible', 'Hide optional details behind a single expandable summary.',
+      'label is the summary. Set defaultOpen to start expanded.',
+      `<Collapsible label="Delivery notes" defaultOpen>
+  <p>All times are local.</p>
+</Collapsible>`],
+    ['EmptyState', 'Explain a missing result and suggest a useful next action.',
+      'Provide a title and optional description and actions.',
+      `<EmptyState title="No drafts yet"
+  description="Create a message to get started."
+  actions={<a href="/new">New draft</a>} />`],
+    ['Separator', 'Mark a boundary between related sections or controls.',
+      'orientation defaults to horizontal. Use vertical between side-by-side controls.',
+      '<Separator orientation="vertical" />'],
+  ]),
+  ...section('Feedback', [
+    ['ActivityPanel', 'Show review progress, intermediate results and explicit approval for a job.',
+      'job is an ActivityJob or null. Provide onCancel and onApprove. onStart, busy and error are optional. Your application updates the job.',
+      `<ActivityPanel job={{
+  id: 'review', revision: 2, version: 1,
+  state: 'running', progress: 35, results: ['Length checked']
+}}
+  onCancel={() => console.log('Cancel requested')}
+  onApprove={() => console.log('Approval requested')} />`],
+    ['ThinkingOrb', 'Communicate an assistant’s current activity through motion and a spoken status.',
+      'appearance accepts dots, aurora, glacier or plasma. state selects the activity. size is in pixels. amplitude ranges from 0 to 1. label overrides the announcement.',
+      `<ThinkingOrb appearance="dots" state="searching"
+  size={64} label="Searching drafts" />`],
+    ['Spinner', 'Announce a pending operation with an indeterminate indicator.',
+      'label names the operation for screen readers and defaults to Loading.',
+      '<Spinner label="Loading campaigns" />'],
+    ['Skeleton', 'Reserve space for pending content without announcing a placeholder.',
+      'Accepts span props such as className and style. Announce loading separately when needed.',
+      '<Skeleton style={{ width: "12rem", height: "1rem" }} />'],
+    ['Progress', 'Show how much of an operation has finished.',
+      'label names the progress bar. max defaults to 100. Omit value for indeterminate progress.',
+      '<Progress label="Importing contacts" value={72} />'],
+    ['Badge', 'Identify a category or state in a compact inline label.',
+      'tone accepts neutral, success or danger. Pass the visible label as children.',
+      '<Badge tone="success">Approved</Badge>'],
+    ['Alert', 'Announce an update or call attention to an error.',
+      'tone accepts neutral, success or danger. Danger uses the alert role. Other tones use status.',
+      '<Alert tone="danger">Enter a subject before saving.</Alert>'],
+    ['Avatar', 'Show a person’s photo with initials as the fallback.',
+      'name provides the accessible label and initials. src is an optional image URL.',
+      '<Avatar name="Alex Reed" />'],
+  ]),
+  ...section('Data and scheduling', [
+    ['Table', 'Place native table markup inside a keyboard-focusable scrolling region.',
+      'caption names the table and its region. Pass native table sections as children.',
+      `<Table caption="Delivery totals">
+  <tbody>
+    <tr><th scope="row">Email</th><td>240</td></tr>
+  </tbody>
+</Table>`],
+    ['DataTable', 'Search, sort, page and select rows by stable ID.',
+      'Supply caption, rows with unique ids and columns with key and label. Set sortable per column. selectable enables selection. onSelectionChange receives IDs.',
+      `<DataTable caption="Drafts" selectable pageSize={5}
+  rows={[{ id: 1, name: 'Winter' }, { id: 2, name: 'Spring' }]}
+  columns={[{ key: 'name', label: 'Campaign', sortable: true }]} />`],
+    ['Calendar', 'Select a local date in a month or week grid with keyboard navigation.',
+      'Use defaultValue or value with onChange. Dates use YYYY-MM-DD. counts maps dates to event totals. view defaults to month.',
+      `<Calendar view="week" defaultValue="2026-12-14"
+  counts={{ '2026-12-14': 2 }} />`],
+    ['Scheduler', 'Add, edit or reschedule events in month, week and agenda views.',
+      'Use defaultEvents for local edits or events with onEventsChange to persist changes. Give each event a unique id, title, local YYYY-MM-DD date and HH:mm time.',
+      `<Scheduler defaultDate="2026-12-14" defaultView="agenda"
+  defaultEvents={[{
+    id: 'club', title: 'Club tasting',
+    date: '2026-12-14', time: '15:00'
+  }]} />`],
+    ['MetricCard', 'Highlight a single measure with an optional comparison.',
+      'label names the measure. value accepts a React node. change is a numeric percentage, so 4.5 displays as +4.5%. comparison adds context.',
+      `<MetricCard label="Subscribers" value="1,840"
+  change={4.5} comparison="since last month" />`],
+    ['LineChart', 'Plot an ordered series with keyboard-readable points and a data table.',
+      'Provide title and data in display order. Each point has a label and finite numeric value. description and formatValue are optional.',
+      `<LineChart title="Daily opens" data={[
+  { label: 'Mon', value: 42 },
+  { label: 'Tue', value: 64 },
+  { label: 'Wed', value: 58 }
+]} />`],
+    ['BarChart', 'Compare categories on a shared zero baseline with a matching data table.',
+      'Provide title and data with a label and finite value per bar. formatValue controls the displayed units.',
+      `<BarChart title="Click rate" formatValue={n => n + '%'}
+  data={[
+    { label: 'Email', value: 6 },
+    { label: 'SMS', value: 14 }
+  ]} />`],
+  ]),
+]

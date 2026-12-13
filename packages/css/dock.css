@@ -1,0 +1,76 @@
+@layer fjord {
+  .fj-liquid.fj-glass-dock {
+    display: inline-flex;
+    align-items: stretch;
+    gap: .25rem;
+    padding: .3rem;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    vertical-align: middle;
+  }
+  .fj-glass-dock > a {
+    display: inline-flex;
+    gap: .45rem;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    color: inherit;
+  }
+  .fj-glass-dock > a > span { display: inline-flex; }
+  .fj-glass-dock > a svg { color: inherit; }
+  .fj-glass-dock > a:hover { background-color: #ffffff30; }
+  .fj-glass-dock > a[aria-current] {
+    background-color: #ffffffed;
+    color: #162441;
+    box-shadow: 0 2px 6px #0002;
+  }
+  .fj-glass-dock > a:focus-visible, .fj-glass-toast > button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+  .fj-liquid.fj-glass-toast {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    border-radius: 1.35rem;
+    padding: .4rem .4rem .4rem 1rem;
+    line-height: 1.45;
+  }
+  .fj-glass-toast > div { overflow-wrap: anywhere; }
+  .fj-glass-toast > span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: #244cbc;
+    color: white;
+    font-weight: 750;
+  }
+  .fj-glass-toast[data-tone=success] > span { background: #006751; }
+  .fj-glass-toast[data-tone=error] > span { background: #a21c3d; }
+  .fj-glass-toast > button {
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    color: inherit;
+    cursor: pointer;
+    font: 500 1.45rem/1 system-ui;
+    border: 0;
+    background: transparent;
+    border-radius: 50%;
+  }
+  .fj-glass-toast > button:hover { background: #ffffff30; }
+  @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .fj-glass-dock > a[aria-current] { background: Highlight; color: HighlightText; text-decoration: underline; }
+    .fj-glass-toast > span { border: 1px solid currentColor; }
+  }
+}

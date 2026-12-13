@@ -127,3 +127,6 @@ export * from './charts.js'
 export * from './popover.js'
 export * from './activity.js'
 export * from './liquid.js'
+
+export * from './overlays.js'
+export * from './dock.js'

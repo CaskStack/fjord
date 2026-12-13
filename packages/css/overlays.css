@@ -1,0 +1,48 @@
+@layer fjord {
+  .fj-glass-dropdown { display: inline-block; max-inline-size: 100%; }
+  .fj-glass-chevron {
+    display: inline-block; inline-size: .5rem; block-size: .5rem;
+    border-inline-end: 2px solid; border-block-end: 2px solid;
+    margin-inline-start: .8rem; vertical-align: .2rem; transform: rotate(45deg);
+  }
+  [dir=rtl] .fj-glass-chevron { transform: rotate(-45deg); }
+  .fj-liquid:is(.fj-glass-menu, .fj-glass-dialog) {
+    --fj-ice: color-mix(in srgb, var(--fj-surface) 88%, transparent);
+    color: var(--fj-text); border-radius: 1.15rem;
+    max-inline-size: calc(100vw - 1rem); max-block-size: calc(100dvh - 1rem);
+    overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  }
+  .fj-liquid.fj-glass-menu {
+    padding: .4rem; inline-size: max-content; min-inline-size: min(12rem, 90vw);
+    margin: .5rem 0 0;
+  }
+  .fj-glass-menu[popover] { position: fixed; inset: auto; margin: 0; }
+  .fj-glass-menu [role=menuitem] {
+    display: block; width: 100%; min-block-size: 2.75rem; padding: .65rem .85rem;
+    border-radius: .8rem; font: inherit; text-align: start; cursor: pointer;
+    background: transparent; border: none; color: inherit; overflow-wrap: anywhere;
+  }
+  .fj-glass-menu [role=menuitem]:disabled { opacity: .6; cursor: not-allowed; }
+  .fj-glass-menu [role=menuitem]:is(:enabled:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--fj-primary) 17%, transparent);
+  }
+  .fj-glass-menu [role=menuitem]:focus-visible { outline: 2px solid var(--fj-focus); outline-offset: -2px; }
+  .fj-liquid.fj-glass-dialog {
+    margin: auto; inline-size: min(29rem, calc(100vw - 2rem));
+    padding: clamp(1rem, 4vw, 1.6rem); font: inherit;
+  }
+  .fj-glass-dialog:not([open]), .fj-glass-menu[hidden] { display: none; }
+  .fj-glass-dialog::backdrop { background: #03112699; }
+  .fj-glass-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+    margin-block-end: 1rem;
+  }
+  .fj-glass-heading h2 { margin: 0; font-size: 1.3rem; }
+  .fj-glass-heading .fj-liquid-icon { font-size: 1.5rem; }
+  @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .fj-liquid:is(.fj-glass-menu, .fj-glass-dialog) {
+      background: Canvas; color: CanvasText; border: 1px solid CanvasText; backdrop-filter: none;
+    }
+    .fj-glass-menu [role=menuitem]:focus-visible { outline-color: Highlight; }
+  }
+}

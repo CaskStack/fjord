@@ -16,3 +16,15 @@ for (const [path,js] of [['site.js', outputFiles[0].text], ['dist/catalog.js', a
 }
 await mkdir('dist', {recursive:true})
 await writeFile('dist/index.html', html)
+
+// Keep the docs independently downloadable, like the Studio.
+const docs = await build({...options, entryPoints: ['examples/docs/app.jsx'], write:false})
+const styles = await Promise.all(['packages/css/style.css', 'examples/docs/docs.css', 'examples/docs/theme.css'].map(
+  async path => (await build({...options,entryPoints:[path],write:false})).outputFiles[0].text
+))
+await mkdir('dist/docs', {recursive:true})
+await writeFile('dist/docs/index.html', `<!doctype html>
+<html lang="en" data-fjord-mode="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fjord UI · Documentation</title><style>${styles.join('\n')}</style></head>
+<body><div id="docs"></div><script type="module">${docs.outputFiles[0].text}</script></body></html>`)

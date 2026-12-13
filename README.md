@@ -1,6 +1,8 @@
 # Fjord UI
 
-An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are local npm workspaces and have not been published.
+An open-source, future-forward UI system by CaskStack for Laravel Go, React 19+ and Inertia. Native by default, server-driven by design, accessible at its core and GPU-enhanced where meaningful. Fjord pairs CSS with React components, standalone JavaScript orbs and optional WebGL2 glass. The packages are local npm workspaces and have not been published.
+
+Read the [vision](VISION.md), [architecture](ARCHITECTURE.md) and [roadmap](ROADMAP.md). Laravel Go integration and modern native browser primitives take priority over generic component expansion.
 
 ## Try the studio
 
@@ -89,6 +91,8 @@ glass.destroy()
 Set CSS dimensions on the output and layer it over a fallback image or CSS surface. The renderer refracts a snapshot of a painted canvas. Remount for a new source. It skips WebGL when transparency preferences require an opaque surface. Set motion to false to disable pointer tracking.
 
 ## Laravel Go
+
+Laravel Go is the reference backend: it owns validation and authoritative state, while Inertia handles visits and React renders the interface. The current example is local-only and uses sample GET input; POST mutations, durable jobs and streaming are roadmap items, not shipped features.
 
 [Run the Inertia reference application](examples/laravel-go/README.md) to see a real Go route drive an email subject check, form errors and an orb.
 

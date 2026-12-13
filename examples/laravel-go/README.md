@@ -24,6 +24,8 @@ Open [campaign details](http://127.0.0.1:8088/controls). Use the arrow keys to s
 
 Open **Appearance**, choose a material, theme and background, then select **Apply appearance**. Go renders the applied settings into HTML, so you can bookmark the [dark, frosted example](http://127.0.0.1:8088/controls?material=frosted&theme=dark&background=aurora) or use the form with JavaScript disabled. Unknown values fall back to glass, light and fjord respectively. To customize the brand background, set `--fj-brand` in the template stylesheet.
 
+Try the floating **Preview headline** field, adjust the **Headline size** slider and switch on **Featured badge**. Apply the changes or open **Presets** to reset the page. The presets replace all preview settings. This read-only example uses URL parameters, so use sample text only. It accepts up to 60 code points and sizes from 14 to 28 pixels.
+
 The [Go handler](controls.go) serves a read-only page at the same origin as the Laravel Go application using the standard HTTP multiplexer. The [Go templates](controls.html) accept text and unique IDs for tabs, a disclosure and a dialog. The [browser entry](controls.js) bundles the shared CSS and standalone DOM module. This route loads neither React nor Inertia. See the [matching Blade components](../../integrations/laravel/README.md#standalone-controls).
 
 ## Campaign analytics

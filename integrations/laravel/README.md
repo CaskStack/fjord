@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 29 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 32 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -42,7 +42,7 @@ Wrap the page or just a panel in `<x-fjord::provider>`. The wrapper emits a div 
 </x-fjord::provider>
 ```
 
-- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, buttons, text fields, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
+- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, buttons, text fields, native pickers, multi-selects, tabs, disclosures, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
 - Choose `light` or `dark` with `theme`. Omit it to inherit the surrounding color scheme.
 - Choose `aurora`, `glacier`, `midnight`, `arctic`, `fjord`, `sunset` or `brand` with `background`. The optional `brand-color` accepts a six-digit hex color beginning with `#` and sets `--fj-brand`.
 - For an existing layout, put `data-fjord-material="glass"` on the body. Use the [glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) to preview the result and adjust the finish.
@@ -96,6 +96,29 @@ Use the same standalone module above. Give each menu a unique panel ID and put o
 ```
 
 Set `type="button"` on actions that should only run a local or Livewire handler. The component forwards `class`, `wire:key` and material attributes to the wrapper. Use stable IDs in loops. For an existing `<x-fjord::glass-dropdown>`, continue using the native disclosure and optional Blade helper described below. Each implementation manages its own triggers.
+
+### Forms and split actions
+
+The form below submits with or without the standalone module. Replace the preview route with your own. Give each split button a unique menu ID. Its `type`, `name`, `value` and Livewire attributes go to the primary button. The secondary trigger opens the slotted actions when enhanced. With scripting off the secondary actions remain visible.
+
+```blade
+<x-fjord::provider material="glass" background="fjord">
+    <form method="get" action="/preview">
+        <x-fjord::text-field id="headline" name="headline" label="Headline" floating-label />
+        <x-fjord::text-field id="copies" name="copies" label="Copies" type="number"
+            min="1" max="10" step="1" value="1" />
+        <x-fjord::choice type="switch" name="featured" label="Featured badge" value="1" />
+        <x-fjord::slider name="size" label="Headline size" min="14" max="28" value="18" />
+        <x-fjord::split-button id="preview-options" label="Preview" menu-label="Other previews"
+            type="submit" name="mode" value="desktop" material="frosted">
+            <button type="submit" name="mode" value="mobile">Mobile preview</button>
+            <a href="/preview">Reset</a>
+        </x-fjord::split-button>
+    </form>
+</x-fjord::provider>
+```
+
+Use `floating-label` on a text field or autocomplete. A real label stays associated with the input. The number field uses the browser's native stepper. Choices default to checkboxes and also support `type="radio"` or `type="switch"`. Give related radios the same name and wrap them in a fieldset with a legend. Validate submitted field types, ranges and step sizes on the server.
 
 ## Attachments and choices
 

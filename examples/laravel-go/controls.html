@@ -10,7 +10,14 @@
     body { margin:0; min-height:100dvh; display:flow-root; --fj-brand:#008473; font:1rem/1.5 system-ui; }
     main { width:min(92%,36rem); margin:8vh auto; }
     h1 { margin:0; line-height:1.2; }
-    .fj-glass-dropdown { margin-block:1rem; }
+    main > .fj-glass-dropdown { margin-block:1rem; }
+    .headline { overflow-wrap:anywhere; margin:1rem 0; }
+    .appearance .fj-field { width:100%; min-width:0; }
+    .appearance label.fj-choice { display:flex; align-items:center; gap:.75rem; }
+    .appearance .fj-split-button { row-gap:.5rem; }
+    .appearance .fj-glass-menu a { display:block; }
+    .appearance .fj-glass-dropdown { min-width:0; }
+    #summary,.fj-modal p { overflow-wrap:anywhere; }
     #campaign-links a { display:block; }
     .appearance { display:flex; flex-wrap:wrap; gap:.8rem; align-items:end; }
     .appearance label { display:grid; gap:.3rem; font-weight:600; }
@@ -34,6 +41,10 @@
         <a href="/dashboard">Analytics</a>
       </div>
     </div>
+    <div class="headline" style="font-size:{{.FontSize}}px">
+      {{if .Featured}}<span class="fj-liquid fj-liquid-badge">Featured</span>{{end}}
+      <strong>{{.Headline}}</strong>
+    </div>
     {{template "tabs" .Tabs}}
     <div class="actions">
       {{template "disclosure" .Notes}}
@@ -45,7 +56,26 @@
         {{template "choice" .Material}}
         {{template "choice" .Theme}}
         {{template "choice" .Background}}
-        <button class="fj-button" type="submit">Apply appearance</button>
+        <div class="fj-field fj-floating-label">
+          <label for="headline">Preview headline</label>
+          <input class="fj-input" id="headline" name="headline" value="{{.Headline}}" maxlength="60" placeholder=" ">
+        </div>
+        <label class="fj-field">Headline size
+          <input class="fj-liquid" type="range" min="14" max="28" name="size" value="{{.FontSize}}">
+        </label>
+        <label class="fj-choice">
+          <input type="checkbox" role="switch" name="featured" value="1"{{if .Featured}} checked{{end}}> Featured badge
+        </label>
+        <div class="fj-split-button" role="group" aria-label="Preview actions">
+          <button class="fj-button" type="submit">Apply appearance</button>
+          <div class="fj-glass-dropdown">
+            <button class="fj-liquid" type="button" data-fj-menu="presets" hidden>Presets<span class="fj-glass-chevron" aria-hidden="true"></span></button>
+            <div id="presets" class="fj-liquid fj-glass-menu">
+              <a href="/controls?material=frosted&amp;theme=dark&amp;background=aurora">Dark aurora</a>
+              <a href="/controls">Reset settings</a>
+            </div>
+          </div>
+        </div>
       </form>
     </details>
   </main>

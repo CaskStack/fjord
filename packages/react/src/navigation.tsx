@@ -1,15 +1,16 @@
+import type { MaterialProps } from './material.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-type Region = { label?: string; children: ReactNode };
+type Region = MaterialProps & { label?: string; children: ReactNode };
 type Heading = { title: string; description?: ReactNode; actions?: ReactNode };
-type Panels = { items: readonly { label: string; content: ReactNode }[] };
+type Panels = MaterialProps & { items: readonly { label: string; content: ReactNode }[] };
 
-export function AppShell({ header, sidebar, children, mainAs: Content = 'main' }: {
+export function AppShell({ material, header, sidebar, children, mainAs: Content = 'main' }: MaterialProps & {
   header?: ReactNode; sidebar?: ReactNode; children: ReactNode; mainAs?: 'main' | 'div';
 }) {
   const main = useId();
   const Header = Content === 'main' ? 'header' : 'div';
-  return <div className="fj-shell">
+  return <div data-fjord-material={material} className="fj-shell">
     <a className="fj-skip" href={'#' + main}>Skip to content</a>
     {header && <Header>{header}</Header>}
     <div className="fj-workspace">
@@ -19,19 +20,19 @@ export function AppShell({ header, sidebar, children, mainAs: Content = 'main' }
   </div>;
 }
 
-export function Navbar({ label = 'Primary', children }: Region) {
-  return <nav className="fj-navbar" aria-label={label}>{children}</nav>;
+export function Navbar({ material, label = 'Primary', children }: Region) {
+  return <nav data-fjord-material={material} className="fj-navbar" aria-label={label}>{children}</nav>;
 }
 
-export function Sidebar({ label = 'Workspace', children }: Region) {
-  return <nav className="fj-sidebar" aria-label={label}>{children}</nav>;
+export function Sidebar({ material, label = 'Workspace', children }: Region) {
+  return <nav data-fjord-material={material} className="fj-sidebar" aria-label={label}>{children}</nav>;
 }
 
-export function Breadcrumb({ items }: {
+export function Breadcrumb({ material, items }: MaterialProps & {
   items: readonly { label: string; href?: string }[];
 }) {
   if (!items.length) return null;
-  return <nav aria-label="Breadcrumb" className="fj-breadcrumb">
+  return <nav aria-label="Breadcrumb" data-fjord-material={material} className="fj-breadcrumb">
     <ol>{items.map(({ label, href }, i) => (
       <li key={i}>
         {i > 0 && <span aria-hidden="true"> / </span>}
@@ -57,7 +58,7 @@ export function EmptyState({ title, description, actions }: Heading) {
   </div>;
 }
 
-export function Tabs({ label = 'Sections', items, defaultIndex = 0, onSelect }: Panels & {
+export function Tabs({ material, label = 'Sections', items, defaultIndex = 0, onSelect }: Panels & {
   label?: string; defaultIndex?: number; onSelect?: (index: number) => void;
 }) {
   const id = useId();
@@ -69,7 +70,7 @@ export function Tabs({ label = 'Sections', items, defaultIndex = 0, onSelect }: 
     setIndex(next);
     onSelect?.(next);
   }
-  return <div className="fj-tabs">
+  return <div data-fjord-material={material} className="fj-tabs">
     <div role="tablist" aria-label={label}>
       {items.map(({ label: name }, i) => (
         <button type="button" key={i} role="tab" id={id + '-tab-' + i}
@@ -78,7 +79,7 @@ export function Tabs({ label = 'Sections', items, defaultIndex = 0, onSelect }: 
           onKeyDown={event => {
             const len = items.length;
             const target = event.currentTarget;
-            const step = target.closest<HTMLElement>('[dir]')?.dir === 'rtl' ? -1 : 1;
+            const step = target.ownerDocument.defaultView?.getComputedStyle(target).direction === 'rtl' ? -1 : 1;
             let next;
             switch (event.key) {
               case 'Home': next = 0; break;
@@ -100,12 +101,12 @@ export function Tabs({ label = 'Sections', items, defaultIndex = 0, onSelect }: 
   </div>;
 }
 
-export function Pagination({ page, totalPages, onPageChange }: {
+export function Pagination({ material, page, totalPages, onPageChange }: MaterialProps & {
   page: number; totalPages: number; onPageChange: (page: number) => void;
 }) {
   if (totalPages < 1) return null;
   const current = Math.max(1, Math.min(totalPages, page));
-  return <nav className="fj-pagination" aria-label="Pagination">
+  return <nav data-fjord-material={material} className="fj-pagination" aria-label="Pagination">
     <button type="button" className="fj-button" data-variant="secondary"
       disabled={current === 1} onClick={() => onPageChange(current - 1)}>Previous</button>
     <span aria-live="polite">Page {current} of {totalPages}</span>
@@ -115,13 +116,13 @@ export function Pagination({ page, totalPages, onPageChange }: {
 }
 
 /** A toolbar for action buttons and links. */
-export function Toolbar({ label = 'Actions', children }: Region) {
-  return <div role="toolbar" className="fj-toolbar" aria-label={label} onKeyDown={event => {
+export function Toolbar({ material, label = 'Actions', children }: Region) {
+  return <div role="toolbar" data-fjord-material={material} className="fj-toolbar" aria-label={label} onKeyDown={event => {
     const actions = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:enabled, a[href]'))
       .filter(action => !action.closest('[hidden], [inert], dialog:not([open])'));
     const i = actions.indexOf(event.target as HTMLElement);
     if (i < 0) return;
-    const step = event.currentTarget.closest<HTMLElement>('[dir]')?.dir === 'rtl' ? -1 : 1;
+    const step = event.currentTarget.ownerDocument.defaultView?.getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
     let next;
     switch (event.key) {
       case 'Home': next = 0; break;
@@ -136,7 +137,7 @@ export function Toolbar({ label = 'Actions', children }: Region) {
 }
 
 /** A disclosure menu. Links and buttons retain their native keyboard behavior. */
-export function Menu({ label, children }: { label: string; children: ReactNode }) {
+export function Menu({ material, label, children }: MaterialProps & { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const menu = ref.current!;
@@ -151,7 +152,7 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
       doc.removeEventListener('focusin', dismiss);
     };
   }, []);
-  return <details className="fj-menu" ref={ref} onKeyDown={event => {
+  return <details data-fjord-material={material} className="fj-menu" ref={ref} onKeyDown={event => {
     if (event.key === 'Escape' && event.currentTarget.open) {
       event.preventDefault();
       event.currentTarget.open = false;
@@ -195,20 +196,20 @@ export function Drawer(props: ModalProps) {
   return <Modal {...props} drawer />;
 }
 
-export function Accordion({ items }: Panels) {
+export function Accordion({ material, items }: Panels) {
   const group = useId();
-  return <div className="fj-accordion">
+  return <div data-fjord-material={material} className="fj-accordion">
     {items.map(({ label, content }, i) => (
       <details key={i} name={group}><summary>{label}</summary><div>{content}</div></details>
     ))}
   </div>;
 }
 
-export function Collapsible({ label, children, defaultOpen = false }: {
+export function Collapsible({ material, label, children, defaultOpen = false }: MaterialProps & {
   label: string; children: ReactNode; defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  return <details className="fj-collapsible" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+  return <details data-fjord-material={material} className="fj-collapsible" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>{label}</summary>
     <div>{children}</div>
   </details>;

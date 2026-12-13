@@ -54,3 +54,21 @@ func TestAppearanceChoices(t *testing.T) {
 		}
 	}
 }
+
+func TestPreviewSettings(t *testing.T) {
+	for _, tc := range []struct {
+		query, headline, size string
+		featured              bool
+	}{
+		{"?headline=%3CClub%3E&size=26&featured=1", "&lt;Club&gt;", "26", true},
+		{"?headline=++&size=99&featured=no", "Spring release", "18", false},
+		{"?headline=" + strings.Repeat("a", 61) + "&size=-12", "Spring release", "18", false},
+	} {
+		w := httptest.NewRecorder()
+		showControls(w, httptest.NewRequest(http.MethodGet, "/controls"+tc.query, nil))
+		html := w.Body.String()
+		if !strings.Contains(html, "<strong>"+tc.headline+"</strong>") || !strings.Contains(html, "font-size:"+tc.size+"px") || strings.Contains(html, "Featured</span>") != tc.featured {
+			t.Errorf("unexpected rendered preview for %q", tc.query)
+		}
+	}
+}

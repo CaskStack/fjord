@@ -1,0 +1,95 @@
+@layer fjord {
+  @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+    :is(:scope,*):is(.fj-choice input,.fj-choice-input) { --fj-choice-speed:0s }
+  }
+
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        /* Preserve the native focus outline and validation border. */
+        :is(:scope,*).fj-input {
+          --fj-well: inset 0 2px 5px #071a3424,0 1px 1px #fff4;
+          box-shadow:var(--fj-glass-shadow,var(--fj-well));
+        }
+        :is(:scope,*).fj-input:focus-visible {
+          box-shadow:var(--fj-well),0 0 16px color-mix(in srgb,var(--fj-focus) 28%,transparent);
+        }
+        select.fj-input option { background:Canvas; color:CanvasText }
+        .fj-choice-popup,.fj-tokens button {
+          border-color:var(--fj-glass-rim,#ffffff30);
+          border-radius:var(--fj-glass-radius,1rem);
+          background:color-mix(in srgb,var(--fj-surface) 86%,transparent);
+          backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
+        }
+        .fj-tokens button { box-shadow:0 2px 5px #071a341a }
+        :is(:scope,*).fj-icon-button { --fj-round:50% }
+
+        /* A single native input keeps labels, form reset, validity and keyboard behavior. */
+        :is(:scope,*):is(.fj-choice input,.fj-choice-input) {
+          appearance:none;
+          box-sizing:border-box;
+          display:grid;
+          place-items:center;
+          background:linear-gradient(145deg,#ffffff4a,transparent 60%),var(--fj-glass-tint,var(--fj-material-tint));
+          backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
+          box-shadow:inset 0 1px 3px #06163328,0 1px 2px #fff3;
+          border:1px solid var(--fj-border);
+          border-radius:.4rem;
+          color:var(--fj-on-primary);
+          &:disabled { opacity:.6 }
+          &:is(:checked,[type=checkbox]:indeterminate) {
+            background-color:var(--fj-primary);
+            border-color:transparent;
+          }
+          &::before {
+            content:"";
+            width:.86rem;
+            height:.86rem;
+            background:currentColor;
+            clip-path:polygon(0 50%,17% 33%,40% 57%,84% 8%,100% 24%,40% 90%);
+            transform:scale(0);
+            @media (prefers-reduced-motion:no-preference) {
+              transition:transform var(--fj-choice-speed,var(--fj-glass-speed,var(--fj-tempo,.28s))) var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.22,1.35,.4,1)));
+            }
+          }
+          &:is(:checked,[type=checkbox]:indeterminate)::before { transform:scale(1) }
+          &[type=checkbox]:indeterminate::before { clip-path:inset(40% 8%) }
+          &[type=radio] {
+            border-radius:50%;
+            &::before { clip-path:circle(32%) }
+          }
+          &[role=switch] {
+            justify-items:start;
+            border-radius:2rem;
+            border:0;
+            padding:.2rem;
+            &:not(:checked) { background-color:var(--fj-muted) }
+            &:dir(rtl) { --fj-slide:-1 }
+            &::before {
+              width:1.15rem;
+              height:1.15rem;
+              clip-path:none;
+              background:radial-gradient(ellipse at 25% 15%,#fff,transparent 50%),var(--fj-surface);
+              box-shadow:inset 0 1px 1px #fff9,0 2px 4px #06163350;
+              transform:translateX(0);
+            }
+            &:checked::before { transform:translateX(calc(1.2rem * var(--fj-slide,1))) }
+          }
+        }
+      }
+    }
+  }
+}
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    :is(:scope,*):is(.fj-choice input,.fj-choice-input) {
+      appearance:auto;
+      display:inline-block;
+      background:none;
+      backdrop-filter:none;
+      box-shadow:none;
+    }
+    :is(:scope,*):is(.fj-choice input,.fj-choice-input)::before { display:none }
+    .fj-choice-popup,.fj-tokens button { background:var(--fj-surface); border-color:var(--fj-border); backdrop-filter:none; box-shadow:none }
+  }
+}

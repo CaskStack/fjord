@@ -1,18 +1,19 @@
+import type { MaterialProps } from './material.js';
 import { useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 function cx(base: string, extra?: string) {
   return extra ? base + ' ' + extra : base;
 }
 
-export function Field({ className, ...props }: ComponentPropsWithRef<'div'>) {
-  return <div {...props} className={cx('fj-field', className)} />;
+export function Field({ material, className, ...props }: MaterialProps & ComponentPropsWithRef<'div'>) {
+  return <div data-fjord-material={material} {...props} className={cx('fj-field', className)} />;
 }
 
 export function Label({ className, ...props }: ComponentPropsWithRef<'label'>) {
   return <label {...props} className={cx('fj-label', className)} />;
 }
 
-type FieldInfo = {
+type FieldInfo = MaterialProps & {
   label: ReactNode;
   description?: string;
   error?: string;
@@ -50,49 +51,49 @@ function useControl(info: FieldInfo & { id?: string; className?: string; 'aria-d
 
 export type TextareaProps = FieldInfo & Omit<ComponentPropsWithRef<'textarea'>, 'children'>;
 export function Textarea(props: TextareaProps) {
-  const { label, description, error, ...input } = props;
+  const { material, label, description, error, ...input } = props;
   const control = useControl(props);
   return (
     <FieldFrame id={control.id} label={label} description={description} error={error}>
-      <textarea rows={4} {...input} {...control} />
+      <textarea rows={4} data-fjord-material={material} {...input} {...control} />
     </FieldFrame>
   );
 }
 
 export type SelectProps = FieldInfo & ComponentPropsWithRef<'select'>;
 export function Select(props: SelectProps) {
-  const { label, description, error, ...input } = props;
+  const { material, label, description, error, ...input } = props;
   const control = useControl(props);
   return (
     <FieldFrame id={control.id} label={label} description={description} error={error}>
-      <select {...input} {...control} />
+      <select data-fjord-material={material} {...input} {...control} />
     </FieldFrame>
   );
 }
 
-export type CheckboxProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'children' | 'role'> & {
+export type CheckboxProps = MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'type' | 'children' | 'role'> & {
   label: ReactNode;
 };
 
-export function Checkbox({ label, ...props }: CheckboxProps) {
+export function Checkbox({ material, label, className, ...props }: CheckboxProps) {
   return (
     <label className="fj-choice">
-      <input {...props} type="checkbox" />
+      <input data-fjord-material={material} {...props} className={cx('fj-choice-input', className)} type="checkbox" />
       {label}
     </label>
   );
 }
 
-export function Switch({ label, ...props }: CheckboxProps) {
+export function Switch({ material, label, className, ...props }: CheckboxProps) {
   return (
     <label className="fj-choice">
-      <input {...props} type="checkbox" role="switch" />
+      <input data-fjord-material={material} {...props} className={cx('fj-choice-input', className)} type="checkbox" role="switch" />
       {label}
     </label>
   );
 }
 
-export type RadioGroupProps = Omit<ComponentPropsWithRef<'fieldset'>, 'children' | 'name' | 'defaultValue'> & {
+export type RadioGroupProps = MaterialProps & Omit<ComponentPropsWithRef<'fieldset'>, 'children' | 'name' | 'defaultValue'> & {
   name: string;
   label: ReactNode;
   options: readonly { label: ReactNode; value: string; disabled?: boolean }[];
@@ -103,10 +104,10 @@ export type RadioGroupProps = Omit<ComponentPropsWithRef<'fieldset'>, 'children'
 };
 
 export function RadioGroup({
-  label, name, options, value, defaultValue, required, onValueChange, className, ...props
+  material, label, name, options, value, defaultValue, required, onValueChange, className, ...props
 }: RadioGroupProps) {
   return (
-    <fieldset {...props} className={cx('fj-radios', className)}>
+    <fieldset data-fjord-material={material} {...props} className={cx('fj-radios', className)}>
       <legend>{label}</legend>
       {options.map(option => (
         <label className="fj-choice" key={option.value}>
@@ -128,16 +129,16 @@ export function RadioGroup({
 }
 
 type Named = { label: string };
-export type IconButtonProps = Named & ComponentPropsWithRef<'button'> & {
+export type IconButtonProps = Named & MaterialProps & ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary';
 };
-export function IconButton({ label, variant = 'secondary', type = 'button', className, ...props }: IconButtonProps) {
-  return <button {...props} type={type} aria-label={label} data-variant={variant}
+export function IconButton({ material, label, variant = 'secondary', type = 'button', className, ...props }: IconButtonProps) {
+  return <button data-fjord-material={material} {...props} type={type} aria-label={label} data-variant={variant}
     className={cx('fj-button fj-icon-button', className)} />;
 }
 
-export function ButtonGroup({ label, className, ...props }: Named & ComponentPropsWithRef<'div'>) {
-  return <div {...props} role="group" aria-label={label} className={cx('fj-button-group', className)} />;
+export function ButtonGroup({ material, label, className, ...props }: Named & MaterialProps & ComponentPropsWithRef<'div'>) {
+  return <div data-fjord-material={material} {...props} role="group" aria-label={label} className={cx('fj-button-group', className)} />;
 }
 
 type IndicatorProps = Omit<ComponentPropsWithRef<'span'>, 'children'>;

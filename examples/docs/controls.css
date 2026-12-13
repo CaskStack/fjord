@@ -1,0 +1,42 @@
+.fc-gallery {container-type:inline-size}
+.fc-gallery>[data-fjord-material] {
+  --pad:clamp(.7rem,3cqi,1.65rem);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pad);padding:var(--pad);
+  border-radius:1.65rem;font-size:.94rem;
+}
+.fc-picker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pad)}
+.fc-picker .fj-field {min-inline-size:0}
+.fc-editor {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:var(--pad)}
+.fc-editor .fj-card {padding:clamp(.85rem,2.7cqi,1.5rem);min-width:0}
+.fc-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+.fc-editor .fj-field {min-width:0}
+.fc-notice {font-size:.88rem;margin-top:.75rem}
+.fc-gallery .fj-navbar {justify-content:center;gap:.25rem;font-size:.88rem}
+.fc-ticket {
+  overflow:hidden;border-radius:1.5rem;background:#11182b;color:#fff;
+  box-shadow:0 15px 35px -16px #03152c77;text-align:center;align-self:stretch;
+}
+.fc-art {position:relative;isolation:isolate;overflow:hidden;block-size:clamp(8rem,24cqi,14rem)}
+.fc-art svg {position:absolute;inset:0;width:100%;height:100%}
+.fc-sun {position:absolute;left:65%;transform:translate(-50%,50%);width:19%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 2rem #fff6}
+.fc-paper {padding:1.5rem var(--pad);overflow-wrap:anywhere}
+.fc-paper h2 {font:normal clamp(1.7rem,4.6cqi,2.6rem)/1.05 Georgia,serif;letter-spacing:-.035em;margin:.65rem auto .8rem;max-width:15ch;text-wrap:balance}
+.fc-paper small {font:600 .72rem/1.4 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#f8cfb4}
+.fc-paper p {margin:.6rem 0;font-size:.9rem;color:#e2e7fa}
+.fc-paper strong {display:inline-block;font-size:.8rem;color:#f8cfb4}
+@container (width < 42rem) {
+  .fc-editor {grid-template-columns:minmax(0,1fr)}
+  .fc-ticket {display:grid;grid-template-columns:32% minmax(0,1fr);text-align:left}
+  .fc-paper {padding:1rem}
+  .fc-art {height:100%}
+  .fc-art svg {width:240%;left:-70%}
+  .fc-sun {width:42%;left:62%}
+  .fc-paper h2 {margin-inline:0}
+}
+@container (width < 25rem) {
+  .fc-picker .fj-input {padding-inline:.45rem}
+  .fc-editor .fj-split-button button {padding-inline:.8rem}
+  .fc-editor .fj-tabs [role=tab] {padding-inline:.7rem}
+  .fc-gallery .fj-navbar {display:grid;grid-template-columns:1fr 1fr}
+  .fc-gallery .fj-navbar a {padding:.45rem}
+}

@@ -14,6 +14,19 @@ export const reference = [
 </FjordProvider>`],
   ]),
   ...section('Forms', [
+    ['Slider', 'Adjust a value on a native range input.',
+      'Supply label and optional name, min, max and step. Use defaultValue for a starting point or value and onChange for a controlled number.',
+      '<Slider label="Brightness" name="brightness" defaultValue={65} material="glass" />'],
+    ['RangeSlider', 'Choose lower and upper limits with two keyboard-accessible thumbs.',
+      'Use names for the two submitted fields. Pass a pair to defaultValue or control both limits with value and onChange.',
+      '<RangeSlider label="Price" names={["low","high"]} min={0} max={100} defaultValue={[20,80]} />'],
+    ['Stepper', 'Enter a number directly or adjust it with the increment and decrement buttons.',
+      'Give the field a label and set min, max and step. Use name for form submission. onChange receives a number.',
+      '<Stepper label="Seats" name="seats" min={1} max={12} defaultValue={2} />'],
+    ['SplitButton', 'Pair a primary action with a menu of alternatives.',
+      'Set label and onClick for the main action, menuLabel for the menu trigger and items for its choices.',
+      `<SplitButton label="Save" onClick={save} menuLabel="More save options"
+  items={[{label: "Save a copy", onSelect: duplicate}]} />`],
     ['RichTextEditor', 'Format a message with bold, italic, underline and lists.',
       'Use value with onChange or defaultValue for formatted HTML. name adds a hidden form input. Pasted content is plain text. The server must validate and sanitize submitted content.',
       '<RichTextEditor label="Message" name="message" defaultValue="<p>Welcome</p>" />'],
@@ -63,8 +76,8 @@ export const reference = [
       'htmlFor points to the input id. You can also nest the input inside the label.',
       '<Label>Pickup date <input type="date" name="pickup" /></Label>'],
     ['TextField', 'Collect one line of text with linked help and validation feedback.',
-      'label is required. type supports text, search, email, url, tel and password. description adds help. error marks the input invalid. material applies to the input.',
-      `<TextField label="Reply address" name="reply" type="email"
+      'label is required. Set floatingLabel to move the label above the value on focus. type supports text, number, search, email, url, tel and password. description adds help. error marks the input invalid. material applies to the input.',
+      `<TextField floatingLabel label="Reply address" name="reply" type="email"
   description="Replies go to this inbox." required />`],
     ['Textarea', 'Collect a multiline message with an associated label and optional error.',
       'Pass label, description, error and native textarea props. Use defaultValue for initial content.',

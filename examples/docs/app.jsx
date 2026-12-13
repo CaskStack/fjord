@@ -6,6 +6,7 @@ import Playground from './playground.jsx'
 import Composer from './composer.jsx'
 import Planner from './planner.jsx'
 import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import Controls from './controls.jsx'
 import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
@@ -103,7 +104,7 @@ function Water({page}) {
 function Intro() {
   return <>
     <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Visit the <a href="https://caskstack.github.io/fjord/lab/">standalone controls lab</a> or try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
-    <p><a href="#FjordProvider">Try a material on a whole form</a> or <a href="#glass-designer">customize glass and export CSS</a>.</p>
+    <p><a href="#controls">Explore the glass control gallery</a>, <a href="#FjordProvider">try a material on a whole form</a> or <a href="#glass-designer">customize glass and export CSS</a>.</p>
     <h2>Install Fjord</h2>
     <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
@@ -119,6 +120,7 @@ function Intro() {
 
 function App() {
   const [page, navigate] = useState(route)
+  const [visitedControls, visitControls] = useState(page === 'controls')
   const [visitedGlass, visitGlass] = useState(page === 'glass-designer')
   const [visitedWorkflow, visitWorkflow] = useState(page === 'workflow')
   const [query, search] = useState('')
@@ -128,6 +130,7 @@ function App() {
   const field = useRef(null)
   const item = components.find(x => x.name === page)
   const tools = {
+    controls: {name:'Control gallery', group:'Design', description:'Edit an invitation with glass controls. Change the finish and backdrop without losing your draft.'},
     'glass-designer': {name:'Glass designer', group:'Design', description:'Try individual controls against different backgrounds, adjust the glass and take the CSS into your app.'},
     playground: {name:'Component playground', group:'Design', description:'Try presets, adjust properties and copy JSX for your app.'},
     dashboard: {name:'Campaign dashboard',group:'Examples',description:'Compare email and SMS results, customize your widgets and ask about the sample report.'},
@@ -140,6 +143,7 @@ function App() {
   const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => {
     function change() {
+      if (route() === 'controls') visitControls(true)
       if (route() === 'glass-designer') visitGlass(true)
       if (route() === 'workflow') visitWorkflow(true)
       navigate(route()); expand(false)
@@ -168,6 +172,7 @@ function App() {
     {id:'workflow',label:'Campaign workflow',keywords:['kanban','board','audience','grid','tree','notifications','panels']},
     {id:'composer', label:'Campaign composer', keywords:['editor','attachments','write','message']},
     {id:'planner', label:'Campaign planner', keywords:['schedule','reschedule','bulk']},
+    {id:'controls',label:'Control gallery',keywords:['invitation','forms','glass','slider','stepper','controls','navigation']},
     {id:'glass-designer',label:'Glass designer',keywords:['liquid','refraction','frosted','clear','blur','material','css']},
     {id:'theme', label:'Theme designer', keywords:['colors','css','contrast']},
     ...components.map(({name,group}) => ({id:name,label:name,keywords:[group]})),
@@ -186,7 +191,7 @@ function App() {
     <div className="docs-layout">
       <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
+        {link('start','Getting started')}{link('controls','Control gallery')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -194,11 +199,12 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.15.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.16.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
         <div hidden={page !== 'theme'}><ThemeDesigner/></div>
+        {visitedControls && <div hidden={page !== 'controls'}><Controls/></div>}
         {visitedGlass && <div hidden={page !== 'glass-designer'}><GlassDesigner/></div>}
         {page === 'dashboard' && <Dashboard/>}
         {visitedWorkflow && <div hidden={page !== 'workflow'}><Workflow/></div>}
@@ -206,6 +212,8 @@ function App() {
         <div hidden={page !== 'planner'}><Planner/></div>
         <div hidden={page !== 'playground'}><Playground/></div>
         {page === 'theme' || tools[page] ? null : item ? <div key={item.name}>
+          {['Slider','RangeSlider','Stepper','SplitButton','Tabs','Navbar','Switch','Checkbox','RadioGroup','Autocomplete','MultiSelect','TextField','Select'].includes(item.name) &&
+            <p><a href="#controls">Try this in the control gallery</a></p>}
           {['DataTable','DatePicker','TimePicker','DateRangePicker'].includes(item.name) &&
             <p><a href="#planner">Try this in the campaign planner</a></p>}
           {['RichTextEditor','FileUpload','Autocomplete','MultiSelect'].includes(item.name) &&

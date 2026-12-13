@@ -18,7 +18,7 @@ export default function MaterialPreview() {
       <Card>
         <div className="material-title"><span>Campaign draft</span><strong role="status">{name}</strong></div>
         <form onSubmit={e=>{ e.preventDefault(); setName(draft.trim()); setDraft(draft.trim()) }}>
-          <TextField label="Draft name" value={draft} maxLength={60} onChange={e=>setDraft(e.target.value)}
+          <TextField floatingLabel label="Draft name" value={draft} maxLength={60} onChange={e=>setDraft(e.target.value)}
             error={invalid?'Enter a draft name.':undefined}/>
           <div>
             <Button variant="secondary" onClick={()=>setDraft(name)}>Undo edits</Button>

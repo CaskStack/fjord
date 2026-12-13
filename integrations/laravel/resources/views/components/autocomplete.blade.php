@@ -1,5 +1,5 @@
-@props(['id', 'options'])
-<x-fjord::text-field :id="$id" type="text" :list="$id.'-options'"
+@props(['id', 'options', 'floatingLabel' => false])
+<x-fjord::text-field :id="$id" :floating-label="$floatingLabel" type="text" :list="$id.'-options'"
     :attributes="$attributes->except(['type', 'list'])" />
 <datalist id="{{ $id }}-options">
     @foreach ($options as $option)

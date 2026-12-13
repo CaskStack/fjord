@@ -1,0 +1,27 @@
+@layer fjord {
+  /* A real label shares the input's grid cell. Keep help and errors below. */
+  @supports selector(:has(input:placeholder-shown)) {
+    .fj-floating-label { grid-template-columns:minmax(0,1fr); }
+    .fj-floating-label > :is(label,.fj-input) { grid-area:1/1; }
+    .fj-floating-label > .fj-input {
+      min-height:3.6rem; padding-block:1.42rem .4rem;
+    }
+    .fj-floating-label > label {
+      z-index:1; align-self:start; justify-self:start; max-width:calc(100% - 2rem);
+      overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+      margin:.32rem .8rem 0; font-size:.78rem; line-height:1.25;
+      color:var(--fj-text); cursor:text; transform-origin:left top;
+    }
+    .fj-floating-label:dir(rtl) > label { transform-origin:right top; }
+    .fj-floating-label:has(> input:placeholder-shown:not(:focus)) > label {
+      transform:translateY(.88rem) scale(1.15); max-width:calc(84% - 2rem);
+    }
+    .fj-floating-label > input:not(:focus)::placeholder { color:transparent; }
+    @media (prefers-reduced-motion:no-preference) {
+      .fj-floating-label > label { transition:transform var(--fj-glass-speed,var(--fj-tempo,.18s)) var(--fj-glass-ease,var(--fj-curve,ease-out)); }
+      @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+        .fj-floating-label > label { transition:none; }
+      }
+    }
+  }
+}

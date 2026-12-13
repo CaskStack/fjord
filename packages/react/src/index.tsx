@@ -26,13 +26,14 @@ export function Card({ material, glass = false, className, ...props }: CardProps
 
 export type TextFieldProps = MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'children' | 'type'> & {
   label: ReactNode;
-  type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password';
+  type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password' | 'number';
+  floatingLabel?: boolean;
   description?: string;
   error?: string;
 };
 
 export function TextField({
-  material, label, description, error, className, type = 'text', id, ...props
+  material, label, floatingLabel, description, error, className, type = 'text', id, ...props
 }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -43,12 +44,13 @@ export function TextField({
   );
 
   return (
-    <div className="fj-field">
+    <div className={classes('fj-field', floatingLabel && 'fj-floating-label')}>
       <label htmlFor={inputId}>{label}</label>
       {description && <span id={`${inputId}-description`}>{description}</span>}
       <input
         data-fjord-material={material}
         {...props}
+        placeholder={floatingLabel ? props.placeholder || ' ' : props.placeholder}
         type={type}
         id={inputId}
         className={classes('fj-input', className)}
@@ -148,3 +150,5 @@ export * from './dashboard.js'
 export * from './analytics.js'
 export * from './chat.js'
 export * from './floating.js'
+
+export * from './actions.js'

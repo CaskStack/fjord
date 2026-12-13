@@ -1,4 +1,4 @@
-@props(['id', 'label', 'options', 'selected' => [], 'description' => null, 'error' => null])
+@props(['id', 'label', 'options', 'selected' => [], 'description' => null, 'error' => null, 'material' => null])
 @php
     $values = array_map('strval', array_filter((array) $selected, 'is_scalar'));
     $descriptions = implode(' ', array_filter([
@@ -13,7 +13,7 @@
         <span id="{{ $id }}-description">{{ $description }}</span>
     @endif
     <select id="{{ $id }}" multiple
-        {{ $attributes->except(['aria-describedby', 'multiple', 'value'])->class('fj-input') }}
+        {{ $attributes->except(['aria-describedby', 'multiple', 'value'])->class('fj-input')->merge(['data-fjord-material' => $material]) }}
         @if ($descriptions !== '') aria-describedby="{{ $descriptions }}" @endif
         @if (filled($error) && !$attributes->has('aria-invalid')) aria-invalid="true" @endif
     >

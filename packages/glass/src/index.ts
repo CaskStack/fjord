@@ -294,3 +294,4 @@ function mountLayer(host: HTMLElement, source: HTMLCanvasElement, options: Glass
   }
   return renderGlass(layer, source, options, host, detach);
 }
+export { observeHighlights } from './highlights.js';

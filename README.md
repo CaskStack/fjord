@@ -56,7 +56,7 @@ Set `data-fjord-preset` on the document or a section to `light`, `dark` or `cont
 
 [Try a working form](https://caskstack.github.io/fjord/docs/#FjordProvider) or [design a finish](https://caskstack.github.io/fjord/docs/#glass-designer). The material API is opt-in. Existing pages can keep their current CSS, glass components and `data-fjord-glass` presets.
 
-Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. The first migration covers cards, buttons, text fields and liquid controls. Navigation, tables and calendar layouts still have their own styles. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
+Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. Materials cover cards, form fields, choices, liquid controls, tabs, navigation, menus and disclosure panels. Tables and calendar layouts still have their own styles. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
 
 | Material | Default blur | Suggested use |
 | --- | ---: | --- |
@@ -106,14 +106,43 @@ Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midn
 
 Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `soft`, `spring` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
 
+### Interactive controls
+
+[Edit an invitation](https://caskstack.github.io/fjord/docs/#controls) to try the five finishes with a live preview. The example keeps the draft in memory. It sends nothing and stores no data after a reload.
+
+```jsx
+import '@caskstack/fjord-css'
+import { FjordProvider, Card, TextField, Stepper, RangeSlider, Slider, SplitButton } from '@caskstack/fjord-react'
+
+export function Invitation({ save, duplicate }) {
+  return <FjordProvider material="glass" background="aurora">
+    <Card>
+      <TextField floatingLabel label="Event title" name="title" />
+      <Stepper label="Seats" name="seats" min={1} max={8} defaultValue={2} />
+      <RangeSlider label="Event hours" names={['start', 'end']}
+        min={9} max={22} defaultValue={[17, 20]} />
+      <Slider label="Brightness" name="brightness" defaultValue={65} />
+      <SplitButton label="Save" onClick={save} menuLabel="More"
+        items={[{label:'Save a copy', onSelect:duplicate}]} />
+    </Card>
+  </FjordProvider>
+}
+```
+
+Each numeric control supports `value` with `onChange` or an initial `defaultValue`. The range uses two keyboard-accessible inputs and a pair of numbers. Use the two names in the same order for form submission. The split button calls action handlers. Use a regular submit button for a native form post.
+
+Use `floatingLabel` on a text field to keep its label visible after entry. The floating field uses a native label, and preserves help text and errors. CSS anchor positioning lets the selection highlight follow variable-width tabs and single selections. Browsers without this feature retain a static selected state.
+
+FjordProvider adds pointer lighting to material buttons and inputs. For plain HTML, the optional `observeHighlights(root)` export from `@caskstack/fjord-glass` attaches the same behavior. Call the returned handle's `destroy()` method when unmounting the region. Solid surfaces and reduced motion skip tracking.
+
 ## Component catalog
 
-The React workspace exports 83 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 87 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Materials | FjordProvider |
-| Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
+| Forms | SplitButton, Slider, RangeSlider, Stepper, Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
 | Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup, GlassRail, GlassFloatingPanel |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, CommandCenter, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane, DashboardBuilder |

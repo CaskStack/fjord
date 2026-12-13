@@ -69,3 +69,17 @@ test('composite controls scope the material to both trigger and surface', () => 
     assert.equal(root.querySelector(selector).closest('[data-fjord-material]').dataset.fjordMaterial,material)
   }
 })
+
+test('numeric fields retain native constraints, labels, help and errors in floating mode',()=>{
+  const scope = render(h(TextField,{label:'Guests',type:'number',name:'seats',min:1,max:8,step:1,
+    description:'Include yourself',floatingLabel:true,error:'Required',material:'glass'}))
+  const input=scope.querySelector('.fj-floating-label input')
+  assert.equal(input.labels[0].textContent,'Guests')
+  assert.equal(input.type,'number')
+  assert.equal(input.min,'1')
+  assert.equal(input.max,'8')
+  assert.equal(input.placeholder,' ')
+  assert.equal(input.getAttribute('aria-invalid'),'true')
+  assert.equal(input.getAttribute('aria-describedby').split(' ').length,2)
+  assert.equal(input.hasAttribute('floatingLabel'),false)
+})

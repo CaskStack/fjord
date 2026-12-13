@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
-  css:   {archive:20, raw:68, gzip:15},
+  css:   {archive:22, raw:80, gzip:16},
   react: {archive:108, raw:128, gzip:45},
   orbs:  {archive:22, raw:36, gzip:15},
   glass: {archive:11, raw:15, gzip:7},
@@ -21,9 +21,9 @@ const budgets = {
   dom:   {archive:7, raw:8, gzip:3},
 }
 const required = {
-  react:['FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
+  react:['Slider','RangeSlider','Stepper','SplitButton','FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
-  glass:['mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
+  glass:['observeHighlights','mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
   dom:['mountFjord'],
 }
 const version = JSON.parse(await readFile('packages/react/package.json')).version

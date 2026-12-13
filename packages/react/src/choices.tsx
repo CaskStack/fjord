@@ -1,8 +1,9 @@
+import type { MaterialProps } from './material.js'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 /** Values must be unique, nonempty strings. The empty string clears Autocomplete. */
 export type ChoiceOption = { value: string; label: string; disabled?: boolean }
-type Common = {
+type Common = MaterialProps & {
   options: readonly ChoiceOption[]
   label: string
   id?: string
@@ -134,7 +135,7 @@ function Choices(props: Props) {
     }
   }
 
-  return <div className={['fj-field fj-choices', props.className].filter(Boolean).join(' ')}>
+  return <div data-fjord-material={props.material} className={['fj-field fj-choices', props.className].filter(Boolean).join(' ')}>
     <label className="fj-label" htmlFor={id}>{label}</label>
     {description && <span id={id + '-help'}>{description}</span>}
     {multiple && selected.length > 0 && <div className="fj-tokens">

@@ -1,6 +1,6 @@
 @props([
     'id', 'label', 'description' => null, 'error' => null,
-    'startName' => 'start', 'endName' => 'end',
+    'material' => null, 'startName' => 'start', 'endName' => 'end',
     'startLabel' => 'Start date', 'endLabel' => 'End date',
     'startError' => null, 'endError' => null,
     'startAttributes' => [], 'endAttributes' => [],
@@ -21,7 +21,7 @@
         return (new Illuminate\View\ComponentAttributeBag($values))->except(['id', 'label', 'name', 'error', 'type']);
     };
 @endphp
-<fieldset id="{{ $id }}" {{ $attributes->except($shared)->class('fj-date-range') }}>
+<fieldset id="{{ $id }}" {{ $attributes->except($shared)->class('fj-date-range')->merge(['data-fjord-material' => $material]) }}>
     <legend>{{ $label }}</legend>
     @if (filled($description))
         <span id="{{ $id }}-description">{{ $description }}</span>

@@ -68,3 +68,18 @@ test('native glass thumbs expand on press and respect reduced motion',async ({pa
   await expect(toggle).toBeChecked()
   expect(await toggle.evaluate(el=>new DOMMatrix(getComputedStyle(el,'::before').transform).e)).toBe(24)
 })
+
+test('glass labels show one focus ring for keyboard use and none on pointer press', async ({page})=>{
+  await page.goto('/dist/lab/index.html')
+  const toggle = page.getByRole('switch')
+  const label = page.locator('.lens').filter({has:toggle})
+  await toggle.hover()
+  await page.mouse.down()
+  await expect(label).toHaveCSS('outline-style','none')
+  await page.mouse.up()
+  await page.getByRole('button',{name:'Change sky'}).focus()
+  await page.keyboard.press('Tab')
+  await expect(toggle).toBeFocused()
+  await expect(label).toHaveCSS('outline-style','solid')
+  await expect(toggle).toHaveCSS('outline-style','none')
+})

@@ -33,24 +33,20 @@ article {overflow:hidden}
   padding:.75rem 1.25rem;min-height:4rem;border-radius:2.2rem;
   font:600 1rem/1.25 system-ui;color:white;
   background:linear-gradient(155deg,#ffffff26,transparent 38%,#fff1),#08173370;
-  border:1px solid #ffffff7d;border-color:#fffb #fff5 #fff8 #fff5;
-  box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 1px #fff9,inset 0 0 6px #fff5,0 9px 15px -4px #08133159;
+  border:1px solid transparent;border-color:#ffffff36 #ffffff08 #ffffff1c #ffffff12;
+  box-shadow:0 7px 16px -5px #08133138;
   backdrop-filter:blur(5px) saturate(145%);--fj-refraction-opacity:.86
-}
-.lens::after {
-  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(174deg,#fff3,transparent 36%,transparent 74%,#fff2);
-  box-shadow:inset 0 1px 1px #fffb,inset 0 -1px 1px #fffa
 }
 .lens span {position:relative;text-shadow:0 1px 3px #041122,0 0 6px #03102b}
 .lens input {position:relative;max-width:65%;color:white}
 #sun {padding:0 .35rem;background:none;box-shadow:none;border:0;min-height:2rem;backdrop-filter:none}
-.lens:focus-within {outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 7px #05182b}
+.lens:focus-visible, .lens:has(input:focus-visible) {outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 2px #05182b}
+.lens:has(input:focus-visible) input:focus-visible {outline:none}
 @media(prefers-reduced-motion:no-preference) {
   button.lens {transition:transform .32s cubic-bezier(.18,1.65,.45,1)}
   button.lens:active {transform:scale(.95);transition-duration:.1s}
 }
-[data-fjord-preset=contrast] .lens {background:black;backdrop-filter:none}
+[data-fjord-preset=contrast] .lens {background:black;backdrop-filter:none;border-color:white}
 [data-fjord-preset=contrast] #stars {color:black}
 [data-fjord-preset=contrast] #stars:checked {color:white}
 [data-fjord-preset=contrast] #sun {--fj-knob:white;--fj-knob-scale:1}

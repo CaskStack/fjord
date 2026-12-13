@@ -50,13 +50,13 @@ void main() {
 
   vec2 key = normalize(vec2(-.66,.77) + light * .52);
   float facing = dot(outward,key);
-  float rim = 1.0-smoothstep(.0,.034,distanceInside);
-  float reflection = pow(abs(facing),3.0);
+  float rim = 1.0-smoothstep(.0,.018,distanceInside);
+  float reflection = pow(abs(facing),5.0);
   float inner = exp(-pow(abs(distanceInside-.085)*21.0,2.0));
   float caustic = exp(-pow(abs(distanceInside-.16)*15.0,2.0));
   float specular = pow(max(0.0,dot(normal,normalize(vec3(key,.62)))),22.0);
-  float shine = rim*(.24+.81*reflection)+specular*.46+caustic*.21*max(-facing,.0);
-  vec3 glass = base.rgb * (1.0-intensity*inner*.24);
+  float shine = rim*.59*reflection+specular*.26+caustic*.12*max(-facing,.0);
+  vec3 glass = base.rgb * (1.0-intensity*inner*.09);
   color = vec4(mix(glass,vec3(1.0),clamp(shine*intensity,0.0,1.0)),base.a);
 }`;
 

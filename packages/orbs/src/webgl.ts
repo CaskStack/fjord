@@ -48,6 +48,29 @@ vec3 plasma(vec3 q) {
     + vec3(1.,.79,.26) * exp(-3.9 * radius) * 2.;
 }
 
+// Integrate luminous gyroid folds front to back inside a refractive sphere.
+vec3 nebula(vec3 front, vec3 path) {
+  vec3 radiance = vec3(0.);
+  float transmission = 1.;
+  float pulse = 1. - .19 * level;
+  for (int i = 0; i < 12; ++i) {
+    vec3 point = front + path * ((float(i) + .5) / 12.);
+    vec3 q = point * (4.2 * pulse);
+    q += .74 * sin(q.zxy * .81 + vec3(.5,1.,.7) * time);
+    float field = dot(sin(q),cos(q.yzx));
+    float density = exp(-abs(field) * 4.2);
+    float filament = density * density * density;
+    float mixLight = smoothstep(-.8, .9, point.y - point.x + .38 * sin(q.z + time));
+    vec3 tint = mix(vec3(.25,.075,.88),vec3(.08,.94,.95),mixLight);
+    tint = mix(tint, vec3(1.,.53,.31), smoothstep(.28,.9, point.x + .48 * point.y));
+    float core = exp(-6. * dot(point,point));
+    radiance += transmission * (tint * (.32 * density + .47 * filament)
+      + vec3(.08,.17,.27) * core * (1. + 1.6 * level));
+    transmission *= 1. - .34 * density;
+  }
+  return vec3(.028,.035,.16) + radiance * (.84 + .44 * level);
+}
+
 void main() {
   float z = sqrt(max(0., 1. - dot(p,p)));
   vec3 normal = vec3(p, z);
@@ -61,9 +84,18 @@ void main() {
   q.xz = turn * q.xz;
   back.xz = turn * back.xz;
   q.xy *= 1. - .12 * level;
-  vec3 rgb = material == 2 ? plasma(q) : material == 1 ? glacier(q) : aurora(q);
-  vec3 deep = material == 2 ? plasma(back) : material == 1 ? glacier(back) : aurora(back);
-  rgb = mix(rgb, deep, .32 * z);
+  vec3 rgb;
+  if (material == 3) {
+    vec3 front = normal;
+    vec3 path = chord * ray;
+    front.xz = turn * front.xz;
+    path.xz = turn * path.xz;
+    rgb = nebula(front,path);
+  } else {
+    rgb = material == 2 ? plasma(q) : material == 1 ? glacier(q) : aurora(q);
+    vec3 deep = material == 2 ? plasma(back) : material == 1 ? glacier(back) : aurora(back);
+    rgb = mix(rgb, deep, .32 * z);
+  }
   if (activity == 1) rgb += .62 * pow(max(0., dot(p, vec2(cos(time*2.),sin(time*2.)))), 9.);
   if (activity == 2) rgb += .22 * pow(.5 + .5 * sin(18.*p.y - time*3.), 5.);
   if (activity == 3) rgb *= .54 + .28 * level;
@@ -147,7 +179,7 @@ export function mountWebGLOrb(element: HTMLElement) {
       previous = now;
       gl.uniform1f(time, reduced.matches ? 0 : elapsed);
       gl.uniform1f(level, reduced.matches ? 0 : Number(element.style.getPropertyValue('--fj-amplitude')) || 0);
-      gl.uniform1i(material, appearance === 'plasma' ? 2 : appearance === 'glacier' ? 1 : 0);
+      gl.uniform1i(material, appearance === 'nebula' ? 3 : appearance === 'plasma' ? 2 : appearance === 'glacier' ? 1 : 0);
       gl.uniform1i(activity, ['thinking','searching','composing','listening','success','error'].indexOf(state === 'speaking' ? 'listening' : state || 'idle'));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };

@@ -10,6 +10,16 @@ const palettes = {
     light: { primary: '#5f43c7', 'on-primary': '#ffffff', surface: '#fcfaff', text: '#29204b' },
     dark: { primary: '#c6b4ff', 'on-primary': '#241e41', surface: '#251f3c', text: '#f2ecff' },
   },
+  'High contrast': {
+    light: {
+      primary:'#003955', 'on-primary':'#ffffff', surface:'#ffffff', text:'#000000',
+      bg:'#ffffff', muted:'#292929', line:'#000000', border:'#000000', danger:'#850012', focus:'#5a009c',
+    },
+    dark: {
+      primary:'#ffeb60', 'on-primary':'#000000', surface:'#000000', text:'#ffffff',
+      bg:'#000000', muted:'#eeeeee', line:'#ffffff', border:'#ffffff', danger:'#ffb9b9', focus:'#7dfdff',
+    },
+  },
   Ember: {
     light: { primary: '#ae4022', 'on-primary': '#ffffff', surface: '#fffaf4', text: '#442018' },
     dark: { primary: '#ffad7b', 'on-primary': '#401802', surface: '#332123', text: '#fff4e7' },
@@ -95,12 +105,14 @@ export default function ThemeDesigner() {
   const code = useRef(null)
   const colors = palette[mode]
   const tokens = {
-    ...Object.fromEntries(Object.keys(labels).map(key => ['--fj-' + key,
+    ...Object.fromEntries(Object.keys(palette.light).map(key => ['--fj-' + key,
       'light-dark(' + palette.light[key] + ', ' + palette.dark[key] + ')'])),
     '--fj-radius': radius + 'px',
     '--fj-space': space + 'px',
   }
-  const css = ':root, [data-fjord-mode] {\n' +
+  const contrast = !!palette.light.border
+  const scope = contrast ? '[data-fjord-preset="contrast"]' : ':root, [data-fjord-mode]'
+  const css = scope + ' {\n' +
     Object.entries(tokens).map(([key, value]) => '  ' + key + ': ' + value + ';').join('\n') + '\n}\n'
   function reset() {
     setPalette(palettes.Fjord)
@@ -146,7 +158,7 @@ export default function ThemeDesigner() {
           </label>)}
       </div>
       <div className="fjd-result">
-        <div className="fj-designer-preview" data-fjord-mode={mode} style={tokens}>
+        <div className="fj-designer-preview" data-fjord-preset={contrast ? 'contrast' : undefined} data-fjord-mode={mode} style={tokens}>
           <CampaignPreview />
         </div>
         <div className="fjd-ratios">
@@ -166,7 +178,9 @@ export default function ThemeDesigner() {
       </div>
       <div role="status">{feedback}</div>
       <pre ref={code} tabIndex={0}>{css}</pre>
-      <p>Load this after Fjord’s stylesheet. Both palettes are included. Set <code>data-fjord-mode="dark"</code> or <code>"light"</code> on a container to override the system preference.</p>
+      <p>Load this after Fjord’s stylesheet. Both modes are included. {contrast
+        ? <>Apply <code>data-fjord-preset="contrast"</code> to a container. Add <code>data-fjord-mode="dark"</code> to the same element for a black background.</>
+        : <>Set <code>data-fjord-mode="dark"</code> or <code>"light"</code> on a container to override the system preference.</>}</p>
     </div>
   </div>
 }

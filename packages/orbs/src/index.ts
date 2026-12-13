@@ -1,5 +1,7 @@
+import { releaseOrbAudio } from './audio.js'
+export { bindOrbAudio, type OrbAudioOptions } from './audio.js'
 import { mountDots } from './dots.js';
-export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma';
+export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma' | 'nebula';
 export type OrbState = 'working' | 'solving' | 'connecting' | 'weaving' | 'breathing' | 'shaping' | 'idle' | 'thinking' | 'searching' | 'composing' | 'listening' | 'speaking' | 'success' | 'error';
 
 export interface OrbOptions {
@@ -80,6 +82,7 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
   }
 
   function destroy() {
+    releaseOrbAudio(element);
     dots?.destroy();
     destroyed = true;
     element.remove();

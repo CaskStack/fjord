@@ -1,13 +1,16 @@
 # Accessibility audit
 
-## Sprint 12 scope
+## Sprint 13 scope
 
-The audit exercises the built Studio and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
+The audit exercises the built Studio, controls lab and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
 
 | Page or state | Viewport | Theme |
 | --- | --- | --- |
 | Studio, calendar and glass controls | 1280 × 840 | Dark |
 | Studio, glass examples expanded | 375 × 840 | Light |
+| Standalone controls lab | 1280 × 840 | Dark |
+| Standalone controls lab | 375 × 840 | Light |
+| Standalone controls lab | 320 × 840 | High contrast |
 | Documentation home | 1280 × 840 | Light |
 | Campaign planner | 375 × 840 | Dark |
 | Theme designer | 1280 × 840 | Dark |
@@ -23,7 +26,7 @@ The audit exercises the built Studio and documentation in Chromium. Each scenari
 
 ## Findings
 
-All fourteen scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
+All seventeen scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
 
 | Finding | Change |
 | --- | --- |

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign details · Fjord</title>
+  <link rel="stylesheet" href="/dist/controls.css">
+  <script defer src="/dist/controls.js"></script>
+  <style>
+    body { margin:0; background:var(--fj-bg); font:1rem/1.5 system-ui; }
+    main { width:min(92%,36rem); margin:8vh auto; }
+    h1 { margin:0; line-height:1.2; }
+    section { margin-block:1rem; }
+    .actions { display:flex; gap:1rem; flex-wrap:wrap; align-items:start; }
+  </style>
+</head>
+<body>
+  <main class="fj-card">
+    <h1>Campaign details</h1>
+    {{template "tabs" .Tabs}}
+    <div class="actions">
+      {{template "disclosure" .Notes}}
+      {{template "dialog" .Preview}}
+    </div>
+  </main>
+</body>
+</html>
+
+{{define "tabs"}}
+<div class="fj-tabs" data-fj-tabs>
+  <div data-fj-tablist aria-label="Campaign">
+    {{range .}}<button type="button" data-fj-tab="{{.ID}}">{{.Label}}</button>{{end}}
+  </div>
+  {{range .}}<section id="{{.ID}}" data-fj-panel>{{.Content}}</section>{{end}}
+</div>
+{{end}}
+
+{{define "disclosure"}}
+<div>
+  <button type="button" class="fj-button" data-variant="secondary" data-fj-disclosure="{{.ID}}">{{.Label}}</button>
+  <p id="{{.ID}}" hidden>{{.Content}}</p>
+</div>
+{{end}}
+
+{{define "dialog"}}
+<button type="button" class="fj-button" data-fj-open="{{.ID}}">{{.Trigger}}</button>
+<dialog id="{{.ID}}" class="fj-modal" aria-labelledby="{{.ID}}-title">
+  <h2 id="{{.ID}}-title">{{.Title}}</h2>
+  <p>{{.Content}}</p>
+  <button type="button" class="fj-button" data-variant="secondary" data-fj-close>Close</button>
+</dialog>
+{{end}}

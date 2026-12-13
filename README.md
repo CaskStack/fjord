@@ -1,6 +1,6 @@
 # Fjord UI
 
-An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs, individual liquid glass controls and optional WebGL2 effects. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
+An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript controls and orbs, individual liquid glass controls and optional WebGL2 effects. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
 
 [Documentation](https://caskstack.github.io/fjord/docs/) · [Theme designer](https://caskstack.github.io/fjord/docs/#theme) · [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
@@ -18,9 +18,34 @@ For an existing React 19 project, install the packages below. The CLI can scaffo
 npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz
 ```
 
-Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz) and [glass](https://caskstack.github.io/fjord/npm/glass.tgz). These URLs track the latest deployment. Save the archives and [SHA256SUMS](https://caskstack.github.io/fjord/npm/SHA256SUMS) together for reproducible builds. Run `npm run distribute` to build all five locally.
+Optional packages include [DOM](https://caskstack.github.io/fjord/npm/dom.tgz), [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz) and [glass](https://caskstack.github.io/fjord/npm/glass.tgz). These URLs track the latest deployment. Save the archives and [SHA256SUMS](https://caskstack.github.io/fjord/npm/SHA256SUMS) together for reproducible builds. Run `npm run distribute` to build and verify all six locally. See [release checks and size budgets](RELEASE.md).
 
 [Laravel Blade and Livewire setup](integrations/laravel/README.md) · [CLI examples](packages/cli/README.md)
+
+## Standalone JavaScript
+
+[Open the controls lab](https://caskstack.github.io/fjord/lab/) to try native controls, a painted landscape and an audio-reactive orb without React. Preview and Install are tabs, Rendering notes is a disclosure and Audio details opens a native dialog.
+
+```sh
+npm install https://caskstack.github.io/fjord/npm/dom.tgz https://caskstack.github.io/fjord/npm/css.tgz
+```
+
+```html
+<button type="button" class="fj-button" data-fj-disclosure="report">Report details</button>
+<p id="report" hidden>1,200 delivered</p>
+```
+
+```js
+import '@caskstack/fjord-css'
+import { mountFjord } from '@caskstack/fjord-dom'
+
+const ui = mountFjord(document)
+// When unmounting, call ui.destroy()
+```
+
+The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures and native modal dialogs. It observes added controls and has no runtime dependencies. Serve its index.js directly for a browser-only import or use a bundler as above. The [27 Blade components](integrations/laravel/README.md) include matching templates for those three behaviors. The [Go controls example](examples/laravel-go/README.md) renders them at `/controls` using html/template.
+
+Set `data-fjord-preset` on the document or a section to `light`, `dark` or `contrast`. The contrast preset defaults to a white surface. Add `data-fjord-mode="dark"` on the same element to use a black one. The [theme designer](https://caskstack.github.io/fjord/docs/#theme) exports both contrast palettes.
 
 ## Component catalog
 
@@ -183,9 +208,9 @@ Pass a null job before starting. Each snapshot contains an ID, draft revision, i
 
 Fjord bundles the MIT-licensed [thinking-orbs](https://libraries.dev/orbs) engine by Jakub Antalik into both packages. The canvas uses 20, 32 and 64 px presets, scales to the requested diameter, pauses offscreen and holds a still frame under reduced motion. The status label works during server rendering. Use WebGL only with the glass appearances. Omitting appearance keeps the original CSS default.
 
-Choose `appearance="aurora"`, `"glacier"` or `"plasma"` on ThinkingOrb, or pass the same string as the appearance option to mountOrb. Each material uses CSS and preserves the text status. Success and error have shared treatments across all materials.
+Choose `appearance="aurora"`, `"glacier"`, `"plasma"` or `"nebula"` on ThinkingOrb, or pass the same string as the appearance option to mountOrb. Each material uses CSS and preserves the text status. Success and error have shared treatments across all materials.
 
-Studio enables 3D glass when you select a glass material. The WebGL2 shader samples the moving core at two depths along a refracted ray, with a fixed key light and Fresnel rim. The CSS version layers highlights and shading over the moving texture. For WebGL2 pass the mounted orb element to the optional renderer. It observes state, size and amplitude changes. The CSS fallback remains available when the renderer cannot start.
+Studio enables 3D glass when you select a glass material. Nebula traces twelve layers of light along a refracted ray. [Bind a Web Audio analyser](packages/orbs/README.md) for local amplitude updates. Your app supplies the audio source. The lab plays a short synthesized sample on request and never asks for microphone access. The CSS version layers highlights and shading over the moving texture. For WebGL2 pass the mounted orb element to the optional renderer. It observes state, size and amplitude changes. The CSS fallback remains available when the renderer cannot start.
 
 ```js
 import { mountWebGLOrb } from '@caskstack/fjord-orbs'
@@ -201,6 +226,8 @@ gpu.destroy()
 Load the downloaded CSS after Fjord’s styles. Edits survive navigation within the docs until the page reloads. Run `npm run build` to produce the standalone docs at `dist/docs/index.html` and Studio at `dist/index.html`.
 
 ## Liquid glass controls
+
+[WebGL control refraction](packages/glass/README.md) uses a readable canvas that your app paints behind the controls. Call `mountGlassControl(host, source)` on a button or a label containing a native input. Each lens uses one WebGL2 context. Use a few at a time, call `refresh()` after repainting the source and `destroy()` when removing the control. Keep CSS styling available for fallback.
 
 [Try the interactive draft library](https://caskstack.github.io/fjord/#glass). These controls operate on live page content. Import the Fjord stylesheet once. React 19 applications can use the components directly.
 

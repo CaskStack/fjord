@@ -2,7 +2,7 @@
   "name": "fjord-laravel-go-example",
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && esbuild app.tsx --bundle --alias:react=./node_modules/react --jsx=automatic --minify --outdir=dist"
+    "build": "tsc --noEmit && esbuild app.tsx controls.js --bundle --alias:react=./node_modules/react --jsx=automatic --minify --outdir=dist"
   },
   "dependencies": {
     "@inertiajs/react": "^3.8.0",

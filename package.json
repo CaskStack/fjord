@@ -10,7 +10,8 @@
     "test:browser": "playwright test",
     "studio": "npm run build",
     "distribute": "npm run build && node scripts/distribute.mjs",
-    "test:draft": "playwright test --config playwright.draft.config.mjs"
+    "test:draft": "playwright test --config playwright.draft.config.mjs",
+    "check:release": "node scripts/release-check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

@@ -31,7 +31,7 @@ test('mobile studio controls, generated code and reduced motion', async ({page})
   await page.goto('/examples/')
   const orb = page.locator('#orb .fj-orb')
   await expect(orb).toHaveAttribute('data-state','working')
-  for (const name of ['Plasma','Glacier','Aurora']) {
+  for (const name of ['Nebula','Plasma','Glacier','Aurora']) {
     await page.getByText(name,{exact:true}).first().click()
     await expect(orb).toHaveAttribute('data-appearance',name.toLowerCase())
     await expect(page.locator('#snippet')).toContainText(name.toLowerCase())

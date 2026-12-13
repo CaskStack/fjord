@@ -278,7 +278,7 @@ export const reference = [
   onCancel={() => console.log('Cancel requested')}
   onApprove={() => console.log('Approval requested')} />`],
     ['ThinkingOrb', 'Communicate an assistant’s current activity through motion and a spoken status.',
-      'appearance accepts dots, aurora, glacier or plasma. state selects the activity. size is in pixels. amplitude ranges from 0 to 1. label overrides the announcement.',
+      'appearance accepts dots, aurora, glacier, plasma or nebula. state selects the activity. size is in pixels. amplitude ranges from 0 to 1. label overrides the announcement.',
       `<ThinkingOrb appearance="dots" state="searching"
   size={64} label="Searching drafts" />`],
     ['Spinner', 'Announce a pending operation with an indeterminate indicator.',

@@ -116,6 +116,7 @@ func main() {
 	}
 	defer app.Close()
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /controls", showControls)
 	mux.Handle("/dist/", http.StripPrefix("/dist/", http.FileServer(http.Dir("dist"))))
 	mux.Handle("/", app)
 	log.Print("Fjord demo at http://127.0.0.1:8088")

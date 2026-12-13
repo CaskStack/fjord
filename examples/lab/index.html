@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-fjord-preset="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Controls lab · Fjord</title>
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header>
+  <a href="https://caskstack.github.io/fjord/" class="brand"><svg width="34" height="28" viewBox="0 0 40 32" aria-hidden="true"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg>Fjord</a>
+  <a href="https://caskstack.github.io/fjord/docs/">Docs</a>
+  <select id="theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option></select>
+</header>
+<main data-fj-tabs>
+  <div class="intro">
+    <div><small>PLAIN JAVASCRIPT</small><h1>Controls lab</h1></div>
+    <div data-fj-tablist aria-label="Lab views">
+      <button data-fj-tab="preview">Preview</button>
+      <button data-fj-tab="install">Install</button>
+    </div>
+  </div>
+  <section id="preview" data-fj-panel>
+    <div class="experiments">
+      <article>
+        <div class="stage landscape">
+          <canvas id="scene" width="1000" height="800" aria-hidden="true"></canvas>
+          <div class="controls">
+            <button class="lens" id="palette"><span>Change sky</span><span aria-hidden="true">↻</span></button>
+            <label class="lens"><span>Stars</span><input type="checkbox" role="switch" id="stars" checked></label>
+            <label class="lens"><span>Sun</span><input type="range" id="sun" min="10" max="90" value="72" aria-label="Sun position"></label>
+          </div>
+        </div>
+        <div class="info">
+          <small>01 &nbsp; / &nbsp; MATERIALS</small>
+          <h2>Liquid Glass</h2>
+          <p>Move the sun and watch the landscape bend through each control.</p>
+          <label class="option"><input type="checkbox" checked id="effects"> Use WebGL refraction</label>
+          <span class="state" id="glass-status" role="status"></span>
+        </div>
+      </article>
+      <article>
+        <div class="stage space"><div id="orb"></div></div>
+        <div class="info">
+          <small>02 &nbsp; / &nbsp; SOUND</small>
+          <h2>Nebula</h2>
+          <p>Play a short melody to light up the orb. Sound is generated locally without a microphone.</p>
+          <div class="row"><button id="play" class="fj-button">Play sample</button><button data-fj-open="audio-info">Audio details</button></div>
+          <span class="state" id="audio-status" role="status"></span>
+        </div>
+      </article>
+    </div>
+    <button class="notes" data-fj-disclosure="fallbacks">Rendering notes</button>
+    <div id="fallbacks" hidden>
+      <p>Glass samples a painted canvas supplied by your app. Each active lens uses its own graphics context. The controls remain usable with CSS when WebGL is off. High contrast uses solid surfaces.</p>
+      <p>Reduced motion keeps the orb still. You can still play and stop the sample.</p>
+    </div>
+  </section>
+  <section id="install" data-fj-panel>
+    <h2>Use plain HTML and JavaScript</h2>
+    <p>Install the packages you need. Tabs, disclosures and dialogs use only the DOM module.</p>
+    <pre tabindex="0">npm install https://caskstack.github.io/fjord/npm/dom.tgz</pre>
+    <pre tabindex="0">&lt;button data-fj-disclosure="details"&gt;Details&lt;/button&gt;
+&lt;p id="details" hidden&gt;Ready for review.&lt;/p&gt;
+
+&lt;script type="module"&gt;
+  import { mountFjord } from '@caskstack/fjord-dom'
+  const ui = mountFjord(document)
+  // Call ui.destroy() when unmounting.
+&lt;/script&gt;</pre>
+    <p>The example uses a bundler. For a direct browser import, serve the package’s index.js file and import it by URL.</p>
+    <a href="https://github.com/CaskStack/fjord/tree/main/examples/lab">View the complete lab source ↗</a>
+  </section>
+</main>
+<dialog id="audio-info" aria-labelledby="audio-title"><h2 id="audio-title">Audio details</h2><p>The demo uses Web Audio oscillators and an AnalyserNode. Your app can connect its own sound source. No recordings are made.</p><button data-fj-close class="fj-button">Close</button></dialog>
+<script type="module" src="main.js"></script>
+</body></html>

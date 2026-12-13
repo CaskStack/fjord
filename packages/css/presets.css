@@ -1,0 +1,60 @@
+/* Presets override the base tokens inside the selected region. Unlayered app
+   styles and the theme designer's exported CSS still take precedence. */
+@layer fjord, fjord-presets;
+
+@layer fjord-presets {
+  [data-fjord-preset="light"] { color-scheme: light; }
+  [data-fjord-preset="dark"] { color-scheme: dark; }
+
+  :is([data-fjord-preset="light"], [data-fjord-preset="dark"]) {
+    --fj-bg: light-dark(#f1f6f9, #09121e);
+    --fj-surface: light-dark(#fff, #132333);
+    --fj-text: light-dark(#11273c, #edf7ff);
+    --fj-muted: light-dark(#435871, #adbed2);
+    --fj-line: light-dark(#d4dfe9, #314258);
+    --fj-border: light-dark(#677d90, #8399b1);
+    --fj-primary: light-dark(#006751, #63efc6);
+    --fj-on-primary: light-dark(#fff, #062c26);
+    --fj-danger: light-dark(#b4233c, #ff9da8);
+    --fj-focus: light-dark(#324cb7, #97bfff);
+  }
+
+  [data-fjord-preset="contrast"] {
+    color-scheme: light;
+    --fj-bg: light-dark(#ffffff, #000000);
+    --fj-surface: light-dark(#ffffff, #000000);
+    --fj-text: light-dark(#000000, #ffffff);
+    --fj-muted: light-dark(#292929, #eeeeee);
+    --fj-line: light-dark(#000000, #ffffff);
+    --fj-border: light-dark(#000000, #ffffff);
+    --fj-primary: light-dark(#003955, #ffeb60);
+    --fj-on-primary: light-dark(#ffffff, #000000);
+    --fj-danger: light-dark(#850012, #ffb9b9);
+    --fj-focus: light-dark(#5a009c, #7dfdff);
+  }
+  [data-fjord-preset="contrast"][data-fjord-mode="dark"] { color-scheme: dark; }
+
+  :is([data-fjord-preset="light"], [data-fjord-preset="dark"], [data-fjord-preset="contrast"]) {
+    color: var(--fj-text);
+    background-color: var(--fj-bg);
+  }
+
+  /* Keep glass legible over pictures, and respect nested preset boundaries. */
+  @scope ([data-fjord-preset="contrast"]) to ([data-fjord-preset], [data-fjord-mode]) {
+    @media (forced-colors: none) {
+      .fj-glass, .fj-liquid {
+        background: var(--fj-surface);
+        color: var(--fj-text);
+        border-color: var(--fj-border);
+        backdrop-filter: none;
+        box-shadow: none;
+      }
+      .fj-liquid[role=switch]::before { background: currentColor; }
+      input.fj-liquid:is(:checked,:indeterminate), button.fj-liquid[aria-pressed=true],
+      .fj-liquid-group button:is([aria-pressed=true],[aria-selected=true]) {
+        color: var(--fj-on-primary);
+        background: var(--fj-primary);
+      }
+    }
+  }
+}

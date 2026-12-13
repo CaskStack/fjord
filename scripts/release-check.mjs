@@ -1,0 +1,128 @@
+// Verify the exact artifacts Pages will serve. No registry access or publication.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
+import { build } from 'esbuild'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+// KiB, measured independently for each tarball and minified browser entry.
+const budgets = {
+  css:   {archive:20, raw:68, gzip:15},
+  react: {archive:108, raw:128, gzip:45},
+  orbs:  {archive:22, raw:36, gzip:15},
+  glass: {archive:11, raw:15, gzip:7},
+  cli:   {archive:23},
+  dom:   {archive:7, raw:8, gzip:3},
+}
+const required = {
+  react:['Button', 'DashboardBuilder', 'VirtualGrid'],
+  orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
+  glass:['mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
+  dom:['mountFjord'],
+}
+const version = JSON.parse(await readFile('packages/react/package.json')).version
+const workspaceLicense = await readFile('LICENSE','utf8')
+const sums = (await readFile('dist/npm/SHA256SUMS','utf8')).trim().split('\n')
+assert.equal(sums.length, Object.keys(budgets).length, 'Expected one checksum per package')
+const dir = await mkdtemp(join(tmpdir(),'fjord-release-'))
+const modules = join(dir,'node_modules')
+const scope = join(modules,'@caskstack')
+const imports = []
+
+function limit(name, bytes, kib) {
+  console.log(name.padEnd(28), (bytes/1024).toFixed(2).padStart(7), '/', kib, 'KiB')
+  assert.ok(bytes <= kib * 1024, name+' exceeded its '+kib+' KiB budget')
+}
+
+function measure(name, content, raw, gzip) {
+  limit(name+' raw',content.length,raw)
+  limit(name+' gzip',gzipSync(content,{level:9}).length,gzip)
+}
+
+async function browserEntry(file) {
+  const result = await build({
+    entryPoints:[file], bundle:true, write:false, minify:true, format:'esm',
+    platform:'browser', external:['react','react/*'],
+  })
+  assert.equal(result.outputFiles.length,1,'Expected a self-contained client entry')
+  return result.outputFiles[0].contents
+}
+
+try {
+  await mkdir(scope,{recursive:true})
+  // The only external runtime peer is React. Keep workspace packages out of resolution.
+  for (const peer of ['react','@types']) {
+    await symlink(resolve('node_modules',peer),join(modules,peer),'dir')
+  }
+  for (const [name, budget] of Object.entries(budgets)) {
+    const file = resolve('dist/npm',name+'.tgz')
+    const bytes = await readFile(file)
+    const hash = createHash('sha256').update(bytes).digest('hex')
+    assert.ok(sums.includes(hash+'  '+name+'.tgz'),'Checksum mismatch for '+name)
+    limit(name+' archive',bytes.length,budget.archive)
+    const target = join(scope,'fjord-'+name)
+    await mkdir(target)
+    execFileSync('tar',['-xzf',file,'--strip-components=1','-C',target])
+    const pkg = JSON.parse(await readFile(join(target,'package.json')))
+    assert.equal(pkg.name,'@caskstack/fjord-'+name)
+    assert.equal(pkg.version,version,pkg.name+' version mismatch')
+    assert.equal(JSON.parse(await readFile('packages/'+name+'/package.json')).version,version)
+    assert.equal(pkg.license,'MIT')
+    assert.equal(await readFile(join(target,'LICENSE'),'utf8'),workspaceLicense)
+    assert.notEqual(pkg.private,true)
+    assert.equal(pkg.type,'module')
+    assert.deepEqual(pkg.dependencies ?? {},{},'Unexpected runtime dependency in '+pkg.name)
+    assert.deepEqual(pkg.peerDependencies ?? {},name==='react'?{react:'^19.0.0'}:{})
+    if (name==='cli') {
+      const bin = join(target,pkg.bin.fjord)
+      for (const mode of ['dashboard','dashboard-react']) {
+        execFileSync(bin,['init',mode,'--dir',mode],{cwd:dir})
+        assert.match(await readFile(join(dir,mode,'index.html'),'utf8'),/fjord\.css/)
+      }
+      assert.match(execFileSync(bin,['--help'],{cwd:dir,encoding:'utf8'}),/dashboard-react/)
+      assert.deepEqual(await readFile(join(target,'dist/fjord.css')),
+        Buffer.from(await browserEntry(join(scope,'fjord-css/style.css'))),'CLI CSS differs from published styles')
+      continue
+    }
+    const entry = name==='css' ? pkg.exports : pkg.exports.default
+    if (name!=='css') {
+      assert.ok((await readFile(join(target,pkg.exports.types))).length)
+      imports.push('import * as '+name+' from '+JSON.stringify(pkg.name))
+    }
+    measure(name,await browserEntry(join(target,entry)),budget.raw,budget.gzip)
+  }
+  const source = imports.join('\n')+'\nexport { '+Object.keys(required).join(', ')+' }\n'
+  await writeFile(join(dir,'client.mjs'),source)
+  const api = await import(pathToFileURL(join(dir,'client.mjs')))
+  const calls = []
+  for (const [name, exports] of Object.entries(required)) {
+    for (const key of exports) {
+      assert.equal(typeof api[name][key],'function',name+' missing '+key)
+      calls.push('void '+name+'.'+key)
+    }
+  }
+  await writeFile(join(dir,'client.mts'),source+calls.join('\n'))
+  execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
+    '--strict','--noEmit','--target','ES2022','--module','NodeNext','client.mts'],{cwd:dir,stdio:'inherit'})
+
+  const grid = renderToStaticMarkup(createElement(api.react.VirtualGrid,{
+    label:'Release fixture', columns:[{key:'id',label:'ID'}],
+    rows:Array.from({length:10000},(_,id)=>({id})), height:360, rowHeight:44, overscan:3,
+  }))
+  const count = (grid.match(/role="row"/g) ?? []).length
+  assert.match(grid,/aria-rowcount="10001"/)
+  assert.ok(count >= 10 && count <= 16,'Expected one viewport plus overscan, got '+count+' rows')
+  console.log('10,000 records, '+count+' initial rows including header')
+  measure('Studio',await readFile('dist/index.html'),500,155)
+  measure('Docs',await readFile('dist/docs/index.html'),550,175)
+  measure('Lab',await readFile('dist/lab/index.html'),150,50)
+  console.log('Verified Fjord '+version+' release artifacts')
+} finally {
+  await rm(dir,{recursive:true,force:true})
+}

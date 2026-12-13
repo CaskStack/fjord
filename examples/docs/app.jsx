@@ -100,7 +100,7 @@ function Water({page}) {
 
 function Intro() {
   return <>
-    <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
+    <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Visit the <a href="https://caskstack.github.io/fjord/lab/">standalone controls lab</a> or try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
     <h2>Install Fjord</h2>
     <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
@@ -179,7 +179,7 @@ function App() {
     <div className="docs-layout">
       <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}
+        {link('start','Getting started')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -187,7 +187,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.12.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.13.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

@@ -1,3 +1,4 @@
+@import "./presets.css";
 @import "./floating.css";
 @import "./chat.css";
 @import "./analytics.css";
@@ -159,6 +160,17 @@
       radial-gradient(ellipse 33% 43% at 44% 54%, transparent 45%, #a232e8 75%, #ff7ad7 80%, transparent);
     --fj-orb-glint:
       radial-gradient(ellipse 47% 33% at 52% 54%, transparent 55%, #fc2171 80%, #ffcd80 83%, transparent);
+  }
+
+  .fj-orb[data-appearance="nebula"] {
+    --fj-orb-halo: #766aff;
+    --fj-orb-base: radial-gradient(circle at 55% 45%,#5045b8,#231753 60%,#07072b);
+    --fj-orb-light:
+      radial-gradient(ellipse 63% 30% at 65% 30%,transparent 75%,#96fcff 83%,#347bf8 89%,transparent),
+      radial-gradient(ellipse 65% 48% at 30% 76%,transparent 51%,#fba594 58%,#9e50f5 66%,transparent);
+    --fj-orb-glint:
+      radial-gradient(ellipse 41% 65% at 43% 24%,transparent 61%,#ffcab8 69%,transparent 82%),
+      radial-gradient(ellipse at 72% 75%,#5beef199,transparent 48%);
   }
 
   .fj-orb[data-appearance]:where(:not([data-state="success"], [data-state="error"])) {

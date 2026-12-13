@@ -28,3 +28,12 @@ await writeFile('dist/docs/index.html', `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fjord UI · Documentation</title><style>${styles.join('\n')}</style></head>
 <body><div id="docs"></div><script type="module">${docs.outputFiles[0].text}</script></body></html>`)
+
+// A separately downloadable, framework-free demo.
+const lab = await build({...options, entryPoints:['examples/lab/main.js'],write:false})
+const labStyles = await build({...options,entryPoints:['examples/lab/lab.css'],write:false})
+const shell = await readFile('examples/lab/index.html','utf8')
+await mkdir('dist/lab',{recursive:true})
+await writeFile('dist/lab/index.html',shell
+  .replace('<link rel="stylesheet" href="lab.css">',()=>'<style>'+labStyles.outputFiles[0].text+'</style>')
+  .replace('<script type="module" src="main.js"></script>',()=>'<script type="module">'+lab.outputFiles[0].text+'</script>'))

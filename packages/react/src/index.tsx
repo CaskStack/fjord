@@ -73,7 +73,7 @@ const statusLabels = {
   error: 'Something went wrong',
 };
 
-export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma';
+export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma' | 'nebula';
 export type OrbState = keyof typeof statusLabels;
 export type ThinkingOrbProps = {
   ref?: ComponentPropsWithRef<"span">["ref"];

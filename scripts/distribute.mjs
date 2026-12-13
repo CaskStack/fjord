@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 const dest = resolve('dist/npm')
 await mkdir(dest, {recursive:true})
 const sums = []
-for (const name of ['css','orbs','react','glass','cli']) {
+for (const name of ['css','orbs','react','glass','cli','dom']) {
   const cwd = resolve('packages', name)
   await copyFile('LICENSE', cwd + '/LICENSE')
   const [pkg] = JSON.parse(execFileSync('npm', ['pack','--json','--pack-destination',dest],{cwd,encoding:'utf8'}))
@@ -16,3 +16,5 @@ for (const name of ['css','orbs','react','glass','cli']) {
   sums.push(digest+'  '+file)
 }
 await writeFile(dest+'/SHA256SUMS',sums.join('\n')+'\n')
+
+await import('./release-check.mjs')

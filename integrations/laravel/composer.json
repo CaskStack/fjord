@@ -25,6 +25,23 @@
         }
     },
     "scripts": {
-        "test": "phpunit tests"
+        "test": "phpunit tests",
+        "release:check": [
+            "@composer validate --strict",
+            "@test",
+            "@composer archive --format=tar --dir=release --file=fjord-blade",
+            "@php scripts/check-archive.php"
+        ]
+    },
+    "archive": {
+        "exclude": [
+            "/vendor",
+            "/composer.lock",
+            "/.gitignore",
+            "/.phpunit*",
+            "/tests",
+            "/release",
+            "/scripts"
+        ]
     }
 }

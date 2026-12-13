@@ -8,6 +8,9 @@ const checks = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pr
 const scenarios = [
   ['studio', 1280, 'dark'],
   ['studio', 375, 'light'],
+  ['lab', 1280, 'dark'],
+  ['lab', 375, 'light'],
+  ['lab', 320, 'contrast'],
   ['start', 1280, 'light'],
   ['planner', 375, 'dark'],
   ['theme', 1280, 'dark'],
@@ -27,8 +30,12 @@ for (const [view, width, mode, panel] of scenarios) {
     await page.setViewportSize({width, height:840})
     await page.emulateMedia({reducedMotion:'reduce'})
     const studio = view === 'studio'
-    await page.goto(studio ? '/dist/index.html' : '/dist/docs/index.html#' + view)
-    if (studio) {
+    const lab = view === 'lab'
+    await page.goto(lab ? '/dist/lab/index.html' : studio ? '/dist/index.html' : '/dist/docs/index.html#' + view)
+    if (lab) {
+      await page.getByLabel('Theme').selectOption(mode)
+      await expect(page.getByRole('tab',{name:'Preview'})).toBeVisible()
+    } else if (studio) {
       await expect(page.locator('#catalog [role=tablist]').first()).toBeVisible()
       if (mode === 'light') {
         await page.locator('#mode').click()
@@ -41,7 +48,7 @@ for (const [view, width, mode, panel] of scenarios) {
       if (mode === 'dark') await page.locator('.docs-bar').getByRole('button',{name:'Dark',exact:true}).click()
     }
     if (panel) await page.getByRole('radio',{name:panel,exact:true}).check()
-    await expect(page.locator('html')).toHaveAttribute('data-fjord-mode',mode)
+    await expect(page.locator('html')).toHaveAttribute(lab ? 'data-fjord-preset' : 'data-fjord-mode',mode)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.addScriptTag({path:axe})
     const results = await page.evaluate(async tags => {

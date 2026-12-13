@@ -1,0 +1,45 @@
+# Fjord glass
+
+Load the Fjord stylesheet and use the `fj-liquid` class for the CSS finish. To refract an arbitrary page backdrop using the browser compositor, use `mountLiquidGlass(element)` or `observeLiquidGlass(root)`. For a painted canvas, use WebGL2 to sample the region under each control.
+
+## Native controls over a canvas
+
+```html
+<div style="position:relative;display:flex;gap:1rem;padding:1rem;flex-wrap:wrap">
+  <canvas id="paint" aria-hidden="true" width="640" height="180"
+    style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+  <button class="fj-liquid" type="button" data-lens style="position:relative;color:#0a2634">Save</button>
+  <label class="fj-liquid" data-lens style="position:relative;display:inline-flex;align-items:center;color:#0a2634">
+    <input type="checkbox" role="switch" name="alerts"> Alerts
+  </label>
+</div>
+```
+
+```js
+import { mountGlassControl } from '@caskstack/fjord-glass'
+
+const paint = document.querySelector('#paint')
+const ctx = paint.getContext('2d')
+const gradient = ctx.createLinearGradient(0, 0, 640, 80)
+gradient.addColorStop(0, '#88ebcf')
+gradient.addColorStop(1, '#ceafff')
+ctx.fillStyle = gradient
+ctx.fillRect(0, 0, 640, 180)
+ctx.fillStyle = '#fff'
+ctx.fillRect(60, 0, 22, 180)
+
+const lenses = Array.from(document.querySelectorAll('[data-lens]'),
+  host => mountGlassControl(host, paint, {highlight: .8, motion: true}))
+
+// After repainting the canvas or moving controls
+lenses.forEach(lens => lens.refresh())
+
+// On teardown
+// lenses.forEach(lens => lens.destroy())
+```
+
+The host must accept children. Wrap an input, range or select in a label with a defined box. The lens sits behind the contents and ignores pointer events. A second mount replaces the first lens on the same host. Set `--fj-refraction-opacity` on the host to tune the strength of the overlay. Check text contrast against your own scene.
+
+The source must be a readable canvas. For aligned rendering, use an unpadded, borderless source covering the controls. An offscreen source with no layout dimensions uses a centered crop. There is no DOM screen capture. Geometry updates on resize. Call `refresh()` for a new snapshot after repainting or repositioning. Use a small number of simultaneous lenses, as each requires its own WebGL context and texture. Use `mountGlass(outputCanvas, sourceCanvas, options)` for an independent output canvas.
+
+Check `active` to see whether enhancement succeeded. When WebGL2 is unavailable, a texture upload fails, a context is lost, or the user requests increased contrast or reduced transparency, controls retain their underlying CSS. Remount to opt back in after conditions change. Reduced motion disables pointer tracking. Call `destroy()` before removing controls to release resources.

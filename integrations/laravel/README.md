@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 24 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 27 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -26,6 +26,41 @@ Add `<link rel="stylesheet" href="{{ asset('fjord/style.css') }}">` to your layo
 ```
 
 Use a unique field ID for every input. Buttons default to `type="button"`. Orb states include idle, thinking, searching, composing, listening, speaking, success and error. Set `label` for a localized status.
+
+## Standalone controls
+
+The tabs, disclosure and dialog share their browser behavior with the [Go templates](../../examples/laravel-go/README.md#standalone-controls). Copy the standalone ES module next to the CSS in your Laravel application.
+
+```sh
+cp ../fjord/packages/dom/index.js public/fjord/dom.js
+```
+
+Load the module once in your layout. A single mount also enhances newly inserted controls. For a temporary subtree, retain the handle returned by `mountFjord(element)` and call its `destroy()` method before removing the subtree.
+
+```blade
+<script type="module">
+    import { mountFjord } from "{{ asset('fjord/dom.js') }}"
+    mountFjord(document)
+</script>
+```
+
+Give each component a unique ID without whitespace. Tabs derive panel IDs by appending the one-based position to the supplied ID. All panels are visible until JavaScript initializes. Use `:expanded="true"` on a disclosure to start it open.
+
+```blade
+@php
+    $items = [
+        ['label' => 'Summary', 'content' => 'Spring release'],
+        ['label' => 'Audience', 'content' => 'Club members'],
+    ];
+@endphp
+<x-fjord::tabs id="campaign" label="Campaign" :items="$items" />
+<x-fjord::disclosure id="notes" label="Delivery notes">
+    Times use the winery time zone.
+</x-fjord::disclosure>
+<x-fjord::dialog id="preview" title="Campaign preview" trigger="Open preview">
+    <p>Join us for the spring release.</p>
+</x-fjord::dialog>
+```
 
 ## Attachments and choices
 
@@ -207,3 +242,7 @@ Render `<livewire:subject-check />` for the validation example. Submit a blank s
 ## Tests
 
 From this directory run `composer install` and `composer test`. The Testbench suite renders Blade templates and checks control semantics, attribute forwarding, Livewire filtering and validation recovery.
+
+## Composer release check
+
+After installing dependencies, run `composer release:check` in this directory. This validates the manifest, runs the test suite and creates `release/fjord-blade.tar`. The check compares each packaged view, the provider, the license, the README and the manifest to the local files. It rejects unexpected top-level paths such as dependencies or tests. Keep the CSS and DOM assets at the same revision as the package. This command does not publish to Packagist.

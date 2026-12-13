@@ -1,3 +1,4 @@
+import { anchorPanel } from './anchor.js';
 import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -32,8 +33,6 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
     const box = panel.current;
     const anchor = button.current;
     const doc = anchor.ownerDocument;
-    const view = doc.defaultView!;
-    const root = doc.documentElement;
 
     // Manual mode lets the same light dismissal and focus rules work in both paths.
     if (typeof box.showPopover === 'function' && typeof box.hidePopover === 'function') {
@@ -45,21 +44,6 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
       }
     }
 
-    function place() {
-      if (!anchor.getClientRects().length) {
-        setOpen(false);
-        return;
-      }
-      const rect = anchor.getBoundingClientRect();
-      const gap = 8;
-      const left = view.getComputedStyle(anchor).direction === 'rtl' ? rect.right - box.offsetWidth : rect.left;
-      const x = Math.min(left, root.clientWidth - box.offsetWidth - gap);
-      const below = rect.bottom + gap;
-      const y = below + box.offsetHeight <= root.clientHeight - gap
-        ? below : rect.top - gap - box.offsetHeight;
-      box.style.left = Math.max(gap, x) + 'px';
-      box.style.top = Math.max(gap, Math.min(y, root.clientHeight - box.offsetHeight - gap)) + 'px';
-    }
     function outside(event: Event) {
       const path = event.composedPath();
       if (!path.includes(box) && !path.includes(anchor)) setOpen(false);
@@ -71,17 +55,7 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
       }
     }
 
-    let observer: ResizeObserver | undefined;
-    if (box.hasAttribute('popover')) {
-      place();
-      view.addEventListener('scroll', place, true);
-      view.addEventListener('resize', place);
-      if (view.ResizeObserver) {
-        observer = new view.ResizeObserver(place);
-        observer.observe(box);
-        observer.observe(anchor);
-      }
-    }
+    const release = anchorPanel(anchor, box, () => setOpen(false));
     if (!tooltip) box.focus({ preventScroll: box.hasAttribute('popover') });
     doc.addEventListener('keydown', escape, tooltip);
     doc.addEventListener('pointerdown', outside, true);
@@ -92,9 +66,7 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
       doc.removeEventListener('keydown', escape, tooltip);
       doc.removeEventListener('pointerdown', outside, true);
       doc.removeEventListener('focusin', outside, true);
-      view.removeEventListener('scroll', place, true);
-      view.removeEventListener('resize', place);
-      observer?.disconnect();
+      release?.();
       if (box.hasAttribute('popover')) {
         if (box.isConnected && box.matches(':popover-open')) box.hidePopover();
         box.removeAttribute('popover');

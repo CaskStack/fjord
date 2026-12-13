@@ -42,8 +42,11 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     stop?.()
     const box = button.getBoundingClientRect()
     // Small checkboxes and day cells should stay beneath the finger.
-    const reach = Math.min(14,box.width*.16)
-    const rise = Math.min(10,box.height*.22)
+    // Tab labels anchor the sliding selection. Keep its pressure response
+    // within the rail padding, even for long labels or an outward pull.
+    const tab = button.matches('[role=tablist]>button')
+    const reach = tab ? 1.5 : Math.min(14,box.width*.16)
+    const rise = tab ? 0 : Math.min(10,box.height*.22)
     const style = button.style
     button.setAttribute('data-fj-pulling','')
     const damping = motion==='spring' ? 15 : 22
@@ -70,8 +73,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       if ((!frame && !target[2]) || !button!.isConnected) return clear()
       const strain = (Math.abs(x)-Math.abs(y))*.006
       style.setProperty('--fj-pull',x+'px '+y+'px')
-      style.setProperty('--fj-tilt',x*.26+'deg')
-      style.setProperty('--fj-squish',(1+.07*p+strain)+' '+(1-.038*p-strain*.7))
+      style.setProperty('--fj-tilt',(tab ? 0 : x*.26)+'deg')
+      style.setProperty('--fj-squish',tab ? '1 '+(1-.05*p) : (1+.07*p+strain)+' '+(1-.038*p-strain*.7))
       style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
       bend?.(1+.25*p)
     }
@@ -82,6 +85,10 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     }
     function move(point: PointerEvent) {
       if (point.pointerId!==e.pointerId) return
+      // Keep touch light on the rim rather than obscuring the label.
+      if (point.pointerType==='touch' && box.width) {
+        style.setProperty('--fj-pointer-x', Math.max(0,Math.min(100,(point.clientX-box.left)*100/box.width))+'%')
+      }
       const force = .5 + (point.pressure || .5)
       target[2]=force*gain
       target[0]=gain*reach*Math.tanh((point.clientX-e.clientX+(e.clientX-box.left-box.width/2)*.2)/42)
@@ -106,6 +113,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       detach()
       win.cancelAnimationFrame(frame)
       for(const key of ['pull','tilt','squish','gather']) style.removeProperty('--fj-'+key)
+      if (e.pointerType==='touch') style.removeProperty('--fj-pointer-x')
       button!.removeAttribute('data-fj-pulling')
       bend?.(1)
       stop=undefined

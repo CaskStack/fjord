@@ -13,11 +13,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
-  css:   {archive:26, raw:96, gzip:18},
+  css:   {archive:26, raw:97, gzip:18.25},
   react: {archive:108, raw:130, gzip:45},
   orbs:  {archive:22, raw:36, gzip:15},
-  glass: {archive:18, raw:24, gzip:9},
-  cli:   {archive:24},
+  glass: {archive:18, raw:25, gzip:9},
+  cli:   {archive:24.25},
   dom:   {archive:7, raw:8, gzip:3},
 }
 const required = {
@@ -139,7 +139,7 @@ try {
   assert.ok(docs.includes(version),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
   measure('Docs',docs,576,175)
-  measure('Lab',await readFile('dist/lab/index.html'),168,50)
+  measure('Lab',await readFile('dist/lab/index.html'),169,50)
   console.log('Verified Fjord '+version+' release artifacts')
 } finally {
   await rm(dir,{recursive:true,force:true})

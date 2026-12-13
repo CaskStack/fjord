@@ -44,7 +44,7 @@
 .fgd-sky strong {display:block;font-size:clamp(1.55rem,4cqi,2.2rem);letter-spacing:-.05em}
 .fgd-demo {display:grid;gap:1rem;width:min(100%,18rem);align-self:center;margin-bottom:1rem}
 .fgd-demo label,.fgd-demo button {display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-weight:600;text-shadow:0 1px 3px #020617,0 0 5px #020617}
-.fgd-demo button {touch-action:none;user-select:none;-webkit-user-select:none}
+.fgd-demo button {user-select:none;-webkit-user-select:none}
 .fgd-demo button span {font-size:1.25rem;line-height:1}
 .fgd-demo label {padding-inline:.65rem}
 .fgd-demo input[type=range] {width:69%;padding-inline:.65rem}

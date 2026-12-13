@@ -43,6 +43,11 @@
   }
   :is(button.fj-liquid,.fj-button):enabled:hover { --fj-load:1.2 }
   :is(button.fj-liquid,.fj-button):enabled:active { --fj-load:.38 }
+  /* On accent fills keep the moving reflection above the label, even
+     when the pointer is centered or the highlight token is at maximum. */
+  .fj-button:not([data-variant=secondary]),button:is([aria-pressed=true],[aria-expanded=true]),input:checked {
+    --fj-rim-light:60% 5px at var(--fj-pointer-x,30%) 0%;
+  }
   /* Include the scope root itself with :is(:scope,*). This lets the same
      attribute work on a single control and on a container of controls. */
   @scope ([data-fjord-material=solid]) to ([data-fjord-material]) {
@@ -84,7 +89,7 @@
           border-radius: var(--fj-glass-radius,var(--fj-round));
           border-color: var(--fj-glass-rim,var(--fj-material-rim,#ffffff48 #ffffff0a #ffffff28 #ffffff16));
           box-shadow: var(--fj-glass-shadow,var(--fj-cast));
-          background: radial-gradient(ellipse 50% 100% at var(--fj-pointer-x,var(--fj-gleam,18%)) var(--fj-pointer-y,var(--fj-glint-y,-25%)),
+          background: radial-gradient(ellipse var(--fj-rim-light,50% 100% at var(--fj-pointer-x,var(--fj-gleam,18%)) var(--fj-pointer-y,var(--fj-glint-y,-25%))),
             rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
             var(--fj-glass-tint,var(--fj-ice));
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
@@ -133,7 +138,7 @@
     :is([data-fj-pulling],[data-fj-gleam]):not(.fj-liquid,.fj-button,.fj-input) {
       --fj-load:.72;
       --fj-light:var(--fj-glass-highlight,var(--fj-material-light,.31));
-      background-image:radial-gradient(ellipse 62% 98% at var(--fj-pointer-x,30%) var(--fj-pointer-y,0%),
+      background-image:radial-gradient(ellipse var(--fj-rim-light,62% 98% at var(--fj-pointer-x,30%) var(--fj-pointer-y,0%)),
         rgb(255 255 255 / var(--fj-light)),transparent),var(--fj-pick-fill,none);
       box-shadow:inset 0 1px rgb(255 255 255 / var(--fj-light)),var(--fj-glass-shadow,var(--fj-cast));
     }

@@ -171,7 +171,7 @@
     box-shadow: inset 0 1px 2px #08142b55, 0 1px 1px #fff6; border-radius: 5px;
   }
   .fj-liquid[type=range] {
-    --fj-track:linear-gradient(var(--fj-track-angle,90deg),currentColor var(--fj-fill,0%),color-mix(in srgb,currentColor 45%,transparent) 0);
+    --fj-track:linear-gradient(var(--fj-track-angle,90deg),currentColor var(--fj-fill,var(--fj-committed,0%)),color-mix(in srgb,currentColor 45%,transparent) 0);
     --rise:var(--fj-lift,var(--fj-held,0));
     /* The thumb enlarges the portion of the rail directly beneath it.
        Native slider tracks are not sampled by every backdrop compositor. */

@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.20.0-beta.3 manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.3/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.21.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.21.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 

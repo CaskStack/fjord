@@ -1,3 +1,4 @@
+import { anchorPanel, restingRect } from './anchor.js';
 import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { mountLiquidGlass } from '../../glass/dist/liquid.js';
@@ -31,21 +32,9 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
     const trigger = anchor.current!;
     const panel = menu.current!;
     const doc = trigger.ownerDocument;
-    const win = doc.defaultView!;
-    const root = doc.documentElement;
 
     const offset = pointer.current;
     pointer.current = null;
-    function place() {
-      const rect = trigger.getBoundingClientRect();
-      const left = offset ? rect.left + offset.x : win.getComputedStyle(trigger).direction === 'rtl'
-        ? rect.right - panel.offsetWidth : rect.left;
-      const top = offset ? rect.top + offset.y : rect.bottom + panel.offsetHeight + 16 <= root.clientHeight
-        ? rect.bottom + 8 : rect.top - panel.offsetHeight - 8;
-      panel.style.left = Math.max(8, Math.min(left, root.clientWidth - panel.offsetWidth - 8)) + 'px';
-      panel.style.top = Math.max(8, Math.min(top, root.clientHeight - panel.offsetHeight - 8)) + 'px';
-    }
-
     function outside(event: Event) {
       const path = event.composedPath();
       if (!path.includes(panel) && !path.includes(trigger)) setStart(null);
@@ -55,17 +44,7 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
       panel.setAttribute('popover', 'manual');
       try { panel.showPopover(); } catch { panel.removeAttribute('popover'); }
     }
-    let observer: ResizeObserver | undefined;
-    if (panel.hasAttribute('popover')) {
-      place();
-      win.addEventListener('scroll', place, true);
-      win.addEventListener('resize', place);
-      if (win.ResizeObserver) {
-        observer = new win.ResizeObserver(place);
-        observer.observe(panel);
-        observer.observe(trigger);
-      }
-    }
+    const release = anchorPanel(trigger, panel, () => setStart(null), 'start', offset);
     const glass = mountLiquidGlass(panel);
     const actions = panel.querySelectorAll<HTMLButtonElement>('button:enabled');
     actions[start === 'last' ? actions.length - 1 : 0]?.focus();
@@ -73,9 +52,7 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
     doc.addEventListener('focusin', outside, true);
     return () => {
       glass.destroy();
-      observer?.disconnect();
-      win.removeEventListener('resize', place);
-      win.removeEventListener('scroll', place, true);
+      release?.();
       doc.removeEventListener('pointerdown', outside, true);
       doc.removeEventListener('focusin', outside, true);
       if (panel.hasAttribute('popover')) {
@@ -91,7 +68,7 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
       onContextMenu={event => {
         if (!enabled || !contextMenu) return;
         event.preventDefault();
-        const rect = event.currentTarget.getBoundingClientRect();
+        const rect = restingRect(event.currentTarget);
         if (event.button === 2) pointer.current = {x:event.clientX - rect.left, y:event.clientY - rect.top};
         setStart('first');
       }}

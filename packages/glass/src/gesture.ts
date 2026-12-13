@@ -37,13 +37,31 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
     last = win.performance.now()
     frame = win.requestAnimationFrame(step)
   }
+  // Interval thumbs have their own shared rail. A single slider keeps its
+  // committed stop even after the pointer-only override has been removed.
+  const rail = !toggle && !delegatedHost
   function fill() {
-    if (toggle || id < 0 || !input.classList.contains('fj-liquid')) return
-    const min = Number(input.min), max = Number(input.max || 100)
-    if (max > min) {
-      const part = (input.valueAsNumber - min) / (max - min)
-      style.setProperty('--fj-fill', 'calc(' + part*100 + '% + ' + (16-32*part) + 'px)')
-    }
+    if (!rail) return
+    const min = Number(input.min) || 0, max = Number(input.max || 100)
+    const part = max > min ? (input.valueAsNumber - min) / (max - min) : 0
+    const stop = 'calc(' + part*100 + '% + ' + (16-32*part) + 'px)'
+    style.setProperty('--fj-committed',stop)
+    if (id >= 0) style.setProperty('--fj-fill',stop)
+  }
+  // Read after the native reset or controlled event handler restores value.
+  let pending = 0
+  function sync() {
+    win.cancelAnimationFrame(pending)
+    pending = win.requestAnimationFrame(fill)
+  }
+  const changes = rail && new win.MutationObserver(fill)
+  const form = rail && input.form
+  if (changes) {
+    changes.observe(input,{attributeFilter:['value','min','max','step']})
+    input.addEventListener('input',sync)
+    input.addEventListener('change',sync)
+    if (form) form.addEventListener('reset',sync)
+    fill()
   }
   function down(e: PointerEvent) {
     if (input.disabled || id !== -1 || !e.isPrimary || (e.type === 'pointerdown' && e.button !== 0)) return
@@ -99,7 +117,6 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
       e.stopImmediatePropagation()
     }
   }
-  input.addEventListener('input',fill)
   if (!delegatedHost) input.addEventListener('pointerdown', down)
   host.addEventListener('pointermove', move)
   input.addEventListener('click', click, true)
@@ -108,7 +125,14 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
     down,
     motion(enabled: boolean) { moving = enabled; if (!enabled) clear() },
     destroy() {
-      input.removeEventListener('input',fill)
+      if (changes) {
+        changes.disconnect()
+        win.cancelAnimationFrame(pending)
+        input.removeEventListener('input',sync)
+        input.removeEventListener('change',sync)
+        if (form) form.removeEventListener('reset',sync)
+        style.removeProperty('--fj-committed')
+      }
       style.removeProperty('--fj-fill')
       input.removeEventListener('pointerdown', down)
       host.removeEventListener('pointermove', move)

@@ -30,15 +30,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 26 | 96 | 18 |
+| CSS | 26 | 97 | 18.25 |
 | React | 108 | 130 | 45 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 18 | 24 | 9 |
-| CLI | 24 | — | — |
+| Glass | 18 | 25 | 9 |
+| CLI | 24.25 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
 | Documentation | — | 576 | 175 |
-| Lab | — | 168 | 50 |
+| Lab | — | 169 | 50 |
+
+Sprint 21 ships as 0.21.0-beta.0. Touch handling, bounded tab motion and edge lighting bring the stylesheet to 96.11 KiB raw and 18.12 KiB compressed. The CLI embeds that stylesheet and packs to 24.12 KiB. Slider synchronization and pressure tracking bring Glass to 24.17 KiB raw and 8.83 KiB compressed. The standalone lab embeds both at 168.19 KiB raw. The table reflects these changes. Shared overlay placement keeps React at 129.14 KiB raw. No runtime dependencies were added.
 
 Beta 3 extends pressure and highlights to scoped actions and selection controls and shares thumb motion across switches and ranges. The measured gzip sizes are 17.95 KiB for CSS, 43.67 KiB for React and 8.61 KiB for the optional glass renderer. The renderer gzip limit rises from 8 to 9 KiB. CSS and React keep their previous compressed limits. The standalone manual and lab embed the expanded controls. Their raw limits rise to 576 and 168 KiB.
 

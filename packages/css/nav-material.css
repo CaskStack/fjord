@@ -64,7 +64,7 @@
             @media (prefers-reduced-motion:no-preference) {
               transition-property:inset-inline-start,width;
               transition-duration:var(--fj-glass-speed,var(--fj-tempo,.28s));
-              transition-timing-function:var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.25,1.25,.5,1)));
+              transition-timing-function:var(--fj-glass-ease,cubic-bezier(.22,1,.36,1));
             }
           }
         }

@@ -1,0 +1,11 @@
+@layer fjord {
+  /* Reserve horizontal pulls before contact. Let the browser pan on rails,
+     and keep page scrolling and pinch zoom available on every action. */
+  @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
+    @scope (:root) to ([role=tablist],.fj-glass-dock,.fj-virtual-grid,.fj-table-scroll,.fj-cal-timeline,[data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-preset=contrast],[inert],[aria-disabled=true]) {
+      :is(button.fj-liquid,.fj-liquid-group>button,[data-fjord-material] :is(.fj-button,.fj-choice-clear,.fj-split-toggle,.fj-toolbar>button,.fj-cal-period>button,.fj-cal-actions>button,.fj-tokens>button,.fj-menu>summary)):not(:disabled,[draggable=true]) {
+        touch-action:pan-y pinch-zoom;
+      }
+    }
+  }
+}

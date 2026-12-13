@@ -62,6 +62,13 @@ for (const engine of [chromium,firefox,webkit]) {
     await expect.poll(lift).toBe('1')
     await page.mouse.up()
     await expect.poll(lift).toBe('')
+    await page.getByRole('tab',{name:'Art'}).click()
+    const sun = page.getByRole('slider',{name:'Sun height'})
+    const fill = ()=>sun.evaluate(el=>getComputedStyle(el).getPropertyValue('--fj-track'))
+    await expect.poll(fill).toContain('68%')
+    await sun.press('ArrowLeft')
+    await expect(sun).toHaveValue('67')
+    await expect.poll(fill).toContain('67%')
     expect(errors).toEqual([])
     console.log(engine.name(),browser.version(),'offline smoke check passed')
   } finally { await browser.close() }

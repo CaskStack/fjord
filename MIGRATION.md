@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.20.0-beta.3
+# Moving from 0.17.0-alpha.0 to 0.21.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.3/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.21.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.20.0-beta.3
+
+Update the stylesheet and the React or standalone glass bundle together. No markup changes are needed. Standalone code assigning a mounted slider’s `.value` directly should dispatch an `input` or `change` event so the fill follows it. Native interaction, form reset and React updates synchronize automatically.
+
+In the [gallery](https://caskstack.github.io/fjord/docs/#controls), drag **Sun height** under **Art**, release, then use an arrow key. The track should remain filled to the thumb. Press and pull **Save draft** horizontally to check the spring. Vertical swipes should still scroll the page. Tab rails retain horizontal scrolling.
 
 ## Upgrade one workspace first
 

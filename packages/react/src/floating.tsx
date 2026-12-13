@@ -1,3 +1,4 @@
+import { anchorPanel } from './anchor.js'
 import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { mountLiquidGlass } from '../../glass/dist/liquid.js'
@@ -45,30 +46,12 @@ export function GlassFloatingPanel({
     const box = panel.current
     const button = anchor.current
     const doc = button.ownerDocument
-    const view = doc.defaultView!
-    const root = doc.documentElement
     if (typeof box.showPopover === 'function' && typeof box.hidePopover === 'function') {
       box.setAttribute('popover', 'manual')
       try { box.showPopover() }
       catch { box.removeAttribute('popover') }
     }
 
-    function place() {
-      if (!button.getClientRects().length) {
-        change(false)
-        return
-      }
-      const rect = button.getBoundingClientRect()
-      const rtl = view.getComputedStyle(button).direction === 'rtl'
-      const gap = 8
-      const x = (align === 'end') !== rtl ? rect.right - box.offsetWidth : rect.left
-      const below = root.clientHeight - rect.bottom - 2 * gap
-      const above = rect.top - 2 * gap
-      const y = below >= box.offsetHeight || below >= above
-        ? rect.bottom + gap : rect.top - gap - box.offsetHeight
-      box.style.left = Math.max(gap, Math.min(x, root.clientWidth - box.offsetWidth - gap)) + 'px'
-      box.style.top = Math.max(gap, Math.min(y, root.clientHeight - box.offsetHeight - gap)) + 'px'
-    }
     function outside(event: Event) {
       const path = event.composedPath()
       if (!path.includes(box) && !path.includes(button)) change(false)
@@ -80,17 +63,7 @@ export function GlassFloatingPanel({
       }
     }
 
-    let observer: ResizeObserver | undefined
-    if (box.hasAttribute('popover')) {
-      place()
-      view.addEventListener('resize', place)
-      view.addEventListener('scroll', place, true)
-      if (view.ResizeObserver) {
-        observer = new view.ResizeObserver(place)
-        observer.observe(box)
-        observer.observe(button)
-      }
-    }
+    const release = anchorPanel(button, box, () => change(false), align)
     const glass = mountLiquidGlass(box)
     box.focus({preventScroll:box.hasAttribute('popover')})
     doc.addEventListener('pointerdown', outside, true)
@@ -98,9 +71,7 @@ export function GlassFloatingPanel({
     doc.addEventListener('keydown', escape)
     return () => {
       glass.destroy()
-      observer?.disconnect()
-      view.removeEventListener('resize', place)
-      view.removeEventListener('scroll', place, true)
+      release?.()
       doc.removeEventListener('pointerdown', outside, true)
       doc.removeEventListener('focusin', outside, true)
       doc.removeEventListener('keydown', escape)

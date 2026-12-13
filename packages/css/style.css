@@ -39,6 +39,7 @@
 @import "./feedback-material.css";
 @import "./layer-material.css";
 @import "./thumbs.css";
+@import "./touch.css";
 @layer fjord {
   :root, [data-fjord-mode] {
     color-scheme: light dark;

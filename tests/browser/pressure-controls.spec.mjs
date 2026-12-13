@@ -159,3 +159,31 @@ test('native observers cover inserted controls, ignore editable and draggable su
   expect(await clean()).toBe(true)
   await page.mouse.up()
 })
+
+test('the selected tab and its lens stay inside both edges during outward pulls', async ({page})=>{
+  const rail = page.getByRole('tablist')
+  for (const dir of ['ltr','rtl']) {
+    await rail.evaluate((el,d)=>el.dir=d,dir)
+    for(const first of [true,false]) {
+      const tab = rail.getByRole('tab').nth(first?0:1)
+      await tab.click()
+      await expect(tab).not.toHaveAttribute('data-fj-pulling')
+      const {x,y,width,height}=await tab.boundingBox()
+      await page.mouse.down()
+      const side = first === (dir==='ltr') ? -1 : 1
+      await page.mouse.move(x+width/2+side*90,y+height/2+25)
+      await expect.poll(()=>tab.evaluate(el=>Math.abs(parseFloat(getComputedStyle(el).translate)))).toBeGreaterThan(.5)
+      const overflow = ()=>tab.evaluate(el=>{
+        const parent=el.parentElement, r=parent.getBoundingClientRect(), t=el.getBoundingClientRect()
+        const lens=getComputedStyle(parent,'::after')
+        const left=parseFloat(lens.left)
+        return Math.max(r.left-t.left,t.right-r.right,r.top-t.top,t.bottom-r.bottom,
+          lens.content==='none' ? 0 : Math.max(-left,left+parseFloat(lens.width)-parent.clientWidth))
+      })
+      expect(await overflow()).toBeLessThanOrEqual(.5)
+      await page.mouse.up()
+      await expect(tab).not.toHaveAttribute('data-fj-pulling')
+      await expect(tab).toHaveAttribute('aria-selected','true')
+    }
+  }
+})

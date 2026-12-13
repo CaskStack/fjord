@@ -5,6 +5,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Rebuilding within a run can leave older Pages archives in place.
+    env:
+      PAGES_ARCHIVE: github-pages-${{ github.run_attempt }}
+    outputs:
+      archive: ${{ steps.archive.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,10 +26,13 @@ jobs:
         with:
           name: fjord-studio
           path: dist/index.html
+      - id: archive
+        run: echo "name=$PAGES_ARCHIVE" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           path: dist
+          name: ${{ env.PAGES_ARCHIVE }}
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: [test, laravel-go]
@@ -38,6 +46,8 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.test.outputs.archive }}
   laravel-go:
     runs-on: ubuntu-latest
     steps:

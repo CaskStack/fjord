@@ -1,0 +1,23 @@
+@layer fjord {
+  .fj-popover {
+    box-sizing: border-box;
+    padding: 1rem;
+    background: var(--fj-surface);
+    color: var(--fj-text);
+    border: 1px solid var(--fj-border);
+    border-radius: var(--fj-radius);
+    overflow-wrap: anywhere;
+  }
+  .fj-popover[hidden] { display: none; }
+  .fj-popover:focus-visible { outline: 2px solid var(--fj-focus); outline-offset: 2px; }
+  .fj-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: min(21rem, calc(100vw - 1rem));
+    max-block-size: calc(100dvh - 1rem);
+    overflow: auto;
+    box-shadow: 0 15px 36px -10px rgb(5 24 56 / 28%);
+  }
+  .fj-popover > button { display: flex; margin-block-start: .75rem; margin-inline-start: auto; }
+}

@@ -2,7 +2,7 @@
   "name": "fjord-laravel-go-example",
   "private": true,
   "scripts": {
-    "build": "esbuild app.jsx --bundle --alias:react=./node_modules/react --jsx=automatic --minify --outdir=dist"
+    "build": "tsc --noEmit && esbuild app.tsx --bundle --alias:react=./node_modules/react --jsx=automatic --minify --outdir=dist"
   },
   "dependencies": {
     "@inertiajs/react": "^3.8.0",
@@ -10,6 +10,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "esbuild": "^0.27.0"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.27.0",
+    "typescript": "~5.9.3"
   }
 }

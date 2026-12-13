@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
+  Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -116,6 +116,7 @@ function Controls() {
       <div className="catalog-preview">
         <strong>{channel} · {audience}</strong>
         <p>{text}</p>
+        <Popover trigger="Scheduling help">Choose a date in Schedule, then select Add event. Edit an event to move it without dragging. All times use your local clock.</Popover>
         <Dialog trigger="Review draft" title="Draft preview">
           <Badge tone="success">Preview only</Badge>
           <p>{text}</p>

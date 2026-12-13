@@ -76,3 +76,26 @@ test('commands, charts, drag scheduling and WebGL toggle work in the public buil
   await workspace.getByRole('button',{name:'SMS',exact:true}).click()
   await expect(workspace.locator('.fj-metric').first()).toContainText('1,840')
 })
+
+test('theme switching works with native transitions, reduced motion and no API', async ({page}) => {
+  await page.goto('/dist/index.html')
+  await page.evaluate(() => {
+    window.transitions = 0
+    const native = document.startViewTransition.bind(document)
+    document.startViewTransition = change => {
+      window.transitions++
+      return native(change)
+    }
+  })
+  const theme = page.locator('#mode')
+  await theme.click()
+  await expect(theme).toHaveText('Dark mode')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await theme.click()
+  await expect(theme).toHaveText('Light mode')
+  expect(await page.evaluate(()=>window.transitions)).toEqual(1)
+  await page.evaluate(()=>{document.startViewTransition = undefined})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await theme.click()
+  await expect(theme).toHaveText('Dark mode')
+})

@@ -24,13 +24,13 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 44 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 45 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
-| Surfaces | Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
+| Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
 | Data and scheduling | Table, DataTable, Calendar, Scheduler, MetricCard, LineChart, BarChart |
 
@@ -109,7 +109,7 @@ Set CSS dimensions on the output and layer it over a fallback image or CSS surfa
 
 ## Laravel Go
 
-[Run the Inertia reference application](examples/laravel-go/README.md) to see a real Go route drive an email subject check, form errors and an orb.
+[Run the Inertia reference application](examples/laravel-go/README.md) to save a versioned campaign subject with typed page props, form errors and a pending orb.
 
 ## Offline demo and browser checks
 

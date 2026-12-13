@@ -52,3 +52,6 @@ jobs:
       - run: npm ci && npm run build
       - run: npm ci && npm run build && go test ./...
         working-directory: examples/laravel-go
+      - run: npm run test:draft
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome

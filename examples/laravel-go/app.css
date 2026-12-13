@@ -1,6 +1,7 @@
 body {
   margin: 0;
   font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--fj-text);
   background: radial-gradient(circle at 15% 0%, #33dfb54a, transparent 65%), var(--fj-bg);
 }
 
@@ -10,8 +11,26 @@ main {
   place-items: center;
 }
 
-.fj-card { width: min(92vw, 30rem); }
-p, .fj-field span { font-size: .875rem; color: var(--fj-muted); }
-h1 { margin: 0 0 1rem; letter-spacing: -.035em; }
+.fj-card { width: min(92vw, 32rem); margin-block: 2rem; }
+header, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+header { margin-block-end: 1.5rem; gap: 1.25rem; }
+small { font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; }
+p, small, .fj-field span { color: var(--fj-muted); }
+p, .fj-field span { font-size: .9rem; overflow-wrap: anywhere; }
+h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -.035em; }
 form { display: grid; gap: 1.25rem; }
-.fj-field [role=alert] { color: var(--fj-danger); }
+.fj-field [role=alert], .error { color: var(--fj-danger); }
+section { border-block-start: 1px solid var(--fj-line); padding-block-start: 1rem; }
+#saved-subject, #review-text { color: var(--fj-text); font-size: 1rem; }
+#saved-subject { margin: .25rem 0 0; }
+dialog {
+  box-sizing: border-box;
+  width: min(92vw, 25rem);
+  padding: 1.5rem;
+  color: var(--fj-text);
+  background: var(--fj-surface);
+  border-radius: var(--fj-radius);
+  border: 1px solid var(--fj-line);
+}
+dialog::backdrop { background: rgb(3 15 33 / .65); }
+dialog .actions { justify-content: end; }

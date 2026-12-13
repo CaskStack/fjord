@@ -108,3 +108,4 @@ export * from './calendar.js'
 
 export * from './commands.js'
 export * from './charts.js'
+export * from './popover.js'

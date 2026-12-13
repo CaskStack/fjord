@@ -23,6 +23,7 @@
       <a href="#glass">Glass</a>
       <a href="#workspace">Workspace</a>
       <a href="#components">Components</a>
+      <a href="#inertia">Laravel Go</a>
       <a href="#setup">Setup</a>
     </nav>
     <button class="quiet" id="mode">Light mode</button>
@@ -140,6 +141,27 @@ view.destroy()</code></pre>
     error={error} /&gt;
   &lt;Button type="submit"&gt;Preview&lt;/Button&gt;
 &lt;/Card&gt;</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="inertia">
+      <small>Laravel Go · Inertia · React 19</small>
+      <h2>Save a campaign draft</h2>
+      <p>Run the reference app locally to try a real submission. Enter a subject, review it in a dialog and confirm. The Go server validates the subject and returns the saved version to React.</p>
+      <div class="draft-guide">
+        <div class="fj-card">
+          <h3>Try a conflicting edit</h3>
+          <p>Open the app in two tabs. Save in one, then submit the older draft from the other. The revision check protects the newer subject.</p>
+          <a href="https://github.com/CaskStack/fjord/tree/main/examples/laravel-go">Read the integration guide ↗</a>
+        </div>
+        <div class="fj-card">
+          <small>From the repository root</small>
+          <pre><code>npm ci &amp;&amp; npm run build
+cd examples/laravel-go
+npm ci &amp;&amp; npm run build
+go run .</code></pre>
+          <p>Use Go 1.27 and Node 24. Visit <code>127.0.0.1:8088</code>. The draft stays in the local session and no email is sent.</p>
         </div>
       </div>
     </section>

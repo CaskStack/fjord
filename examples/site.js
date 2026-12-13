@@ -3,11 +3,19 @@ import { mountGlass } from '../packages/glass/dist/index.js'
 
 const byId = id => document.getElementById(id)
 const mode = byId('mode')
-mode.onclick = () => {
+function switchTheme() {
   const root = document.documentElement
   const dark = root.dataset.fjordMode === 'dark'
   root.dataset.fjordMode = dark ? 'light' : 'dark'
   mode.textContent = dark ? 'Dark mode' : 'Light mode'
+}
+
+mode.onclick = () => {
+  if (typeof document.startViewTransition === 'function' && !reducedMotion.matches) {
+    document.startViewTransition(switchTheme)
+  } else {
+    switchTheme()
+  }
 }
 
 const settings = byId('settings')

@@ -1,0 +1,45 @@
+# Accessibility audit
+
+## Sprint 10 scope
+
+The audit exercises the built Studio and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
+
+| Page or state | Viewport | Theme |
+| --- | --- | --- |
+| Studio, calendar and glass controls | 1280 × 840 | Dark |
+| Studio, glass examples expanded | 375 × 840 | Light |
+| Documentation home | 1280 × 840 | Light |
+| Campaign planner | 375 × 840 | Dark |
+| Theme designer | 1280 × 840 | Dark |
+| Component playground | 375 × 840 | Light |
+| Campaign composer, Write panel | 1280 × 840 | Light |
+| Campaign composer, Write panel | 375 × 840 | Dark |
+
+## Findings
+
+All eight scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
+
+| Finding | Change |
+| --- | --- |
+| A calendar date with a numeric event badge had visible text that differed from its accessible name. | Render the decorative count separately and retain the full date and event count in the accessible name. |
+| Long code samples on narrow screens could not receive keyboard focus. | Make scrollable examples focusable so keyboard users can read the entire line. |
+| The playground copy button had a text contrast ratio of 1.08 to 1 in light mode. | Use a dark background and a light foreground on the button in both modes. |
+| The editor’s numbered list control showed a label that differed from its accessible name. | Align the visible and spoken labels for this toolbar action. |
+
+## Reproduce the audit
+
+From a fresh checkout, install dependencies and build the release artifacts. Set CHROMIUM_PATH to your Chromium executable if Playwright does not have a browser installed.
+
+```sh
+npm ci
+npm run build
+npm run test:browser -- tests/browser/accessibility.spec.mjs --reporter=html
+```
+
+The [audit suite](tests/browser/accessibility.spec.mjs) fails on detected violations. Each Playwright result includes an `axe-results` attachment with the number of passing rules, violations and checks requiring human review. Run `npm run test:browser` for the wider interaction and visual regression suites.
+
+## Limits and follow-up
+
+Automated results do not establish WCAG conformance. In particular, axe may report incomplete contrast checks on gradients, illustrations and refracted backgrounds. Review these with the actual content and theme used by each app. Verify visible labels and accessible names with voice input.
+
+Before a production rollout, use a keyboard and screen reader to check focus order, calendar changes, editor formatting announcements, selection counts, validation and file removal. Check zoom and text resizing, Windows forced colors, mobile Safari with VoiceOver, and Firefox with NVDA. This audit does not cover all browser and assistive technology combinations, custom themes, or the complete Laravel and Livewire application flows.

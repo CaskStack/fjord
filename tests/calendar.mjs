@@ -97,3 +97,55 @@ test('scheduler accepts only local drags and retains event identity and time acr
     assert.match(get('[role=status]').textContent,/Review moved to .*2027/)
     assert.equal(event.date,'2026-12-31')
   }))
+
+test('day pages through leap day and starts the editor at the chosen hour', () =>
+  withScheduler(async ({root,get,click}) => {
+    await act(() => root.render(h(Scheduler, {defaultDate:'2024-02-28', defaultView:'day'})))
+    await click('[aria-label="Next day"]')
+    await click('[aria-label="Add at 18:00"]')
+    assert.equal(get('[name=date]').value,'2024-02-29')
+    assert.equal(get('[name=time]').value,'18:00')
+    get('[name=title]').value = 'Dinner'
+    await click('[type=submit]')
+    assert.equal(get('.fj-cal-slot:nth-child(19) time').dateTime,'2024-02-29T18:00')
+    assert.equal(get('.fj-cal-event').draggable,false)
+    await click('[aria-label="Next day"]')
+    assert.equal(get('.fj-cal-event'),null)
+    await click('[aria-label="Previous day"]')
+    assert.match(get('.fj-cal-event').textContent,/Dinner/)
+  }))
+
+test('agenda groups by local date, pages by range across years, then drills into day', () =>
+  withScheduler(async ({root,get,click,window}) => {
+    const events = ['2026-12-28','2027-01-03','2027-01-03','2027-01-04','2027-01-26','2027-01-27']
+      .map((date,i) => ({date,id:String(i),title:'Draft ' + i,time:'09:00'}))
+    await act(() => root.render(h(Scheduler,{
+      defaultDate:'2026-12-28', defaultView:'agenda', defaultAgendaRange:7, events,
+    })))
+    const count = selector => document.querySelectorAll(selector).length
+    assert.equal(count('.fj-cal-group'),2)
+    assert.equal(count('.fj-cal-event'),3)
+    await click('[aria-label="Next range"]')
+    assert.equal(count('.fj-cal-event'),1)
+    assert.equal(get('time').dateTime, '2027-01-04T09:00')
+    await click('[aria-label="Previous range"]')
+    const select = get('.fj-cal-range select')
+    await act(() => {
+      select.value = '30'
+      select.dispatchEvent(new window.Event('change',{bubbles:true}))
+    })
+    assert.equal(count('.fj-cal-event'),5)
+    await click('[aria-label="Show Monday, January 4, 2027"]')
+    assert.equal(get('.fj-cal-actions [aria-pressed=true]').textContent,'Day')
+    assert.equal(get('time').dateTime,'2027-01-04T09:00')
+  }))
+
+test('calendar describes the event count separately from the visible day number', () => {
+  const fragment = JSDOM.fragment(renderToStaticMarkup(h(Calendar, {
+    value:'2026-12-08', counts:{'2026-12-08':2},
+  })))
+  const day = fragment.querySelector('[data-date="2026-12-08"]')
+  assert.equal(day.textContent,'8')
+  assert.equal(day.dataset.count,'2')
+  assert.match(day.getAttribute('aria-label'),/December 8, 2026, 2 events/)
+})

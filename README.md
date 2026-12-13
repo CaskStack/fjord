@@ -24,11 +24,11 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 64 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 68 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
-| Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
+| Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
 | Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
@@ -36,6 +36,19 @@ The React workspace exports 64 components. Import the CSS once. See [the interac
 | Data and scheduling | Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
+
+In [Schedule](https://caskstack.github.io/fjord/#workspace), choose **Day** to add an event at a specific hour. **Agenda** groups events by date. Set `defaultAgendaRange` to `7`, `30` or `'all'` and use `defaultView="agenda"` to start there.
+
+## Campaign composer
+
+[Try the composer](https://caskstack.github.io/fjord/docs/#composer) or [read the example](examples/docs/composer.jsx). Pick a sender and audience, format the message, attach files and preview the invitation. The demo keeps drafts in memory until reload. Downloaded JSON includes only each attachment's name, size and media type. The demo sends no messages and uploads no files.
+
+- Give `Autocomplete` and `MultiSelect` options with unique, nonempty string values and display labels. A named MultiSelect submits one entry per selection. Use `FormData.getAll(name)` to read them.
+- `RichTextEditor` loads its content on mount. It accepts plain-text paste and returns limited HTML for paragraphs, lists, bold, italic and underline. Browser editing commands can vary across browsers. Validate and sanitize HTML on the server before rendering.
+- `FileUpload` supports native multipart forms. For custom transfers supply `onUpload(files, {signal, onProgress})` and handle cancellation in your transport. Check size, type and authorization on the server.
+- [Blade forms](integrations/laravel/README.md) use native file inputs, datalists and multiple selects. Datalists allow free text. Validate the submitted value against your options when a match is required.
+
+See the [accessibility audit](ACCESSIBILITY.md) for the automated checks, findings and manual test plan.
 
 ## Campaign planning and component previews
 

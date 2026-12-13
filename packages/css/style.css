@@ -1,3 +1,6 @@
+@import "./editor.css";
+@import "./choices.css";
+@import "./upload.css";
 @import "./pickers.css";
 @import "./overlays.css";
 @import "./dock.css";

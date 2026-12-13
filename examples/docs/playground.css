@@ -80,7 +80,7 @@
 .fj-playground .fjp-source div { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
 .fj-playground .fjp-source strong { margin-inline-end:auto; }
 .fj-playground .fjp-source span { font-size:.85rem; }
-.fj-playground .fjp-source button { color:#91f2d6; background:transparent; border-color:#3f576c; }
+.fj-playground .fjp-source button[type=button] { color:#91f2d6; background:#0e2031; border-color:#3f576c; }
 .fj-playground .fjp-source pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:1rem 0 0; font-size:.85rem; line-height:1.65; }
 @container (max-width:37rem) {
   .fj-playground .fjp-layout { grid-template-columns:minmax(0,1fr); }

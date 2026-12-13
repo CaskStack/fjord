@@ -1,0 +1,34 @@
+@layer fjord {
+  .fj-upload { min-inline-size: 0; overflow-wrap: anywhere; }
+  .fj-upload-zone {
+    background: var(--fj-bg);
+    border: 1px dashed var(--fj-border);
+    border-radius: var(--fj-radius);
+    min-inline-size: 0;
+  }
+  .fj-upload-zone[data-dragging=true] { outline: 2px solid var(--fj-primary); }
+  .fj-upload-zone input {
+    display: block; inline-size: 100%; min-inline-size: 0; box-sizing: border-box;
+    padding: .9rem; font: inherit; color: var(--fj-muted); cursor: pointer;
+    text-overflow: ellipsis; border-radius: inherit;
+  }
+  .fj-upload-zone input:disabled { opacity: .65; cursor: not-allowed; }
+  .fj-upload-zone input::file-selector-button {
+    margin-inline-end: .75rem; font: inherit; font-weight: 600; cursor: inherit;
+    color: var(--fj-on-primary); background: var(--fj-primary);
+    border: 1px solid transparent; border-radius: var(--fj-radius); padding: .65rem 1rem;
+  }
+  .fj-upload ul { margin: 0; padding: 0; list-style: none; min-inline-size: 0; }
+  .fj-upload li {
+    display: flex; gap: .6rem; align-items: center; justify-content: space-between;
+    border-block-end: 1px solid var(--fj-line);
+  }
+  .fj-upload li button {
+    min-block-size: 2.75rem; cursor: pointer; color: var(--fj-primary); background: transparent;
+    font: inherit; text-decoration: underline; border: 0;
+  }
+  .fj-upload li button:disabled { opacity: .65; cursor: not-allowed; }
+  .fj-upload :is(input,button):focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 2px; }
+  .fj-upload progress { inline-size: 100%; accent-color: var(--fj-primary); }
+  .fj-upload > [role=status]:empty { margin: 0; block-size: 0; }
+}

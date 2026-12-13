@@ -1,0 +1,56 @@
+import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+test.use({viewport:{width:375,height:812}, reducedMotion:'reduce'})
+
+test('edit, preview and download a local campaign draft', async ({page}) => {
+  const writes = []
+  page.on('request', r => { if (r.method() !== 'GET') writes.push(r.url()) })
+  await page.goto('/dist/docs/index.html#composer')
+  const demo = page.locator('.compose-demo')
+  for (const [name, term] of [['Sender','events'],['Audience','recent']]) {
+    const field = demo.getByRole('combobox',{name})
+    await field.fill(term)
+    await field.press('Enter')
+    await field.press('Escape')
+  }
+  await demo.getByRole('button',{name:'Remove Club members'}).click()
+  const editor = demo.getByRole('textbox',{name:'Message',exact:true})
+  await editor.fill('Hello team')
+  await editor.press('Control+a')
+  await demo.getByRole('button',{name:'Bold'}).click()
+  const files = demo.locator('input[type=file]')
+  await files.setInputFiles({name:'skip.txt',mimeType:'text/plain',buffer:Buffer.from('skip')})
+  await expect(demo.getByRole('alert')).toContainText('not an accepted file type')
+  await files.setInputFiles({name:'invite.pdf',mimeType:'application/pdf',buffer:Buffer.from('test')})
+  await demo.getByRole('tab',{name:'Preview'}).click()
+  const preview = demo.locator('.compose-preview')
+  for (const text of ['Events team','Recent visitors','Hello team','invite.pdf']) await expect(preview).toContainText(text)
+  const [download] = await Promise.all([page.waitForEvent('download'),demo.getByRole('button',{name:'Download draft'}).click()])
+  const draft = JSON.parse(await readFile(await download.path(),'utf8'))
+  expect(draft.sender).toBe('events')
+  expect(draft.audience).toEqual(['visitors'])
+  expect(draft.message).toContain('<strong>Hello team</strong>')
+  expect(draft.attachments).toEqual([{name:'invite.pdf',size:4,type:'application/pdf'}])
+  await demo.getByRole('tab',{name:'Write'}).click()
+  await expect(demo.getByRole('button',{name:'Remove invite.pdf'})).toBeVisible()
+  expect(writes).toEqual([])
+})
+
+test('schedule by hour and navigate agenda ranges', async ({page}) => {
+  await page.goto('/dist/index.html#workspace')
+  const schedule = page.locator('#catalog .fj-scheduler')
+  const button = name => schedule.getByRole('button',{name,exact:true})
+  await button('Day').click()
+  await button('Add at 18:00').click()
+  await expect(page.locator('dialog[open] input[type=time]')).toHaveValue('18:00')
+  await page.keyboard.press('Escape')
+  await expect(button('Add at 18:00')).toBeFocused()
+  await button('Agenda').click()
+  await schedule.getByLabel('Agenda range').selectOption('7')
+  await button('Next range').click()
+  await expect(schedule).toContainText('2026-12-21')
+  await button('Previous range').click()
+  await button('Show Monday, December 14, 2026').click()
+  await expect(button('Day')).toHaveAttribute('aria-pressed','true')
+})

@@ -1,0 +1,35 @@
+@layer fjord {
+  .fj-choices { min-inline-size: 0; position: relative; }
+  .fj-choice-box { position: relative; min-inline-size: 0; }
+  .fj-choice-box > input { padding-inline-end: 3rem; }
+  .fj-choice-clear, .fj-tokens button {
+    font: inherit; color: inherit; cursor: pointer; background: transparent;
+    border: none; border-radius: var(--fj-radius);
+  }
+  .fj-choice-clear { position: absolute; inset-inline-end: 0; inset-block: 0; width: 2.75rem; font-size: 1.3rem; }
+  .fj-choice-popup {
+    position: absolute; z-index: 12; inset-inline: 0; inset-block-start: calc(100% + .35rem);
+    max-block-size: min(16rem, 40dvh); overflow: auto; overscroll-behavior: contain;
+    border: 1px solid var(--fj-border); border-radius: var(--fj-radius);
+    background: var(--fj-surface); padding: .3rem; box-shadow: 0 12px 30px #00142729;
+  }
+  .fj-choice-popup [role=option], .fj-no-options {
+    display: flex; justify-content: space-between; align-items: center; padding: .65rem .8rem;
+    border-radius: calc(var(--fj-radius) * .7); overflow-wrap: anywhere; gap: .5rem;
+  }
+  .fj-choice-popup [role=option] { cursor: pointer; }
+  .fj-choice-popup [data-active=true] { background: var(--fj-primary); color: var(--fj-on-primary); }
+  .fj-choice-popup [aria-disabled=false]:hover { text-decoration: underline; }
+  .fj-choice-popup [aria-disabled=true], .fj-choices button:disabled { cursor: not-allowed; opacity: .6; }
+  .fj-tokens { display: flex; flex-wrap: wrap; gap: .5rem; min-inline-size: 0; }
+  .fj-tokens button {
+    background: var(--fj-bg); border: 1px solid var(--fj-line); padding: .35rem .65rem;
+    overflow-wrap: anywhere; min-inline-size: 0;
+  }
+  .fj-choices button:focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 2px; }
+  .fj-choice-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (forced-colors: active) {
+    .fj-choice-popup [data-active=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .fj-choice-popup [aria-disabled=true] { color: GrayText; opacity: 1; }
+  }
+}

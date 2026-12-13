@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import Playground from './playground.jsx'
+import Composer from './composer.jsx'
 import Planner from './planner.jsx'
 import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
 import ThemeDesigner from './theme.jsx'
@@ -97,7 +98,7 @@ function Water({page}) {
 
 function Intro() {
   return <>
-    <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Try the <a href="#playground">component playground</a> or <a href="#planner">campaign planner</a>.</p>
+    <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Try the <a href="#playground">component playground</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
     <h2>Install Fjord</h2>
     <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
@@ -121,6 +122,7 @@ function App() {
   const item = components.find(x => x.name === page)
   const tools = {
     playground: {name:'Component playground', group:'Design', description:'Try presets, adjust properties and copy JSX for your app.'},
+    composer: {name:'Campaign composer', group:'Examples', description:'Write an invitation, choose audience groups and preview the draft. Files stay on this device and no messages are sent.'},
     planner: {name:'Campaign planner', group:'Examples', description:'Filter campaigns and reschedule a selection in local time. Changes stay in this preview until you reload.'},
   }
   const selected = item || tools[page] || (page === 'theme' ? {name:'Theme designer',group:'Design',description:'Adjust tokens, check contrast and export your theme.'} :
@@ -150,6 +152,7 @@ function App() {
   const commands = [
     {id:'start', label:'Getting started', keywords:['home','install']},
     {id:'playground', label:'Component playground', keywords:['preview','jsx','props']},
+    {id:'composer', label:'Campaign composer', keywords:['editor','attachments','write','message']},
     {id:'planner', label:'Campaign planner', keywords:['schedule','reschedule','bulk']},
     {id:'theme', label:'Theme designer', keywords:['colors','css','contrast']},
     ...components.map(({name,group}) => ({id:name,label:name,keywords:[group]})),
@@ -168,7 +171,7 @@ function App() {
     <div className="docs-layout">
       <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('playground','Playground')}{link('planner','Campaign planner')}{link('theme','Theme designer')}
+        {link('start','Getting started')}{link('playground','Playground')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -176,16 +179,20 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.9.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.10.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
         <div hidden={page !== 'theme'}><ThemeDesigner/></div>
+        <div hidden={page !== 'composer'}><Composer/></div>
         <div hidden={page !== 'planner'}><Planner/></div>
         <div hidden={page !== 'playground'}><Playground/></div>
         {page === 'theme' || tools[page] ? null : item ? <div key={item.name}>
           {['DataTable','DatePicker','TimePicker','DateRangePicker'].includes(item.name) &&
             <p><a href="#planner">Try this in the campaign planner</a></p>}
+          {['RichTextEditor','FileUpload','Autocomplete','MultiSelect'].includes(item.name) &&
+            <p><a href="#composer">Try this in the campaign composer</a></p>}
+          {item.name === 'Scheduler' && <p><a href={studio+'#workspace'}>Try day, week, month and agenda views</a></p>}
           <h2>Usage</h2>
           <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
           <h2>Props and behavior</h2><p>{item.props}</p>

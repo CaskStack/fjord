@@ -39,7 +39,7 @@ function Schedule() {
     <Scheduler defaultDate="2026-12-14" defaultEvents={events} />
     <Collapsible label="Scheduler usage">
       <p>Use local dates and 24-hour times. To save changes outside the component, pass <code>events</code> and <code>onEventsChange</code> together.</p>
-      <pre>{`const [events, setEvents] = useState([
+      <pre tabIndex={0}>{`const [events, setEvents] = useState([
   { id: '1', title: 'Newsletter', date: '2026-12-14', time: '09:30' }
 ])
 
@@ -85,7 +85,7 @@ function Reports() {
       : 'Select campaigns to compare combined totals across pages.'}</p>
     <Collapsible label="DataTable usage">
       <p>Give each row a stable, unique ID. Use numeric values for counts so that sorting works correctly.</p>
-      <pre>{`<DataTable caption="Campaigns" selectable pageSize={5}
+      <pre tabIndex={0}>{`<DataTable caption="Campaigns" selectable pageSize={5}
   rows={[{ id: 1, name: 'Welcome series', sent: 1840 }]}
   columns={[{ key: 'name', label: 'Campaign' }, { key: 'sent', label: 'Sent' }]}
   onSelectionChange={setIds} />`}</pre>
@@ -131,7 +131,7 @@ function Controls() {
     </div>
     <Collapsible label="Control usage">
       <p>Use native change events on inputs. RadioGroup passes the selected value directly.</p>
-      <pre>{`<RadioGroup name="channel" label="Channel"
+      <pre tabIndex={0}>{`<RadioGroup name="channel" label="Channel"
   options={[{ value: 'Email', label: 'Email' }, { value: 'SMS', label: 'SMS' }]}
   value={channel} onValueChange={setChannel} />`}</pre>
     </Collapsible>

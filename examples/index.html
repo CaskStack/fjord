@@ -97,7 +97,7 @@
             </select>
             <button id="copy" class="quiet">Copy code</button>
           </div>
-          <pre><code id="snippet"></code></pre>
+          <pre tabindex="0"><code id="snippet"></code></pre>
         </div>
       </div>
       <p>Try Listening or Speaking to preview voice levels. Bind the state to actual activity. A live region announces changes. Keep a visible label nearby for people who prefer less motion.</p>
@@ -112,7 +112,7 @@
       <p><a href="https://caskstack.github.io/fjord/docs/#GlassDock">Try glass navigation, menus, dialogs and notifications</a> or <a href="https://caskstack.github.io/fjord/docs/#theme">design a theme</a>.</p>
     </section>
 
-    <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Explore a campaign planner built with Fjord’s React components. Changes stay in this preview.</p><div id="catalog"></div></section>
+    <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Switch between day, week, month and agenda views. Changes stay in this preview. <a href="https://caskstack.github.io/fjord/docs/#composer">Try the campaign composer</a>.</p><div id="catalog"></div></section>
     <section id="review">
       <small>Activity panel · interactive example</small>
       <h2>Review a campaign subject</h2>
@@ -142,7 +142,7 @@
         <div class="guide">
           <h3>React 19</h3>
           <p><code>TextField</code> links its label and error to the input. Set the button type explicitly to submit a form.</p>
-          <pre><code>&lt;Card glass&gt;
+          <pre tabindex="0"><code>&lt;Card glass&gt;
   &lt;TextField label="Project name"
     error={error} /&gt;
   &lt;Button type="submit"&gt;Preview&lt;/Button&gt;
@@ -163,7 +163,7 @@
         </div>
         <div class="fj-card">
           <small>From the repository root</small>
-          <pre><code>npm ci &amp;&amp; npm run build
+          <pre tabindex="0"><code>npm ci &amp;&amp; npm run build
 cd examples/laravel-go
 npm ci &amp;&amp; npm run build
 go run .</code></pre>
@@ -176,18 +176,18 @@ go run .</code></pre>
       <small>Local development</small>
       <h2>Install Fjord</h2>
       <p>Run the CLI in a new folder to create an HTML demo and its stylesheet.</p>
-      <pre><code>npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init css</code></pre>
+      <pre tabindex="0"><code>npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init css</code></pre>
       <p>For React 19 projects, install the React and CSS packages together.</p>
-      <pre><code>npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz</code></pre>
+      <pre tabindex="0"><code>npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz</code></pre>
       <h3>Run the studio from source</h3>
       <p>These packages are local workspaces. Use Node 24 and Python 3 to build and serve the examples.</p>
-      <pre><code>git clone https://github.com/CaskStack/fjord.git
+      <pre tabindex="0"><code>git clone https://github.com/CaskStack/fjord.git
 cd fjord
 npm ci
 npm run build
 python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
       <p>Visit <a href="http://127.0.0.1:8080/examples/">localhost on port 8080</a>. Import the stylesheet once at the entry point of your app.</p>
-      <pre><code>import '@caskstack/fjord-css'
+      <pre tabindex="0"><code>import '@caskstack/fjord-css'
 import { Button, Card, TextField } from '@caskstack/fjord-react'</code></pre>
     </section>
   </main>

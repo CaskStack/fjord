@@ -1,0 +1,54 @@
+import { test, expect } from '@playwright/test'
+import { createRequire } from 'node:module'
+
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const checks = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+
+// Audit the actual release artifacts, including their styles and browser behavior.
+const scenarios = [
+  ['studio', 1280, 'dark'],
+  ['studio', 375, 'light'],
+  ['start', 1280, 'light'],
+  ['planner', 375, 'dark'],
+  ['theme', 1280, 'dark'],
+  ['playground', 375, 'light'],
+  ['composer', 1280, 'light'],
+  ['composer', 375, 'dark'],
+]
+
+for (const [view, width, mode] of scenarios) {
+  test(`accessibility · ${view} · ${width}px · ${mode}`, async ({page}, info) => {
+    await page.setViewportSize({width, height:840})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    const studio = view === 'studio'
+    await page.goto(studio ? '/dist/index.html' : '/dist/docs/index.html#' + view)
+    if (studio) {
+      await expect(page.locator('#catalog [role=tablist]').first()).toBeVisible()
+      if (mode === 'light') {
+        await page.locator('#mode').click()
+        await page.locator('.glass-code summary').click()
+        await expect(page.locator('.glass-code pre')).toBeVisible()
+      }
+    } else {
+      await expect(page.locator('#content h1')).toBeVisible()
+      if (view !== 'start') await expect(page.locator('#index a[aria-current=page]')).toHaveAttribute('href', '#' + view)
+      if (mode === 'dark') await page.locator('.docs-bar').getByRole('button',{name:'Dark',exact:true}).click()
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-fjord-mode',mode)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.addScriptTag({path:axe})
+    const results = await page.evaluate(async tags => {
+      const { violations, incomplete, passes } = await window.axe.run(document, {
+        runOnly: {type: 'tag', values: tags},
+        resultTypes: ['violations', 'incomplete'],
+      })
+      const summarize = ({id, nodes}) => ({
+        id, nodes: nodes.map(({target, failureSummary}) => ({target, failureSummary})),
+      })
+      return {passedRules:passes.length, violations:violations.map(summarize), needsReview:incomplete.map(summarize)}
+    }, checks)
+    await info.attach('axe-results', {body:JSON.stringify(results, null, 2), contentType:'application/json'})
+    expect(results.passedRules).toBeGreaterThan(0)
+    expect(results.violations).toEqual([])
+  })
+}

@@ -5,6 +5,24 @@ function section(group, entries) {
 
 export const reference = [
   ...section('Forms', [
+    ['RichTextEditor', 'Format a message with bold, italic, underline and lists.',
+      'Use value with onChange or defaultValue for formatted HTML. name adds a hidden form input. Pasted content is plain text. The server must validate and sanitize submitted content.',
+      '<RichTextEditor label="Message" name="message" defaultValue="<p>Welcome</p>" />'],
+    ['Autocomplete', 'Filter choices and select one result with the keyboard or pointer.',
+      'Provide label and options with value and label. name submits the selected option value. onChange receives a string or an empty string when cleared.',
+      `<Autocomplete label="Sender" name="sender" options={[
+  { value: 'club', label: 'Club team' },
+  { value: 'events', label: 'Events team' },
+]} />`],
+    ['MultiSelect', 'Search a list and remove selected values individually.',
+      'Use value or defaultValue with an array of option values. onChange receives an array. name creates one form entry per selection.',
+      `<MultiSelect label="Audience" name="groups[]" options={[
+  { value: 'members', label: 'Members' },
+  { value: 'guests', label: 'Guests' },
+]} />`],
+    ['FileUpload', 'Choose or drop files and review them before upload.',
+      'Use multiple, accept, maxFiles and maxSize in bytes. Use a multipart form or provide onUpload(files, { signal, onProgress }) for custom transport. Validate files again on your server.',
+      '<FileUpload label="Attachments" name="attachments[]" multiple accept="image/png,application/pdf" maxFiles={3} maxSize={5242880} />'],
     ['DatePicker', 'Choose a calendar date using the native date control.',
       'Set label and name. Use YYYY-MM-DD for value, defaultValue, min and max. The native change event exposes the local date in target.value.',
       '<DatePicker label="Release date" name="release" min="2027-01-01" required />'],
@@ -270,8 +288,8 @@ export const reference = [
       'Use defaultValue or value with onChange. Dates use YYYY-MM-DD. counts maps dates to event totals. view defaults to month.',
       `<Calendar view="week" defaultValue="2026-12-14"
   counts={{ '2026-12-14': 2 }} />`],
-    ['Scheduler', 'Add, edit or reschedule events in month, week and agenda views.',
-      'Use defaultEvents for local edits or events with onEventsChange to persist changes. Give each event a unique id, title, local YYYY-MM-DD date and HH:mm time.',
+    ['Scheduler', 'Add, edit or reschedule events in day, week, month and agenda views.',
+      'Set defaultView to day for hourly slots or agenda for a grouped list. defaultAgendaRange accepts 7, 30 or all. Use defaultEvents for local edits or events with onEventsChange to persist changes. Give each event a unique id, title, local YYYY-MM-DD date and HH:mm time.',
       `<Scheduler defaultDate="2026-12-14" defaultView="agenda"
   defaultEvents={[{
     id: 'club', title: 'Club tasting',

@@ -7,7 +7,7 @@ npm pack --workspace @caskstack/fjord-cli
 node packages/cli/fjord.mjs init css --dir my-demo
 ```
 
-To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.9.0-alpha.0.tgz` from an empty project with the tarball present. Then choose one starter.
+To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.10.0-alpha.0.tgz` from an empty project with the tarball present. Then choose one starter.
 
 ```sh
 ./node_modules/.bin/fjord init css --dir demo

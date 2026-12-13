@@ -86,7 +86,7 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
           return <button type="button" key={day} ref={active ? focused : null}
             aria-label={describe(day) + (count ? ', ' + count + (count === 1 ? ' event' : ' events') : '')}
             aria-pressed={active} aria-current={day === now ? 'date' : undefined}
-            data-date={day} data-drop-target={(acceptingDrops && target === day) || undefined}
+            data-date={day} data-count={count > 0 ? count : undefined} data-drop-target={(acceptingDrops && target === day) || undefined}
             onDragOver={event => {
               if (!onDateDrop) return
               event.preventDefault()
@@ -108,7 +108,7 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
               else return
               event.preventDefault()
             }}>
-            {Number(day.slice(-2))}{count > 0 && <span aria-hidden="true">{count}</span>}
+            {Number(day.slice(-2))}
           </button>
         })}
       </div>
@@ -119,15 +119,22 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
 export interface ScheduleEvent { id: string; date: string; time: string; title: string }
 export interface SchedulerProps {
   defaultDate?: string
-  defaultView?: 'month' | 'week' | 'agenda'
+  defaultView?: 'month' | 'week' | 'day' | 'agenda'
+  /** Inclusive agenda window starting at the selected date. Defaults to all events. */
+  defaultAgendaRange?: 'all' | 7 | 30
   defaultEvents?: ScheduleEvent[]
   events?: ScheduleEvent[]
   onEventsChange?: (events: ScheduleEvent[]) => void
 }
 
-export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month', events, onEventsChange}: SchedulerProps) {
+export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month', defaultAgendaRange = 'all', events, onEventsChange}: SchedulerProps) {
   const [date, setDate] = useState(defaultDate ?? today)
+  if (!valid(date)) throw new RangeError('Expected a YYYY-MM-DD calendar date')
   const [view, setView] = useState(defaultView)
+  const [range, setRange] = useState(defaultAgendaRange)
+  const [startTime, setStartTime] = useState('09:00')
+  const timeline = useRef<HTMLDivElement>(null)
+  const dayMode = useRef<HTMLButtonElement>(null)
   const [local, setLocal] = useState(defaultEvents)
   const items = events ?? local
   const [editing, setEditing] = useState<ScheduleEvent | null>(null)
@@ -141,10 +148,30 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
   const counts: Record<string, number> = {}
   for (const item of items) counts[item.date] = (counts[item.date] || 0) + 1
   const agenda = view === 'agenda'
-  const visible = items.filter(item => agenda || item.date === date)
+  const day = view === 'day'
+  const grid = !agenda && !day
+  const step = day ? 1 : range === 'all' ? 0 : range
+  const last = step && valid(shift(date, step - 1)) ? shift(date, step - 1) : '9999-12-31'
+  const visible = items.filter(item => agenda
+    ? range === 'all' || (item.date >= date && item.date <= last)
+    : item.date === date)
     .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time))
+  const groups = new Map<string, ScheduleEvent[]>()
+  if (!grid) for (const item of visible) {
+    const key = agenda ? item.date : item.time.slice(0,2)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(item)
+  }
+  const firstHour = visible[0]?.time.slice(0,2) ?? '09'
+  useEffect(() => {
+    const list = timeline.current
+    if (!list) return
+    const slot = list.children[Math.max(0, Number(firstHour) - 1)]
+    if (slot) list.scrollTop = slot.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
+  }, [date, view, firstHour])
 
-  function open(item: ScheduleEvent | null) {
+  function open(item: ScheduleEvent | null, time = '09:00') {
+    setStartTime(time)
     setEditing(item)
     setMessage('')
     setSession(current => current + 1)
@@ -165,27 +192,12 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
     commit(items.map(entry => entry.id === item.id ? {...entry, date: day} : entry))
     setAnnouncement(item.title + ' moved to ' + describe(day) + ' at ' + item.time)
   }
-  return <div className="fj-scheduler">
-    <div className="fj-cal-actions">
-      {(['month','week','agenda'] as const).map(mode =>
-        <button type="button" key={mode} aria-pressed={mode === view} onClick={() => setView(mode)}>
-          {mode[0].toUpperCase() + mode.slice(1)}
-        </button>)}
-      <button type="button" className="fj-button" onClick={() => open(null)}>Add event</button>
-    </div>
-    {!agenda && <Calendar value={date} onChange={setDate} counts={counts} view={view}
-      onDateDrop={dragId === null ? undefined : move}/>}
-    <strong aria-live="polite">{agenda ? 'All events' : describe(date)}</strong>
-    {!visible.length && <span>No events scheduled</span>}
-    {!agenda && visible.length > 0 && <span className="fj-cal-hint" id={instructions}>
-      Drag an event to a day or select Edit to change its date and time.
-    </span>}
-    <span className="fj-cal-announcement" role="status">{announcement}</span>
-    {visible.map(item => <button key={item.id} type="button" className="fj-cal-event"
-      draggable={!agenda} aria-describedby={agenda ? undefined : instructions}
+  function eventButton(item: ScheduleEvent) {
+    return <button key={item.id} type="button" className="fj-cal-event"
+      draggable={grid} aria-describedby={grid ? instructions : undefined}
       data-dragging={dragId === item.id || undefined}
       onDragStart={event => {
-        if (agenda) return
+        if (!grid) return
         event.dataTransfer.effectAllowed = 'move'
         // Keep the event ID local. A drop in another scheduler cannot move this event.
         event.dataTransfer.setData('application/x-fjord-calendar', 'move')
@@ -194,14 +206,68 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
       }}
       onDragEnd={() => setDragId(null)}
       onClick={() => open(item)}>
-      {!agenda && <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true" fill="currentColor">
+      {grid && <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true" fill="currentColor">
         <circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/>
         <circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/>
         <circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/>
       </svg>}
-      <time dateTime={item.date + 'T' + item.time}>{agenda ? item.date + ' ' : ''}{item.time}</time>
+      <time dateTime={item.date + 'T' + item.time}>{item.time}</time>
       <span>{item.title}</span> Edit
-    </button>)}
+    </button>
+  }
+  return <div className="fj-scheduler">
+    <div className="fj-cal-actions">
+      {(['month','week','day','agenda'] as const).map(mode =>
+        <button type="button" key={mode} ref={mode === 'day' ? dayMode : undefined} aria-pressed={mode === view} onClick={() => setView(mode)}>
+          {mode[0].toUpperCase() + mode.slice(1)}
+        </button>)}
+      <button type="button" className="fj-button" onClick={() => open(null)}>Add event</button>
+    </div>
+    {grid && <Calendar value={date} onChange={setDate} counts={counts} view={view}
+      onDateDrop={dragId === null ? undefined : move}/>}
+    {agenda && <label className="fj-cal-range">Agenda range
+      <select className="fj-input" value={range} onChange={event => {
+        const value = event.target.value
+        setRange(value === 'all' ? 'all' : value === '7' ? 7 : 30)
+      }}>
+        <option value="all">All events</option>
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+      </select>
+    </label>}
+    {!grid && step > 0 ? <div className="fj-cal-period fj-cal-pager">
+      <button type="button" aria-label={day ? 'Previous day' : 'Previous range'}
+        disabled={!valid(shift(date, -step))} onClick={() => setDate(shift(date, -step))}>‹</button>
+      <strong aria-live="polite">{day ? describe(date) : date + ' – ' + last}</strong>
+      <button type="button" aria-label={day ? 'Next day' : 'Next range'}
+        disabled={!valid(shift(date, step))} onClick={() => setDate(shift(date, step))}>›</button>
+    </div> : <strong aria-live="polite">{agenda ? 'All events' : describe(date)}</strong>}
+    {!visible.length && <span>No events scheduled</span>}
+    {grid && visible.length > 0 && <span className="fj-cal-hint" id={instructions}>
+      Drag an event to a day or select Edit to change its date and time.
+    </span>}
+    <span className="fj-cal-announcement" role="status">{announcement}</span>
+    {grid && visible.map(eventButton)}
+    {day && <div className="fj-cal-timeline" role="region" aria-label="Hourly schedule" tabIndex={0} ref={timeline}>
+      {Array.from({length:24}, (_, index) => {
+        const hour = String(index).padStart(2,'0')
+        const time = hour + ':00'
+        return <div className="fj-cal-slot" key={hour}>
+          <button type="button" aria-label={'Add at ' + time} onClick={() => open(null, time)}>
+            {time} <span aria-hidden="true">+</span>
+          </button>
+          <div>{groups.get(hour)?.map(eventButton)}</div>
+        </div>
+      })}
+    </div>}
+    {agenda && Array.from(groups, ([key, entries]) => <div className="fj-cal-group" key={key}>
+      <button type="button" aria-label={'Show ' + describe(key)} onClick={() => {
+        setDate(key)
+        setView('day')
+        dayMode.current?.focus()
+      }}>{describe(key)} <span aria-hidden="true">›</span></button>
+      {entries.map(eventButton)}
+    </div>)}
     <dialog className="fj-cal-dialog" ref={dialog} aria-labelledby={heading} onClose={() => setEditing(null)}>
       <form key={session} onSubmit={event => {
         event.preventDefault()
@@ -220,7 +286,7 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
         <strong id={heading}>{editing ? 'Edit event' : 'Add event'}</strong>
         <label>Title<input name="title" className="fj-input" maxLength={120} required defaultValue={editing?.title}/></label>
         <label>Date<input name="date" type="date" className="fj-input" required defaultValue={editing?.date ?? date}/></label>
-        <label>Time<input name="time" type="time" className="fj-input" required defaultValue={editing?.time ?? '09:00'}/></label>
+        <label>Time<input name="time" type="time" className="fj-input" required defaultValue={editing?.time ?? startTime}/></label>
         {message && <span role="alert">{message}</span>}
         <div className="fj-cal-actions">
           <button className="fj-button" type="submit">Save event</button>

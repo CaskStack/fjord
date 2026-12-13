@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 21 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 24 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -26,6 +26,51 @@ Add `<link rel="stylesheet" href="{{ asset('fjord/style.css') }}">` to your layo
 ```
 
 Use a unique field ID for every input. Buttons default to `type="button"`. Orb states include idle, thinking, searching, composing, listening, speaking, success and error. Set `label` for a localized status.
+
+## Attachments and choices
+
+Use these native controls with a standard form or Livewire. Give each control a unique ID. The autocomplete uses a datalist of suggestions. A browser can accept any text, so validate the submitted value against the choices allowed for this user. In a multi-select, use a name ending in `[]` so PHP receives every selected value.
+
+```blade
+@php
+    $senders = [
+        ['value' => 'club', 'label' => 'Wine club'],
+        ['value' => 'events', 'label' => 'Tasting room events'],
+    ];
+    $audiences = [
+        ['value' => 'members', 'label' => 'Members'],
+        ['value' => 'visitors', 'label' => 'Visitors'],
+        ['value' => 'archived', 'label' => 'Archived', 'disabled' => true],
+    ];
+@endphp
+<form method="post" enctype="multipart/form-data" action="{{ route('drafts.store') }}">
+    @csrf
+    <x-fjord::autocomplete id="sender" name="sender" label="Sender" required
+        :options="$senders" :value="old('sender')" :error="$errors->first('sender')" />
+    <x-fjord::multi-select id="audiences" name="audiences[]" label="Audiences" required
+        :options="$audiences" :selected="old('audiences', [])" size="3"
+        description="Use Ctrl or Command on a desktop to select multiple groups."
+        :error="$errors->first('audiences') ?: $errors->first('audiences.*')" />
+    <x-fjord::file-upload id="attachments" name="attachments[]" label="Attachments" multiple
+        accept=".pdf,.png,.jpg,.jpeg" description="Up to three PDFs or images, 5 MiB each."
+        :error="$errors->first('attachments') ?: $errors->first('attachments.*')" />
+    <x-fjord::button type="submit">Save draft</x-fjord::button>
+</form>
+```
+
+Point the action at your application's route. The file input never sets a previously selected path. The picker only filters the choices it displays, so check file type, count and size in the receiving action before storage. For the example values, use these Laravel validation rules.
+
+```php
+$validated = $request->validate([
+    'sender' => ['required', 'string', 'in:club,events'],
+    'audiences' => ['required', 'array', 'min:1'],
+    'audiences.*' => ['string', 'distinct', 'in:members,visitors'],
+    'attachments' => ['sometimes', 'array', 'max:3'],
+    'attachments.*' => ['file', 'mimes:pdf,png,jpg,jpeg', 'max:5120'],
+]);
+```
+
+Livewire users can pass `wire:model` directly to each control. Bind a multi-select to an array and omit `selected` when Livewire owns the state. File inputs require the `WithFileUploads` trait on the owning Livewire component. The application handles storage and access permissions.
 
 ## Local dates and times
 

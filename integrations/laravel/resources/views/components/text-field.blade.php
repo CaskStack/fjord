@@ -6,7 +6,7 @@
         filled($error) ? $id.'-error' : null,
     ]));
 @endphp
-<div class="fj-field">
+<div @class(['fj-field', 'fj-picker' => in_array($attributes->get('type'), ['date', 'time'], true)])>
     <label for="{{ $id }}">{{ $label }}</label>
     @if (filled($description))
         <span id="{{ $id }}-description">{{ $description }}</span>

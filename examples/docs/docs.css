@@ -67,3 +67,21 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
   .water-top {padding-inline:.3rem}
 }
 .water .fj-glass-toast, .water .fj-glass-dock { --fj-ice: #09284688; }
+
+.plan-range, .plan-fields, .plan-result { display:flex; align-items:end; flex-wrap:wrap; gap:1rem; }
+.plan-range > :first-child { min-width:0; flex:1 1 20rem; }
+.plan-fields > * { min-width:0; flex:1 1 10rem; }
+.plan-edit { border:1px solid var(--docs-line); border-radius:1rem; padding:clamp(1rem,3vw,1.65rem); background:var(--docs-panel); margin:1rem 0; }
+.plan-edit h2 { margin:0; font-size:1.25rem; letter-spacing:-.03em; }
+.plan-demo p { color:var(--docs-muted); font-size:.95rem; }
+.plan-result { align-items:center; }
+.plan-result span { flex:auto; }
+.docs-bar > button[aria-haspopup] { min-height:0; padding:.55rem .85rem; }
+.docs-bar > button[aria-haspopup]::after { content:'Ctrl / ⌘ K'; font-size:.75rem; padding-left:.7rem; color:var(--docs-muted); }
+.docs-bar .fj-commands { text-align:left; }
+.docs-bar .fj-commands h2 { font-size:1.35rem; }
+@media(max-width:700px) {
+  .docs-bar > button[aria-haspopup]::after, .docs-bar > a:not(.brand) { display:none; }
+  .docs-bar { gap:.35rem; }
+  .docs-bar > button, .docs-bar > button[aria-haspopup] { padding:.55rem .46rem; font-size:.81rem; }
+}

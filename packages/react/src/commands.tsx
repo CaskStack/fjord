@@ -28,11 +28,13 @@ export type CommandPaletteProps = {
   placeholder?: string;
   /** Enable the document shortcut for one palette per page. */
   shortcut?: boolean;
+  /** Prioritize exact and prefix label matches over keyword-only matches. */
+  rankMatches?: boolean;
 };
 
 export function CommandPalette({
   items, trigger = 'Commands', title = 'Command palette',
-  placeholder = 'Search commands', shortcut = false,
+  placeholder = 'Search commands', shortcut = false, rankMatches = false,
 }: CommandPaletteProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,6 +46,16 @@ export function CommandPalette({
     const text = [item.label, ...(item.keywords ?? [])].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
+  if (rankMatches && query.trim()) {
+    const needle = terms.join(' ');
+    function rank(item: CommandItem) {
+      const name = item.label.toLowerCase();
+      if (name === needle) return 0;
+      if (name.startsWith(needle)) return 1;
+      return terms.every(term => name.includes(term)) ? 2 : 3;
+    }
+    matches.sort((a,b) => rank(a) - rank(b));
+  }
   const active = matches[index] ? index : 0;
   const optionId = (position: number) => id + '-option-' + position;
 

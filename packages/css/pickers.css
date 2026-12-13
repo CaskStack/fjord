@@ -1,0 +1,19 @@
+@layer fjord {
+  .fj-picker, .fj-date-range { min-inline-size: 0; }
+  .fj-picker .fj-input { max-inline-size: 100%; }
+  .fj-date-range {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: var(--fj-text);
+  }
+  .fj-date-range > legend { font-weight: 650; padding: 0; }
+  .fj-date-range > span { display: block; margin-block-start: calc(2 * var(--fj-space)); }
+  .fj-date-range > [role=alert] { color: var(--fj-danger); }
+  .fj-date-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin-block-start: calc(2 * var(--fj-space));
+    gap: calc(3 * var(--fj-space));
+  }
+}

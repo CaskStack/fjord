@@ -130,3 +130,4 @@ export * from './liquid.js'
 
 export * from './overlays.js'
 export * from './dock.js'
+export * from './pickers.js'

@@ -24,7 +24,7 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 61 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 64 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
@@ -33,9 +33,35 @@ The React workspace exports 61 components. Import the CSS once. See [the interac
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
-| Data and scheduling | Table, DataTable, Calendar, Scheduler, MetricCard, LineChart, BarChart |
+| Data and scheduling | Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
+
+## Campaign planning and component previews
+
+In [the playground](https://caskstack.github.io/fjord/docs/#playground), choose Button, GlassButton, GlassSwitch, TextField or ThinkingOrb. Adjust a preset, compare light and dark backgrounds, and copy the JSX. Use **Jump to** in the docs or press Ctrl+K or Command+K outside fields to search every component and tool. Set `rankMatches` on CommandPalette to put exact and prefix label matches ahead of keyword matches.
+
+The [campaign planner](https://caskstack.github.io/fjord/docs/#planner) combines the new pickers with DataTable. Filter a date range, select campaigns, move them to a new local date and time, and undo the last move. All examples use in-memory data. Nothing gets scheduled or sent.
+
+```tsx
+import { DatePicker, TimePicker, DateRangePicker, DataTable } from '@caskstack/fjord-react'
+
+export function Planning({ rows, onSelect }) {
+  return <>
+    <DateRangePicker label="Report dates" startName="from" endName="to" />
+    <DatePicker label="New date" name="date" required />
+    <TimePicker label="Local time" name="time" step={900} required />
+    <DataTable caption="Campaigns" rows={rows}
+      columns={[{key:'name', label:'Campaign'}, {key:'channel', label:'Channel', filterable:true}]}
+      columnVisibility multiSort selectable selectAllMatching
+      pageSize={5} pageSizeOptions={[5,10,20]} onSelectionChange={onSelect} />
+  </>
+}
+```
+
+Use local date strings and clock times for native inputs. Time steps are in seconds. DateRangePicker includes both endpoints and reports reversed dates. Pass `value={{start,end}}` with `onChange` for a controlled range. The [Blade and Livewire example](integrations/laravel/README.md) includes server-side validation.
+
+DataTable searches all supplied columns, including hidden ones. Column filters compare the exact string form of raw values. Hold Shift while sorting to add another sort key. Bulk selection applies across pages to matching rows, preserving other selections. Removing rows from the supplied data removes their selections. Keep stable unique IDs and verify your own bulk action against the selected IDs.
 
 ## Try the studio
 
@@ -47,7 +73,7 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [the interactive documentation](http://127.0.0.1:8080/examples/) to switch between eight activity states and two color schemes. The test command also compiles the libraries.
+Open [Studio](http://127.0.0.1:8080/examples/) or [the component docs](http://127.0.0.1:8080/dist/docs/). The test command also compiles the libraries.
 
 ## React and Inertia
 
@@ -222,3 +248,8 @@ Run `npx playwright install chromium` followed by `npm run test:browser` after b
 Keep CSS selectors in packages/css, DOM behavior in packages/orbs and React bindings in packages/react. Coordinate shared state changes through tests/components.mjs. Include reduced-motion behavior for new effects. Run npm test before submitting a pull request.
 
 MIT © CaskStack
+
+
+## Visual regression checks
+
+Run `npm run test:browser` after the build. The visual suite uses the bundled stylesheet with a fixed React fixture. It compares layout rectangles and sampled screenshot colors at 375 and 1000 pixels in both modes. Inspect failures in [the visual suite](tests/browser/visual.spec.mjs) before updating the baselines. These checks cover selected components and do not compare every pixel of every page.

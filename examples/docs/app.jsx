@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
-import { GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import Playground from './playground.jsx'
+import Planner from './planner.jsx'
+import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
 import ThemeDesigner from './theme.jsx'
 import { reference } from './reference.js'
 
@@ -95,6 +97,7 @@ function Water({page}) {
 
 function Intro() {
   return <>
+    <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Try the <a href="#playground">component playground</a> or <a href="#planner">campaign planner</a>.</p>
     <h2>Install Fjord</h2>
     <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
@@ -116,7 +119,11 @@ function App() {
   const main = useRef(null)
   const field = useRef(null)
   const item = components.find(x => x.name === page)
-  const selected = item || (page === 'theme' ? {name:'Theme designer',group:'Design',description:'Adjust tokens, check contrast and export your theme.'} :
+  const tools = {
+    playground: {name:'Component playground', group:'Design', description:'Try presets, adjust properties and copy JSX for your app.'},
+    planner: {name:'Campaign planner', group:'Examples', description:'Filter campaigns and reschedule a selection in local time. Changes stay in this preview until you reload.'},
+  }
+  const selected = item || tools[page] || (page === 'theme' ? {name:'Theme designer',group:'Design',description:'Adjust tokens, check contrast and export your theme.'} :
     {name:'Fjord UI',group:'Getting started',description:'Build with React, Blade or native HTML. Browse '+components.length+' React components and design a theme for your app.'})
   const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => {
@@ -134,19 +141,34 @@ function App() {
     return <a key={id} href={'#'+id} aria-current={page===id ? 'page' : undefined}
       onClick={() => {expand(false); if (id === page) main.current.focus()}}>{label}</a>
   }
-  const demo = !item && page !== 'theme' || additions.some(x => x.name === page)
+  function go(id) {
+    expand(false)
+    search('')
+    if (id === page) main.current.focus()
+    else location.hash = id
+  }
+  const commands = [
+    {id:'start', label:'Getting started', keywords:['home','install']},
+    {id:'playground', label:'Component playground', keywords:['preview','jsx','props']},
+    {id:'planner', label:'Campaign planner', keywords:['schedule','reschedule','bulk']},
+    {id:'theme', label:'Theme designer', keywords:['colors','css','contrast']},
+    ...components.map(({name,group}) => ({id:name,label:name,keywords:[group]})),
+  ].map(item => ({...item,onSelect:()=>go(item.id)}))
+  commands.push({id:'mode',label:dark ? 'Use light mode' : 'Use dark mode',onSelect:()=>setDark(!dark)})
+  const demo = !item && !tools[page] && page !== 'theme' || additions.some(x => x.name === page)
   return <>
     <a className="docs-skip" href="#content" onClick={e=>{e.preventDefault();main.current.focus()}}>Skip to content</a>
     <header className="docs-bar">
       <a href="#start" className="brand"><svg viewBox="0 0 40 32" width="32" height="28" aria-hidden="true"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg>Fjord <span>Docs</span></a>
       <button className="docs-toggle" aria-expanded={expanded} aria-controls="index" onClick={()=>{expand(!expanded);if(!expanded)requestAnimationFrame(()=>field.current?.focus())}}>Browse</button>
+      <CommandPalette items={commands} rankMatches shortcut trigger="Jump to" title="Navigate Fjord" placeholder="Search pages and components"/>
       <a href={studio}>Studio</a>
       <button onClick={()=>setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
     </header>
     <div className="docs-layout">
       <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('theme','Theme designer')}
+        {link('start','Getting started')}{link('playground','Playground')}{link('planner','Campaign planner')}{link('theme','Theme designer')}
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -154,12 +176,16 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.8.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.9.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
         <div hidden={page !== 'theme'}><ThemeDesigner/></div>
-        {page === 'theme' ? null : item ? <div key={item.name}>
+        <div hidden={page !== 'planner'}><Planner/></div>
+        <div hidden={page !== 'playground'}><Playground/></div>
+        {page === 'theme' || tools[page] ? null : item ? <div key={item.name}>
+          {['DataTable','DatePicker','TimePicker','DateRangePicker'].includes(item.name) &&
+            <p><a href="#planner">Try this in the campaign planner</a></p>}
           <h2>Usage</h2>
           <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
           <h2>Props and behavior</h2><p>{item.props}</p>

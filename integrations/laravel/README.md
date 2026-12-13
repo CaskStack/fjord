@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 18 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 21 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -26,6 +26,25 @@ Add `<link rel="stylesheet" href="{{ asset('fjord/style.css') }}">` to your layo
 ```
 
 Use a unique field ID for every input. Buttons default to `type="button"`. Orb states include idle, thinking, searching, composing, listening, speaking, success and error. Set `label` for a localized status.
+
+## Local dates and times
+
+Use a unique `id` and a visible `label` on each picker. Dates use `YYYY-MM-DD` and times use `HH:mm` for minute precision. These strings represent local calendar and clock values. The application chooses a time zone when converting them to an instant. Native `step` uses days for dates and seconds for times.
+
+```blade
+<x-fjord::date-picker id="pickup" label="Pickup date" name="pickup" required
+    :value="old('pickup')" :error="$errors->first('pickup')" />
+<x-fjord::time-picker id="arrival" label="Arrival time" name="arrival"
+    min="09:00" max="17:00" step="900" :error="$errors->first('arrival')" />
+<x-fjord::date-range-picker id="visit" label="Visit dates" required
+    start-name="checkin" end-name="checkout" start-label="Check in" end-label="Check out"
+    :start-attributes="['value' => old('checkin')]" :end-attributes="['value' => old('checkout')]"
+    :start-error="$errors->first('checkin')" :end-error="$errors->first('checkout')" />
+```
+
+The range defaults to input names `start` and `end`. It forwards `min`, `max`, `step`, `required`, `disabled` and `readonly` to both inputs. Use `description` and `error` for shared feedback. Set input-specific attributes such as `:start-attributes="['wire:model.live' => 'start']"` for Livewire updates. Set HTML attribute names in your template.
+
+Validate dates, ordering and any timing constraints on the server. The range fields accept the same start and end date. For the example above, use `required|date_format:Y-m-d` for check-in and `required|date_format:Y-m-d|after_or_equal:checkin` for check-out. The ScheduleCheck example also validates quarter-hour times.
 
 ## Individual liquid glass controls
 
@@ -119,10 +138,14 @@ In a Laravel 13 application with Livewire 4 installed, copy each pair you want t
 
 | Sample | Application path |
 | --- | --- |
+| examples/ScheduleCheck.php | app/Livewire/ScheduleCheck.php |
+| examples/livewire/schedule-check.blade.php | resources/views/livewire/schedule-check.blade.php |
 | examples/DraftFilters.php | app/Livewire/DraftFilters.php |
 | examples/livewire/draft-filters.blade.php | resources/views/livewire/draft-filters.blade.php |
 | examples/SubjectCheck.php | app/Livewire/SubjectCheck.php |
 | examples/livewire/subject-check.blade.php | resources/views/livewire/subject-check.blade.php |
+
+Render `<livewire:schedule-check />` to check an inclusive date range and local start time. The example validates without storing or dispatching a campaign.
 
 Render `<livewire:draft-filters />` in your layout. Choose SMS and turn on Starred only to narrow the three example drafts to one. Search for Club to see the empty state. Clear filters restores the full set.
 

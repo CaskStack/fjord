@@ -19,7 +19,7 @@ await writeFile('dist/index.html', html)
 
 // Keep the docs independently downloadable, like the Studio.
 const docs = await build({...options, entryPoints: ['examples/docs/app.jsx'], write:false})
-const styles = await Promise.all(['packages/css/style.css', 'examples/docs/docs.css', 'examples/docs/theme.css'].map(
+const styles = await Promise.all(['packages/css/style.css', 'examples/docs/docs.css', 'examples/docs/theme.css', 'examples/docs/playground.css'].map(
   async path => (await build({...options,entryPoints:[path],write:false})).outputFiles[0].text
 ))
 await mkdir('dist/docs', {recursive:true})

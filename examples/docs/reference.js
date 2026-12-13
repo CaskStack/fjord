@@ -5,6 +5,15 @@ function section(group, entries) {
 
 export const reference = [
   ...section('Forms', [
+    ['DatePicker', 'Choose a calendar date using the native date control.',
+      'Set label and name. Use YYYY-MM-DD for value, defaultValue, min and max. The native change event exposes the local date in target.value.',
+      '<DatePicker label="Release date" name="release" min="2027-01-01" required />'],
+    ['TimePicker', 'Choose a local time without converting to UTC.',
+      'Provide a label. Use HH:mm for defaultValue or value. The native step is measured in seconds. Set error for server feedback.',
+      '<TimePicker label="Send time" name="send_time" defaultValue="09:30" step={900} />'],
+    ['DateRangePicker', 'Select a start and end date with an ordering check.',
+      'Use label for the legend and startName and endName for submission. Pass a value or defaultValue with start and end strings. onChange receives the new pair.',
+      '<DateRangePicker label="Report dates" defaultValue={{ start: "2027-01-01", end: "2027-01-31" }} />'],
     ['Button', 'Trigger an action or submit a form. The default type prevents accidental submission.',
       'variant accepts primary or secondary. type defaults to button. Native button props pass through.',
       '<Button type="submit">Save draft</Button>'],
@@ -116,7 +125,7 @@ export const reference = [
   <a href="#top">Back to top</a>
 </FloatingToolbar>`],
     ['CommandPalette', 'Search actions by label and keywords, then activate a result with Enter.',
-      'Each item needs id, label and onSelect. Add keywords for synonyms. Enable shortcut on one palette for Ctrl or Command + K.',
+      'Each item needs id, label and onSelect. Add keywords for synonyms. Set rankMatches to prioritize labels over keywords. Enable shortcut on one palette for Ctrl or Command + K.',
       `<CommandPalette shortcut items={[{
   id: 'print', label: 'Print draft',
   keywords: ['paper'], onSelect: () => window.print()
@@ -252,10 +261,11 @@ export const reference = [
   </tbody>
 </Table>`],
     ['DataTable', 'Search, sort, page and select rows by stable ID.',
-      'Supply caption, rows with unique ids and columns with key and label. Set sortable per column. selectable enables selection. onSelectionChange receives IDs.',
-      `<DataTable caption="Drafts" selectable pageSize={5}
+      'Supply caption, rows with unique ids and columns with key and label. Use filterable on individual columns. Enable columnVisibility, multiSort and selectAllMatching for advanced controls. Shift adds sort keys. onSelectionChange receives IDs.',
+      `<DataTable caption="Drafts" selectable selectAllMatching columnVisibility
+  pageSize={5} pageSizeOptions={[5,10,20]} multiSort
   rows={[{ id: 1, name: 'Winter' }, { id: 2, name: 'Spring' }]}
-  columns={[{ key: 'name', label: 'Campaign', sortable: true }]} />`],
+  columns={[{ key: 'name', label: 'Campaign', sortable: true, filterable: true }]} />`],
     ['Calendar', 'Select a local date in a month or week grid with keyboard navigation.',
       'Use defaultValue or value with onChange. Dates use YYYY-MM-DD. counts maps dates to event totals. view defaults to month.',
       `<Calendar view="week" defaultValue="2026-12-14"

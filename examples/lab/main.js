@@ -1,10 +1,11 @@
 import {mountFjord} from '../../packages/dom/index.js'
-import {mountGlassControl, observeLiquidGlass} from '../../packages/glass/dist/index.js'
+import {mountGlassControl, observeHighlights, observeLiquidGlass} from '../../packages/glass/dist/index.js'
 import {bindOrbAudio, mountOrb, mountWebGLOrb} from '../../packages/orbs/dist/index.js'
 
 const byId = id => document.getElementById(id)
 mountFjord(document)
 observeLiquidGlass(document)
+observeHighlights(document.querySelector('.experiments'))
 const scene = byId('scene')
 const ctx = scene.getContext('2d')
 const appearance = byId('appearance')

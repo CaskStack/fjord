@@ -23,7 +23,7 @@ export function optics(element: HTMLElement) {
 // Observe only the path to this control. Moving a subtree changes its scope
 // even if it keeps exactly the same dimensions.
 export function watchOptics(element: HTMLElement, update: () => void) {
-  const filter = ['class', 'style', 'data-fjord-material', 'data-fjord-motion', 'data-fjord-preset', 'data-fjord-mode'];
+  const filter = ['class', 'style', 'disabled', 'aria-disabled', 'inert', 'draggable', 'data-dragging', 'data-fjord-material', 'data-fjord-motion', 'data-fjord-preset', 'data-fjord-mode'];
   // Ignore renderer writes such as --fj-gleam on pointermove.
   const overrides = (text: string | null) => text?.match(/--fj-glass-[\w-]+\s*:[^;]*/g)?.join(';');
   const path = new Set<Node>();
@@ -42,6 +42,11 @@ export function watchOptics(element: HTMLElement, update: () => void) {
   function connect() {
     observer.disconnect();
     path.clear();
+    // A radio's containing segment or badge is its visual pressure target.
+    if (element.matches('label,.fj-liquid-badge')) {
+      const input = element.querySelector('input');
+      if (input) observer.observe(input, {attributeFilter:['disabled']});
+    }
     for (let node: Element | null = element; node; node = node.parentElement) {
       path.add(node);
       observer.observe(node, {attributeFilter: filter, attributeOldValue: true, childList: node !== element});

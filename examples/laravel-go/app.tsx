@@ -5,7 +5,7 @@ import { createInertiaApp, router } from '@inertiajs/react'
 import { startTransition, useOptimistic, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@caskstack/fjord-css'
-import { Button, Card, GlassButton, GlassInput, ThinkingOrb, type FjordMaterial } from '@caskstack/fjord-react'
+import { Button, Card, FjordProvider, GlassButton, GlassInput, ThinkingOrb, type FjordMaterial } from '@caskstack/fjord-react'
 import { InboxPreview } from './InboxPreview'
 import { Review } from './Review'
 import './app.css'
@@ -133,8 +133,8 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
     })
   }
 
-  return (
-    <main data-fjord-background="glacier" data-fjord-material={material}>
+  return <FjordProvider material={material} background="glacier">
+    <main>
       <Card className="draft-card">
         <header>
           <ThinkingOrb state={orbState} label={messages[phase]} size={72} appearance="dots" />
@@ -191,7 +191,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
         </div>
       </dialog>
     </main>
-  )
+  </FjordProvider>
 }
 
 createInertiaApp({

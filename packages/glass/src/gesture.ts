@@ -1,6 +1,7 @@
 // Preserve the browser's range value, focus, keyboard and form behavior.
 // Only the switch needs a custom drag position. A tap still uses native click.
-export function gesture(input: HTMLInputElement, quiet: MediaQueryList) {
+export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegatedHost?: HTMLElement) {
+  const host = delegatedHost ?? input
   const toggle = input.type === 'checkbox'
   const win = input.ownerDocument.defaultView!
   const style = input.style
@@ -37,7 +38,7 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList) {
     frame = win.requestAnimationFrame(step)
   }
   function fill() {
-    if (toggle || id < 0) return
+    if (toggle || id < 0 || !input.classList.contains('fj-liquid')) return
     const min = Number(input.min), max = Number(input.max || 100)
     if (max > min) {
       const part = (input.valueAsNumber - min) / (max - min)
@@ -45,7 +46,7 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList) {
     }
   }
   function down(e: PointerEvent) {
-    if (input.disabled || id !== -1 || !e.isPrimary || e.button !== 0) return
+    if (input.disabled || id !== -1 || !e.isPrimary || (e.type === 'pointerdown' && e.button !== 0)) return
     id = e.pointerId
     win.addEventListener('pointerup', finish, true)
     win.addEventListener('pointercancel', finish, true)
@@ -99,21 +100,22 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList) {
     }
   }
   input.addEventListener('input',fill)
-  input.addEventListener('pointerdown', down)
-  input.addEventListener('pointermove', move)
+  if (!delegatedHost) input.addEventListener('pointerdown', down)
+  host.addEventListener('pointermove', move)
   input.addEventListener('click', click, true)
-  input.addEventListener('lostpointercapture',finish)
+  host.addEventListener('lostpointercapture',finish)
   return {
+    down,
     motion(enabled: boolean) { moving = enabled; if (!enabled) clear() },
     destroy() {
       input.removeEventListener('input',fill)
       style.removeProperty('--fj-fill')
       input.removeEventListener('pointerdown', down)
-      input.removeEventListener('pointermove', move)
+      host.removeEventListener('pointermove', move)
       input.removeEventListener('click', click, true)
       win.removeEventListener('pointerup', finish, true)
       win.removeEventListener('pointercancel', finish, true)
-      input.removeEventListener('lostpointercapture',finish)
+      host.removeEventListener('lostpointercapture',finish)
       style.removeProperty('--fj-duration')
       style.removeProperty('--fj-drag')
       clear()

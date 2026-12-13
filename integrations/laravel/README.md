@@ -293,11 +293,17 @@ Toast tones are `info`, `success` and `error`. Only errors use an urgent alert. 
 Install the glass package with `npm install https://caskstack.github.io/fjord/npm/glass.tgz`. Add this once in your Vite entry point to enhance current controls and controls added by Livewire. The browser determines support for SVG backdrop filters.
 
 ```js
-import { observeLiquidGlass } from '@caskstack/fjord-glass'
+import { observeLiquidGlass, observeHighlights } from '@caskstack/fjord-glass'
 
 const glass = observeLiquidGlass(document.body)
-if (import.meta.hot) import.meta.hot.dispose(() => glass.destroy())
+const controls = observeHighlights(document.body)
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  controls.destroy()
+  glass.destroy()
+})
 ```
+
+Wrap standard controls in a section with `data-fjord-material="glass"` for directional pressure, switch dragging and pointer lighting. The same observer covers new controls after a Livewire update.
 
 For a single static control use `mountLiquidGlass(element)` instead. Call the returned handle's `destroy()` when removing a mounted view.
 

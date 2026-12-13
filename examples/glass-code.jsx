@@ -74,7 +74,7 @@ export default function GlassCode() {
       <button className="quiet" onClick={copy}>{result || 'Copy snippet'}</button>
     </div>
     <pre tabIndex={0}><code ref={block}>{code}</code></pre>
-    {format !== 'React' && <p>Load the Fjord stylesheet. For optional refraction on dynamic controls, call <code>observeLiquidGlass(document.body)</code> once from <code>@caskstack/fjord-glass</code>.</p>}
+    {format !== 'React' && <p>Load the Fjord stylesheet. For dynamic glass controls, call <code>observeLiquidGlass(document.body)</code> once from <code>@caskstack/fjord-glass</code>. Add <code>observeHighlights(document.body)</code> for pressure and lighting on standard controls inside a material scope.</p>}
     {choice === 'Tabs' && <p>GlassTabs is available in React. Use the arrow keys, Home or End to switch panels.</p>}
   </details>
 }

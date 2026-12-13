@@ -137,7 +137,7 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
   display:flex; flex-wrap:wrap; align-items:center; gap:.7rem;
 }
 .workspace-tools {justify-content:space-between;margin-bottom:1.3rem;gap:1rem}
-.workspace-tools nav {gap:.15rem}
+.workspace-tools nav {gap:.15rem;padding:.25rem}
 .workspace-tools nav a {
   padding:.56rem .65rem; color:var(--fj-text); font-size:.87rem; font-weight:600;
   border-radius:1.25rem; text-decoration:none;

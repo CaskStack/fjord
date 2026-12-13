@@ -26,7 +26,7 @@ Open **Appearance**, choose a material, theme and background, then select **Appl
 
 Try the floating **Preview headline** field, adjust the **Headline size** slider and switch on **Featured badge**. Apply the changes or open **Presets** to reset the page. The presets replace all preview settings. This read-only example uses URL parameters, so use sample text only. It accepts up to 60 code points and sizes from 14 to 28 pixels.
 
-The [Go handler](controls.go) serves a read-only page at the same origin as the Laravel Go application using the standard HTTP multiplexer. The [Go templates](controls.html) accept text and unique IDs for tabs, a disclosure and a dialog. The [browser entry](controls.js) bundles the shared CSS and standalone DOM module. This route loads neither React nor Inertia. See the [matching Blade components](../../integrations/laravel/README.md#standalone-controls).
+The [Go handler](controls.go) serves a read-only page at the same origin as the Laravel Go application using the standard HTTP multiplexer. The [Go templates](controls.html) accept text and unique IDs for tabs, a disclosure and a dialog. The [browser entry](controls.js) bundles the shared CSS, standalone DOM module and optional glass behavior. This route loads neither React nor Inertia. See the [matching Blade components](../../integrations/laravel/README.md#standalone-controls).
 
 ## Campaign analytics
 

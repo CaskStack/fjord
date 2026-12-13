@@ -102,6 +102,8 @@ export function RangeSlider(props: RangeSliderProps) {
       onPointerDown={e=>{
         if (disabled || !e.isPrimary || e.button !== 0 || e.target !== e.currentTarget ||
           field.ref.current?.matches(':disabled')) return
+        // Keep focus on the chosen thumb when the rail takes pointer capture.
+        e.preventDefault()
         e.currentTarget.setPointerCapture(e.pointerId)
         seek(e.clientX)
       }}

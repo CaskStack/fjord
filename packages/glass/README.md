@@ -71,3 +71,13 @@ The host must accept children. Wrap an input, range or select in a label with a 
 The source must be a readable canvas. For aligned rendering, use an unpadded, borderless source covering the controls. An offscreen source with no layout dimensions uses a centered crop. There is no DOM screen capture. Geometry updates on resize. Call `refresh()` for a new snapshot after repainting or repositioning. Use a small number of simultaneous lenses, as each requires its own WebGL context and texture. Use `mountGlass(outputCanvas, sourceCanvas, options)` for an independent output canvas.
 
 Check `active` to see whether enhancement succeeded. If WebGL2 is unavailable, a texture upload fails or a context is lost, the control keeps its CSS fallback. Remount after correcting the rendering issue. Call `destroy()` before removing controls to release resources.
+
+## Pressure in a material scope
+
+Call `const controls = observeHighlights(root)` once on a stable root with
+`data-fjord-material="glass"`. This includes subsequently inserted controls.
+The handler animates discrete actions, switches and range thumbs. It leaves
+editing, focus, native range values and application drag operations in place.
+Use `data-fjord-motion="none"` to disable spring motion. Call
+`controls.destroy()` on teardown. For explicit `.fj-liquid` lenses also use
+`observeLiquidGlass(root)`. React's FjordProvider handles scoped pressure.

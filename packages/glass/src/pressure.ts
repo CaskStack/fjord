@@ -1,4 +1,28 @@
-// Animate only the active button. The resting box stays the reference for
+import { watchOptics } from './optics.js'
+
+// Only individual press targets move. Keep rows, editable surfaces and
+// drag handles stable while adjacent controls react to the pointer.
+export const presses = [
+  'button:is(.fj-button,.fj-liquid,.fj-choice-clear,.fj-split-toggle)',
+  ':is(.fj-tabs,.fj-liquid-tabs)>[role=tablist]>button',
+  ':is(.fj-toolbar,.fj-editor [role=toolbar],.fj-cal-period,.fj-cal-days,.fj-cal-actions,.fj-tokens,.fj-dashboard-tools,.fj-dashboard-bar,.fj-glass-toast,.fj-liquid-group,.fj-kanban-move,.fj-split-rail,.fj-upload li)>button',
+  '.fj-notifications button,.fj-table-tools button.fj-table-action',
+  ':is(.fj-glass-dock,.fj-navbar)>a[href],a.fj-button[href],.fj-menu>summary',
+  ':is(.fj-segments,.fj-glass-radios)>label,.fj-glass-radios>label>.fj-liquid-badge',
+  'input:is(.fj-choice input,.fj-choice-input,.fj-liquid):is([type=checkbox],[type=radio]):not([role=switch])',
+].join(',')
+
+export function enabled(control: HTMLElement, mounted = false) {
+  const material = control.closest('[data-fjord-material]')?.getAttribute('data-fjord-material')
+  return (mounted || !!material) && material !== 'solid' &&
+    control.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion') !== 'none' &&
+    control.closest('[data-fjord-preset]')?.getAttribute('data-fjord-preset') !== 'contrast' &&
+    !control.matches(':disabled,[draggable=true]') &&
+    !control.closest('[aria-disabled=true],[inert],[data-dragging=true]') &&
+    !(control.matches('label,.fj-liquid-badge') && control.querySelector(':disabled'))
+}
+
+// Animate only the active control. The resting box stays the reference for
 // pointer coordinates so the moving lens cannot feed back into its own pull.
 const handled = new WeakSet<Event>()
 export function pressure(root: HTMLElement | Document, selector: string, bend?: (amount:number)=>void) {
@@ -10,16 +34,16 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     const e = event as PointerEvent
     if (handled.has(e) || !e.isPrimary || e.button || quiet.matches || !(e.target instanceof win.Element)) return
     const button = e.target.closest<HTMLElement>(selector)
-    if (!button || !root.contains(button) || button.matches(':disabled,[aria-disabled=true]')) return
-    const finish = button.closest('[data-fjord-material]')?.getAttribute('data-fjord-material')
+    if (!button || !root.contains(button) || !enabled(button,!!bend)) return
     const motion = button.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion')
-    if ((!bend && !finish) || finish==='solid' || motion==='none' ||
-        button.closest('[data-fjord-preset]')?.getAttribute('data-fjord-preset')==='contrast') return
     const gain = Math.max(0,Math.min(1,Number(win.getComputedStyle(button).getPropertyValue('--fj-glass-elasticity').trim() || .78)))
     if (!gain) return
     handled.add(e)
     stop?.()
     const box = button.getBoundingClientRect()
+    // Small checkboxes and day cells should stay beneath the finger.
+    const reach = Math.min(14,box.width*.16)
+    const rise = Math.min(10,box.height*.22)
     const style = button.style
     button.setAttribute('data-fj-pulling','')
     const damping = motion==='spring' ? 15 : 22
@@ -60,8 +84,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       if (point.pointerId!==e.pointerId) return
       const force = .5 + (point.pressure || .5)
       target[2]=force*gain
-      target[0]=gain*14*Math.tanh((point.clientX-e.clientX+(e.clientX-box.left-box.width/2)*.2)/42)
-      target[1]=gain*10*Math.tanh((point.clientY-e.clientY+(e.clientY-box.top-box.height/2)*.25)/30)
+      target[0]=gain*reach*Math.tanh((point.clientX-e.clientX+(e.clientX-box.left-box.width/2)*.2)/42)
+      target[1]=gain*rise*Math.tanh((point.clientY-e.clientY+(e.clientY-box.top-box.height/2)*.25)/30)
       wake()
     }
     function detach() {
@@ -78,6 +102,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       wake()
     }
     function clear() {
+      unwatch()
       detach()
       win.cancelAnimationFrame(frame)
       for(const key of ['pull','tilt','squish','gather']) style.removeProperty('--fj-'+key)
@@ -85,6 +110,9 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       bend?.(1)
       stop=undefined
     }
+    const unwatch = watchOptics(button, () => {
+      if (!root.contains(button) || !enabled(button,!!bend)) clear()
+    })
     stop=clear
     win.addEventListener('pointermove',move,{capture:true,passive:true})
     win.addEventListener('pointerup',release,true)

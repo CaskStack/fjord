@@ -14,6 +14,7 @@
               anchor-name: --fj-pick;
             }
             & > label > input:checked + span, & > button:is([aria-pressed=true],[aria-selected=true]) {
+              --fj-pick-fill:initial;
               background: none;
               box-shadow: none;
             }

@@ -30,15 +30,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 25 | 94 | 18 |
-| React | 108 | 128 | 45 |
+| CSS | 26 | 96 | 18 |
+| React | 108 | 130 | 45 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 16 | 22 | 8 |
+| Glass | 18 | 24 | 9 |
 | CLI | 24 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 569 | 175 |
-| Lab | — | 161 | 50 |
+| Documentation | — | 576 | 175 |
+| Lab | — | 168 | 50 |
+
+Beta 3 extends pressure and highlights to scoped actions and selection controls and shares thumb motion across switches and ranges. The measured gzip sizes are 17.95 KiB for CSS, 43.67 KiB for React and 8.61 KiB for the optional glass renderer. The renderer gzip limit rises from 8 to 9 KiB. CSS and React keep their previous compressed limits. The standalone manual and lab embed the expanded controls. Their raw limits rise to 576 and 168 KiB.
 
 Beta 2 adds button pressure and drag response to the optional renderer and its React bindings. The spring sleeps once settled. The packaged renderer now measures 15.40 KiB packed, 21.04 KiB minified and 7.84 KiB gzipped. Its limits move from 14/19/7 to 16/22/8 KiB. The designer and lab also embed that behavior and measure 567.38 and 160.21 KiB respectively. Their raw limits move to 569 and 161 KiB with the same gzip limits.
 

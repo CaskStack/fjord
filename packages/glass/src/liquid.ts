@@ -1,4 +1,4 @@
-import { pressure } from './pressure.js';
+import { pressure, presses } from './pressure.js';
 import { gesture } from './gesture.js';
 import { optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -140,8 +140,8 @@ function attach(element: HTMLElement) {
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
   const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement, quiet) : null;
   const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
-  const button = element.matches('button');
-  if (!enhanced && !thumb && !button) return () => {};
+  const interactive = element.matches('button,.fj-liquid-group,.fj-glass-dock,.fj-glass-toast,.fj-glass-radios .fj-liquid-badge,input:is([type=radio],[type=checkbox]):not([role=switch])');
+  if (!enhanced && !thumb && !interactive) return () => {};
   const svg = doc.createElementNS(svgNS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
@@ -163,7 +163,7 @@ function attach(element: HTMLElement) {
   // filter nodes while a designer edits depth or dispersion.
   const channels: SVGElement[] = [];
   let base = 0, separation = 0;
-  const release = button ? pressure(element, 'button', force=>tune(base*force,separation)) : undefined;
+  const release = interactive ? pressure(element, presses, force=>tune(base*force,separation)) : undefined;
   function tune(scale: number, spread: number) {
     lens.setAttribute('scale', String(scale));
     if (!spread) {

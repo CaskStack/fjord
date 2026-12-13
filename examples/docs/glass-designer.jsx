@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button, Card, TextField, GlassButton, GlassSlider, GlassSwitch } from '@caskstack/fjord-react'
+import { FjordProvider, Button, Card, TextField, GlassButton, GlassSlider, GlassSwitch } from '@caskstack/fjord-react'
 
 const legacy = {
   Default: { blur: 6, tint: 18, saturation: 155 },
@@ -35,7 +35,7 @@ function Preview({ scope, tokens, classic }) {
       setDraft('')
     }
   }
-  return <div className="fgd-preview" {...scope} style={tokens}>
+  return <FjordProvider className="fgd-preview" {...scope} style={tokens}>
     <div className="fgd-scene" style={{ '--night':night, '--dusk':dusk, '--glow':glow, '--moon':moon}}>
       {stars && <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none">
         {Array.from({length:110}, (_, i) =>
@@ -64,7 +64,7 @@ function Preview({ scope, tokens, classic }) {
         <Button type="submit" disabled={!draft.trim()}>Rename</Button>
       </form>
     </Card>}
-  </div>
+  </FjordProvider>
 }
 
 function Adjust({name, value, ratio=false, unit='%', min=0, max=100, onChange}) {

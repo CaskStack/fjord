@@ -4,7 +4,7 @@ import ReviewDemo from './activity.jsx'
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
+  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -173,8 +173,12 @@ function Catalog() {
   </AppShell>
 }
 
-createRoot(document.getElementById('catalog')).render(<Catalog />)
-createRoot(document.getElementById('review-demo')).render(<ReviewDemo />)
+createRoot(document.getElementById('catalog')).render(
+  <FjordProvider><Catalog /></FjordProvider>
+)
+createRoot(document.getElementById('review-demo')).render(
+  <FjordProvider material="glass"><ReviewDemo /></FjordProvider>
+)
 
 createRoot(document.getElementById('liquid-demo')).render(<LiquidDemo />)
 createRoot(document.getElementById('glass-code')).render(<GlassCode />)

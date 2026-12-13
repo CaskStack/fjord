@@ -36,20 +36,13 @@
 
   /* The narrow contact shadow anchors the lower edge. The broader cast
      follows the same light direction and spreads with distance. */
-  :is(.fj-liquid,.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input) {
+  :is(.fj-liquid,.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input,[data-fj-pulling],[data-fj-gleam]) {
     --fj-z:calc(clamp(0,var(--fj-glass-elevation,var(--fj-height,1)),2) * var(--fj-gather,var(--fj-load,1)));
     --fj-cast:0 2px 3px -1px light-dark(#07183229,#01051752),
       calc(2px * var(--fj-z)) calc(9px * var(--fj-z)) calc(17px * var(--fj-z)) calc(-5px * var(--fj-z)) light-dark(#10274942,#00031a99);
   }
   :is(button.fj-liquid,.fj-button):enabled:hover { --fj-load:1.2 }
   :is(button.fj-liquid,.fj-button):enabled:active { --fj-load:.38 }
-  @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
-    button[data-fj-pulling] {
-      translate:var(--fj-pull);
-      scale:var(--fj-squish);
-      rotate:var(--fj-tilt);
-    }
-  }
   /* Include the scope root itself with :is(:scope,*). This lets the same
      attribute work on a single control and on a container of controls. */
   @scope ([data-fjord-material=solid]) to ([data-fjord-material]) {
@@ -125,6 +118,28 @@
 }
 
 @layer fjord-presets {
+  /* The runtime marks only the active lens. Leave checked fills, focus
+     outlines and component transforms (including RTL arrows) intact. */
+  @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
+    [data-fj-pulling] {
+      translate:var(--fj-pull);
+      scale:var(--fj-squish);
+      rotate:var(--fj-tilt);
+    }
+    .fj-liquid[data-fj-gleam] {
+      --fj-gleam:var(--fj-pointer-x);
+      --fj-glint-y:var(--fj-pointer-y);
+    }
+    :is([data-fj-pulling],[data-fj-gleam]):not(.fj-liquid,.fj-button,.fj-input) {
+      --fj-load:.72;
+      --fj-light:var(--fj-glass-highlight,var(--fj-material-light,.31));
+      background-image:radial-gradient(ellipse 62% 98% at var(--fj-pointer-x,30%) var(--fj-pointer-y,0%),
+        rgb(255 255 255 / var(--fj-light)),transparent),var(--fj-pick-fill,none);
+      box-shadow:inset 0 1px rgb(255 255 255 / var(--fj-light)),var(--fj-glass-shadow,var(--fj-cast));
+    }
+    button.fj-liquid[aria-pressed=true][data-fj-pulling] { box-shadow:var(--fj-glass-shadow,var(--fj-cast)) }
+    .fj-segments > label:is([data-fj-pulling],[data-fj-gleam]) { border-radius:1.5rem }
+  }
   @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
     .fj-card,.fj-pane,.fj-glass { box-shadow: none; }
     .fj-pane { background:var(--fj-surface); backdrop-filter:none; color:var(--fj-text); }

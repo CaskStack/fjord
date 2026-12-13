@@ -1,0 +1,36 @@
+@layer fjord {
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid) {
+          touch-action:pan-y;
+          --fj-end:0;
+          &:checked { --fj-end:1 }
+          &::before {
+            transform:translateX(calc(1.2rem * var(--fj-slide,1) * var(--fj-drag,var(--fj-end)))) var(--fj-swelling,scale(1));
+            @media (prefers-reduced-motion:no-preference) {
+              transition-duration:var(--fj-duration,var(--fj-choice-speed,var(--fj-glass-speed,var(--fj-tempo,.28s))));
+            }
+          }
+        }
+        @media (prefers-reduced-motion:no-preference) {
+          :is(:scope,*):is(.fj-choice input[role=switch],.fj-choice-input[role=switch],.fj-interval input) {
+            --rise:var(--fj-lift,0);
+            --fj-swelling:scale(calc(1 + .35 * var(--rise) + .22 * var(--fj-stretch,0)),calc(1 + .23 * var(--rise) - .12 * var(--fj-stretch,0)));
+            --fj-raised:inset 0 1px 2px #fffd,0 1px 3px #06163342,0 calc(2px + 5px * var(--rise)) calc(5px + 6px * var(--rise)) #06163342;
+            --fj-bead:radial-gradient(ellipse at 28% 12%,#fffe,transparent 55%),color-mix(in srgb,var(--fj-surface) calc(100% - 60% * var(--rise)),transparent);
+          }
+          :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid)::before {
+            background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+          }
+          .fj-interval input::-webkit-slider-thumb {
+            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+          }
+          .fj-interval input::-moz-range-thumb {
+            transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:blur(1px);
+          }
+        }
+      }
+    }
+  }
+}

@@ -24,14 +24,14 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 45 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 46 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
-| Feedback | ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
 | Data and scheduling | Table, DataTable, Calendar, Scheduler, MetricCard, LineChart, BarChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
@@ -82,6 +82,29 @@ Pair the orb with visible status text. Listening and speaking accept an amplitud
 ## Campaign workspace
 
 Use Ctrl+K or Cmd+K in Studio to open the command palette outside text fields. Select Analytics to compare campaign channels. The charts include exact values. Drag events onto dates in month or week view, or use Edit to reschedule with touch or a keyboard.
+
+## Review activity
+
+[Run the browser demo](https://caskstack.github.io/fjord/#review) or [start the Laravel Go example](examples/laravel-go/README.md). Both run deterministic checks and require confirmation before approval. Neither sends email or calls an AI provider.
+
+```tsx
+import { ActivityPanel, type ActivityJob } from '@caskstack/fjord-react'
+
+type Props = {
+  job: ActivityJob | null
+  run: (action: 'start' | 'cancel' | 'approve') => void
+  busy: boolean
+}
+
+export function Review({ job, run, busy }: Props) {
+  return <ActivityPanel job={job} busy={busy}
+    onStart={() => run('start')}
+    onCancel={() => run('cancel')}
+    onApprove={() => run('approve')} />
+}
+```
+
+Pass a null job before starting. Each snapshot contains an ID, draft revision, increasing version, state, progress from 0 to 100 and an array of result strings. The panel follows the supplied state. The caller owns transport and persistence. Omit onStart to hide the start action after approval. See [Review.tsx](examples/laravel-go/Review.tsx) for polling, cancellation and reconnect handling.
 
 ## Orb appearances
 

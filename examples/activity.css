@@ -1,0 +1,52 @@
+#review-demo .review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-line);
+  border-radius: 1.4rem;
+  overflow: hidden;
+}
+#review-demo .review-compose,
+#review-demo .review-output {
+  padding: clamp(1rem, 3vw, 2rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#review-demo .review-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 12% 2%, color-mix(in srgb, var(--fj-primary) 16%, transparent), transparent 68%),
+    radial-gradient(var(--fj-line) 1px, transparent 1px) 50% 50% / 20px 20px,
+    var(--fj-bg);
+}
+#review-demo .review-envelope,
+#review-demo .review-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+#review-demo .review-envelope { margin-bottom: 1.25rem; }
+#review-demo .review-envelope span {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  border-radius: 1rem;
+  background: var(--fj-bg);
+  color: var(--fj-primary);
+  padding: .25rem .7rem;
+}
+#review-demo .review-compose .fj-field span,
+#review-demo .review-note span {
+  font-size: .875rem;
+  color: var(--fj-muted);
+}
+#review-demo .review-note {
+  border-top: 1px solid var(--fj-line);
+  padding-top: 1.25rem;
+}
+#review-demo .review-note span { flex: 1 1 13rem; }
+#review-demo .review-compose code { color: var(--fj-primary); }
+#review-demo .fj-activity-status h2 { font-size: 1.2rem; margin: 0 0 .2rem; letter-spacing: -.03em; }
+#review-demo .fj-modal h2 { font-size: 1.45rem; }

@@ -1,0 +1,25 @@
+@layer fjord {
+  .fj-activity {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .fj-activity-status, .fj-activity-progress, .fj-activity-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+  .fj-activity-status { gap: 1rem; }
+  .fj-activity-status h2 { font-size: 1.125rem; margin: 0 0 .2rem; }
+  .fj-activity-progress { font-variant-numeric: tabular-nums; }
+  .fj-activity-progress > progress { flex: 1; min-inline-size: 0; }
+  .fj-activity-revision { font-size: .875rem; color: var(--fj-muted); }
+  .fj-activity > ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    line-height: 1.55;
+  }
+  .fj-activity > ul > li + li { margin-block-start: .5rem; }
+  .fj-activity-actions { flex-wrap: wrap; }
+}

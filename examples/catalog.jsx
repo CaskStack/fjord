@@ -1,3 +1,4 @@
+import ReviewDemo from './activity.jsx'
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -171,3 +172,4 @@ function Catalog() {
 }
 
 createRoot(document.getElementById('catalog')).render(<Catalog />)
+createRoot(document.getElementById('review-demo')).render(<ReviewDemo />)

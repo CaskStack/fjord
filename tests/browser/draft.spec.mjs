@@ -6,7 +6,7 @@ function draft(page) {
   const save = button('Save draft')
   const cancel = button('Cancel save')
   const confirm = button('Confirm save')
-  const orb = page.locator('.fj-orb')
+  const orb = page.locator('.draft-card .fj-orb')
   const revision = page.locator('#revision')
   const saved = page.locator('#saved-subject')
   const dialog = page.getByRole('dialog', { name: 'Save draft?' })

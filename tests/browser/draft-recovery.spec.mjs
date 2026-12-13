@@ -37,6 +37,29 @@ test('lost response after commit recovers the saved subject without replaying th
   await submit(page,'Cellar notes')
   await expect(page.locator('#saved-subject')).toHaveText('Cellar notes')
   await expect(page.locator('#revision')).toHaveText('1')
-  await expect(page.locator('.fj-orb')).toHaveAttribute('data-state','success')
+  await expect(page.locator('.draft-card .fj-orb')).toHaveAttribute('data-state','success')
   expect(writes).toBe(1)
+})
+
+test('optimistic preview rolls back without replacing the confirmed subject', async ({page}) => {
+  await page.goto('/')
+  await submit(page,'First subject')
+  await expect(page.locator('#revision')).toHaveText('1')
+  const gate = Promise.withResolvers()
+  await page.route('**/draft', async route => {
+    await gate.promise
+    await route.continue()
+  })
+  const invalid = 'a'.repeat(61)
+  await submit(page,invalid)
+  try {
+    await expect(page.getByTestId('pending-subject')).toContainText(invalid)
+    await expect(page.locator('#saved-subject')).toHaveText('First subject')
+  } finally {
+    gate.resolve()
+  }
+  await expect(page.locator('.draft-card [role=alert]')).toContainText('60')
+  await expect(page.getByTestId('pending-subject')).toHaveCount(0)
+  await expect(page.locator('#revision')).toHaveText('1')
+  await expect(page.getByRole('textbox',{name:'Email subject'})).toHaveValue(invalid)
 })

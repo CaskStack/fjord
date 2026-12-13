@@ -7,7 +7,7 @@ const {outputFiles} = await build({
   ...options, entryPoints: ['examples/site.js'], write: false
 })
 let html = await readFile('examples/index.html', 'utf8')
-for (const path of ['../packages/css/style.css', './site.css', './catalog.css']) {
+for (const path of ['../packages/css/style.css', './site.css', './catalog.css', './activity.css']) {
   const result = await build({...options, entryPoints:['examples/'+path], write:false})
   html = html.replace(`<link rel="stylesheet" href="${path}">`, () => `<style>${result.outputFiles[0].text}</style>`)
 }

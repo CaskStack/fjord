@@ -34,6 +34,25 @@ The [React page](app.tsx) receives typed page props. It keeps unsaved input sepa
 
 The [Go handler](main.go) runs inside Laravel's web middleware with CSRF protection. It validates the subject and expected revision. A redirect to `/` supplies the canonical subject, revision and any errors through Inertia. The client never increments a revision locally. A cancelled or interrupted request triggers a read instead of an automatic second write.
 
+## Review a saved revision
+
+Select **Start review** after saving. The server computes the subject length and word count, checks punctuation and flags unfinished merge fields. Try saving `Hello {{name}}` to see the failure path. Save a corrected subject to clear the previous job. An approved result records a decision for that revision only. It does not send a message.
+
+| Request | Result |
+| --- | --- |
+| GET /review | Read the current session’s latest snapshot or a null job. |
+| POST /review/start | Start a job for the saved revision or retrieve an existing active or approved job. |
+| POST /review/cancel | Cancel an outstanding job by ID and revision. |
+| POST /review/approve | Confirm results for a job awaiting approval. |
+
+The Inertia page remains responsible for the saved draft. The [review client](Review.tsx) reads versioned JSON snapshots every 400 ms while the job is queued or running. Reloading the page retrieves the current snapshot. Each command includes the saved revision. Start uses an empty ID, while approval and cancellation use the returned job ID. The server limits access to the current session.
+
+If a command response is lost, the client reads the job before offering another action. **Retry status** repeats only the read. Changing the saved revision invalidates the old review. A late reply cannot replace a newer snapshot. The example holds up to 256 session jobs in process, with a ten-minute lifetime. Reload for fresh status after expiry.
+
+## Optimistic preview
+
+React 19 shows the proposed subject during a save. The last confirmed subject and revision stay visible until Inertia returns. Ending the visit removes the temporary preview, including when validation fails. Approval always waits for the server response.
+
 ## Run the browser tests
 
 Stop the manual server first. From the repository root after the builds above run

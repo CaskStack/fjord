@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../packages/css/style.css">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./catalog.css">
+  <link rel="stylesheet" href="./activity.css">
   <script type="module" src="./dist/catalog.js"></script>
   <script type="module" src="./site.js"></script>
 </head>
@@ -22,6 +23,7 @@
       <a href="#studio">Orbs</a>
       <a href="#glass">Glass</a>
       <a href="#workspace">Workspace</a>
+      <a href="#review">Review</a>
       <a href="#components">Components</a>
       <a href="#inertia">Laravel Go</a>
       <a href="#setup">Setup</a>
@@ -115,6 +117,13 @@ view.destroy()</code></pre>
     </section>
 
     <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Explore a campaign planner built with Fjord’s React components. Changes stay in this preview.</p><div id="catalog"></div></section>
+    <section id="review">
+      <small>Activity panel · interactive example</small>
+      <h2>Review a campaign subject</h2>
+      <p>Run local checks, cancel a review or approve its results. Change the subject to start a new review. Nothing leaves this page.</p>
+      <div id="review-demo"></div>
+      <p>For an example that survives a page reload, <a href="#inertia">run the Laravel Go app</a>. It keeps the job in your session and checks the draft revision before approval.</p>
+    </section>
     <section id="components">
       <small>Core components</small>
       <h2>Cards and forms</h2>
@@ -148,7 +157,7 @@ view.destroy()</code></pre>
     <section id="inertia">
       <small>Laravel Go · Inertia · React 19</small>
       <h2>Save a campaign draft</h2>
-      <p>Run the reference app locally to try a real submission. Enter a subject, review it in a dialog and confirm. The Go server validates the subject and returns the saved version to React.</p>
+      <p>Run the reference app locally to try a real submission. Enter a subject, review it in a dialog and confirm. The Go server validates the subject and returns the saved version to React. Start a review to see progress and results from the server.</p>
       <div class="draft-guide">
         <div class="fj-card">
           <h3>Try a conflicting edit</h3>

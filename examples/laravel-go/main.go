@@ -37,7 +37,7 @@ func showSubject(r *web.Request) *web.Response {
 	return inertia.Render("Subject", inertia.Props{"savedSubject": saved.Subject, "revision": saved.Revision})
 }
 
-func saveSubject(r *web.Request) *web.Response {
+func (reviews *reviewStore) saveSubject(r *web.Request) *web.Response {
 	back := web.Redirect("/")
 	form, err := r.Bind[saveRequest]()
 	if err != nil {
@@ -54,6 +54,7 @@ func saveSubject(r *web.Request) *web.Response {
 		return back.WithError("subject", "Shorten the subject to 60 characters or fewer.")
 	}
 	r.Session().Put("draft", draft{Subject: subject, Revision: saved.Revision + 1})
+	reviews.invalidate(r.Session().ID())
 	return back
 }
 
@@ -86,6 +87,7 @@ func draftMiddleware(m *laravel.Middleware, cfg *config.Config) {
 }
 
 func application() (*laravel.App, error) {
+	reviews := newReviewStore()
 	return laravel.New(laravel.Options{
 		Env: config.NewEnv(map[string]string{
 			"APP_ENV": "local", "APP_KEY": crypt.GenerateKey(crypt.AES256CBC),
@@ -95,7 +97,11 @@ func application() (*laravel.App, error) {
 		Middleware: draftMiddleware,
 		Routes: laravel.Routes{Web: func(router *routing.Router, _ *config.Config) {
 			router.Get("/", showSubject)
-			router.Post("/draft", saveSubject)
+			router.Post("/draft", reviews.saveSubject)
+			router.Get("/review", reviews.status)
+			router.Post("/review/start", reviews.command("start"))
+			router.Post("/review/cancel", reviews.command("cancel"))
+			router.Post("/review/approve", reviews.command("approve"))
 		}},
 	})
 }

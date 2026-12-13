@@ -1,8 +1,9 @@
 import { createInertiaApp, router } from '@inertiajs/react'
-import { useRef, useState, type FormEvent } from 'react'
+import { startTransition, useOptimistic, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@caskstack/fjord-css'
 import { Button, Card, TextField, ThinkingOrb } from '@caskstack/fjord-react'
+import { Review } from './Review'
 import './app.css'
 
 type SubjectProps = {
@@ -28,6 +29,8 @@ type Phase = keyof typeof messages
 function Subject({ savedSubject, revision, errors }: SubjectProps) {
   const [subject, setSubject] = useState(savedSubject)
   const [phase, setPhase] = useState<Phase>(errors.subject ? 'validation' : 'idle')
+  // Never treat the proposed subject as the server-confirmed revision.
+  const [preview, propose] = useOptimistic<string | null>(null)
   const saveButton = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
@@ -87,6 +90,13 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
     locked.current = true
     dialog.current.close()
     setPhase('saving')
+    // The optimistic preview lives only for this visit, including on cancellation.
+    let endPreview!: () => void
+    const visit = new Promise<void>(resolve => { endPreview = resolve })
+    startTransition(async () => {
+      propose(subject.trim())
+      await visit
+    })
     let interruption: 'cancelled' | 'failed' | undefined
     router.post('/draft', { subject, revision }, {
       replace: true,
@@ -110,6 +120,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
         finish('saved')
       },
       onFinish: () => {
+        endPreview()
         const reason = interruption
         if (reason) queueMicrotask(() => reconcile(reason))
       },
@@ -118,7 +129,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
 
   return (
     <main>
-      <Card glass>
+      <Card className="draft-card" glass>
         <header>
           <ThinkingOrb state={orbState} label={messages[phase]} size={72} appearance="aurora" />
           <div>
@@ -143,11 +154,15 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
           </div>
         </form>
         <p className={failed ? 'error' : ''} aria-hidden="true">{messages[phase]}</p>
+        {preview && phase === 'saving' && (
+          <p data-testid="pending-subject"><strong>Pending change</strong> · {preview}</p>
+        )}
         <section>
           <small>Last saved · Revision <span id="revision">{revision}</span></small>
           <p id="saved-subject">{savedSubject || 'No draft saved yet.'}</p>
         </section>
       </Card>
+      {revision > 0 && <Review key={revision} revision={revision} pending={pending} />}
       <dialog
         ref={dialog}
         aria-labelledby="review-title"

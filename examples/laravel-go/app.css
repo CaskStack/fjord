@@ -8,22 +8,27 @@ body {
 main {
   min-height: 100svh;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  padding-block: 2rem;
+  box-sizing: border-box;
 }
 
-.fj-card { width: min(92vw, 32rem); margin-block: 2rem; }
-header, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-header { margin-block-end: 1.5rem; gap: 1.25rem; }
-small { font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; }
-p, small, .fj-field span { color: var(--fj-muted); }
-p, .fj-field span { font-size: .9rem; overflow-wrap: anywhere; }
-h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -.035em; }
-form { display: grid; gap: 1.25rem; }
-.fj-field [role=alert], .error { color: var(--fj-danger); }
-section { border-block-start: 1px solid var(--fj-line); padding-block-start: 1rem; }
+.draft-card, #draft-review { width: min(92vw, 32rem); }
+#draft-review > .fj-button { margin-block-start: 1rem; }
+:where(.draft-card, main > dialog) :is(header, .actions) { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.draft-card header { margin-block-end: 1.5rem; gap: 1.25rem; }
+.draft-card small { font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; }
+:where(.draft-card, main > dialog) :is(p, small, .fj-field span) { color: var(--fj-muted); }
+:where(.draft-card, main > dialog) :is(p, .fj-field span) { font-size: .9rem; overflow-wrap: anywhere; }
+:where(.draft-card, main > dialog) :is(h1, h2) { margin: 0; line-height: 1.2; letter-spacing: -.035em; }
+.draft-card form { display: grid; gap: 1.25rem; }
+:where(.draft-card, main > dialog) :is(.fj-field [role=alert], .error) { color: var(--fj-danger); }
+.draft-card section { border-block-start: 1px solid var(--fj-line); padding-block-start: 1rem; }
 #saved-subject, #review-text { color: var(--fj-text); font-size: 1rem; }
 #saved-subject { margin: .25rem 0 0; }
-dialog {
+main > dialog {
   box-sizing: border-box;
   width: min(92vw, 25rem);
   padding: 1.5rem;
@@ -32,5 +37,5 @@ dialog {
   border-radius: var(--fj-radius);
   border: 1px solid var(--fj-line);
 }
-dialog::backdrop { background: rgb(3 15 33 / .65); }
-dialog .actions { justify-content: end; }
+main > dialog::backdrop { background: rgb(3 15 33 / .65); }
+main > dialog .actions { justify-content: end; }

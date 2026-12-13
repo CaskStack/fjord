@@ -152,4 +152,4 @@ export function mountGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
   return handle;
 }
 
-export { mountLiquidGlass } from './liquid.js';
+export { mountLiquidGlass, observeLiquidGlass } from './liquid.js';

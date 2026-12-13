@@ -24,12 +24,12 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 52 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 57 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
-| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch |
+| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
@@ -150,14 +150,32 @@ export function Filters() {
 }
 ```
 
-In plain HTML, Blade or Go templates, put `class="fj-liquid"` on native controls. For a switch use `<input type="checkbox" role="switch">`. For segmented buttons use `class="fj-liquid fj-liquid-group"` on their labeled group and keep `aria-pressed` in sync with the selected option. Add refraction to each control with the optional glass package.
+For a multi-panel editor, use `GlassTabs` with a label and an array of items. Supply `defaultIndex` for an initial selection, or pass `index` and `onChange` together to control it. Arrow keys, Home and End move between available tabs. Hidden panels stay mounted so edits survive a tab change. The [Studio example](examples/liquid.jsx) keeps drafts in memory until reload.
+
+```tsx
+import { GlassTabs, GlassBadge, GlassIconButton, GlassTextarea, GlassCheckbox } from '@caskstack/fjord-react'
+
+<GlassTabs label="Campaign" items={[
+  { label: 'Status', content: <GlassBadge>Draft</GlassBadge> },
+  { label: 'Compose', content: <form>
+    <GlassTextarea name="body" aria-label="Message" />
+    <label><GlassCheckbox name="starred" /> Star this draft</label>
+    <GlassIconButton type="submit" aria-label="Add draft">＋</GlassIconButton>
+  </form> },
+]} />
+```
+
+[Blade and Livewire](integrations/laravel/README.md) provide ten glass components. The tab widget is React-only. For plain HTML or Go templates, add `class="fj-liquid"` to native controls. For switches use `<input type="checkbox" role="switch">`. For segmented buttons add `class="fj-liquid fj-liquid-group"` to the labeled group and keep `aria-pressed` in sync.
 
 ```js
-import { mountLiquidGlass } from '@caskstack/fjord-glass'
-const controls = Array.from(document.querySelectorAll('.fj-liquid'), el => mountLiquidGlass(el))
-// When the view unmounts
-controls.forEach(control => control.destroy())
+import { observeLiquidGlass } from '@caskstack/fjord-glass'
+// Pick an ancestor that stays mounted when Livewire replaces the controls.
+const glass = observeLiquidGlass(document.body)
+// On teardown
+glass.destroy()
 ```
+
+For one static element, use `mountLiquidGlass(element)`. Each call returns its own handle. Shared mounts release the filter when the last handle is destroyed.
 
 React handles setup and cleanup. The browser samples the live backdrop through a rounded SVG displacement filter. A small generated map encodes only offsets for the edges. No scene image, screen capture or WebGL context is required. Use a varied background with enough text contrast, and set `data-fjord-mode` to match it. SVG filters in backdrop-filter vary by browser. The CSS layer supplies tint, highlights and blur where supported. Reduced motion disables displacement and pointer highlights. Contrast and reduced-transparency preferences switch to solid controls.
 
@@ -174,7 +192,7 @@ Set CSS dimensions on the output and layer it over a fallback image or CSS surfa
 
 ## Laravel Go
 
-[Run the Inertia reference application](examples/laravel-go/README.md) to save a versioned campaign subject with typed page props, form errors and a pending orb.
+[Run the Inertia reference application](examples/laravel-go/README.md) to save a versioned campaign subject and compare the current edit with the saved version in a phone or wide inbox. Preview settings are local and never submit a draft.
 
 ## Offline demo and browser checks
 

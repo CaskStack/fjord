@@ -2,7 +2,8 @@ import { createInertiaApp, router } from '@inertiajs/react'
 import { startTransition, useOptimistic, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@caskstack/fjord-css'
-import { Button, Card, TextField, ThinkingOrb } from '@caskstack/fjord-react'
+import { Button, Card, GlassButton, GlassInput, ThinkingOrb } from '@caskstack/fjord-react'
+import { InboxPreview } from './InboxPreview'
 import { Review } from './Review'
 import './app.css'
 
@@ -36,6 +37,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
   const field = useRef<HTMLInputElement>(null)
   const locked = useRef(false)
   const cancel = useRef<(() => void) | null>(null)
+  const subjectError = phase === 'validation' ? errors.subject : undefined
   const pending = phase === 'saving' || phase === 'checking'
   const failed = phase === 'validation' || phase === 'failed' || phase === 'unknown' || phase === 'changed'
   const orbState = pending ? 'thinking' : failed ? 'error' : phase === 'saved' ? 'success' : 'idle'
@@ -138,18 +140,23 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
           </div>
         </header>
         <form method="post" action="/draft" onSubmit={review} aria-busy={pending}>
-          <TextField
-            ref={field}
-            name="subject"
-            label="Email subject"
-            description="Use up to 60 characters. Saving a draft won't send an email."
-            value={subject}
-            onChange={event => { setSubject(event.target.value); setPhase('idle') }}
-            error={phase === 'validation' ? errors.subject : undefined}
-            readOnly={pending}
-          />
+          <div className="fj-field">
+            <label htmlFor="subject">Email subject</label>
+            <GlassInput
+              ref={field}
+              id="subject"
+              name="subject"
+              value={subject}
+              onChange={event => { setSubject(event.target.value); setPhase('idle') }}
+              aria-invalid={subjectError ? true : undefined}
+              aria-describedby={subjectError ? 'subject-help subject-error' : 'subject-help'}
+              readOnly={pending}
+            />
+            <span id="subject-help">Use up to 60 characters. Saving a draft won't send an email.</span>
+            {subjectError && <span role="alert" id="subject-error">{subjectError}</span>}
+          </div>
           <div className="actions">
-            <Button ref={saveButton} type="submit" disabled={pending}>Save draft</Button>
+            <GlassButton ref={saveButton} type="submit" disabled={pending}>Save draft</GlassButton>
             {phase === 'saving' && <Button variant="secondary" onClick={() => cancel.current?.()}>Cancel save</Button>}
           </div>
         </form>
@@ -163,6 +170,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
         </section>
       </Card>
       {revision > 0 && <Review key={revision} revision={revision} pending={pending} />}
+      <InboxPreview subject={subject} savedSubject={savedSubject} />
       <dialog
         ref={dialog}
         aria-labelledby="review-title"

@@ -8,14 +8,16 @@ body {
 main {
   min-height: 100svh;
   display: grid;
-  justify-items: center;
+  justify-content: center;
+  grid-template-columns: min(92vw, 32rem);
+  align-items: start;
   align-content: center;
   gap: 1rem;
   padding-block: 2rem;
   box-sizing: border-box;
 }
 
-.draft-card, #draft-review { width: min(92vw, 32rem); }
+.draft-card, #draft-review, .inbox { min-width: 0; }
 #draft-review > .fj-button { margin-block-start: 1rem; }
 :where(.draft-card, main > dialog) :is(header, .actions) { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .draft-card header { margin-block-end: 1.5rem; gap: 1.25rem; }
@@ -39,3 +41,47 @@ main > dialog {
 }
 main > dialog::backdrop { background: rgb(3 15 33 / .65); }
 main > dialog .actions { justify-content: end; }
+
+.draft-card .fj-field { min-width: 0; }
+.draft-card .fj-field input { width: 100%; border-color: var(--fj-border); font-size: 1rem; }
+.draft-card .fj-field input[aria-invalid=true] { border-color: var(--fj-danger); }
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  .draft-card button[type=submit] { background-color: #00584f; color: white; }
+  .draft-card button[type=submit]:focus-visible { outline-color: var(--fj-focus); }
+}
+
+.inbox {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 1.125rem;
+  color: var(--fj-text);
+  background:
+    repeating-linear-gradient(134deg, transparent 0 35px, #dcfbff19 36px, transparent 37px),
+    radial-gradient(ellipse at right top, #16756f, transparent 68%),
+    linear-gradient(135deg, #142141, #3443a2 52%, #161c41);
+}
+.inbox h2 { margin: 0 0 1.25rem; letter-spacing: -.035em; }
+.inbox-row, .inbox-row label { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.inbox-row { justify-content: space-between; }
+.inbox-row label { font-size: .875rem; font-weight: 600; }
+.inbox-row input[type=range] { width: 8rem; }
+.inbox-message {
+  margin: 1.75rem auto;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  color: var(--fj-text);
+  background: var(--fj-surface);
+  box-shadow: 0 10px 24px #01093140;
+}
+.inbox-message[data-width=phone] { max-width: 16rem; }
+.inbox-message span { color: var(--fj-muted); font-size: .875rem; }
+.inbox-message strong { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.inbox p { font-size: .875rem; margin: 1.25rem 0 0; }
+@media (min-width: 62rem) {
+  main { grid-template-columns: repeat(2, min(46vw, 32rem)); }
+  .inbox { grid-area: 1 / 2; }
+  #draft-review { grid-column: 1; }
+}
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .inbox { background: var(--fj-bg); }
+}

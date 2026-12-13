@@ -33,18 +33,98 @@ function bevel(doc: Document, w: number, h: number, radius: number) {
   return map.toDataURL();
 }
 
-/** Enhance one native control. Its semantics, events and children stay untouched. */
-export function mountLiquidGlass(element: HTMLElement) {
+// React and standalone JS ship separately. Share ownership even when an
+// application loads both bundles or observes overlapping Livewire regions.
+const owner = Symbol.for('@caskstack/fjord-glass/liquid/v1');
+type Control = HTMLElement & {
+  [owner]?: { leases: number; addedClass: boolean; dispose: () => void };
+};
+
+type Handle = { destroy: () => void };
+
+/** Enhance one native control. Release each handle once its caller is done. */
+export function mountLiquidGlass(element: HTMLElement): Handle {
+  const control: Control = element;
+  if (!control[owner]) {
+    const addedClass = !element.classList.contains('fj-liquid');
+    if (addedClass) element.classList.add('fj-liquid');
+    control[owner] = { leases: 0, addedClass, dispose: attach(element) };
+  }
+  const instance = control[owner];
+  instance.leases++;
+  let released = false;
+  return {
+    destroy() {
+      if (released) return;
+      released = true;
+      if (--instance.leases) return;
+      delete control[owner];
+      instance.dispose();
+      if (instance.addedClass) element.classList.remove('fj-liquid');
+    },
+  };
+}
+
+/**
+ * Enhance .fj-liquid controls in a stable root across template updates.
+ * Reconcile the final DOM after each batch so a move keeps the same lens.
+ */
+export function observeLiquidGlass(root: HTMLElement | Document = document): Handle {
+  const doc = root.ownerDocument ?? (root as Document);
+  const win = doc.defaultView;
+  if (!win) return { destroy() {} };
+  const handles = new Map<Control, Handle>();
+
+  function reconcile(node: Node) {
+    if (!(node instanceof win!.HTMLElement)) return;
+    const control: Control = node;
+    const current = handles.get(control);
+    // An imperative mount may have added the class itself. Don't retain it
+    // after that caller has released its handle.
+    if (root.contains(control) && control.classList.contains('fj-liquid') && !control[owner]?.addedClass) {
+      if (!current) handles.set(control, mountLiquidGlass(control));
+    } else if (current) {
+      current.destroy();
+      handles.delete(control);
+    }
+  }
+
+  function scan(node: Node) {
+    if (!(node instanceof win!.HTMLElement || node instanceof win!.Document)) return;
+    reconcile(node);
+    node.querySelectorAll('.fj-liquid').forEach(reconcile);
+  }
+
+  scan(root);
+  const observer = new win.MutationObserver(records => {
+    let removed = false;
+    for (const record of records) {
+      if (record.type === 'attributes') reconcile(record.target);
+      else {
+        record.addedNodes.forEach(scan);
+        removed ||= Array.from(record.removedNodes).some(node => node instanceof win.HTMLElement);
+      }
+    }
+    // A detached subtree can be emptied or lose classes before delivery.
+    if (removed) for (const control of handles.keys()) {
+      if (!root.contains(control)) reconcile(control);
+    }
+  });
+  observer.observe(root, { childList: true, subtree: true, attributeFilter: ['class'] });
+  return {
+    destroy() {
+      observer.disconnect();
+      for (const handle of handles.values()) handle.destroy();
+      handles.clear();
+    },
+  };
+}
+
+function attach(element: HTMLElement) {
   const doc = element.ownerDocument;
   const win = doc.defaultView;
-  const hadClass = element.classList.contains('fj-liquid');
-  element.classList.add('fj-liquid');
-  const cleanup: Array<() => void> = [];
-  const destroy = () => {
-    cleanup.splice(0).reverse().forEach(fn => fn());
-    if (!hadClass) element.classList.remove('fj-liquid');
-  };
-  if (!win?.ResizeObserver || !win.CSS?.supports('backdrop-filter', 'url("#lens")')) return { destroy };
+  if (!doc.body || !win?.ResizeObserver || !win.matchMedia ||
+      !win.CSS?.supports('backdrop-filter', 'url("#lens")')) return () => {};
   const svg = doc.createElementNS(svgNS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
@@ -65,14 +145,31 @@ export function mountLiquidGlass(element: HTMLElement) {
   svg.append(filter);
   doc.body.append(svg);
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  let lastShape = '';
   function resize() {
-    element.style.removeProperty('--fj-lens');
     const w = element.offsetWidth, h = element.offsetHeight;
-    if (quiet.matches || !w || !h || w * h > 300000) return;
+    if (quiet.matches || !w || !h || w * h > 300000) {
+      lastShape = '';
+      element.style.removeProperty('--fj-lens');
+      reset();
+      field.removeAttribute('href');
+      return;
+    }
     const corner = win!.getComputedStyle(element).borderTopLeftRadius;
+    const shape = w + ':' + h + ':' + corner;
+    if (shape === lastShape) return;
+    lastShape = shape;
     const radius = Math.min(w / 2, h / 2, corner.endsWith('%') ? Math.min(w,h) * parseFloat(corner) / 100 : parseFloat(corner) || 0);
-    const url = bevel(doc, w, h, radius);
-    if (!url) return;
+    let url: string | undefined;
+    try {
+      url = bevel(doc, w, h, radius);
+    } catch {
+      // Canvas reads may be unavailable under stricter browser settings.
+    }
+    if (!url || url === 'data:,') {
+      element.style.removeProperty('--fj-lens');
+      return;
+    }
     field.setAttribute('href', url);
     lens.setAttribute('scale', String(Math.min(36, h * .7, w * .7)));
     element.style.setProperty('--fj-lens', 'url("#' + filter.id + '")');
@@ -80,6 +177,7 @@ export function mountLiquidGlass(element: HTMLElement) {
   function point(event: PointerEvent) {
     if (quiet.matches) return;
     const rect = element.getBoundingClientRect();
+    if (!rect.width) return;
     element.style.setProperty('--fj-gleam', ((event.clientX - rect.left) / rect.width * 100) + '%');
   }
   const reset = () => element.style.removeProperty('--fj-gleam');
@@ -88,7 +186,7 @@ export function mountLiquidGlass(element: HTMLElement) {
   element.addEventListener('pointermove', point);
   element.addEventListener('pointerleave', reset);
   quiet.addEventListener('change', resize);
-  cleanup.push(() => {
+  return () => {
     observer.disconnect();
     quiet.removeEventListener('change', resize);
     element.removeEventListener('pointermove', point);
@@ -96,6 +194,5 @@ export function mountLiquidGlass(element: HTMLElement) {
     reset();
     element.style.removeProperty('--fj-lens');
     svg.remove();
-  });
-  return { destroy };
+  };
 }

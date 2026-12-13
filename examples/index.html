@@ -104,23 +104,9 @@
     <section id="glass">
       <small>Interactive controls</small>
       <h2>Liquid glass</h2>
-      <p>Search the campaign library, change the layout or star a draft. Each control works independently.</p>
+      <p>Create a draft, star it and filter the library. Try the eleven controls here or copy an example below.</p>
       <div id="liquid-demo"></div>
-      <details class="glass-code">
-        <summary>Use individual glass controls</summary>
-        <pre><code>import '@caskstack/fjord-css'
-import { GlassButton, GlassInput, GlassSelect, GlassSwitch,
-  GlassSlider, GlassButtonGroup } from '@caskstack/fjord-react'
-
-&lt;GlassButton onClick={save}&gt;Save draft&lt;/GlassButton&gt;
-&lt;GlassInput type="search" aria-label="Search drafts" /&gt;
-&lt;GlassSwitch aria-label="Starred only" /&gt;</code></pre>
-        <pre><code>// Plain JavaScript, Blade or Go templates
-import { mountLiquidGlass } from '@caskstack/fjord-glass'
-const glass = mountLiquidGlass(document.querySelector('#save'))
-// On teardown
-glass.destroy()</code></pre>
-      </details>
+      <div id="glass-code"></div>
     </section>
 
     <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Explore a campaign planner built with Fjord’s React components. Changes stay in this preview.</p><div id="catalog"></div></section>

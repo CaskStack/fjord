@@ -1,3 +1,5 @@
+import LiquidDemo from './liquid.jsx'
+import GlassCode from './glass-code.jsx'
 import ReviewDemo from './activity.jsx'
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -174,5 +176,5 @@ function Catalog() {
 createRoot(document.getElementById('catalog')).render(<Catalog />)
 createRoot(document.getElementById('review-demo')).render(<ReviewDemo />)
 
-import LiquidDemo from './liquid.jsx'
 createRoot(document.getElementById('liquid-demo')).render(<LiquidDemo />)
+createRoot(document.getElementById('glass-code')).render(<GlassCode />)

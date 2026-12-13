@@ -18,6 +18,12 @@ go run .
 
 Open [the draft editor](http://127.0.0.1:8088). Enter a subject, select **Save draft** and review the text. Escape closes the dialog without submitting. Confirm a save and refresh to see the saved subject and revision. A separate browser profile starts with an empty draft.
 
+## Liquid glass editor and inbox
+
+The editor uses `GlassInput` and `GlassButton` for the subject and save action. In the [inbox preview](InboxPreview.tsx), compare the trimmed edit with the server-confirmed subject using `GlassButtonGroup`. Choose a phone or wide inbox with `GlassSelect`, change the text size with `GlassSlider` and try a dark inbox with `GlassSwitch`. The preview uses a fictional sender and illustrates truncation rather than simulating a particular mail client.
+
+Preview settings remain local to the page and reset on reload. Selecting **Saved** leaves the edit untouched. Only **Confirm save** submits the new subject, and reviews use the saved revision.
+
 ## What to try
 
 | Interaction | Expected result |

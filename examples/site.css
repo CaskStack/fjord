@@ -157,8 +157,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: co
 .liquid-results ul { padding: 0; display: grid; margin-bottom: 0; }
 .liquid-results ul[data-layout=Grid] { grid-template-columns: repeat(auto-fit,minmax(min(100%, 15.5rem),1fr)); }
 .liquid-library li { justify-content: space-between; background: #030e2e68; border-radius: 1rem; padding: 1rem; }
-.liquid-library li span { font: 600 .75rem monospace; color: #adf9eb; text-transform: uppercase; letter-spacing: .12em; }
-.liquid-library li strong { display: block; }
+.liquid-library li strong { display: block; margin-top: .5rem; }
 .liquid-library li button { padding: 0; width: 2.875rem; display: grid; place-items: center; }
 .liquid-library svg { color: inherit; }
 .liquid-library p { color: inherit; }
@@ -168,3 +167,15 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: co
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .liquid-library { background: var(--fj-bg); }
 }
+.liquid-library [role=tabpanel] { margin-top: 1.5rem; }
+.liquid-library li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.liquid-library li details { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.liquid-library li details p { white-space: pre-wrap; }
+.liquid-library summary { cursor: pointer; font-size: .9rem; }
+.liquid-compose { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr) minmax(10rem, .4fr); }
+.liquid-compose label { display: grid; gap: .45rem; }
+.liquid-compose label:nth-child(3), .liquid-compose p { grid-column: 1/-1; }
+.liquid-compose label:last-of-type { display: flex; align-items: center; gap: .65rem; }
+.liquid-compose p { font-size: .9rem; margin: 0; }
+@media (max-width: 38rem) { .liquid-compose { grid-template-columns: minmax(0, 1fr); } }
+.glass-tools { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }

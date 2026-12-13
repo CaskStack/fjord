@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-cli",
-  "version": "0.6.0-alpha.0",
+  "version": "0.7.0-alpha.0",
   "type": "module",
   "license": "MIT",
   "description": "Scaffold a Fjord CSS or React starter offline.",

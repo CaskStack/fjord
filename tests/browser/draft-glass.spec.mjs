@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test'
+
+test('glass inbox previews local edits independently of the saved revision', async ({page}) => {
+  const posts = []
+  page.on('request', req => {
+    if (req.method() === 'POST') posts.push(req.url())
+  })
+  await page.setViewportSize({width: 375, height: 820})
+  await page.goto('/')
+  const subject = page.getByRole('textbox', { name: 'Email subject' })
+  const inbox = page.getByRole('complementary', { name: 'Inbox preview' })
+  const message = inbox.locator('.inbox-message')
+  await subject.fill('  Spring club pickup  ')
+  await expect(message.locator('strong')).toHaveText('Spring club pickup')
+  await inbox.getByRole('button', { name: 'Saved' }).click()
+  await expect(message.locator('strong')).toHaveText('No draft saved yet.')
+  await inbox.getByRole('switch').press('Space')
+  await expect(message).toHaveAttribute('data-fjord-mode', 'dark')
+  await inbox.getByRole('combobox').selectOption('wide')
+  await expect(message).toHaveAttribute('data-width', 'wide')
+  await inbox.getByRole('slider').press('End')
+  await expect(message.locator('strong')).toHaveCSS('font-size', '24px')
+  expect(posts).toHaveLength(0)
+  await page.getByRole('button', { name: 'Save draft' }).click()
+  await page.getByRole('button', { name: 'Confirm save' }).click()
+  await expect(page.locator('#revision')).toHaveText('1')
+  await subject.fill('🍇'.repeat(60))
+  await expect(message.locator('strong')).toHaveText('Spring club pickup')
+  await inbox.getByRole('button', { name: 'Editing' }).click()
+  await expect(message.locator('strong')).toHaveText('🍇'.repeat(60))
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  expect(posts).toHaveLength(1)
+})

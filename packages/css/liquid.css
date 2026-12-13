@@ -34,8 +34,43 @@
     color: inherit; font: inherit; background: transparent;
     padding: .4rem .9rem; border: none; border-radius: inherit; cursor: pointer;
   }
-  .fj-liquid-group button[aria-pressed=true], button.fj-liquid[aria-pressed=true] {
+  .fj-liquid-group button:is([aria-pressed=true],[aria-selected=true]), button.fj-liquid[aria-pressed=true] {
     background: #ffffffeb; color: #162441; box-shadow: 0 2px 6px #0002;
+  }
+  .fj-liquid-icon {
+    display: inline-grid; place-items: center; inline-size: 2.875rem;
+    block-size: 2.875rem; flex: none; padding: 0; vertical-align: middle;
+  }
+  .fj-liquid-icon svg { color: inherit; }
+  .fj-liquid-badge {
+    display: inline-flex; align-items: center; gap: .3rem; vertical-align: middle;
+    min-block-size: 1.75rem; padding: .2rem .7rem; font-size: .8125rem;
+  }
+  textarea.fj-liquid {
+    display: block; inline-size: 100%; min-block-size: 5.5rem; border-radius: 1rem;
+    resize: vertical; line-height: 1.55; font-weight: 450;
+  }
+  .fj-liquid-tabs > [role=tablist] {
+    max-inline-size: 100%; overflow-x: auto; scrollbar-width: thin; white-space: nowrap;
+  }
+  .fj-liquid-tabs > [role=tablist] button:focus-visible { outline-offset: -4px; }
+  .fj-liquid-tabs > [role=tabpanel] { margin-block-start: 1rem; }
+  .fj-liquid-tabs > [role=tabpanel]:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  input.fj-liquid[type=checkbox]:not([role=switch]) {
+    appearance: none; display: inline-grid; place-items: center; vertical-align: middle;
+    padding: 0; inline-size: 1.625rem; block-size: 1.625rem; min-block-size: 0;
+    flex: none; border-radius: .5rem; border-color: color-mix(in srgb, currentColor 58%, transparent);
+  }
+  input.fj-liquid[type=checkbox]:not([role=switch]):is(:checked,:indeterminate) {
+    background-color: #006751; color: white;
+  }
+  input.fj-liquid[type=checkbox]:not([role=switch]):checked::before {
+    content: ''; width: .39rem; height: .77rem; border: solid currentColor;
+    border-width: 0 3px 3px 0; transform: translateY(-10%) rotate(45deg);
+  }
+  input.fj-liquid[type=checkbox]:not([role=switch]):indeterminate::before {
+    content: ''; width: .8rem; height: 0; border: none; border-bottom: 3px solid currentColor;
+    transform: none;
   }
   .fj-liquid[role=switch] {
     appearance: none; inline-size: 3.5rem; block-size: 2rem; min-block-size: 0;
@@ -49,14 +84,18 @@
   .fj-liquid[role=switch]:checked::before { justify-self: end; }
   .fj-liquid[type=range] { padding: .5rem 1rem; accent-color: var(--fj-primary); }
   @media (prefers-reduced-motion: no-preference) {
-    button.fj-liquid, .fj-liquid-group button { transition: transform .14s ease, background-color .14s; }
+    button.fj-liquid, .fj-liquid-group button { transition: transform .14s ease; }
     button.fj-liquid:enabled:active, .fj-liquid-group button:enabled:active { transform: scale(.96); }
   }
   @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
     .fj-liquid { background: Canvas; color: CanvasText; border: 1px solid CanvasText; backdrop-filter: none; box-shadow: none; }
-    .fj-liquid[role=switch] { appearance: auto; }
+    .fj-liquid[role=switch], input.fj-liquid[type=checkbox]:not([role=switch]) { appearance: auto; }
+    input.fj-liquid[type=checkbox]:not([role=switch]):is(:checked,:indeterminate) {
+      background: Canvas; color: CanvasText;
+    }
+    input.fj-liquid[type=checkbox]:not([role=switch]):is(:checked,:indeterminate)::before { display: none; }
     .fj-liquid[role=switch]::before { display: none; }
-    .fj-liquid-group button[aria-pressed=true], button.fj-liquid[aria-pressed=true] {
+    .fj-liquid-group button:is([aria-pressed=true],[aria-selected=true]), button.fj-liquid[aria-pressed=true] {
       background: Highlight; color: HighlightText; text-decoration: underline;
     }
   }

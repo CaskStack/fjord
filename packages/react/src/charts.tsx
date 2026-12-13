@@ -1,15 +1,17 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { useChartTip } from './chart-tip.js'
+import type { MaterialProps } from './material.js'
 
 export type ChartPoint = { label: string; value: number }
 
-export type ChartProps = {
+export type ChartProps = MaterialProps & {
   title: string
   description?: string
   data: readonly ChartPoint[]
   formatValue?: (value: number) => string
 }
 
-export type MetricCardProps = {
+export type MetricCardProps = MaterialProps & {
   label: string
   value: ReactNode
   /** Percentage points to display, e.g. 12.5 displays +12.5%. */
@@ -17,9 +19,9 @@ export type MetricCardProps = {
   comparison?: string
 }
 
-export function MetricCard({ label, value, change, comparison }: MetricCardProps) {
+export function MetricCard({ label, value, change, comparison, material }: MetricCardProps) {
   return (
-    <dl className="fj-card fj-metric">
+    <dl data-fjord-material={material} className="fj-card fj-metric">
       <dt>{label}</dt>
       <dd>{value}</dd>
       {typeof change === 'number' && Number.isFinite(change) &&
@@ -33,12 +35,13 @@ export function MetricCard({ label, value, change, comparison }: MetricCardProps
   )
 }
 
-function Chart({ kind, title, description, data, formatValue = String }: ChartProps & { kind: 'line' | 'bar' }) {
+function Chart({ kind, material, title, description, data, formatValue = String }: ChartProps & { kind: 'line' | 'bar' }) {
   const id = useId()
-  const [active, setActive] = useState<number | null>(null)
+  const tip = useChartTip(data.length)
+  const active = tip.inspect
   const invalid = data.some(point => !Number.isFinite(point.value))
   if (!data.length || invalid) {
-    return <figure className="fj-card fj-chart">
+    return <figure data-fjord-material={material} className="fj-card fj-chart">
       <figcaption>{title}</figcaption>
       <p>{invalid ? 'All chart values must be finite numbers.' : 'No data available.'}</p>
     </figure>
@@ -61,13 +64,14 @@ function Chart({ kind, title, description, data, formatValue = String }: ChartPr
   const current = points[active ?? points.length - 1] ?? points[points.length - 1]
   const coordinates = points.map(point => point.x + ',' + point.y).join(' ')
   return (
-    <figure className="fj-card fj-chart" aria-labelledby={id}>
+    <figure data-fjord-material={material} className="fj-card fj-chart" aria-labelledby={id}>
       <figcaption id={id}>{title}</figcaption>
       {description && <p>{description}</p>}
       <div className="fj-chart-readout">
         {current.label} <strong>{current.text}</strong>
       </div>
-      <div className="fj-chart-grid">
+      <div className="fj-chart-grid" onPointerLeave={tip.leave}>
+        {tip.render(i=>points[i].label+': '+points[i].text)}
         <div className="fj-chart-axis" aria-hidden="true">
           {ticks.map(tick => <span key={tick}>{formatValue(tick * magnitude)}</span>)}
         </div>
@@ -98,11 +102,10 @@ function Chart({ kind, title, description, data, formatValue = String }: ChartPr
                     width={56 / points.length + '%'} height={Math.abs(point.y - baseline) + '%'}
                     rx="4" fill="currentColor" opacity={active === null || active === i ? 1 : .68} />)}
             </svg>
-            <div className="fj-chart-targets" onMouseLeave={() => setActive(null)}>
+            <div className="fj-chart-targets">
               {points.map(({ label, text }, i) =>
-                <button type="button" key={i} aria-label={label + ': ' + text} title={label + ': ' + text}
-                  onFocus={() => setActive(i)} onMouseEnter={() => setActive(i)}
-                  onClick={() => setActive(i)} onBlur={() => setActive(null)}>
+                <button type="button" key={i} aria-label={label + ': ' + text}
+                  {...tip.point(i)} onClick={()=>tip.setHover(i)}>
                   <span>{label}</span>
                 </button>)}
             </div>

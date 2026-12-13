@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { type DragEvent, useEffect, useId, useRef, useState } from 'react'
 
 /** Calendar days use local YYYY-MM-DD. UTC arithmetic prevents DST from shifting a day. */
@@ -28,7 +29,7 @@ const full = new Intl.DateTimeFormat('en', {timeZone: 'UTC', dateStyle: 'full'})
 const period = new Intl.DateTimeFormat('en', {timeZone: 'UTC', month: 'long', year: 'numeric'})
 const describe = (day: string) => full.format(dateOf(day))
 
-export interface CalendarProps {
+export interface CalendarProps extends MaterialProps {
   value?: string
   defaultValue?: string
   onChange?: (day: string) => void
@@ -38,7 +39,7 @@ export interface CalendarProps {
   onDateDrop?: (day: string, event: DragEvent<HTMLButtonElement>) => void
 }
 
-export function Calendar({value, defaultValue, onChange, view = 'month', counts = {}, onDateDrop}: CalendarProps) {
+export function Calendar({material, value, defaultValue, onChange, view = 'month', counts = {}, onDateDrop}: CalendarProps) {
   const [local, setLocal] = useState(defaultValue ?? today)
   const [target, setTarget] = useState<string | null>(null)
   const acceptingDrops = Boolean(onDateDrop)
@@ -71,8 +72,8 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
   }
   const now = today()
   return (
-    <div className="fj-calendar" role="group" aria-label="Calendar">
-      <div className="fj-cal-period">
+    <div className="fj-calendar" data-fjord-material={material} role="group" aria-label="Calendar">
+      <div className="fj-cal-period fj-pane">
         <button type="button" aria-label={'Previous ' + view} onClick={() => choose(step(-1))}>‹</button>
         <strong aria-live="polite">{week ? start + ' – ' + end : period.format(dateOf(anchor))}</strong>
         <button type="button" aria-label={'Next ' + view} onClick={() => choose(step(1))}>›</button>
@@ -103,8 +104,10 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
             data-outside={!week && (day < anchor || day > end) || undefined}
             tabIndex={active ? 0 : -1} onClick={() => choose(day)}
             onKeyDown={event => {
-              if (Object.hasOwn(keys, event.key)) choose(shift(day, keys[event.key]), true)
-              else if (event.key === 'PageUp' || event.key === 'PageDown') choose(step(event.key === 'PageUp' ? -1 : 1), true)
+              if (Object.hasOwn(keys, event.key)) {
+                const mirrored = (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.currentTarget.matches(':dir(rtl)')
+                choose(shift(day, mirrored ? -keys[event.key] : keys[event.key]), true)
+              } else if (event.key === 'PageUp' || event.key === 'PageDown') choose(step(event.key === 'PageUp' ? -1 : 1), true)
               else return
               event.preventDefault()
             }}>
@@ -117,7 +120,7 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
 }
 
 export interface ScheduleEvent { id: string; date: string; time: string; title: string }
-export interface SchedulerProps {
+export interface SchedulerProps extends MaterialProps {
   defaultDate?: string
   defaultView?: 'month' | 'week' | 'day' | 'agenda'
   /** Inclusive agenda window starting at the selected date. Defaults to all events. */
@@ -127,7 +130,7 @@ export interface SchedulerProps {
   onEventsChange?: (events: ScheduleEvent[]) => void
 }
 
-export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month', defaultAgendaRange = 'all', events, onEventsChange}: SchedulerProps) {
+export function Scheduler({material, defaultDate, defaultEvents = [], defaultView = 'month', defaultAgendaRange = 'all', events, onEventsChange}: SchedulerProps) {
   const [date, setDate] = useState(defaultDate ?? today)
   if (!valid(date)) throw new RangeError('Expected a YYYY-MM-DD calendar date')
   const [view, setView] = useState(defaultView)
@@ -215,8 +218,8 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
       <span>{item.title}</span> Edit
     </button>
   }
-  return <div className="fj-scheduler">
-    <div className="fj-cal-actions">
+  return <div className="fj-scheduler" data-fjord-material={material}>
+    <div className="fj-cal-actions fj-pane">
       {(['month','week','day','agenda'] as const).map(mode =>
         <button type="button" key={mode} ref={mode === 'day' ? dayMode : undefined} aria-pressed={mode === view} onClick={() => setView(mode)}>
           {mode[0].toUpperCase() + mode.slice(1)}
@@ -235,7 +238,7 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
         <option value="30">30 days</option>
       </select>
     </label>}
-    {!grid && step > 0 ? <div className="fj-cal-period fj-cal-pager">
+    {!grid && step > 0 ? <div className="fj-cal-period fj-cal-pager fj-pane">
       <button type="button" aria-label={day ? 'Previous day' : 'Previous range'}
         disabled={!valid(shift(date, -step))} onClick={() => setDate(shift(date, -step))}>‹</button>
       <strong aria-live="polite">{day ? describe(date) : date + ' – ' + last}</strong>
@@ -248,7 +251,7 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
     </span>}
     <span className="fj-cal-announcement" role="status">{announcement}</span>
     {grid && visible.map(eventButton)}
-    {day && <div className="fj-cal-timeline" role="region" aria-label="Hourly schedule" tabIndex={0} ref={timeline}>
+    {day && <div className="fj-cal-timeline fj-pane" role="region" aria-label="Hourly schedule" tabIndex={0} ref={timeline}>
       {Array.from({length:24}, (_, index) => {
         const hour = String(index).padStart(2,'0')
         const time = hour + ':00'
@@ -268,7 +271,7 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
       }}>{describe(key)} <span aria-hidden="true">›</span></button>
       {entries.map(eventButton)}
     </div>)}
-    <dialog className="fj-cal-dialog" ref={dialog} aria-labelledby={heading} onClose={() => setEditing(null)}>
+    <dialog className="fj-cal-dialog fj-pane" ref={dialog} aria-labelledby={heading} onClose={() => setEditing(null)}>
       <form key={session} onSubmit={event => {
         event.preventDefault()
         const fields = new FormData(event.currentTarget)

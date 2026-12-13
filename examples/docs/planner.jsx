@@ -53,7 +53,7 @@ export default function Planner() {
     refresh(n=>n+1)
   }
   return <div className="plan-demo">
-    <div className="plan-range">
+    <div className="plan-range fj-pane">
       <DateRangePicker label="Campaign dates" value={range} onChange={setRange}/>
       <Button variant="secondary" onClick={()=>setRange(empty)}>All dates</Button>
     </div>
@@ -61,7 +61,7 @@ export default function Planner() {
     <DataTable key={revision} caption="Campaign schedule" columns={columns} rows={visible}
       selectable columnVisibility multiSort selectAllMatching pageSize={5} pageSizeOptions={[5,10,20]}
       onSelectionChange={select}/>
-    <form className="plan-edit" key={'edit'+revision} onSubmit={reschedule}>
+    <form className="plan-edit fj-pane" key={'edit'+revision} onSubmit={reschedule}>
       <h2>Move campaigns</h2>
       <p>{picked.length ? picked.map(row=>row.name).join(' · ') : 'Select campaigns in the table to change their dates and times.'}</p>
       <div className="plan-fields">

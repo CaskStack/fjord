@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 type RecordRow = { id: string | number }
@@ -12,7 +13,7 @@ export type VirtualColumn<T extends RecordRow> = {
   render?: (row: T) => ReactNode
 }
 
-export type VirtualGridProps<T extends RecordRow> = {
+export type VirtualGridProps<T extends RecordRow> = MaterialProps & {
   label: string
   rows: readonly T[]
   columns: readonly VirtualColumn<T>[]
@@ -28,7 +29,7 @@ const size = (input:number, fallback:number, min:number) =>
 
 /** Client-side row windowing with a sticky header. Supply stable, unique row IDs and column keys. */
 export function VirtualGrid<T extends RecordRow>({
-  rows, columns, label, height = 360, rowHeight = 44, overscan = 3, className,
+  material, rows, columns, label, height = 360, rowHeight = 44, overscan = 3, className,
 }: VirtualGridProps<T>) {
   const id = useId()
   const viewport = useRef<HTMLDivElement>(null)
@@ -111,7 +112,7 @@ export function VirtualGrid<T extends RecordRow>({
   if (!columns.length) return <div role="status">No columns</div>
   return <div>
     <span hidden id={id+'-help'}>Use arrow keys to navigate. Enter on a sortable header changes the order.</span>
-    <div ref={viewport} className={['fj-virtual-grid',className].filter(Boolean).join(' ')}
+    <div ref={viewport} data-fjord-material={material} className={['fj-virtual-grid fj-pane',className].filter(Boolean).join(' ')}
       style={{height:heightPx}} role="grid" tabIndex={0} aria-label={label} aria-readonly="true"
       aria-describedby={id+'-help'} aria-rowcount={data.length+1} aria-colcount={columns.length}
       aria-activedescendant={row && (row <= start || row > end) ? cell(0,col) : active}

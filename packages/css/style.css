@@ -31,6 +31,10 @@
 @import "./selection.css";
 @import "./actions.css";
 @import "./floating-label.css";
+@import "./schedule-material.css";
+@import "./data-material.css";
+@import "./chart-material.css";
+@import "./board-material.css";
 @layer fjord {
   :root, [data-fjord-mode] {
     color-scheme: light dark;

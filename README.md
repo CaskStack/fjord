@@ -48,7 +48,7 @@ const ui = mountFjord(document)
 // When unmounting, call ui.destroy()
 ```
 
-The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures, action menus and native modal dialogs. The [Go example](examples/laravel-go/controls.html) and [Blade components](integrations/laravel/README.md) use the same menu behavior. It observes added controls and has no runtime dependencies. Serve its index.js directly for a browser-only import or use a bundler as above. The [27 Blade components](integrations/laravel/README.md) include matching templates for those three behaviors. The [Go controls example](examples/laravel-go/README.md) renders them at `/controls` using html/template.
+The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures, action menus and native modal dialogs. The [Go example](examples/laravel-go/controls.html) and [Blade components](integrations/laravel/README.md) use the same menu behavior. It observes added controls and has no runtime dependencies. Serve its index.js directly for a browser-only import or use a bundler as above. The [34 Blade components](integrations/laravel/README.md) include matching templates for those three behaviors. The [Go controls example](examples/laravel-go/README.md) renders them at `/controls` using html/template.
 
 Set `data-fjord-preset` on the document or a section to `light`, `dark` or `contrast`. The contrast preset defaults to a white surface. Add `data-fjord-mode="dark"` on the same element to use a black one. The [theme designer](https://caskstack.github.io/fjord/docs/#theme) exports both contrast palettes.
 
@@ -56,7 +56,11 @@ Set `data-fjord-preset` on the document or a section to `light`, `dark` or `cont
 
 [Try a working form](https://caskstack.github.io/fjord/docs/#FjordProvider) or [design a finish](https://caskstack.github.io/fjord/docs/#glass-designer). The material API is opt-in. Existing pages can keep their current CSS, glass components and `data-fjord-glass` presets.
 
-Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. Materials cover cards, form fields, choices, liquid controls, tabs, navigation, menus and disclosure panels. Tables and calendar layouts still have their own styles. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
+Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. Materials cover cards, form fields, choices, liquid controls, tabs, navigation, menus and disclosure panels. Scheduling, date and time pickers, tables, grids, trees, split panes, boards, dashboard widgets and charts also inherit the finish. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
+
+Try the [calendar](https://caskstack.github.io/fjord/docs/#schedule), [planner](https://caskstack.github.io/fjord/docs/#planner), [workflow](https://caskstack.github.io/fjord/docs/#workflow) and [dashboard](https://caskstack.github.io/fjord/docs/#dashboard). Finish and Backdrop carry across views. Each demo has its own sample data. Moving an event changes only the calendar preview.
+
+In React, use a shared `FjordProvider` or pass `material="solid"` to an individual component inside a glass workspace. Glass tables apply blur to the sticky header and leave body cells clear. Chart values are available on hover and keyboard focus. Escape dismisses the tooltip, and the data table remains available. Use `selectable` on `KanbanBoard` to make card titles toggle selection.
 
 | Material | Default blur | Suggested use |
 | --- | ---: | --- |

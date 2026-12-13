@@ -1,0 +1,41 @@
+@layer fjord {
+  [data-fjord-preset=contrast] .fj-cal-event { background:var(--fj-surface) }
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated]):not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *)) to ([data-fjord-material], [data-fjord-preset=contrast]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        .fj-cal-period, .fj-cal-actions.fj-pane { padding:.3rem; gap:.25rem }
+        .fj-cal-period strong { overflow-wrap:anywhere }
+        .fj-cal-period button,.fj-cal-actions button[aria-pressed] {
+          flex:auto; border-color:transparent; border-radius:var(--fj-glass-radius,1rem);
+        }
+        .fj-cal-period button { flex:none }
+        .fj-cal-period button:dir(rtl) { transform:scaleX(-1) }
+        .fj-cal-days button { border-radius:var(--fj-glass-radius,1rem); min-inline-size:0 }
+        .fj-calendar button:hover:not([aria-pressed=true]),.fj-cal-actions [aria-pressed=false]:hover {
+          background:color-mix(in srgb,var(--fj-surface) 64%,transparent); border-color:transparent;
+        }
+        .fj-calendar button[aria-pressed=true],.fj-cal-actions button[aria-pressed=true] {
+          background-image:linear-gradient(155deg,#fff3,transparent 50%);
+          box-shadow:inset 0 1px 1px #fff4,0 3px 9px #06183724;
+        }
+        /* Keep the optical filters on containers, not each event or hour. */
+        .fj-cal-event,.fj-cal-slot>button,.fj-cal-group>button:first-child {
+          background:color-mix(in srgb,var(--fj-surface) 78%,transparent);
+        }
+        .fj-cal-event {
+          padding:.5rem .8rem; border-color:transparent;
+          border-inline-start:3px solid var(--fj-primary);
+          box-shadow:inset 0 1px 1px #fff3,0 2px 6px #06183712;
+        }
+        .fj-cal-event:hover { background:var(--fj-surface); border-color:var(--fj-line); border-inline-start-color:var(--fj-primary) }
+        .fj-cal-event[data-dragging] { opacity:.7 }
+        .fj-cal-days[data-dragging] button[data-drop-target] {
+          outline-offset:1px;
+          box-shadow:0 0 12px color-mix(in srgb,var(--fj-primary) 50%,transparent);
+        }
+        .fj-cal-dialog { --fj-pane-tint:color-mix(in srgb,var(--fj-surface) 92%,transparent) }
+        .fj-cal-dialog::backdrop { backdrop-filter:blur(4px) }
+      }
+    }
+  }
+}

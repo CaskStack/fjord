@@ -1,0 +1,56 @@
+@layer fjord {
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        .fj-table-tools {
+          margin-block:.75rem;
+          padding:.75rem;
+          overflow-wrap:anywhere;
+        }
+        .fj-table-tools > * { min-inline-size:0 }
+        .fj-table-columns {
+          padding:.65rem 1rem;
+          border-radius:var(--fj-radius);
+          background:color-mix(in srgb,var(--fj-surface) 65%,transparent);
+        }
+        .fj-table-columns summary { color:var(--fj-text) }
+        .fj-table-columns label { min-block-size:2.75rem }
+
+        /* Use one shared header layer. Keep thousands of cells filter-free. */
+        :is(:scope,*).fj-table-scroll {
+          max-block-size:clamp(12rem,60dvh,36rem);
+          scroll-padding-block-start:3.25rem;
+        }
+        .fj-table thead, :is(:scope,*).fj-virtual-grid > [role=row] {
+          position:sticky; inset-block-start:0; z-index:1;
+          background:color-mix(in srgb,var(--fj-surface) 88%,transparent);
+          backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
+          box-shadow:0 4px 12px -7px #061a3945;
+        }
+        .fj-table thead th { background:none }
+        .fj-table tbody tr[data-selected=true], :is(:scope,*).fj-virtual-grid:focus [role=rowgroup] [role=row]:has([data-active=true]) {
+          background:color-mix(in srgb,var(--fj-primary) 13%,var(--fj-surface));
+        }
+        .fj-table tr[data-selected=true] td:first-child {
+          box-shadow:inset 3px 0 var(--fj-primary);
+          &:dir(rtl) { box-shadow:inset -3px 0 var(--fj-primary) }
+        }
+        :is(:scope,*).fj-tree { padding:.375rem }
+        :is(:scope,*).fj-tree [aria-selected=true] > .fj-tree-row {
+          box-shadow:0 3px 10px color-mix(in srgb,var(--fj-primary) 24%,transparent);
+        }
+        .fj-split-rail { padding:.25rem; margin-inline:.375rem; color:var(--fj-text) }
+        .fj-split-rail button { background:transparent; border-color:transparent }
+      }
+    }
+  }
+}
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    .fj-table-columns,.fj-split-rail button { background:var(--fj-surface); border-color:var(--fj-border) }
+    .fj-table thead,:is(:scope,*).fj-virtual-grid > [role=row] {
+      background:var(--fj-surface); backdrop-filter:none; box-shadow:none;
+    }
+    :is(:scope,*).fj-tree [aria-selected=true] > .fj-tree-row { box-shadow:none }
+  }
+}

@@ -1,6 +1,7 @@
+import type { MaterialProps } from './material.js'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-export type SplitPaneProps = {
+export type SplitPaneProps = MaterialProps & {
   /** Accessible name of the primary panel and its separator. */
   label: string
   primary: ReactNode
@@ -15,7 +16,7 @@ export type SplitPaneProps = {
 const clamp = (n: number) => Number.isFinite(n) ? Math.min(85, Math.max(15, Math.round(n))) : 30
 const direction = (el: HTMLElement) => el.ownerDocument.defaultView?.getComputedStyle(el).direction === 'rtl' ? -1 : 1
 
-export function SplitPane({ label, primary, secondary, defaultSize = 30, size, onSizeChange, className }: SplitPaneProps) {
+export function SplitPane({ material, label, primary, secondary, defaultSize = 30, size, onSizeChange, className }: SplitPaneProps) {
   const key = useId()
   const [local, setLocal] = useState(defaultSize)
   const value = size ?? local
@@ -36,10 +37,10 @@ export function SplitPane({ label, primary, secondary, defaultSize = 30, size, o
     change(width ? 0 : previous.current)
   }
   const tracks = { '--fj-split-tracks': width + 'fr auto ' + (100 - width) + 'fr' } as CSSProperties
-  return <div className={['fj-split', className].filter(Boolean).join(' ')}>
+  return <div data-fjord-material={material} className={['fj-split', className].filter(Boolean).join(' ')}>
     <div className="fj-split-layout" style={tracks}>
       <div id={key} role="group" aria-label={label} hidden={!width} className="fj-split-primary">{primary}</div>
-      <div className="fj-split-rail">
+      <div className="fj-split-rail fj-pane">
         <button type="button" className="fj-split-toggle" title={action} aria-label={action}
           aria-expanded={!!width} aria-controls={key} onClick={toggle}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">

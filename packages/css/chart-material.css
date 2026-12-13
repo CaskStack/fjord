@@ -1,0 +1,40 @@
+@layer fjord {
+  .fj-chart-grid, .fj-donut { position:relative }
+  /* The callout sits outside the horizontal plot scroller and follows the
+     containing chart's width. Its lower edge meets the pointer targets. */
+  .fj-chart-tip {
+    position:absolute; z-index:1; inset-inline:0; bottom:100%; margin:auto;
+    width:fit-content; max-width:100%; box-sizing:border-box; padding:.45rem .8rem;
+    font:600 .875rem/1.4 system-ui,sans-serif; text-align:center;
+    color:var(--fj-text); background:var(--fj-surface); border-radius:.85rem;
+    box-shadow:0 6px 18px -6px #00163545; overflow-wrap:anywhere;
+  }
+  @scope ([data-fjord-material]) to ([data-fjord-material]) {
+    :is(:scope,*).fj-analytics { padding:clamp(.8rem,2vw,1.35rem); border-radius:var(--fj-glass-radius,1.4rem) }
+    :is(:scope,*):is(.fj-chart,.fj-metric) {
+      --fj-muted:color-mix(in srgb,var(--fj-text) 85%,var(--fj-surface));
+    }
+    /* The widget already provides a surface for its own contents. */
+    .fj-dashboard-body > :is(.fj-chart,.fj-metric):not([data-fjord-material]) {
+      padding:0; background:none; backdrop-filter:none; border:none; box-shadow:none;
+    }
+  }
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        .fj-chart-tip {
+          background:linear-gradient(145deg,#fff2,transparent 45%),color-mix(in srgb,var(--fj-surface) 89%,transparent);
+          backdrop-filter:saturate(130%) blur(12px);
+        }
+      }
+    }
+  }
+  @media (forced-colors:active),(prefers-contrast:more) {
+    .fj-chart-tip { border:1px solid currentColor; box-shadow:none }
+  }
+}
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    .fj-chart-tip { background:var(--fj-surface); border:1px solid currentColor; box-shadow:none; backdrop-filter:none }
+  }
+}

@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { type DragEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 
 export interface KanbanCard {
@@ -9,13 +10,18 @@ export interface KanbanCard {
   assignee?: string
 }
 
-export interface KanbanBoardProps {
+export interface KanbanBoardProps extends MaterialProps {
   label: string
   columns: readonly {id: string, title: string}[]
   /** Each column displays its cards in array order. IDs must be unique across the board. */
   cards?: readonly KanbanCard[]
   defaultCards?: readonly KanbanCard[]
   onChange?: (cards: KanbanCard[]) => void
+  /** Let a card title toggle selection. Pass null to control an empty selection. */
+  selectable?: boolean
+  selectedId?: string | null
+  defaultSelectedId?: string | null
+  onSelectionChange?: (id: string | null) => void
   className?: string
 }
 
@@ -30,7 +36,17 @@ function destination(event: DragEvent<HTMLElement>, columnId: string): Target {
   return {columnId}
 }
 
-export function KanbanBoard({label, columns, cards, defaultCards = [], onChange, className}: KanbanBoardProps) {
+export function KanbanBoard({
+  label, material, columns, cards, defaultCards = [], onChange, className,
+  selectable, selectedId, defaultSelectedId = null, onSelectionChange,
+}: KanbanBoardProps) {
+  const [selected, select] = useState(defaultSelectedId)
+  const selection = selectedId === undefined ? selected : selectedId
+  function toggle(id: string) {
+    const next = selection === id ? null : id
+    if (selectedId === undefined) select(next)
+    onSelectionChange?.(next)
+  }
   const [local, setLocal] = useState(defaultCards)
   const [drag, setDrag] = useState<string | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
@@ -59,7 +75,7 @@ export function KanbanBoard({label, columns, cards, defaultCards = [], onChange,
     const lane = lanes.get(request.columnId)
     const card = lane?.[request.index]
     if (!lane || card?.id !== request.id) return
-    const control = moved.current.querySelector<HTMLElement>(request.action + ':enabled')
+    const control = moved.current.querySelector<HTMLElement>('.fj-kanban-move ' + request.action + ':enabled')
       ?? moved.current.querySelector('select')
     control?.focus()
     const title = columns.find(column => column.id === request.columnId)?.title
@@ -85,7 +101,7 @@ export function KanbanBoard({label, columns, cards, defaultCards = [], onChange,
     setTarget(null)
   }
 
-  return <div className={['fj-kanban', className].filter(Boolean).join(' ')} role="group"
+  return <div data-fjord-material={material} className={['fj-kanban', className].filter(Boolean).join(' ')} role="group"
     aria-label={label} aria-describedby={key}>
     <span id={key} className="fj-kanban-hint">Drag cards or use the column menu and arrows to move them.</span>
     <div className="fj-kanban-columns">
@@ -93,7 +109,7 @@ export function KanbanBoard({label, columns, cards, defaultCards = [], onChange,
         const lane = lanes.get(column.id)!
         const active = target?.columnId === column.id
         const heading = key + '-' + i
-        return <section key={column.id} aria-labelledby={heading} data-column={column.id}
+        return <section key={column.id} className="fj-pane" aria-labelledby={heading} data-column={column.id}
           data-target={active || undefined}
           onDragOver={event => {
             if (drag === null) return
@@ -131,7 +147,10 @@ export function KanbanBoard({label, columns, cards, defaultCards = [], onChange,
                   {[4,9,14].map(y => <g key={y}><circle cx="5" cy={y} r="1.4"/><circle cx="11" cy={y} r="1.4"/></g>)}
                 </svg>
               </div>
-              <strong>{card.title}</strong>
+              {selectable ? <button className="fj-kanban-pick" type="button"
+                aria-pressed={selection === card.id} onClick={() => toggle(card.id)}>
+                {card.title}
+              </button> : <strong>{card.title}</strong>}
               {card.description && <span className="fj-kanban-description">{card.description}</span>}
               {card.assignee && <span className="fj-kanban-owner">
                 <span aria-hidden="true">{Array.from(card.assignee.trim())[0]}</span>{card.assignee}

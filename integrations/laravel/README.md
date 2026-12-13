@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 32 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 34 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -42,7 +42,7 @@ Wrap the page or just a panel in `<x-fjord::provider>`. The wrapper emits a div 
 </x-fjord::provider>
 ```
 
-- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, buttons, text fields, native pickers, multi-selects, tabs, disclosures, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
+- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, metrics, tables, buttons, text fields, native pickers, multi-selects, tabs, disclosures, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
 - Choose `light` or `dark` with `theme`. Omit it to inherit the surrounding color scheme.
 - Choose `aurora`, `glacier`, `midnight`, `arctic`, `fjord`, `sunset` or `brand` with `background`. The optional `brand-color` accepts a six-digit hex color beginning with `#` and sets `--fj-brand`.
 - For an existing layout, put `data-fjord-material="glass"` on the body. Use the [glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) to preview the result and adjust the finish.
@@ -165,9 +165,23 @@ $validated = $request->validate([
 
 Livewire users can pass `wire:model` directly to each control. Bind a multi-select to an array and omit `selected` when Livewire owns the state. File inputs require the `WithFileUploads` trait on the owning Livewire component. The application handles storage and access permissions.
 
+## Metrics and tables
+
+Set a finish on the provider or override it on a metric or table. The metric renders a description list with an optional comparison slot. The table uses the caption to label the scroll region. Supply the native table headings and rows in the slot. Wrapper attributes include `wire:key`, `class` and `id`.
+
+```blade
+<x-fjord::provider material="glass" background="aurora">
+    <x-fjord::metric-card label="Click rate" value="15%">Last 30 days</x-fjord::metric-card>
+    <x-fjord::table caption="Channel breakdown" material="frosted">
+        <thead><tr><th scope="col">Channel</th><th scope="col">Delivered</th></tr></thead>
+        <tbody><tr><th scope="row">Email</th><td>4,000</td></tr></tbody>
+    </x-fjord::table>
+</x-fjord::provider>
+```
+
 ## Local dates and times
 
-Use a unique `id` and a visible `label` on each picker. Dates use `YYYY-MM-DD` and times use `HH:mm` for minute precision. These strings represent local calendar and clock values. The application chooses a time zone when converting them to an instant. Native `step` uses days for dates and seconds for times.
+Use a unique `id` and a visible `label` on each picker. Pickers inherit the provider finish. Apply `material="solid"` on the range to keep both fields opaque, or set `material` directly on an individual date or time input. Dates use `YYYY-MM-DD` and times use `HH:mm` for minute precision. These strings represent local calendar and clock values. The application chooses a time zone when converting them to an instant. Native `step` uses days for dates and seconds for times.
 
 ```blade
 <x-fjord::date-picker id="pickup" label="Pickup date" name="pickup" required
@@ -302,11 +316,11 @@ In a Laravel 13 application with Livewire 4 installed, copy each pair you want t
 | examples/SubjectCheck.php | app/Livewire/SubjectCheck.php |
 | examples/livewire/subject-check.blade.php | resources/views/livewire/subject-check.blade.php |
 
-Render `<livewire:campaign-dashboard />` to compare the last 7 and 30 days of sample traffic. The live summary totals Email and SMS deliveries and clicks. The click rate divides total clicks by total deliveries. Toggle either widget independently. Reloading restores the default period and both widgets. The [Laravel Go dashboard](../../examples/laravel-go/README.md#campaign-analytics) has matching data and controls.
+Render `<livewire:campaign-dashboard />` to compare the last 7 and 30 days of sample traffic. The live summary totals Email and SMS deliveries and clicks. The click rate divides total clicks by total deliveries. Toggle either widget independently. Pick a material or toggle dark mode without resetting the current reporting period or hidden widgets. Reloading restores the default period and both widgets. The [Laravel Go dashboard](../../examples/laravel-go/README.md#campaign-analytics) has matching data and controls.
 
 Render `<livewire:campaign-pipeline />` to move a sample campaign from Brief through Writing to Review and back. The glass select offers adjacent stages. Livewire validates every move and stores the stage and version in the session. Reopen a stale tab and submit to see the current stage and a conflict message. Production systems should authorize moves and check versions atomically in shared storage. The [Laravel Go version](../../examples/laravel-go/README.md#campaign-handoffs) follows the same flow.
 
-Render `<livewire:schedule-check />` to check an inclusive date range and local start time. The example validates without storing or dispatching a campaign.
+Render `<livewire:schedule-check />` to check an inclusive date range and local start time. The frosted form scopes both native date inputs and the local time field. It validates without storing or dispatching a campaign.
 
 Render `<livewire:draft-filters />` in your layout. With the standalone module loaded, open Quick filters and choose Starred SMS to narrow three drafts to one. Search for Club to see the empty state. Clear filters restores the full set. Without the standalone module both Livewire actions appear directly on the page.
 

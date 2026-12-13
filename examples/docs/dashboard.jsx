@@ -84,7 +84,7 @@ export default function Dashboard() {
     </div>},
   ]
   return <div className="report-demo">
-    <div className="report-banner">
+    <div className="report-banner fj-pane">
       <div>
         <GlassSegmentedControl label="Reporting period" options={[{label:'7 days',value:'7'},{label:'30 days',value:'30'}]} value={period} onChange={setPeriod}/>
         <dl>{[['Delivered',format(delivered)],['Clicks',format(clicks)],['Click rate',rate(clicks,delivered)]].map(([name,value])=>

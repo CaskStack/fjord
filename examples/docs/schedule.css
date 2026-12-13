@@ -1,0 +1,23 @@
+.schedule-demo { min-width:0;container-type:inline-size }
+.schedule-summary,.schedule-footer {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.9rem;
+}
+.schedule-summary { margin-bottom:1rem }
+.schedule-summary strong { margin-inline-end:auto; font-variant-numeric:tabular-nums }
+.schedule-footer { margin-top:1rem; justify-content:space-between }
+.schedule-demo .fj-scheduler>strong { font-size:1.2rem;letter-spacing:-.025em;line-height:1.25 }
+.schedule-demo .fj-cal-event span { font-weight:600 }
+.schedule-demo .fj-cal-event time { font-size:.9rem }
+@container (max-width:32rem) {
+  .schedule-summary strong { width:100% }
+  .schedule-demo .fj-scheduler>.fj-cal-actions {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;
+  }
+  .schedule-demo .fj-cal-actions [aria-pressed] { padding-inline:0;font-size:.83rem;overflow-wrap:anywhere }
+  .schedule-demo .fj-scheduler>.fj-cal-actions .fj-button { grid-column:1/-1 }
+  .schedule-demo .fj-cal-period strong { font-size:.9rem;overflow-wrap:anywhere }
+  .schedule-demo .fj-cal-event { font-size:.9rem;gap:.375rem }
+  .schedule-demo .fj-cal-slot .fj-cal-event span { flex-basis:100% }
+  .schedule-demo .fj-cal-dialog { padding:1rem }
+  .schedule-demo .fj-cal-dialog label { min-width:0;grid-template-columns:minmax(0,1fr) }
+}

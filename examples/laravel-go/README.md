@@ -30,7 +30,7 @@ The [Go handler](controls.go) serves a read-only page at the same origin as the 
 
 ## Campaign analytics
 
-Open [the dashboard](http://127.0.0.1:8088/dashboard). Change **Reporting period** from 7 to 30 days to compare 10% and 15% click rates. Toggle **Show click rate** and **Show channel breakdown** independently. The live summary remains visible even with both widgets hidden.
+Open [the dashboard](http://127.0.0.1:8088/dashboard). Change **Reporting period** from 7 to 30 days to compare 10% and 15% click rates. Toggle **Show click rate** and **Show channel breakdown** independently. The live summary remains visible even with both widgets hidden. Compare the channel bars with the values in the table. Use **Material** and **Dark mode** to change the appearance of the card, chart and table together. This preserves the current period and widget choices.
 
 The [Go handler](dashboard.go) supplies two sample periods. The [React view](Dashboard.tsx) totals clicks and deliveries before calculating the overall rate. Filtering and visibility stay in the browser until reload. The [Livewire dashboard](../../integrations/laravel/README.md#livewire-examples) uses the same figures and controls.
 

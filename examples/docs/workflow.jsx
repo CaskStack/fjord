@@ -68,8 +68,8 @@ export default function Workflow() {
         options={[{value:'board',label:'Board'},{value:'members',label:'Audience'}]}/>
     </div>
     <div hidden={tab !== 'board'}>
-      <p>Updates below the board track stage and priority changes.</p>
-      <KanbanBoard label="Campaign stages" columns={columns} cards={cards} onChange={move}/>
+      <p>Select a title to highlight a campaign. Updates below the board track stage and priority changes.</p>
+      <KanbanBoard selectable label="Campaign stages" columns={columns} cards={cards} onChange={move}/>
       <NotificationCenter label="Updates" items={items} onChange={setItems}/>
     </div>
     <div hidden={tab !== 'members'}><Members/></div>

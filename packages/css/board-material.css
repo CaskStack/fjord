@@ -1,0 +1,45 @@
+@layer fjord {
+  .fj-kanban-pick {
+    font:inherit; font-weight:700; text-align:start; color:inherit;
+    border:0; padding:0; background:none; cursor:pointer; min-height:2rem;
+  }
+  .fj-kanban-pick:hover { text-decoration:underline }
+  .fj-kanban-pick:focus-visible { outline:2px solid var(--fj-focus); outline-offset:2px }
+  .fj-kanban li:has(>.fj-kanban-pick[aria-pressed=true]) {
+    border-color:var(--fj-primary);
+    box-shadow:inset 0 0 0 2px var(--fj-primary);
+  }
+  .fj-kanban-pick[aria-pressed=true]::before { content:"✓" / ""; margin-inline-end:.4em }
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated]):not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *)) to ([data-fjord-material], [data-fjord-preset=contrast]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        /* Composite each lane once. Cards and controls share its backdrop. */
+        .fj-kanban li, .fj-kanban-move :is(button,select), .fj-dashboard-settings label,
+        .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button {
+          background:color-mix(in srgb,var(--fj-surface) 74%,transparent);
+          border-color:transparent;
+          border-radius:var(--fj-glass-radius,1rem);
+        }
+        .fj-kanban li {
+          background:linear-gradient(145deg,#ffffff12,transparent 60%),color-mix(in srgb,var(--fj-surface) 77%,transparent);
+          box-shadow:0 3px 12px -6px #05193938;
+        }
+        .fj-kanban li:focus-within, .fj-dashboard-widget:focus-within {
+          border-color:color-mix(in srgb,var(--fj-focus) 38%,transparent);
+        }
+        .fj-kanban-move option { background:Canvas; color:CanvasText }
+        .fj-dashboard-settings label { padding-inline:.7rem }
+        .fj-dashboard-settings label:has(:checked) { background:color-mix(in srgb,var(--fj-primary) 12%,var(--fj-surface)) }
+        .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button {
+          box-shadow:0 2px 6px #04122c18;
+        }
+        :is(.fj-dashboard-widget,.fj-kanban-columns>section)[data-target] {
+          outline:2px dashed var(--fj-focus);
+          outline-offset:-3px;
+          background-color:color-mix(in srgb,var(--fj-primary) 12%,var(--fj-surface));
+        }
+        .fj-kanban li[data-dragging] { opacity:.66 }
+      }
+    }
+  }
+}

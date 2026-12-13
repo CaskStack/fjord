@@ -71,7 +71,7 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
 .plan-range, .plan-fields, .plan-result { display:flex; align-items:end; flex-wrap:wrap; gap:1rem; }
 .plan-range > :first-child { min-width:0; flex:1 1 20rem; }
 .plan-fields > * { min-width:0; flex:1 1 10rem; }
-.plan-edit { border:1px solid var(--docs-line); border-radius:1rem; padding:clamp(1rem,3vw,1.65rem); background:var(--docs-panel); margin:1rem 0; }
+.plan-edit { border:1px solid var(--docs-line); border-radius:1rem; padding:clamp(1rem,3vw,1.65rem); margin:1rem 0; }
 .plan-edit h2 { margin:0; font-size:1.25rem; letter-spacing:-.03em; }
 .plan-demo p { color:var(--docs-muted); font-size:.95rem; }
 .plan-result { align-items:center; }
@@ -102,12 +102,6 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
 .compose-preview dd {margin:0}
 
 .flow-demo {margin-top:1.75rem; min-width:0}
-.flow-switch {
-  padding:1rem 1.25rem;
-  background:radial-gradient(ellipse at 85% -10%, #f4c99780, transparent 55%),
-    linear-gradient(115deg,#56cbae45,#4696dc33),var(--docs-panel);
-  border-radius:1.1rem;
-}
 .flow-demo p {color:var(--docs-muted)}
 .flow-demo .fj-notifications {margin-top:1.25rem}
 .flow-filters,.flow-results {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:.65rem}
@@ -116,8 +110,6 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
 .report-banner {
   color:var(--docs-text); border:1px solid var(--docs-line); border-radius:1.5rem;
   display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:1.25rem;
-  background:radial-gradient(ellipse at 85% 110%,#f9b57455,transparent 55%),
-    radial-gradient(ellipse at 65% -35%,#34c9ab66,transparent 75%),linear-gradient(120deg,#567ff51a,#4acae221),var(--docs-panel);
   padding:clamp(1rem,3vw,2rem);
 }
 .report-banner dl {display:flex;gap:clamp(.8rem,3vw,2.5rem);flex-wrap:wrap;margin:1.25rem 0 0}
@@ -138,3 +130,34 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
 .material-title strong {display:block;font-size:1.6rem;letter-spacing:-.035em;line-height:1.2;margin-top:.3rem}
 .material-stage form>div:last-child {justify-content:flex-end;margin-top:1rem}
 .material-stage button {font-size:.94rem}
+
+.workspace-demo {
+  border-radius:1.6rem; padding:clamp(.7rem,2vw,1.5rem); min-width:0;
+  --docs-muted:var(--fj-text);
+}
+.workspace-tools,.workspace-tools nav,.workspace-pickers {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.7rem;
+}
+.workspace-tools {justify-content:space-between;margin-bottom:1.3rem;gap:1rem}
+.workspace-tools nav {gap:.15rem}
+.workspace-tools nav a {
+  padding:.56rem .65rem; color:var(--fj-text); font-size:.87rem; font-weight:600;
+  border-radius:1.25rem; text-decoration:none;
+}
+.workspace-tools nav a:hover {text-decoration:underline}
+.workspace-tools nav a[aria-current] {
+  background:var(--fj-primary);color:var(--fj-on-primary);
+}
+.workspace-pickers {flex:1;max-width:19rem}
+.workspace-pickers label {flex:1;min-width:6.6rem;font-weight:600;font-size:.84rem}
+.workspace-pickers select {display:block;margin-top:.2rem;padding:.5rem}
+.workspace-demo .plan-range {padding:1rem}
+.workspace-demo .flow-switch {padding:0}
+.workspace-demo .report-banner {border:none;padding:clamp(.65rem,2vw,1.5rem)}
+.workspace-demo .report-banner dl > div {display:grid;gap:.25rem}
+@media(max-width:520px) {
+  .workspace-demo {margin-inline:-.35rem}
+  .workspace-tools nav {width:100%;justify-content:space-between;gap:.1rem}
+  .workspace-tools nav a {font-size:.77rem;padding:.65rem .28rem}
+  .workspace-pickers {max-width:none}
+}

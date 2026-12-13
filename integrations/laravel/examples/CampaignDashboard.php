@@ -17,9 +17,20 @@ class CampaignDashboard extends Component
         ],
     ];
 
+    private const MATERIALS = ['crystal', 'glass', 'frosted', 'elevated', 'solid'];
+
+    public string $material = 'glass';
+    public bool $dark = false;
     public string $period = '7';
     public bool $showRate = true;
     public bool $showChannels = true;
+
+    public function updatedMaterial(): void
+    {
+        if (!in_array($this->material, self::MATERIALS, true)) {
+            $this->reset('material');
+        }
+    }
 
     public function updatedPeriod(): void
     {
@@ -33,6 +44,7 @@ class CampaignDashboard extends Component
         $rows = self::REPORTS[$this->period] ?? self::REPORTS[7];
 
         return view('livewire.campaign-dashboard', [
+            'materials' => self::MATERIALS,
             'periods' => array_keys(self::REPORTS),
             'rows' => $rows,
             'delivered' => array_sum(array_column($rows, 'delivered')),

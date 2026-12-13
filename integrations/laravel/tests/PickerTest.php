@@ -64,6 +64,8 @@ final class PickerTest extends TestCase
         $this->app['view']->addLocation(__DIR__.'/../examples');
 
         Livewire::test(ScheduleCheck::class)
+            ->assertSeeHtml('data-fjord-material="frosted"')
+            ->assertSeeHtml('data-fjord-background="fjord"')
             ->assertSeeHtml('wire:model="start"')
             ->assertSeeHtml('wire:model="end"')
             ->call('check')->assertHasErrors(['start', 'end', 'time'])

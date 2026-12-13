@@ -1,4 +1,5 @@
-#catalog .fj-shell { border: 1px solid var(--fj-line); border-radius: 1.4rem; }
+#catalog {border-radius:1.4rem}
+#catalog .fj-shell { border: 1px solid transparent; border-radius: 1.4rem; }
 #catalog .fj-shell > header { padding: 0; border: none; }
 #catalog .fj-navbar { width: 100%; border-radius: 1.4rem 1.4rem 0 0; gap: .6rem; }
 #catalog .fj-navbar strong { margin-inline-end: auto; font-size: 1.05rem; }
@@ -14,7 +15,7 @@
 #catalog .catalog-editor > div { display: grid; gap: 1rem; min-width: 0; }
 #catalog .catalog-preview {
   background: var(--fj-surface);
-  border: 1px solid var(--fj-line);
+  border: 1px solid transparent;
   border-radius: var(--fj-radius);
   padding: 1rem;
 }

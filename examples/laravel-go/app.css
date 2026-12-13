@@ -88,11 +88,14 @@ main > dialog .actions { justify-content: end; }
 
 .analytics .draft-card {display: grid; gap: 1rem; overflow-wrap: anywhere;}
 .analytics .draft-card p {margin-block: 0;}
-.analytics .draft-card strong {font-size: 2.75rem; color: var(--fj-primary); letter-spacing: -.05em;}
+.analytics .report-settings, .analytics .report-widgets {display:grid;gap:1rem;min-inline-size:0;}
+.analytics .report-settings {grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));}
+.analytics .report-widgets {grid-template-columns:minmax(0,1fr);}
+.analytics .fj-metric dd {color:var(--fj-primary);letter-spacing:-.04em;}
 .analytics .draft-card a {color: var(--fj-primary);}
 .analytics table {width: 100%; border-collapse: collapse; font-size: .9rem;}
-.analytics caption {text-align: start; font-weight: 700; font-size: 1.1rem;}
-.analytics :is(th,td) {padding: .6rem .15rem; text-align: end; border-bottom: 1px solid var(--fj-line);}
+.analytics caption {text-align: start; font-weight: 700; font-size: 1.1rem;padding:.8rem;}
+.analytics :is(th,td) {padding: .65rem clamp(.35rem, 1vw, .9rem); text-align: end; border-bottom: 1px solid var(--fj-line);}
 .analytics th:first-child {text-align: start;}
 @media (min-width: 62rem) {
   .analytics > :only-child {grid-column: 1 / -1; width: min(100%,32rem); justify-self: center;}

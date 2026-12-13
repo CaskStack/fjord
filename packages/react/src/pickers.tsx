@@ -1,7 +1,8 @@
+import type { MaterialProps } from './material.js'
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 import { Field, Label } from './controls.js'
 
-type PickerInfo = {
+type PickerInfo = MaterialProps & {
   label: ReactNode
   description?: string
   error?: string
@@ -18,12 +19,12 @@ type PickerProps = PickerInfo & Omit<ComponentPropsWithRef<'input'>,
 export type DatePickerProps = PickerProps
 export type TimePickerProps = PickerProps
 
-function Picker({ label, description, error, className, id, ...input }: PickerProps & { type: 'date' | 'time' }) {
+function Picker({ material, label, description, error, className, id, ...input }: PickerProps & { type: 'date' | 'time' }) {
   const generated = useId()
   const key = id ?? generated
   const described = [input['aria-describedby'], description && key + '-help', error && key + '-error']
     .filter(Boolean).join(' ')
-  return <Field className="fj-picker">
+  return <Field className="fj-picker" material={material}>
     <Label htmlFor={key}>{label}</Label>
     {description && <span id={key + '-help'}>{description}</span>}
     <input {...input} id={key} className={['fj-input', className].filter(Boolean).join(' ')}
@@ -64,7 +65,7 @@ const empty = { start: '', end: '' }
 
 /** The range includes both endpoints. Keep invalid edits visible so either date can be corrected. */
 export function DateRangePicker({
-  label, description, error, id, className,
+  material, label, description, error, id, className,
   startName = 'start', endName = 'end', startLabel = 'Start date', endLabel = 'End date',
   value, defaultValue = empty, onChange, min, max, step, required, disabled,
 }: DateRangePickerProps) {
@@ -100,7 +101,7 @@ export function DateRangePicker({
   }
 
   const shared = { max, step, required, disabled, onChange: update, 'aria-describedby': described || undefined }
-  return <fieldset id={key} className={['fj-date-range', className].filter(Boolean).join(' ')} disabled={disabled}>
+  return <fieldset data-fjord-material={material} id={key} className={['fj-date-range', className].filter(Boolean).join(' ')} disabled={disabled}>
     <legend>{label}</legend>
     {description && <span id={key + '-help'}>{description}</span>}
     <div className="fj-date-pair">

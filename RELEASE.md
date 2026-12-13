@@ -30,7 +30,7 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 22 | 80 | 16 |
+| CSS | 24 | 89 | 17 |
 | React | 108 | 128 | 45 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 11 | 15 | 7 |
@@ -39,6 +39,8 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | Studio | — | 500 | 155 |
 | Documentation | — | 550 | 175 |
 | Lab | — | 150 | 50 |
+
+Sprint 17 extends the shared stylesheet to scheduling, data controls, boards and reporting. CSS measures 22.98 KiB packed, 87.28 KiB minified and 16.47 KiB gzipped. Keeping one stylesheet adds 1.10 KiB compressed for existing consumers. Only the CSS limits increased, from 22/80/16 to 24/89/17 KiB.
 
 Sprint 16 adds shared styles for native choices and navigation, floating labels, the four new React controls and sliding selection highlights. The CSS entry keeps these in a single import for existing applications. It measures 21.19 KiB packed, 79.49 KiB minified and 15.37 KiB compressed, up from 13.45 KiB compressed in Sprint 15. The CSS limits moved from 20/68/15 to 22/80/16 KiB. The other package and page limits are unchanged.
 

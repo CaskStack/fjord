@@ -37,7 +37,7 @@
   /* Include the scope root itself with :is(:scope,*). This lets the same
      attribute work on a single control and on a container of controls. */
   @scope ([data-fjord-material=solid]) to ([data-fjord-material]) {
-    :is(:scope,*):is(.fj-card,.fj-glass,.fj-liquid) {
+    :is(:scope,*):is(.fj-card,.fj-pane,.fj-glass,.fj-liquid) {
       background: var(--fj-surface);
       border-color: var(--fj-line);
       backdrop-filter: none;
@@ -59,7 +59,7 @@
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
     @supports (backdrop-filter: blur(1px)) {
       @media not ((forced-colors: active) or (prefers-contrast: more) or (prefers-reduced-transparency: reduce)) {
-        :is(:scope,*):is(.fj-card,.fj-glass,.fj-button,.fj-input) {
+        :is(:scope,*):is(.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input) {
           --fj-lens: initial;
           --fj-optical-blur: 6px;
           --fj-ice: var(--fj-material-tint,light-dark(#ffffff42,#08132e2e));
@@ -72,6 +72,10 @@
             var(--fj-glass-tint,var(--fj-ice));
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
             blur(var(--fj-glass-blur,var(--fj-material-blur,var(--fj-optical-blur))));
+        }
+        :is(:scope,*).fj-pane {
+          --fj-ice: var(--fj-pane-tint,var(--fj-material-tint,var(--fj-surface)));
+          color: var(--fj-text);
         }
         :is(:scope,*):is(.fj-card,.fj-glass) { --fj-round: 1.5rem; }
         :is(:scope,*).fj-button:not([data-variant=secondary]) {
@@ -94,10 +98,11 @@
 
 @layer fjord-presets {
   @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
-    .fj-card,.fj-glass { box-shadow: none; }
+    .fj-card,.fj-pane,.fj-glass { box-shadow: none; }
+    .fj-pane { background:var(--fj-surface); backdrop-filter:none; color:var(--fj-text); }
   }
   @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
-    :is(:scope,*):is(.fj-button,.fj-input,.fj-card,.fj-glass,.fj-liquid) {
+    :is(:scope,*):is(.fj-button,.fj-input,.fj-card,.fj-pane,.fj-glass,.fj-liquid) {
       background: var(--fj-surface);
       border-color: var(--fj-border);
       backdrop-filter: none;

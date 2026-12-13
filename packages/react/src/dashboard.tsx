@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export interface DashboardLayoutItem {
@@ -6,7 +7,7 @@ export interface DashboardLayoutItem {
   hidden?: boolean
 }
 
-export interface DashboardBuilderProps {
+export interface DashboardBuilderProps extends MaterialProps {
   label: string
   widgets: readonly {id: string, title: string, content: ReactNode}[]
   /** Array order sets widget order. Unknown or repeated entries are ignored. New widgets appear last. */
@@ -17,7 +18,7 @@ export interface DashboardBuilderProps {
 }
 
 export function DashboardBuilder({
-  label, widgets, layout, defaultLayout = [], onLayoutChange, className,
+  material, label, widgets, layout, defaultLayout = [], onLayoutChange, className,
 }: DashboardBuilderProps) {
   const [local, setLocal] = useState(defaultLayout)
   const [editing, edit] = useState(false)
@@ -70,14 +71,14 @@ export function DashboardBuilder({
     setOver(null)
   }
 
-  return <section className={['fj-dashboard',className].filter(Boolean).join(' ')} aria-labelledby={key}>
+  return <section data-fjord-material={material} className={['fj-dashboard',className].filter(Boolean).join(' ')} aria-labelledby={key}>
     <div className="fj-dashboard-bar">
       <strong id={key}>{label}</strong>
       <button type="button" aria-expanded={editing} aria-controls={key+'-settings'}
         onClick={() => {clearDrag(); edit(!editing)}}>{editing ? 'Done' : 'Customize'}</button>
     </div>
     <div id={key+'-settings'} hidden={!editing}>
-      <fieldset className="fj-dashboard-settings">
+      <fieldset className="fj-dashboard-settings fj-pane">
         <legend>Visible widgets</legend>
         {widgets.map(({id,title}) => <label key={id}>
           <input type="checkbox" checked={!placed.get(id)!.hidden}
@@ -92,7 +93,7 @@ export function DashboardBuilder({
         const {id, wide, hidden} = item
         const {title, content} = catalog.get(id)!
         const index = visible.indexOf(item)
-        return <div key={id} className="fj-dashboard-widget" data-widget={id} data-wide={!!wide}
+        return <div key={id} className="fj-dashboard-widget fj-pane" data-widget={id} data-wide={!!wide}
           role="group" aria-label={title} hidden={hidden}
           ref={pending?.id === id ? moved : null}
           data-dragging={drag === id || undefined} data-target={over === id || undefined}

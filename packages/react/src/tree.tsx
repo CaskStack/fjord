@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 export type TreeItem = {
@@ -7,7 +8,7 @@ export type TreeItem = {
   children?: readonly TreeItem[]
 }
 
-export type TreeViewProps = {
+export type TreeViewProps = MaterialProps & {
   label: string
   items: readonly TreeItem[]
   value?: string
@@ -20,7 +21,7 @@ export type TreeViewProps = {
 }
 
 export function TreeView({
-  label, items, value, defaultValue, onChange, expanded, defaultExpanded = [], onExpandedChange, className,
+  material, label, items, value, defaultValue, onChange, expanded, defaultExpanded = [], onExpandedChange, className,
 }: TreeViewProps) {
   const base = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -137,8 +138,8 @@ export function TreeView({
     </div>
   }
 
-  if (!active) return <div className="fj-tree" role="status">{label} · No items</div>
-  return <div className={['fj-tree', className].filter(Boolean).join(' ')} ref={root}
+  if (!active) return <div data-fjord-material={material} className="fj-tree fj-pane" role="status">{label} · No items</div>
+  return <div data-fjord-material={material} className={['fj-tree fj-pane', className].filter(Boolean).join(' ')} ref={root}
     role="tree" tabIndex={0} aria-label={label} aria-activedescendant={domId(active)}
     onFocus={() => setCursor(active.id)} onKeyDown={navigate} onBlur={() => { setCursor(undefined); search.current.query = '' }}>
     {items.map(render)}

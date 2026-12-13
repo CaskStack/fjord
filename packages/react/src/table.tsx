@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import type { MaterialProps } from './material.js'
+import { useEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
 
-export type TableProps = ComponentPropsWithRef<'table'> & { caption?: string }
+export type TableProps = MaterialProps & ComponentPropsWithRef<'table'> & { caption?: string }
 
-export function Table({ caption, className, children, ...props }: TableProps) {
+export function Table({ material, caption, className, children, ...props }: TableProps) {
   return (
-    <div className="fj-table-scroll" tabIndex={0} role="region"
+    <div data-fjord-material={material} className="fj-table-scroll fj-pane" tabIndex={0} role="region"
       aria-label={caption ?? props['aria-label'] ?? 'Table'}>
       <table {...props} className={['fj-table', className].filter(Boolean).join(' ')}>
         {caption && <caption>{caption}</caption>}
@@ -25,7 +26,7 @@ export type DataColumn<T extends Row> = {
   render?: (row: T) => ReactNode
 }
 
-export type DataTableProps<T extends Row> = {
+export type DataTableProps<T extends Row> = MaterialProps & {
   caption: string
   rows: readonly T[]
   columns: readonly DataColumn<T>[]
@@ -42,7 +43,7 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
 
 /** IDs must be stable and unique. Search and sorting use the raw column values. */
 export function DataTable<T extends Row>({
-  caption, rows, columns, pageSize = 10, pageSizeOptions, columnVisibility = false,
+  material, caption, rows, columns, pageSize = 10, pageSizeOptions, columnVisibility = false,
   multiSort = false, selectable = false, selectAllMatching = false, onSelectionChange,
 }: DataTableProps<T>) {
   const [filter, setFilter] = useState('')
@@ -115,6 +116,12 @@ export function DataTable<T extends Row>({
   const limit = chosenSize && sizes.includes(chosenSize) ? chosenSize : initialSize
   const count = Math.max(1, Math.ceil(matches.length / limit))
   const current = Math.min(page, count)
+  // Keep the current horizontal column, but start every new result page at its first row.
+  const table = useRef<HTMLTableElement>(null)
+  useEffect(() => {
+    const viewport = table.current?.parentElement
+    if (viewport) viewport.scrollTop = 0
+  }, [current, limit, filter, filters, sorts])
   const visible = matches.slice((current - 1) * limit, current * limit)
   const checked = visible.filter(row => selected.has(row.id)).length
 
@@ -131,8 +138,8 @@ export function DataTable<T extends Row>({
   }
 
   return (
-    <div className="fj-data-table">
-      <div className="fj-table-tools">
+    <div data-fjord-material={material} className="fj-data-table">
+      <div className="fj-table-tools fj-pane">
         <input className="fj-input" type="search" aria-label={'Filter ' + caption}
           placeholder="Filter rows…" value={filter}
           onChange={event => { setFilter(event.target.value); setPage(1) }} />
@@ -188,7 +195,7 @@ export function DataTable<T extends Row>({
         {activeSorts.length > 0 && <button type="button" className="fj-table-action"
           onClick={() => { setSorts([]); setPage(1) }}>Clear sorting</button>}
       </div>}
-      <Table caption={caption}>
+      <Table caption={caption} ref={table}>
         <thead>
           <tr>
             {selectable && <th scope="col">
@@ -235,7 +242,7 @@ export function DataTable<T extends Row>({
           </td></tr>}
         </tbody>
       </Table>
-      <div className="fj-table-tools">
+      <div className="fj-table-tools fj-pane">
         {sizes.length > 1 && <label className="fj-table-filter">
           Rows per page
           <select className="fj-input" value={limit}

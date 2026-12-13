@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-dom",
-  "version": "0.16.0-alpha.0",
+  "version": "0.17.0-alpha.0",
   "description": "Dependency-free Fjord behaviors for native HTML controls",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,6 @@
-export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
-export type OrbState = 'idle' | 'thinking' | 'searching' | 'composing' | 'listening' | 'speaking' | 'success' | 'error';
+import { mountDots } from './dots.js';
+export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma';
+export type OrbState = 'working' | 'solving' | 'connecting' | 'weaving' | 'breathing' | 'shaping' | 'idle' | 'thinking' | 'searching' | 'composing' | 'listening' | 'speaking' | 'success' | 'error';
 
 export interface OrbOptions {
   state?: OrbState;
@@ -13,6 +14,12 @@ export interface OrbOptions {
 }
 
 const labels: Record<OrbState, string> = {
+  working: 'Working',
+  solving: 'Solving',
+  connecting: 'Connecting',
+  weaving: 'Weaving',
+  breathing: 'Breathing',
+  shaping: 'Shaping',
   idle: 'Ready',
   thinking: 'Thinking',
   searching: 'Searching',
@@ -40,6 +47,7 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
   let state: OrbState = 'idle';
   let size = 64;
   let label: string | null = null;
+  let dots: ReturnType<typeof mountDots>;
   let destroyed = false;
 
   function update(next: OrbOptions) {
@@ -48,6 +56,7 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
     if (!Number.isFinite(diameter) || diameter <= 0) {
       throw new RangeError('Orb size must be a positive, finite number.');
     }
+    const changed = diameter !== size || (next.state !== undefined && next.state !== state);
     state = next.state ?? state;
     size = diameter;
     if (next.label !== undefined) label = next.label;
@@ -59,17 +68,25 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
     if (element.dataset.state !== state) element.dataset.state = state;
     if (next.appearance !== undefined) element.dataset.appearance = next.appearance;
     if (next.size !== undefined || !element.style.getPropertyValue('--fj-orb-size')) element.style.setProperty('--fj-orb-size', size + 'px');
+    if (element.dataset.appearance === 'dots' && state !== 'success' && state !== 'error') {
+      if (!dots) dots = mountDots(element);
+      else if (changed) dots.refresh();
+    } else {
+      dots?.destroy();
+      dots = undefined;
+    }
     const message = label?.trim() || labels[state];
     if (status.textContent !== message) status.textContent = message;
   }
 
   function destroy() {
+    dots?.destroy();
     destroyed = true;
     element.remove();
   }
 
-  update(options);
   host.append(element);
+  try { update(options); } catch (error) { destroy(); throw error; }
   return { element, update, destroy };
 }
 

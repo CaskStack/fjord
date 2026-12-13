@@ -57,7 +57,7 @@ import '@caskstack/fjord-css'
 import { Card, ThinkingOrb, type OrbState } from '@caskstack/fjord-react'
 
 export default function Activity({ state }: { state: OrbState }) {
-  return <Card glass><ThinkingOrb state={state} /> {state}</Card>
+  return <Card glass><ThinkingOrb appearance="dots" state={state} /> {state}</Card>
 }
 ```
 
@@ -69,7 +69,7 @@ Load packages/css/style.css, provide a host with id="activity" and use the built
 
 ```js
 import { mountOrb } from '@caskstack/fjord-orbs'
-const orb = mountOrb(document.querySelector('#activity'), { size: 80 })
+const orb = mountOrb(document.querySelector('#activity'), { appearance: 'dots', size: 64 })
 orb.update({ state: 'thinking' })
 // When work completes
 orb.update({ state: 'success' })
@@ -108,9 +108,13 @@ Pass a null job before starting. Each snapshot contains an ID, draft revision, i
 
 ## Orb appearances
 
+[Try the nine dot motions in Studio](https://caskstack.github.io/fjord/#studio). Set `appearance="dots"` in React or `appearance: 'dots'` in JavaScript. Use `working`, `searching`, `solving`, `listening`, `connecting`, `weaving`, `composing`, `breathing` or `shaping`. For existing apps, `thinking` maps to working, `idle` to breathing and `speaking` to listening. Success and error return to the shared CSS indicators.
+
+Fjord bundles the MIT-licensed [thinking-orbs](https://libraries.dev/orbs) engine by Jakub Antalik into both packages. The canvas uses 20, 32 and 64 px presets, scales to the requested diameter, pauses offscreen and holds a still frame under reduced motion. The status label works during server rendering. Use WebGL only with the glass appearances. Omitting appearance keeps the original CSS default.
+
 Choose `appearance="aurora"`, `"glacier"` or `"plasma"` on ThinkingOrb, or pass the same string as the appearance option to mountOrb. Each material uses CSS and preserves the text status. Success and error have shared treatments across all materials.
 
-For WebGL2 pass the mounted orb element to the optional renderer. It observes state, size and amplitude changes. The CSS fallback remains available when the renderer cannot start.
+Studio enables 3D glass when you select a glass material. The WebGL2 shader samples the moving core at two depths along a refracted ray, with a fixed key light and Fresnel rim. The CSS version layers highlights and shading over the moving texture. For WebGL2 pass the mounted orb element to the optional renderer. It observes state, size and amplitude changes. The CSS fallback remains available when the renderer cannot start.
 
 ```js
 import { mountWebGLOrb } from '@caskstack/fjord-orbs'

@@ -131,7 +131,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
     <main>
       <Card className="draft-card" glass>
         <header>
-          <ThinkingOrb state={orbState} label={messages[phase]} size={72} appearance="aurora" />
+          <ThinkingOrb state={orbState} label={messages[phase]} size={72} appearance="dots" />
           <div>
             <small>Fjord UI / Laravel Go</small>
             <h1>Email draft</h1>

@@ -24,13 +24,39 @@ const snippet = byId('snippet')
 const copy = byId('copy')
 const simulate = byId('simulate')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const motions = ['working', 'searching', 'solving', 'listening', 'connecting', 'weaving', 'composing', 'breathing', 'shaping']
+const samples = motions.map(state => {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1))
+  byId('motions').append(button)
+  const sample = mountOrb(button, { appearance: 'dots', state, size: 64 })
+  sample.element.setAttribute('aria-hidden', 'true')
+  button.append(button.getAttribute('aria-label'))
+  button.onclick = () => {
+    settings.elements.appearance.value = 'dots'
+    settings.elements.state.value = state
+    preview()
+  }
+  return { button, sample, state }
+})
 let gpu
 let sampleTimer
 function stopVoice() {
   clearInterval(sampleTimer)
 }
 function preview() {
-  const { appearance, state } = Object.fromEntries(new FormData(settings))
+  const appearance = settings.elements.appearance.value
+  const dots = appearance === 'dots'
+  settings.classList.toggle('dots', dots)
+  if (!dots && settings.querySelector('.dot-only :checked')) settings.elements.state.value = 'thinking'
+  const state = settings.elements.state.value
+  for (const item of samples) {
+    item.button.setAttribute('aria-pressed', String(dots && item.state === state))
+  }
+  if (!dots && byId('gpu').disabled) byId('gpu').checked = true
+  byId('gpu').disabled = dots
+  if (dots) byId('gpu').checked = false
   const size = byId('size').valueAsNumber
   const voice = state === 'listening' || state === 'speaking'
   const amplitude = byId('amplitude').valueAsNumber / 100
@@ -152,6 +178,7 @@ window.addEventListener('pagehide', event => {
     stopVoice()
     gpu?.destroy()
     view.destroy()
+    samples.forEach(({ sample }) => sample.destroy())
     orb.destroy()
   }
 })

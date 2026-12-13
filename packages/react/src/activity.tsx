@@ -63,7 +63,7 @@ export function ActivityPanel({ job, onStart, onCancel, onApprove, busy = false,
   const value = Math.min(100, Math.max(0, job?.progress ?? 0));
   return <section aria-labelledby={id} className="fj-card fj-activity" data-state={state}>
     <div className="fj-activity-status">
-      <ThinkingOrb appearance="aurora" size={52} state={stage.orb} label={stage.label} />
+      <ThinkingOrb appearance="dots" size={52} state={stage.orb} label={stage.label} />
       <div>
         <h2 id={id}>Review activity</h2>
         <span aria-hidden="true">{stage.label}</span>

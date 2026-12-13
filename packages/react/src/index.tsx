@@ -1,4 +1,5 @@
-import { useId, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
+import { mountDots } from '../../orbs/dist/dots.js';
+import { useId, useEffect, useRef, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
 
 function classes(...names: (string | undefined | false)[]) {
   return names.filter(Boolean).join(' ');
@@ -56,6 +57,12 @@ export function TextField({
 }
 
 const statusLabels = {
+  working: 'Working',
+  solving: 'Solving',
+  connecting: 'Connecting',
+  weaving: 'Weaving',
+  breathing: 'Breathing',
+  shaping: 'Shaping',
   idle: 'Ready',
   thinking: 'Thinking',
   searching: 'Searching',
@@ -66,7 +73,7 @@ const statusLabels = {
   error: 'Something went wrong',
 };
 
-export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
+export type OrbAppearance = 'dots' | 'aurora' | 'glacier' | 'plasma';
 export type OrbState = keyof typeof statusLabels;
 export type ThinkingOrbProps = {
   ref?: ComponentPropsWithRef<"span">["ref"];
@@ -89,13 +96,22 @@ const visuallyHidden: CSSProperties = {
 };
 
 export function ThinkingOrb({ ref, state = 'idle', amplitude = 0, appearance, size = 64, label, className }: ThinkingOrbProps) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const dots = useRef<ReturnType<typeof mountDots>>(undefined);
+  const active = appearance === 'dots' && state !== 'success' && state !== 'error';
+  useEffect(() => {
+    if (!active || !anchor.current) return;
+    dots.current = mountDots(anchor.current.parentElement!);
+    return () => { dots.current?.destroy(); dots.current = undefined; };
+  }, [active]);
+  useEffect(() => { dots.current?.refresh(); }, [state, size]);
   const style: CSSProperties & { '--fj-orb-size': string; '--fj-amplitude': number } = {
     '--fj-orb-size': `${size}px`,
     '--fj-amplitude': Number.isFinite(amplitude) ? Math.min(1, Math.max(0, amplitude)) : 0,
   };
   return (
     <span ref={ref} role="status" className={classes('fj-orb', className)} data-state={state} data-appearance={appearance} style={style}>
-      <span aria-hidden="true" className="fj-wave" />
+      <span ref={anchor} aria-hidden="true" className="fj-wave" />
       <span style={visuallyHidden}>{label ?? statusLabels[state]}</span>
     </span>
   );

@@ -34,9 +34,10 @@
   <main id="top">
     <section id="studio">
       <small>CaskStack / UI playground</small>
-      <h1>Thinking orb</h1>
-      <p>Choose a material and preview each state. The code updates as you experiment.</p>
+      <h1>Thinking orbs</h1>
+      <p>Choose a motion to preview it at different sizes and get the React or JavaScript code.</p>
       <div class="panel">
+        <div id="motions" role="group" aria-label="Dot motions"></div>
         <div class="stage">
           <div id="orb"></div>
           <span id="status" aria-hidden="true"></span>
@@ -45,7 +46,8 @@
           <fieldset>
             <legend>Appearance</legend>
             <div class="picks materials">
-              <label><input name="appearance" type="radio" value="aurora" checked>Aurora</label>
+              <label><input name="appearance" type="radio" value="dots" checked>Dots</label>
+              <label><input name="appearance" type="radio" value="aurora">Aurora</label>
               <label><input name="appearance" type="radio" value="glacier">Glacier</label>
               <label><input name="appearance" type="radio" value="plasma">Plasma</label>
             </div>
@@ -53,8 +55,14 @@
           <fieldset>
             <legend>Activity</legend>
             <div class="picks">
+              <label class="dot-only"><input name="state" type="radio" value="working" checked>Working</label>
+              <label class="dot-only"><input name="state" type="radio" value="solving">Solving</label>
+              <label class="dot-only"><input name="state" type="radio" value="connecting">Connecting</label>
+              <label class="dot-only"><input name="state" type="radio" value="weaving">Weaving</label>
+              <label class="dot-only"><input name="state" type="radio" value="breathing">Breathing</label>
+              <label class="dot-only"><input name="state" type="radio" value="shaping">Shaping</label>
               <label><input name="state" type="radio" value="idle">Idle</label>
-              <label><input name="state" type="radio" value="thinking" checked>Thinking</label>
+              <label><input name="state" type="radio" value="thinking">Thinking</label>
               <label><input name="state" type="radio" value="searching">Searching</label>
               <label><input name="state" type="radio" value="composing">Composing</label>
               <label><input name="state" type="radio" value="listening">Listening</label>
@@ -66,7 +74,7 @@
           <div>
             <label for="size">Diameter</label>
             <output for="size" id="pixels"></output>
-            <input id="size" name="size" type="range" min="32" max="240" step="4" value="188">
+            <input id="size" name="size" type="range" min="20" max="240" step="4" value="188">
           </div>
           <div id="voice" hidden>
             <label for="amplitude">Voice level</label>
@@ -75,7 +83,7 @@
             <label><input id="simulate" type="checkbox"> Simulate speech</label>
             <p>No microphone needed. Reduced motion keeps the waveform static.</p>
           </div>
-          <label><input type="checkbox" id="gpu"> WebGL2 orb</label>
+          <label><input type="checkbox" id="gpu"> 3D glass (WebGL2)</label>
           <span id="gpu-status" role="status"></span>
           <button type="reset" class="quiet">Reset preview</button>
         </form>
@@ -129,6 +137,7 @@ view.destroy()</code></pre>
       <h2>Cards and forms</h2>
       <p>Try submitting an empty field to preview validation. This example runs entirely in your browser.</p>
       <div class="panel">
+        <div id="motions" role="group" aria-label="Dot motions"></div>
         <div class="stage">
           <form class="fj-card fj-glass" id="project">
             <div class="fj-field">

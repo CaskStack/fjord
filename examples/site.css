@@ -100,3 +100,36 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: co
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 }
+
+#motions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: clamp(.6rem, 2vw, 1.5rem);
+  gap: .3rem;
+}
+#motions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .5rem;
+  padding: 1rem 0;
+  cursor: pointer;
+  font: 500 clamp(.74rem, 1.5vw, .875rem) system-ui;
+  color: var(--fj-muted);
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: .85rem;
+}
+#motions button:hover { background: var(--fj-bg); color: var(--fj-text); }
+#motions button[aria-pressed=true] { border-color: var(--fj-primary); color: var(--fj-primary); }
+.stage:has([data-appearance=dots]) { background: var(--fj-bg); }
+#studio #settings { grid-column: 1 / -1; border-top: 1px solid var(--fj-line); gap: 1rem; }
+#settings:not(.dots) .dot-only, #settings.dots label:has(#gpu), #gpu-status:empty { display: none; }
+@media (min-width: 801px) {
+  #studio #settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: center; column-gap: 2rem; }
+  #settings .quiet { justify-self: start; }
+}
+@media (max-width: 600px) {
+  #motions button { padding: .6rem 0; }
+  #studio .stage { min-height: 19rem; }
+}

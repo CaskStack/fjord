@@ -9,7 +9,7 @@ import { mountOrb } from '@caskstack/fjord-orbs'
 test('React and plain JS expose the same voice and work states', () => {
   const host = new JSDOM().window.document.body
   const orb = mountOrb(host)
-  for (const state of ['searching', 'composing', 'listening', 'speaking']) {
+  for (const state of ['working', 'connecting', 'solving', 'shaping', 'weaving', 'breathing', 'searching', 'composing', 'listening', 'speaking']) {
     orb.update({ state })
     const html = renderToStaticMarkup(createElement(ThinkingOrb, {state}))
     const react = JSDOM.fragment(html).querySelector('[role=status]')

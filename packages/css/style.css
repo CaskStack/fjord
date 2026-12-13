@@ -147,7 +147,9 @@
   .fj-orb[data-appearance]:where(:not([data-state="success"], [data-state="error"])) {
     isolation: isolate;
     background: var(--fj-orb-base);
-    box-shadow: 0 0 calc(var(--fj-orb-size, 4rem) * .28) color-mix(in srgb, var(--fj-orb-halo) 32%, transparent);
+    --diameter: var(--fj-orb-size, 4rem);
+    box-shadow: 0 calc(var(--diameter) * .17) calc(var(--diameter) * .16) calc(var(--diameter) * -.09) #01091c85,
+      0 0 calc(var(--fj-orb-size, 4rem) * .28) color-mix(in srgb, var(--fj-orb-halo) 32%, transparent);
   }
 
   .fj-orb[data-appearance]::before {
@@ -161,10 +163,13 @@
     inset: 0;
     border-radius: inherit;
     background:
-      radial-gradient(ellipse 29% 13% at 44% 13%, #ffffffdc, transparent),
-      radial-gradient(circle, transparent 53%, #ffffff5c 69%, #ffffffea 71%),
+      radial-gradient(ellipse 11% 7% at 29% 19%, #fff, #ffffffa0 40%, transparent),
+      radial-gradient(ellipse 39% 25% at 35% 19%, #ffffff62, transparent),
+      radial-gradient(circle closest-side, transparent 94%, #ceefff94 99%, #fff),
+      radial-gradient(circle at 33% 24%, transparent 24%, #000c3540 44%, #020627b8 59%, transparent 71%),
+      radial-gradient(ellipse at 69% 84%, #82faffb0, transparent 34%),
       var(--fj-orb-glint);
-    mix-blend-mode: screen;
+    box-shadow: inset 0 calc(var(--diameter) * .04) calc(var(--diameter) * .07) #ffffff70;
   }
 
   .fj-orb[data-state="success"] { background: radial-gradient(circle at 30% 20%, #bcffdd, #007c55 70%); }
@@ -207,9 +212,6 @@
       transition: transform 70ms linear;
     }
     .fj-orb[data-state="thinking"]::before { animation: fj-swirl 2.6s linear infinite; }
-    .fj-orb[data-state="thinking"][data-appearance]::after {
-      animation: fj-swirl 5.6s linear infinite reverse;
-    }
     .fj-orb[data-appearance="glacier"][data-state="thinking"]::before { animation-duration: 8s; }
     .fj-orb[data-appearance="plasma"][data-state="thinking"]::before { animation-duration: 1.8s; }
   }
@@ -235,3 +237,8 @@
 
 .fj-orb[data-renderer="webgl"]::before,
 .fj-orb[data-renderer="webgl"]::after { display:none; animation:none; }
+
+.fj-orb:has(> .fj-dots) { background: none; box-shadow: none; }
+.fj-orb:has(> .fj-dots)::before, .fj-orb:has(> .fj-dots)::after,
+.fj-orb:has(> .fj-dots) > .fj-wave { display: none; animation: none; }
+.fj-orb > .fj-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

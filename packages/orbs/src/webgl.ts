@@ -51,16 +51,36 @@ vec3 plasma(vec3 q) {
 void main() {
   float z = sqrt(max(0., 1. - dot(p,p)));
   vec3 normal = vec3(p, z);
-  vec3 q = normal + .24 * refract(vec3(0,0,-1), normal, .68);
+  // Follow the view ray through the shell to two depths in the sphere.
+  vec3 ray = refract(vec3(0,0,-1), normal, .68);
+  float chord = -2. * dot(normal, ray);
+  vec3 q = normal + .21 * chord * ray;
+  vec3 back = normal + .78 * chord * ray;
+  float yaw = time * .39;
+  mat2 turn = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw));
+  q.xz = turn * q.xz;
+  back.xz = turn * back.xz;
   q.xy *= 1. - .12 * level;
   vec3 rgb = material == 2 ? plasma(q) : material == 1 ? glacier(q) : aurora(q);
+  vec3 deep = material == 2 ? plasma(back) : material == 1 ? glacier(back) : aurora(back);
+  rgb = mix(rgb, deep, .32 * z);
   if (activity == 1) rgb += .62 * pow(max(0., dot(p, vec2(cos(time*2.),sin(time*2.)))), 9.);
   if (activity == 2) rgb += .22 * pow(.5 + .5 * sin(18.*p.y - time*3.), 5.);
   if (activity == 3) rgb *= .54 + .28 * level;
   if (activity == 4) rgb = vec3(.03,.86,.56) * z;
   if (activity == 5) rgb = vec3(1.,.13,.32) * z;
-  float shine = max(0., dot(normal, normalize(vec3(-.38,.67,.67))));
-  rgb = rgb * (.58 + .5 * z) + .79 * pow(shine, 28.) + .88 * pow(1.-z, 3.);
+  // Fixed studio lights reflected by the moving core's glass shell.
+  vec3 light = normalize(vec3(-.56,.76,.52));
+  float diffuse = max(0., dot(normal, light));
+  float fresnel = pow(1. - z, 3.);
+  vec3 reflection = reflect(vec3(0,0,-1), normal);
+  float key = max(0., dot(reflection, normalize(vec3(-.62,.77,.19))));
+  float edge = max(0., dot(reflection, normalize(vec3(.56,-.4,-.73))));
+  float caustic = exp(-90. * pow(abs(z - .39), 2.)) * max(0., -.6*p.y + .4*p.x);
+  rgb *= (.19 + .59*z + .52*diffuse);
+  rgb += vec3(.49,.83,1.) * (fresnel*.92 + edge*edge*edge*.39 + caustic*.7);
+  rgb += vec3(.94,.98,1.) * (.36*pow(key, 9.) + .96*pow(key, 94.) + .09*diffuse);
+  rgb += .19 * smoothstep(.4, .98, reflection.y);
   color = vec4(rgb, 1.);
 }`;
 
@@ -78,7 +98,7 @@ export function mountWebGLOrb(element: HTMLElement) {
     while (cleanups.length) cleanups.pop()?.();
   }
   const handle = { get active() { return active; }, destroy };
-  if (!view?.matchMedia || !view.IntersectionObserver || !view.ResizeObserver || element.dataset.renderer === 'webgl') return handle;
+  if (element.dataset.appearance === 'dots' || !view?.matchMedia || !view.IntersectionObserver || !view.ResizeObserver || element.dataset.renderer === 'webgl') return handle;
   const contrast = view.matchMedia('(forced-colors: active), (prefers-contrast: more)');
   const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
   if (contrast.matches) return handle;

@@ -5,7 +5,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "tsc -p packages/orbs && tsc -p packages/react && tsc -p packages/glass && node scripts/studio.mjs",
+    "build": "tsc -p packages/orbs && tsc -p packages/react && tsc -p packages/glass && node scripts/bundle.mjs && node scripts/studio.mjs",
     "test": "npm run build && node --test tests/*.mjs",
     "test:browser": "playwright test",
     "studio": "npm run build",
@@ -19,6 +19,7 @@
     "jsdom": "^26.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "thinking-orbs": "0.3.2",
     "typescript": "~5.9.3"
   }
 }

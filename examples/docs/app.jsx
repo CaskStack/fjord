@@ -6,6 +6,7 @@ import Playground from './playground.jsx'
 import Composer from './composer.jsx'
 import Planner from './planner.jsx'
 import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
 import { reference } from './reference.js'
 
@@ -116,6 +117,7 @@ function Intro() {
 
 function App() {
   const [page, navigate] = useState(route)
+  const [visitedGlass, visitGlass] = useState(page === 'glass-designer')
   const [visitedWorkflow, visitWorkflow] = useState(page === 'workflow')
   const [query, search] = useState('')
   const [expanded, expand] = useState(false)
@@ -124,6 +126,7 @@ function App() {
   const field = useRef(null)
   const item = components.find(x => x.name === page)
   const tools = {
+    'glass-designer': {name:'Glass designer', group:'Design', description:'Try individual controls against different backgrounds, adjust the glass and take the CSS into your app.'},
     playground: {name:'Component playground', group:'Design', description:'Try presets, adjust properties and copy JSX for your app.'},
     dashboard: {name:'Campaign dashboard',group:'Examples',description:'Compare email and SMS results, customize your widgets and ask about the sample report.'},
     workflow: {name:'Campaign workflow', group:'Examples', description:'Move campaigns through review or explore audience segments. This demo uses local sample data and resets on reload.'},
@@ -135,6 +138,7 @@ function App() {
   const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => {
     function change() {
+      if (route() === 'glass-designer') visitGlass(true)
       if (route() === 'workflow') visitWorkflow(true)
       navigate(route()); expand(false)
       window.scrollTo(0,0)
@@ -162,6 +166,7 @@ function App() {
     {id:'workflow',label:'Campaign workflow',keywords:['kanban','board','audience','grid','tree','notifications','panels']},
     {id:'composer', label:'Campaign composer', keywords:['editor','attachments','write','message']},
     {id:'planner', label:'Campaign planner', keywords:['schedule','reschedule','bulk']},
+    {id:'glass-designer',label:'Glass designer',keywords:['liquid','refraction','frosted','clear','blur','material','css']},
     {id:'theme', label:'Theme designer', keywords:['colors','css','contrast']},
     ...components.map(({name,group}) => ({id:name,label:name,keywords:[group]})),
   ].map(item => ({...item,onSelect:()=>go(item.id)}))
@@ -179,7 +184,7 @@ function App() {
     <div className="docs-layout">
       <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
+        {link('start','Getting started')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -187,11 +192,12 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.13.2-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.14.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
         <div hidden={page !== 'theme'}><ThemeDesigner/></div>
+        {visitedGlass && <div hidden={page !== 'glass-designer'}><GlassDesigner/></div>}
         {page === 'dashboard' && <Dashboard/>}
         {visitedWorkflow && <div hidden={page !== 'workflow'}><Workflow/></div>}
         <div hidden={page !== 'composer'}><Composer/></div>
@@ -210,6 +216,8 @@ function App() {
           <h2>Usage</h2>
           <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
           <h2>Props and behavior</h2><p>{item.props}</p>
+          {item.name.startsWith('Glass') && <p><a href="#glass-designer">Customize glass and export CSS</a></p>}
+          {item.name === 'ThinkingOrb' && <p><a href="https://caskstack.github.io/fjord/lab/#orb-designer">Customize an orb</a></p>}
           <p><a href="#start">Installation</a> · <a href="#theme">Theme designer</a> · <a href={studio}>Open Studio</a></p>
         </div> : <Intro/>}
       </main>

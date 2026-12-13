@@ -10,6 +10,8 @@
     body { margin:0; background:var(--fj-bg); font:1rem/1.5 system-ui; }
     main { width:min(92%,36rem); margin:8vh auto; }
     h1 { margin:0; line-height:1.2; }
+    .fj-glass-dropdown { margin-block:1rem; }
+    #campaign-links a { display:block; }
     section { margin-block:1rem; }
     .actions { display:flex; gap:1rem; flex-wrap:wrap; align-items:start; }
   </style>
@@ -17,6 +19,16 @@
 <body>
   <main class="fj-card">
     <h1>Campaign details</h1>
+    <div class="fj-glass-dropdown" data-fjord-glass="frosted">
+      <button class="fj-liquid" type="button" data-fj-menu="campaign-links" hidden>
+        Open workspace<span class="fj-glass-chevron" aria-hidden="true"></span>
+      </button>
+      <div id="campaign-links" class="fj-liquid fj-glass-menu">
+        <a href="/">Draft editor</a>
+        <a href="/pipeline">Campaign stages</a>
+        <a href="/dashboard">Analytics</a>
+      </div>
+    </div>
     {{template "tabs" .Tabs}}
     <div class="actions">
       {{template "disclosure" .Notes}}

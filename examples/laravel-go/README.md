@@ -20,7 +20,7 @@ Open [the draft editor](http://127.0.0.1:8088). Enter a subject, select **Save d
 
 ## Standalone controls
 
-Open [campaign details](http://127.0.0.1:8088/controls). Use the arrow keys to switch from Summary to Audience. Toggle Delivery notes. Open the preview and press Escape to return focus to its button.
+Open [campaign details](http://127.0.0.1:8088/controls). Use the arrow keys to switch from Summary to Audience. Use Open workspace to navigate to the editor, campaign stages or analytics. The links remain visible when JavaScript is unavailable. Toggle Delivery notes. Open the preview and press Escape to return focus to its button.
 
 The [Go handler](controls.go) serves a read-only page at the same origin as the Laravel Go application using the standard HTTP multiplexer. The [Go templates](controls.html) accept text and unique IDs for tabs, a disclosure and a dialog. The [browser entry](controls.js) bundles the shared CSS and standalone DOM module. This route loads neither React nor Inertia. See the [matching Blade components](../../integrations/laravel/README.md#standalone-controls).
 

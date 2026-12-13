@@ -30,6 +30,28 @@ final class NativeControlsTest extends TestCase
         $this->assertStringNotContainsString('hidden', $html);
     }
 
+    public function test_menu_exposes_native_actions_until_mounted_and_keeps_glass_dropdown_separate(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-fjord::menu id="draft-7" :label="$name" class="custom" data-fjord-glass="clear"
+                wire:key="draft-7" data-fj-menu="wrong" data-fj-disclosure="wrong">
+                <a href="/drafts/7">Open</a>
+                <button type="button" wire:click="copyDraft" disabled>Duplicate</button>
+            </x-fjord::menu>
+            <x-fjord::glass-dropdown label="Actions"><a href="/drafts">View drafts</a></x-fjord::glass-dropdown>
+            BLADE, ['name' => 'Draft <7>']);
+        foreach (['class="fj-glass-dropdown custom"', 'data-fjord-glass="clear"', 'wire:key="draft-7"',
+            'type="button" class="fj-liquid" data-fj-menu="draft-7" hidden>Draft &lt;7&gt;',
+            'id="draft-7" class="fj-liquid fj-glass-menu"', '<a href="/drafts/7">Open</a>',
+            'wire:click="copyDraft" disabled', '<details data-fj-disclosure'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        $this->assertSame(1, substr_count($html, 'data-fj-menu='));
+        $this->assertSame(1, substr_count($html, ' hidden'));
+        $this->assertStringNotContainsString('wrong', $html);
+        $this->assertStringNotContainsString('role="menu', $html);
+    }
+
     public function test_disclosure_and_dialog_forward_attributes_and_keep_button_semantics(): void
     {
         $html = Blade::render(<<<'BLADE'

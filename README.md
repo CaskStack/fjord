@@ -4,6 +4,11 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Documentation](https://caskstack.github.io/fjord/docs/) · [Theme designer](https://caskstack.github.io/fjord/docs/#theme) · [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
+## Design a control
+
+- [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Set the blur, tint, saturation and edge highlight, then export CSS for an app.
+- [Orb designer](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
+
 ## Install the alpha
 
 Use Node 24. Start in a new directory for the standalone HTML example.
@@ -43,7 +48,7 @@ const ui = mountFjord(document)
 // When unmounting, call ui.destroy()
 ```
 
-The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures and native modal dialogs. It observes added controls and has no runtime dependencies. Serve its index.js directly for a browser-only import or use a bundler as above. The [27 Blade components](integrations/laravel/README.md) include matching templates for those three behaviors. The [Go controls example](examples/laravel-go/README.md) renders them at `/controls` using html/template.
+The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures, action menus and native modal dialogs. The [Go example](examples/laravel-go/controls.html) and [Blade components](integrations/laravel/README.md) use the same menu behavior. It observes added controls and has no runtime dependencies. Serve its index.js directly for a browser-only import or use a bundler as above. The [27 Blade components](integrations/laravel/README.md) include matching templates for those three behaviors. The [Go controls example](examples/laravel-go/README.md) renders them at `/controls` using html/template.
 
 Set `data-fjord-preset` on the document or a section to `light`, `dark` or `contrast`. The contrast preset defaults to a white surface. Add `data-fjord-mode="dark"` on the same element to use a black one. The [theme designer](https://caskstack.github.io/fjord/docs/#theme) exports both contrast palettes.
 
@@ -226,6 +231,17 @@ gpu.destroy()
 Load the downloaded CSS after Fjord’s styles. Edits survive navigation within the docs until the page reloads. Run `npm run build` to produce the standalone docs at `dist/docs/index.html` and Studio at `dist/index.html`.
 
 ## Liquid glass controls
+
+Apply a finish to a control or a parent in HTML, Blade, Go templates or JSX. The default keeps the subtle rim. Use `clear` to let more detail through, `frosted` for stronger diffusion, or `default` to reset a nested preset.
+
+```html
+<div data-fjord-glass="clear">
+  <button class="fj-liquid" type="button">Preview</button>
+  <button class="fj-liquid" type="button" data-fjord-glass="frosted">Save draft</button>
+</div>
+```
+
+The inherited CSS properties `--fj-glass-blur` (length), `--fj-glass-saturation` (percentage), `--fj-glass-tint` and `--fj-glass-rim` (colors) override the preset. Check text contrast against your actual background. The controls use solid surfaces in high contrast mode.
 
 [WebGL control refraction](packages/glass/README.md) uses a readable canvas that your app paints behind the controls. Call `mountGlassControl(host, source)` on a button or a label containing a native input. Each lens uses one WebGL2 context. Use a few at a time, call `refresh()` after repainting the source and `destroy()` when removing the control. Keep CSS styling available for fallback.
 

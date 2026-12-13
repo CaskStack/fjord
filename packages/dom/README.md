@@ -1,6 +1,6 @@
 # Fjord DOM
 
-Enhance server-rendered HTML with tabs, disclosures and native modal dialogs. This ES module has no runtime dependencies and includes TypeScript declarations.
+Enhance server-rendered HTML with tabs, disclosures, action menus and native modal dialogs. This ES module has no runtime dependencies and includes TypeScript declarations.
 
 ```sh
 npm install https://caskstack.github.io/fjord/npm/dom.tgz https://caskstack.github.io/fjord/npm/css.tgz
@@ -42,3 +42,20 @@ Without a bundler, serve the package's `index.js` locally, import it by URL in a
 - A disclosure reflects its target's initial `hidden` state. Multiple buttons may toggle the same content.
 - Use a labeled native `dialog` in browsers supporting `showModal()`. Native Escape and close buttons return focus to the opener.
 - Mount once per non-overlapping document, element or shadow root. New descendants are observed automatically. Use `ui.refresh()` before interacting synchronously with newly inserted controls. Release with `ui.destroy()` when removing the root. Repeated mounts of the same root share a controller until every handle is released. The final release closes dialogs opened by the controller and restores managed attributes.
+
+## Action menus
+
+Place the actions immediately after a hidden trigger so links and submit buttons remain usable before JavaScript loads. Give each trigger its own panel. Use native buttons or links with an `href`. Nested menus and form fields inside a menu are unsupported.
+
+```html
+<div class="fj-glass-dropdown">
+  <button type="button" class="fj-liquid" data-fj-menu="draft-actions" hidden>Actions</button>
+  <div class="fj-liquid fj-glass-menu" id="draft-actions">
+    <a href="/drafts/preview">Preview</a>
+    <button type="submit" name="action" value="duplicate">Duplicate</button>
+    <button type="button" disabled>Publish</button>
+  </div>
+</div>
+```
+
+Place submit actions inside a form or associate them using `form`. Mounting reveals the trigger, collapses the actions and supplies menu semantics. Arrow Down, Enter and Space open on the first available action. Arrow Up opens on the last. Use Up and Down to wrap, Home and End to jump or a letter to find the next matching action. Disabled and hidden items are skipped. Escape and selection return focus to the trigger. Tab, Shift+Tab or clicking outside dismisses the menu. Prefer native `disabled` buttons and omit unavailable links in server markup so the fallback also respects availability.

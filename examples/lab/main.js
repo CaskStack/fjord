@@ -6,7 +6,13 @@ const byId = id => document.getElementById(id)
 mountFjord(document)
 const scene = byId('scene')
 const ctx = scene.getContext('2d')
-const orb = mountOrb(byId('orb'),{appearance:'nebula',size:206,state:'thinking'})
+const appearance = byId('appearance')
+const state = byId('orb-state')
+const diameter = byId('diameter')
+const code = byId('orb-code')
+const copyStatus = byId('copy-status')
+const settings = () => ({appearance:appearance.value, state:state.value, size:Number(diameter.value)})
+const orb = mountOrb(byId('orb'),settings())
 const theme = byId('theme')
 const effects = byId('effects')
 const play = byId('play')
@@ -66,11 +72,61 @@ function glass() {
   byId('glass-status').textContent = contrast ? 'Solid controls' :
     lenses.some(l=>l.active) ? 'WebGL refraction active' : 'CSS controls'
 }
+function updateOrb() {
+  const options = settings()
+  const useGPU = options.appearance !== 'dots' && theme.value !== 'contrast'
+  if(!useGPU) {
+    gpu?.destroy()
+    gpu = null
+  }
+  orb.update({...options,state:playback?.binding ? 'listening' : options.state})
+  if(useGPU && !gpu?.active) gpu = mountWebGLOrb(orb.element)
+
+  // Export the configured state, independently of the temporary audio preview.
+  const imports = useGPU ? 'mountOrb, mountWebGLOrb' : 'mountOrb'
+  code.textContent = [
+    "import '@caskstack/fjord-css'",
+    "import { "+imports+" } from '@caskstack/fjord-orbs'",
+    '',
+    "const orb = mountOrb(document.getElementById('orb'), "+JSON.stringify(options,null,2)+")",
+    ...(useGPU ? ['const gpu = mountWebGLOrb(orb.element)'] : []),
+    '',
+    '// Call dispose() when removing the orb.',
+    'function dispose() {',
+    ...(useGPU ? ['  gpu.destroy()'] : []),
+    '  orb.destroy()',
+    '}'
+  ].join('\n')
+  copyStatus.textContent = ''
+}
+appearance.onchange = diameter.onchange = updateOrb
+state.onchange = () => {
+  if(playback) stop('Stopped')
+  updateOrb()
+}
+byId('reset-orb').onclick = () => {
+  appearance.value = 'nebula'
+  state.value = 'thinking'
+  diameter.value = '206'
+  stop()
+  updateOrb()
+}
+byId('copy-orb').onclick = async () => {
+  const text = code.textContent
+  try {
+    await navigator.clipboard.writeText(text)
+    if(text===code.textContent) copyStatus.textContent = 'JavaScript copied'
+  } catch {
+    if(text!==code.textContent) return
+    code.focus()
+    window.getSelection()?.selectAllChildren(code)
+    copyStatus.textContent = 'Select and copy the JavaScript below.'
+  }
+}
 function applyTheme() {
   document.documentElement.dataset.fjordPreset = theme.value
   glass()
-  gpu?.destroy()
-  gpu = theme.value === 'contrast' ? null : mountWebGLOrb(orb.element)
+  updateOrb()
 }
 byId('palette').onclick = ()=>{dusk=!dusk;paint()}
 byId('sun').oninput = paint
@@ -86,14 +142,15 @@ function stop(message='') {
     playback.context.close().catch(()=>{})
     playback = null
   }
-  orb.update({state:'thinking'})
+  orb.update({state:state.value})
   play.textContent = 'Play sample'
   byId('audio-status').textContent = message
 }
 play.onclick = async () => {
   if(playback) return stop('Stopped')
+  let context
   try {
-    const context = new AudioContext()
+    context = new AudioContext()
     playback = {context}
     play.textContent = 'Stop sample'
     await context.resume()
@@ -119,7 +176,9 @@ play.onclick = async () => {
       osc.start(start)
       osc.stop(start+.85)
     })
-  } catch {stop('Audio unavailable in this browser.')}
+  } catch {
+    if(!context || playback?.context === context) stop('Audio unavailable in this browser.')
+  }
 }
 new MutationObserver(()=>{if(byId('preview').hidden) stop()}).observe(byId('preview'),{attributes:true,attributeFilter:['hidden']})
 document.addEventListener('visibilitychange',()=>{if(document.hidden && playback) stop()})

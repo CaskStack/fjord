@@ -9,8 +9,31 @@
   initial-value: 0;
 }
 @layer fjord {
+  /* Material values inherit through a subtree. Keep public overrides separate
+     so an app can tune a whole family of controls or just one instance. */
+  [data-fjord-glass="default"] {
+    --fj-material-blur: initial;
+    --fj-material-saturation: initial;
+    --fj-material-tint: initial;
+    --fj-material-rim: initial;
+  }
+  [data-fjord-glass="clear"] {
+    --fj-material-blur: 2px;
+    --fj-material-saturation: 140%;
+    --fj-material-tint: light-dark(#ffffff24, #08132e1f);
+    --fj-material-rim: #ffffff33 #ffffff06 #ffffff1a #ffffff0f;
+  }
+  [data-fjord-glass="frosted"] {
+    --fj-material-blur: 16px;
+    --fj-material-saturation: 120%;
+    --fj-material-tint: light-dark(#ffffff99, #08132e85);
+    --fj-material-rim: #ffffff48 #ffffff0a #ffffff28 #ffffff16;
+  }
   .fj-liquid {
-    --fj-ice: light-dark(#ffffff42, #08132e2e);
+    /* An SVG filter belongs to a specific control and its measured bounds. */
+    --fj-lens: initial;
+    --fj-optical-blur: 6px;
+    --fj-ice: var(--fj-material-tint, light-dark(#ffffff42, #08132e2e));
     box-sizing: border-box;
     min-inline-size: 0;
     min-block-size: 2.875rem;
@@ -18,7 +41,7 @@
     padding: .65rem 1.15rem;
     border-radius: 999px;
     border: 1px solid #ffffff12;
-    border-color: #ffffff48 #ffffff0a #ffffff28 #ffffff16;
+    border-color: var(--fj-glass-rim, var(--fj-material-rim, #ffffff48 #ffffff0a #ffffff28 #ffffff16));
     color: var(--fj-text);
     font: 600 .94rem/1.3 system-ui, sans-serif;
     background: var(--fj-surface);
@@ -29,8 +52,10 @@
       background:
         radial-gradient(ellipse 44% 110% at var(--fj-gleam, 18%) var(--fj-glint-y, -25%), #ffffff4f, transparent 80%),
         radial-gradient(ellipse 39% 70% at 84% 116%, #ffffff4f, transparent),
-        linear-gradient(165deg, #ffffff21, transparent 46%, #ffffff0d), var(--fj-ice);
-      backdrop-filter: var(--fj-lens, blur(6px)) saturate(155%) blur(.45px);
+        linear-gradient(165deg, #ffffff21, transparent 46%, #ffffff0d), var(--fj-glass-tint, var(--fj-ice));
+      backdrop-filter: var(--fj-lens,)
+        saturate(var(--fj-glass-saturation, var(--fj-material-saturation, 155%)))
+        blur(var(--fj-glass-blur, var(--fj-material-blur, var(--fj-optical-blur))));
     }
   }
   .fj-liquid::placeholder { color: currentColor; opacity: .87; }

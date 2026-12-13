@@ -39,14 +39,63 @@
           <span class="state" id="glass-status" role="status"></span>
         </div>
       </article>
-      <article>
-        <div class="stage space"><div id="orb"></div></div>
+      <article id="orb-designer" aria-labelledby="orb-title">
+        <div class="stage space"><div id="orb" data-fjord-mode="dark"></div></div>
         <div class="info">
-          <small>02 &nbsp; / &nbsp; SOUND</small>
-          <h2>Nebula</h2>
-          <p>Play a short melody to light up the orb. Sound is generated locally without a microphone.</p>
+          <small>02 &nbsp; / &nbsp; MOTION &amp; SOUND</small>
+          <div class="row orb-heading">
+            <h2 id="orb-title">Orb designer</h2>
+            <button id="reset-orb" aria-label="Reset orb">Reset</button>
+          </div>
+          <div class="orb-settings">
+            <label>Appearance
+              <select id="appearance">
+                <option value="nebula">Nebula</option>
+                <option value="aurora">Aurora</option>
+                <option value="glacier">Glacier</option>
+                <option value="plasma">Plasma</option>
+                <option value="dots">Dots</option>
+              </select>
+            </label>
+            <label>State
+              <select id="orb-state">
+                <option value="thinking">Thinking</option>
+                <option value="idle">Idle</option>
+                <option value="working">Working</option>
+                <option value="solving">Solving</option>
+                <option value="connecting">Connecting</option>
+                <option value="weaving">Weaving</option>
+                <option value="breathing">Breathing</option>
+                <option value="shaping">Shaping</option>
+                <option value="searching">Searching</option>
+                <option value="composing">Composing</option>
+                <option value="listening">Listening</option>
+                <option value="speaking">Speaking</option>
+                <option value="success">Success</option>
+                <option value="error">Error</option>
+              </select>
+            </label>
+            <label>Diameter
+              <select id="diameter">
+                <option value="64">64 px</option>
+                <option value="112">112 px</option>
+                <option value="160">160 px</option>
+                <option value="206" selected>206 px</option>
+                <option value="240">240 px</option>
+              </select>
+            </label>
+          </div>
+          <p>Try Dots for distinct particle patterns. Play a local melody to preview the listening state without a microphone.</p>
           <div class="row"><button id="play" class="fj-button">Play sample</button><button data-fj-open="audio-info">Audio details</button></div>
           <span class="state" id="audio-status" role="status"></span>
+          <details id="orb-export">
+            <summary>Use this orb</summary>
+            <p>Install both packages and add <code>&lt;div id="orb"&gt;&lt;/div&gt;</code> to your page. This example uses a bundler.</p>
+            <pre tabindex="0">npm install https://caskstack.github.io/fjord/npm/css.tgz https://caskstack.github.io/fjord/npm/orbs.tgz</pre>
+            <button id="copy-orb">Copy JavaScript</button>
+            <span class="state" id="copy-status" role="status"></span>
+            <pre tabindex="0" id="orb-code"></pre>
+          </details>
         </div>
       </article>
     </div>

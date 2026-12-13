@@ -15,3 +15,22 @@ test('Go serves enhanced native controls without the React bundle',async ({page}
   await page.getByRole('button',{name:'Close'}).click()
   await expect(trigger).toBeFocused()
 })
+
+test('workspace links work before enhancement and through keyboard menu navigation', async ({browser, page}) => {
+  const plain = await browser.newPage({javaScriptEnabled:false})
+  try {
+    await plain.goto(new URL('/controls', test.info().project.use.baseURL).href)
+    await expect(plain.getByRole('link',{name:'Analytics'})).toBeVisible()
+    await expect(plain.getByRole('button',{name:'Open workspace'})).toHaveCount(0)
+  } finally {
+    await plain.close()
+  }
+  await page.goto('/controls')
+  const open = page.getByRole('button',{name:'Open workspace'})
+  await open.press('ArrowDown')
+  await expect(page.getByRole('menuitem',{name:'Draft editor'})).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('menuitem',{name:'Analytics'})).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/dashboard$/)
+})

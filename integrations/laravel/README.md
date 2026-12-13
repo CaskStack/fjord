@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 27 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 28 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -29,7 +29,7 @@ Use a unique field ID for every input. Buttons default to `type="button"`. Orb s
 
 ## Standalone controls
 
-The tabs, disclosure and dialog share their browser behavior with the [Go templates](../../examples/laravel-go/README.md#standalone-controls). Copy the standalone ES module next to the CSS in your Laravel application.
+The tabs, disclosure, menu and dialog share their browser behavior with the [Go templates](../../examples/laravel-go/README.md#standalone-controls). Copy the standalone ES module next to the CSS in your Laravel application.
 
 ```sh
 cp ../fjord/packages/dom/index.js public/fjord/dom.js
@@ -61,6 +61,21 @@ Give each component a unique ID without whitespace. Tabs derive panel IDs by app
     <p>Join us for the spring release.</p>
 </x-fjord::dialog>
 ```
+
+### Action menus
+
+Use the same standalone module above. Give each menu a unique panel ID and put ordinary buttons or links in the slot. Without the module the actions remain visible and the trigger stays hidden. After mounting, the trigger opens the menu, arrow keys move between enabled actions and Escape returns focus to the trigger. Native links and form submissions keep their usual behavior.
+
+```blade
+<form action="/drafts" method="get">
+    <x-fjord::menu id="draft-actions" label="Drafts" data-fjord-glass="frosted">
+        <button type="submit" name="channel" value="SMS">SMS drafts</button>
+        <a href="/drafts">All drafts</a>
+    </x-fjord::menu>
+</form>
+```
+
+Set `type="button"` on actions that should only run a local or Livewire handler. The component forwards `class`, `wire:key` and material attributes to the wrapper. Use stable IDs in loops. For an existing `<x-fjord::glass-dropdown>`, continue using the native disclosure and optional Blade helper described below. Each implementation manages its own triggers.
 
 ## Attachments and choices
 
@@ -157,6 +172,21 @@ Each control renders native HTML. The shared stylesheet provides the glass mater
 
 Use a visible label or an accessible name for every field. Give icon buttons a `label` or `aria-label`. For segmented controls with persistent selection, keep `aria-pressed` on the selected button in sync with your application. Textareas accept a `value` or default slot content. When Livewire owns the content, use `wire:model` alone.
 
+### Scoped glass materials
+
+Set `data-fjord-glass` on a wrapper or directly on a control. Clear lets more of the backdrop show through. Frosted increases blur and tint. Use `default` to reset a nested preset. The material is separate from the light, dark or high-contrast theme.
+
+```blade
+<div data-fjord-glass="clear">
+    <x-fjord::glass-button>Preview</x-fjord::glass-button>
+    <label>Subject
+        <x-fjord::glass-input name="subject" data-fjord-glass="frosted" />
+    </label>
+</div>
+```
+
+The [glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you adjust `--fj-glass-blur`, `--fj-glass-saturation`, `--fj-glass-tint` and `--fj-glass-rim`. Scope the exported CSS to your own wrapper and check label contrast against the actual backdrop.
+
 ### Navigation, actions and notifications
 
 Copy the small Blade helper and its styles into your Vite project. These files use native HTML controls and work independently of the optional refraction renderer.
@@ -235,7 +265,7 @@ Render `<livewire:campaign-pipeline />` to move a sample campaign from Brief thr
 
 Render `<livewire:schedule-check />` to check an inclusive date range and local start time. The example validates without storing or dispatching a campaign.
 
-Render `<livewire:draft-filters />` in your layout. Choose SMS and turn on Starred only to narrow the three example drafts to one. Search for Club to see the empty state. Clear filters restores the full set.
+Render `<livewire:draft-filters />` in your layout. With the standalone module loaded, open Quick filters and choose Starred SMS to narrow three drafts to one. Search for Club to see the empty state. Clear filters restores the full set. Without the standalone module both Livewire actions appear directly on the page.
 
 Render `<livewire:subject-check />` for the validation example. Submit a blank subject, a subject over 60 characters and a short subject. The example validates the input without persisting or sending it.
 

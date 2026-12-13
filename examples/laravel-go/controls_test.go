@@ -16,6 +16,7 @@ func TestServerRenderedControls(t *testing.T) {
 		t.Fatalf("unexpected standalone controls response %d", w.Code)
 	}
 	for _, want := range []string{
+		`data-fj-menu="campaign-links"`, `href="/dashboard"`,
 		"/dist/controls.js", "/dist/controls.css",
 		`data-fj-tab="audience"`, `id="audience" data-fj-panel>Club members`,
 		`data-fj-disclosure="notes"`, `id="notes" hidden`,

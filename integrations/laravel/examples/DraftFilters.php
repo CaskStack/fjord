@@ -15,6 +15,13 @@ class DraftFilters extends Component
         $this->reset('query', 'channel', 'starred');
     }
 
+    public function starredSms(): void
+    {
+        $this->query = '';
+        $this->channel = 'SMS';
+        $this->starred = true;
+    }
+
     public function render()
     {
         $drafts = collect([

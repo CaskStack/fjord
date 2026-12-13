@@ -32,6 +32,9 @@ function create(root) {
   let managed
   let groups
   let links
+  let menus
+  let trigger
+  let menu
 
   // Save each attribute only once, even across selection and markup updates.
   function set(element, key, value) {
@@ -66,6 +69,14 @@ function create(root) {
     return el && root.contains(el) ? el : null
   }
 
+  function identify(el,kind) {
+    if (!el.id) {
+      let id
+      do { id = 'fj-' + kind + '-' + ++sequence } while (byId(id) || doc.getElementById(id))
+      set(el,'id',id)
+    } else if (originals.get(el)?.has('id')) set(el,'id',el.id)
+  }
+
   function activate(group, current) {
     for (const [tab,panel] of group) {
       set(tab, 'aria-selected', String(tab === current))
@@ -95,11 +106,7 @@ function create(root) {
       set(list, 'role', 'tablist')
       for (const [tab,panel] of group) {
         groups.set(tab,group)
-        if (!tab.id) {
-          let id
-          do { id = 'fj-tab-' + ++sequence } while (byId(id) || doc.getElementById(id))
-          set(tab, 'id', id)
-        } else if (originals.get(tab)?.has('id')) set(tab,'id',tab.id)
+        identify(tab,'tab')
         set(tab,'role','tab')
         set(tab,'aria-controls',panel.id)
         set(panel,'role','tabpanel')
@@ -120,6 +127,41 @@ function create(root) {
         if (originals.get(target)?.has('hidden')) set(target,'hidden',target.getAttribute('hidden'))
       } else set(button,'aria-haspopup','dialog')
     }
+    menus = new Map()
+    const claimed = new Set()
+    for (const button of root.querySelectorAll('button[data-fj-menu]')) {
+      const panel = byId(button.dataset.fjMenu)
+      if (!panel || panel.contains(button) || claimed.has(panel)) continue
+      const items = Array.from(panel.querySelectorAll('button:not([hidden]),a[href]:not([hidden])'))
+      if (!items.length) continue
+      claimed.add(panel)
+      menus.set(button,panel)
+      identify(button,'menu')
+      set(button,'hidden',null)
+      set(button,'aria-controls',panel.id)
+      set(button,'aria-haspopup','menu')
+      const open = trigger === button && menu === panel && !disabled(button) && items.some(available)
+      set(button,'aria-expanded',String(open))
+      set(panel,'hidden',open ? null : '')
+      set(panel,'role','menu')
+      set(panel,'aria-labelledby',button.id)
+      for (const item of items) {
+        set(item,'role','menuitem')
+        set(item,'tabindex','-1')
+      }
+    }
+    if (menu) {
+      if (menus.get(trigger) !== menu || menu.hidden) {
+        if (menus.get(trigger) === menu) trigger.focus()
+        trigger = menu = null
+      } else {
+        // The focused action can disappear or become disabled during a server patch.
+        const active = menu.getRootNode().activeElement
+        if (active !== trigger && (!menu.contains(active) || !available(active))) {
+          menuItems(menu)[0]?.focus()
+        }
+      }
+    }
     restoreUnused()
     for (const [dialog,trigger] of dialogs) {
       if (!root.contains(dialog) || !root.contains(trigger)) close(dialog)
@@ -134,6 +176,96 @@ function create(root) {
   }
   function closed(event) {
     if (dialogs.has(event.target) && !event.target.open) close(event.target)
+  }
+
+  function available(item) {
+    return !disabled(item) && !item.hidden
+  }
+
+  function menuItems(panel) {
+    return Array.from(panel.querySelectorAll('[role=menuitem]')).filter(available)
+  }
+
+  function dismiss(restore) {
+    const button = trigger
+    set(menu,'hidden','')
+    set(button,'aria-expanded','false')
+    menu = trigger = null
+    if (restore) button.focus()
+  }
+
+  function outside(event) {
+    if (!menu) return
+    const path = event.composedPath()
+    if (!path.includes(menu) && !path.includes(trigger)) dismiss(false)
+  }
+
+  function menuEvent(event) {
+    const click = event.type === 'click'
+    const button = event.target.closest?.('button[data-fj-menu]')
+    const item = event.target.closest?.('[role=menuitem]')
+    const key = event.key
+    if (!click && (event.altKey || event.ctrlKey || event.metaKey || event.isComposing)) return
+    if (menu && trigger === button && (key === 'Escape' || key === 'Tab')) {
+      dismiss(false)
+      return
+    }
+    if (menus.has(button)) {
+      if (!click && key !== 'ArrowDown' && key !== 'ArrowUp') return
+      event.preventDefault()
+      if (disabled(button)) return
+      if (menu && (click || trigger !== button)) {
+        const same = button === trigger
+        dismiss(same)
+        if (same) return
+      }
+    } else if (menu && menu.contains(item)) {
+      if (click) {
+        if (disabled(item)) {
+          event.preventDefault()
+          event.stopPropagation()
+        } else dismiss(true)
+        return
+      }
+      if (key === 'Tab' || key === 'Escape') {
+        if (key === 'Escape') event.preventDefault()
+        dismiss(true)
+        return
+      }
+      if (key === ' ' && item.localName === 'a') {
+        event.preventDefault()
+        item.click()
+        return
+      }
+      if (key.length === 1 && key !== ' ') {
+        const items = menuItems(menu)
+        const start = items.indexOf(item) + 1
+        const match = items.slice(start).concat(items.slice(0,start)).find(el =>
+          (el.getAttribute('aria-label') || el.textContent).trim().toLowerCase().startsWith(key.toLowerCase()))
+        if (match) {
+          event.preventDefault()
+          match.focus()
+        }
+        return
+      }
+      if (!['Home','End','ArrowUp','ArrowDown'].includes(key)) return
+      event.preventDefault()
+    } else return
+
+    const panel = menus.get(button) ?? menu
+    const items = menuItems(panel)
+    if (!items.length) return
+    if (!menu) {
+      menu = panel
+      trigger = button
+      set(menu,'hidden',null)
+      set(trigger,'aria-expanded','true')
+    }
+    const index = items.indexOf(item)
+    const last = key === 'ArrowUp' || key === 'End'
+    const pos = index < 0 || key === 'Home' || key === 'End' ? (last ? -1 : 0)
+      : (index + items.length + (last ? -1 : 1)) % items.length
+    items.at(pos).focus()
   }
 
   function handle(event) {
@@ -190,8 +322,12 @@ function create(root) {
   })
   observer.observe(root, {subtree:true, childList:true, attributeFilter:[
     'data-fj-tabs','data-fj-tablist','data-fj-panel','data-fj-tab','data-fj-open',
-    'data-fj-disclosure','disabled','aria-disabled','id','hidden',
+    'data-fj-disclosure','data-fj-menu','href','disabled','aria-disabled','id','hidden',
   ]})
+  doc.addEventListener('pointerdown',outside,true)
+  doc.addEventListener('focusin',outside,true)
+  root.addEventListener('click',menuEvent,true)
+  root.addEventListener('keydown',menuEvent)
   root.addEventListener('click',handle)
   root.addEventListener('keydown',handle)
   root.addEventListener('close',closed,true)
@@ -199,6 +335,10 @@ function create(root) {
     count:0, refresh,
     destroy() {
       observer.disconnect()
+      doc.removeEventListener('pointerdown',outside,true)
+      doc.removeEventListener('focusin',outside,true)
+      root.removeEventListener('click',menuEvent,true)
+      root.removeEventListener('keydown',menuEvent)
       root.removeEventListener('click',handle)
       root.removeEventListener('keydown',handle)
       root.removeEventListener('close',closed,true)

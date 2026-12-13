@@ -14,6 +14,8 @@ const scenarios = [
   ['start', 1280, 'light'],
   ['planner', 375, 'dark'],
   ['theme', 1280, 'dark'],
+  ['glass-designer', 1280, 'light'],
+  ['glass-designer', 320, 'dark'],
   ['playground', 375, 'light'],
   ['composer', 1280, 'light'],
   ['composer', 375, 'dark'],

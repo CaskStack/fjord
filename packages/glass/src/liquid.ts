@@ -147,11 +147,15 @@ function attach(element: HTMLElement) {
   doc.body.append(svg);
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
   let lastShape = '';
+  function clearLens() {
+    element.style.removeProperty('--fj-lens');
+    element.style.removeProperty('--fj-optical-blur');
+  }
   function resize() {
     const w = element.offsetWidth, h = element.offsetHeight;
     if (quiet.matches || !w || !h || w * h > 300000) {
       lastShape = '';
-      element.style.removeProperty('--fj-lens');
+      clearLens();
       reset();
       field.removeAttribute('href');
       return;
@@ -168,11 +172,12 @@ function attach(element: HTMLElement) {
       // Canvas reads may be unavailable under stricter browser settings.
     }
     if (!url || url === 'data:,') {
-      element.style.removeProperty('--fj-lens');
+      clearLens();
       return;
     }
     field.setAttribute('href', url);
     lens.setAttribute('scale', String(Math.min(42, h * .64, w * .64)));
+    element.style.setProperty('--fj-optical-blur', '.45px');
     element.style.setProperty('--fj-lens', 'url("#' + filter.id + '")');
   }
   function point(event: PointerEvent) {
@@ -197,7 +202,7 @@ function attach(element: HTMLElement) {
     element.removeEventListener('pointermove', point);
     element.removeEventListener('pointerleave', reset);
     reset();
-    element.style.removeProperty('--fj-lens');
+    clearLens();
     svg.remove();
   };
 }

@@ -10,7 +10,10 @@
         </x-fjord::glass-select>
     </label>
     <label><x-fjord::glass-switch wire:model.live="starred" /> Starred only</label>
-    <x-fjord::glass-button wire:click="clearFilters">Clear filters</x-fjord::glass-button>
+    <x-fjord::menu :id="'draft-actions-'.$this->getId()" label="Quick filters" data-fjord-glass="frosted">
+        <button type="button" wire:click="starredSms">Starred SMS</button>
+        <button type="button" wire:click="clearFilters">Clear filters</button>
+    </x-fjord::menu>
     <x-fjord::glass-badge role="status">{{ $drafts->count() }} matching</x-fjord::glass-badge>
     <ul>
         @forelse ($drafts as $id => $draft)

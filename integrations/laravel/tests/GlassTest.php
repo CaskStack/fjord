@@ -80,10 +80,14 @@ final class GlassTest extends TestCase
             ->assertSee('3 matching')
             ->assertSeeHtml('wire:model.live.debounce.250ms="query"')
             ->assertSeeHtml('wire:click="clearFilters"')
+            ->assertSeeHtml('data-fj-menu="draft-actions-')
+            ->assertSeeHtml('wire:click="starredSms"')
             ->set('channel', 'SMS')->assertSee('2 matching')->assertDontSee('Harvest weekend')
             ->set('starred', true)->assertSee('1 matching')->assertSee('Pickup reminder')
             ->set('query', 'CLUB')->assertSee('No matching drafts')
             ->set('starred', false)->assertSee('Club tasting')
+            ->call('starredSms')->assertSet('query', '')->assertSet('channel', 'SMS')->assertSet('starred', true)
+            ->assertSee('1 matching')->assertSee('Pickup reminder')->assertDontSee('Club tasting')
             ->call('clearFilters')->assertSee('3 matching')->assertSee('Harvest weekend');
     }
 }

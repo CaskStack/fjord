@@ -1,3 +1,4 @@
+import { pressure } from './pressure.js';
 import { gesture } from './gesture.js';
 import { optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -138,7 +139,8 @@ function attach(element: HTMLElement) {
   if (!doc.body || !win?.ResizeObserver || !win.matchMedia) return () => {};
   const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement) : null;
   const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
-  if (!enhanced && !thumb) return () => {};
+  const button = element.matches('button');
+  if (!enhanced && !thumb && !button) return () => {};
   const svg = doc.createElementNS(svgNS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
@@ -159,6 +161,8 @@ function attach(element: HTMLElement) {
   // Split only the backdrop, never the label. Reuse the bevel texture and
   // filter nodes while a designer edits depth or dispersion.
   const channels: SVGElement[] = [];
+  let base = 0, separation = 0;
+  const release = button ? pressure(element, 'button', force=>tune(base*force,separation)) : undefined;
   function tune(scale: number, spread: number) {
     lens.setAttribute('scale', String(scale));
     if (!spread) {
@@ -209,6 +213,7 @@ function attach(element: HTMLElement) {
       clearLens();
       reset();
       field.removeAttribute('href');
+      base = separation = 0;
       tune(0, 0);
       return;
     }
@@ -217,7 +222,9 @@ function attach(element: HTMLElement) {
     const scale = material.depth * material.refraction * Math.min(76, h * 1.2, w * 1.2);
     // Cap separation at two CSS pixels per side. Large panels use a
     // single pass, irrespective of the setting inherited from a parent.
-    tune(scale, w * h > 65536 ? 0 : Math.max(0, material.dispersion) * Math.min(4, scale * .16));
+    base = scale;
+    separation = w * h > 65536 ? 0 : Math.max(0, material.dispersion) * Math.min(4, scale * .16);
+    tune(base,separation);
     const finish = element.closest('[data-fjord-material]')?.getAttribute('data-fjord-material');
     if (finish === 'glass' || finish === 'crystal') element.style.setProperty('--fj-focused-blur',finish === 'glass' ? '1.2px' : '.45px');
     else element.style.removeProperty('--fj-focused-blur');
@@ -257,6 +264,7 @@ function attach(element: HTMLElement) {
   quiet.addEventListener('change', resize);
   return () => {
     observer.disconnect();
+    release?.();
     thumb?.destroy();
     stop();
     quiet.removeEventListener('change', resize);

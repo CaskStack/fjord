@@ -1,8 +1,10 @@
+import { pressure } from './pressure.js';
 /** A single pointer listener serves the whole scope, including future controls. */
 export function observeHighlights(root: HTMLElement | Document = document) {
   const win = (root.ownerDocument ?? root as Document).defaultView;
   if (!win?.matchMedia) return { destroy() {} };
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  const release = pressure(root, 'button.fj-button');
   let active: HTMLElement | null = null;
   function clear() {
     active?.style.removeProperty('--fj-pointer-x');
@@ -34,6 +36,7 @@ export function observeHighlights(root: HTMLElement | Document = document) {
   quiet.addEventListener('change',clear);
   return { destroy() {
     clear();
+    release();
     root.removeEventListener('pointermove',move);
     root.removeEventListener('pointerout',leave);
     root.removeEventListener('pointercancel',clear);

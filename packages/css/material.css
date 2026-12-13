@@ -37,12 +37,19 @@
   /* The narrow contact shadow anchors the lower edge. The broader cast
      follows the same light direction and spreads with distance. */
   :is(.fj-liquid,.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input) {
-    --fj-z:calc(clamp(0,var(--fj-glass-elevation,var(--fj-height,1)),2) * var(--fj-load,1));
+    --fj-z:calc(clamp(0,var(--fj-glass-elevation,var(--fj-height,1)),2) * var(--fj-gather,var(--fj-load,1)));
     --fj-cast:0 2px 3px -1px light-dark(#07183229,#01051752),
       calc(2px * var(--fj-z)) calc(9px * var(--fj-z)) calc(17px * var(--fj-z)) calc(-5px * var(--fj-z)) light-dark(#10274942,#00031a99);
   }
   :is(button.fj-liquid,.fj-button):enabled:hover { --fj-load:1.2 }
   :is(button.fj-liquid,.fj-button):enabled:active { --fj-load:.38 }
+  @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
+    button[data-fj-pulling] {
+      translate:var(--fj-pull);
+      scale:var(--fj-squish);
+      rotate:var(--fj-tilt);
+    }
+  }
   /* Include the scope root itself with :is(:scope,*). This lets the same
      attribute work on a single control and on a container of controls. */
   @scope ([data-fjord-material=solid]) to ([data-fjord-material]) {

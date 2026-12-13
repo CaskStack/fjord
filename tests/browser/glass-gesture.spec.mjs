@@ -108,3 +108,33 @@ test('cast shadow separates from the contact shadow and closes on press', async 
   await page.locator('.fgd-presets').getByText('Solid').click()
   await expect(button).toHaveCSS('box-shadow','none')
 })
+
+test('button follows the pull, changes refraction, rebounds and settles', async ({page})=>{
+  const button = page.locator('.fgd-scene button')
+  await button.scrollIntoViewIfNeeded()
+  const box = await button.boundingBox()
+  const x = box.x + box.width/2, y = box.y + box.height/2
+  const bend = () => button.evaluate(el=>{
+    const id = el.style.getPropertyValue('--fj-lens').split('#')[1].split('"')[0]
+    return Number(document.getElementById(id).querySelector('feDisplacementMap').getAttribute('scale'))
+  })
+  await expect.poll(bend).toBeGreaterThan(0)
+  const start = await bend()
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x+65,y+8)
+  const pull = ()=>button.evaluate(el=>parseFloat(getComputedStyle(el).translate))
+  await expect.poll(pull).toBeGreaterThan(6)
+  await expect.poll(bend).toBeGreaterThan(start*1.1)
+  await page.mouse.move(x-60,y-5)
+  await expect.poll(pull).toBeLessThan(-6)
+  await page.mouse.up()
+  await expect(page.locator('.fgd-sky')).toContainText('Blue hour')
+  await expect(button).not.toHaveAttribute('data-fj-pulling')
+  expect(await bend()).toBe(start)
+  await page.getByRole('slider',{name:'Elasticity'}).press('Home')
+  await button.hover()
+  await page.mouse.down()
+  await expect(button).not.toHaveAttribute('data-fj-pulling')
+  await page.mouse.up()
+})

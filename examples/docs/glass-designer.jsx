@@ -88,7 +88,7 @@ export default function GlassDesigner() {
   const choices = classic ? legacy : materials
   const defaults = choices[preset]
   const {blur, saturation, tint=defaults[mode], color=mode==='dark'?'#08132e':'#ffffff',
-    rim, highlight, radius, motion='soft'} = {...defaults, ...changes}
+    rim, highlight, radius, motion='spring'} = {...defaults, ...changes}
   const solid = preset === 'Solid'
   const scope = classic ? {'data-fjord-glass':material, 'data-fjord-mode':mode} : {
     'data-fjord-material':material, 'data-fjord-mode':mode,
@@ -101,6 +101,7 @@ export default function GlassDesigner() {
     ...(changes.tint !== undefined || changes.color ? {'--fj-glass-tint':color+alpha(tint)} : {}),
     ...(rim !== undefined && {'--fj-glass-rim':'#ffffff'+alpha(rim)}),
     ...(changes.highlight !== undefined && {'--fj-glass-highlight':highlight/100}),
+    ...(changes.elasticity !== undefined && {'--fj-glass-elasticity':changes.elasticity/100}),
     ...(changes.elevation !== undefined && {'--fj-glass-elevation':changes.elevation/100}),
     ...(changes.index !== undefined && {'--fj-glass-ior':changes.index/100}),
     ...(changes.depth !== undefined && {'--fj-glass-depth':changes.depth/100}),
@@ -163,11 +164,12 @@ export default function GlassDesigner() {
           </div>
           {!classic && <Adjust name="Highlight" value={highlight} onChange={edit('highlight')}/>}
           {!classic && <>
+            <Adjust name="Elasticity" value={changes.elasticity ?? 78} onChange={edit('elasticity')}/>
             <Adjust name="Shadow height" value={changes.elevation ?? ({Crystal:76,Glass:100,Frosted:90,Elevated:155})[preset]} max={200} onChange={edit('elevation')}/>
             <Adjust name="Refractive index" ratio min={100} max={175} value={changes.index ?? 149} onChange={edit('index')}/>
             <Adjust name="Lens depth" value={changes.depth ?? 50} onChange={edit('depth')}/>
             <Adjust name="Dispersion" value={changes.dispersion ?? 0} onChange={edit('dispersion')}/>
-            <small>Drag Starlight or Tide. At 1.00 light passes straight through. Higher indices bend the scene around the rim.</small>
+            <small>Pull Next scene sideways and let go. Drag Starlight or Tide. At 1.00 light passes straight through. Higher indices bend the scene around the rim.</small>
           </>}
           <label><input type="checkbox" checked={rim!==undefined}
             onChange={e=>edit('rim')(e.target.checked?12:undefined)}/> Uniform rim</label>

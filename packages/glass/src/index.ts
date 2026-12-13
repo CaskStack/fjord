@@ -1,3 +1,4 @@
+import { pressure } from './pressure.js';
 import { optics, watchOptics } from './optics.js';
 export interface GlassOptions {
   /** Move the highlight with the pointer when reduced motion is off. */
@@ -178,7 +179,14 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     const ior = gl.getUniformLocation(program, 'ior');
     const strength = gl.getUniformLocation(program, 'strength');
     const spreadRatio = gl.getUniformLocation(program, 'spreadRatio');
-    let track = false;
+    let track = false, resting = 1;
+    if (motion && host?.matches('button:not(.fj-liquid)')) {
+      cleanup.push(pressure(host, 'button', amount => {
+        if (disposed) return;
+        gl.uniform1f(strength, resting*amount);
+        draw();
+      }));
+    }
     const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
     function draw(x = -.75, y = .85) {
       if (disposed || !gl) return;
@@ -193,7 +201,8 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       track = material.motion;
       gl.uniform1f(intensity, Math.max(0, Math.min(1, highlight ?? material.highlight)));
       gl.uniform1f(ior, material.index);
-      gl.uniform1f(strength, material.refraction * material.depth);
+      resting = material.refraction * material.depth;
+      gl.uniform1f(strength, resting);
       const { clientWidth: w, clientHeight: h } = canvas;
       // A larger lens needs less angular separation to get the same
       // apparent fringe. Keep the original shader for unconfigured apps.

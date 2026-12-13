@@ -24,20 +24,32 @@ test.beforeEach(async ({page})=>{
 test('one transient lens follows a tab switch and reversal, then releases',async ({page})=>{
   const filters = page.locator('filter')
   await expect(filters).toHaveCount(1)
-  await page.evaluate(()=>select(tabs,'aria-selected',1))
-  await page.waitForFunction(()=>scale(tabs)>12)
-  expect(await page.evaluate(()=>getComputedStyle(tabs,'::after').backdropFilter)).toContain('fj-liquid-')
-  await expect(filters).toHaveCount(2)
-  const reversed = await page.evaluate(async ()=>{
-    const previous = field(tabs)
-    select(tabs,'aria-selected',0)
-    for(let i=0;i<3;i++) {
-      await new Promise(requestAnimationFrame)
-      if (field(tabs)!==previous || !(scale(tabs)>0)) return false
+  // Reverse in the browser as soon as the first lens is visible. A trip
+  // may finish while a remote test runner is reading separate assertions.
+  const result = await page.evaluate(async ()=>{
+    const frame = () => new Promise(requestAnimationFrame)
+    const ready = async () => {
+      do { await frame() } while (!(scale(tabs)>12))
     }
-    return scale(tabs)>0
+    const visible = ready()
+    select(tabs,'aria-selected',1)
+    await visible
+    const previous = field(tabs)
+    const filter = getComputedStyle(tabs,'::after').backdropFilter
+    const count = document.querySelectorAll('filter').length
+    select(tabs,'aria-selected',0)
+    // A synchronous measurement can cancel the old trip before transitionrun.
+    getComputedStyle(tabs,'::after').left
+    const continuous = []
+    for(let i=0;i<3;i++) {
+      await frame()
+      continuous.push(field(tabs)===previous && scale(tabs)>0)
+    }
+    return {filter,count,continuous}
   })
-  expect(reversed).toBe(true)
+  expect(result.filter).toContain('fj-liquid-')
+  expect(result.count).toBe(2)
+  expect(result.continuous).toEqual([true,true,true])
   await expect.poll(()=>page.evaluate(()=>field(tabs))).toBe('')
   await expect(filters).toHaveCount(1)
   await page.evaluate(()=>select(tabs,'aria-selected',1))

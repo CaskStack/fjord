@@ -166,16 +166,17 @@ export function selections(root: HTMLElement | Document, quiet: MediaQueryList) 
   const active = new Map<HTMLElement,{trip:Animation; strength:number; start:number; release:()=>void}>();
   const token = '--fj-selection-lens';
   const geometry = /^(left|right|top|width|height)$/;
+  const running = (host: HTMLElement) => host.getAnimations({subtree:true}).find(a => {
+    const effect = a.effect as KeyframeEffect;
+    return a.playState === 'running' && effect?.target === host && effect.pseudoElement === '::after' &&
+      geometry.test((a as CSSTransition).transitionProperty);
+  });
   function travel(event: Event) {
     const e = event as TransitionEvent;
     const host = e.target;
     if (quiet.matches || e.pseudoElement !== '::after' || !(host instanceof win.HTMLElement) ||
         !host.getAnimations || !host.matches(rails) || !geometry.test(e.propertyName)) return;
-    const trip = host.getAnimations({subtree:true}).find(a => {
-      const effect = a.effect as KeyframeEffect;
-      return effect?.target === host && effect.pseudoElement === '::after' &&
-        geometry.test((a as CSSTransition).transitionProperty);
-    });
+    const trip = running(host);
     if (!trip) return;
     const current = active.get(host);
     if (current) {
@@ -216,9 +217,18 @@ export function selections(root: HTMLElement | Document, quiet: MediaQueryList) 
     active.set(host,flight);
     const amplitude = m.depth*m.refraction*Math.min(w,h,48);
     const tick = () => {
+      if (!root.contains(host) || !host.isConnected || quiet.matches) return release();
+      // A synchronous layout read can cancel the current transition a frame
+      // before its replacement dispatches transitionrun. Preserve the field.
+      if (flight.trip.playState !== 'running') {
+        const next = running(host);
+        if (!next) return release();
+        flight.start = flight.strength;
+        flight.trip = next;
+      }
       const animation = flight.trip;
       const t = Number(animation.currentTime)/Number(animation.effect?.getComputedTiming().endTime);
-      if (!root.contains(host) || !host.isConnected || quiet.matches || animation.playState !== 'running' || !(t<1)) return release();
+      if (!(t<1)) return release();
       flight.strength = Math.max(flight.start*(1-t),Math.sin(Math.PI*t));
       lens.setAttribute('scale',String(flight.strength*amplitude));
       frame = win.requestAnimationFrame(tick);

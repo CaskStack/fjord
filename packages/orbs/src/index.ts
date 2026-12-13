@@ -1,7 +1,9 @@
+export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
 export type OrbState = 'idle' | 'thinking' | 'success' | 'error';
 
 export interface OrbOptions {
   state?: OrbState;
+  appearance?: OrbAppearance;
   /** Diameter in CSS pixels. */
   size?: number;
   /** Use null to restore automatic labels after a custom label. */
@@ -42,6 +44,7 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
     if (next.label !== undefined) label = next.label;
 
     element.dataset.state = state;
+    if (next.appearance !== undefined) element.dataset.appearance = next.appearance;
     element.style.setProperty('--fj-orb-size', size + 'px');
     const message = label?.trim() || labels[state];
     if (status.textContent !== message) status.textContent = message;

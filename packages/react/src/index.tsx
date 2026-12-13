@@ -62,9 +62,11 @@ const statusLabels = {
   error: 'Something went wrong',
 };
 
+export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
 export type OrbState = keyof typeof statusLabels;
 export type ThinkingOrbProps = {
   state?: OrbState;
+  appearance?: OrbAppearance;
   size?: number;
   label?: string;
   className?: string;
@@ -79,10 +81,10 @@ const visuallyHidden: CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-export function ThinkingOrb({ state = 'idle', size = 64, label, className }: ThinkingOrbProps) {
+export function ThinkingOrb({ state = 'idle', appearance, size = 64, label, className }: ThinkingOrbProps) {
   const style: CSSProperties & { '--fj-orb-size': string } = { '--fj-orb-size': `${size}px` };
   return (
-    <span role="status" className={classes('fj-orb', className)} data-state={state} style={style}>
+    <span role="status" className={classes('fj-orb', className)} data-state={state} data-appearance={appearance} style={style}>
       <span style={visuallyHidden}>{label ?? statusLabels[state]}</span>
     </span>
   );

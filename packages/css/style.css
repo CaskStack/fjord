@@ -104,12 +104,72 @@
       conic-gradient(from 50deg, transparent, #77ffd9, transparent, #887aff, transparent);
   }
 
+  /* Keep the rim stationary as two layers of light move inside the sphere. */
+  .fj-orb[data-appearance="aurora"] {
+    --fj-orb-halo: #22d8c5;
+    --fj-orb-base: radial-gradient(circle at 60% 65%, #5140ad, #123262 66%, #011632);
+    --fj-orb-light:
+      radial-gradient(ellipse 105% 53% at 15% 9%, transparent 70%, #affff0 82%, #01e9af 90%, transparent),
+      radial-gradient(ellipse 65% 98% at 100% 95%, #8c4fff 12%, #68deff 54%, transparent 82%);
+    --fj-orb-glint:
+      radial-gradient(ellipse 82% 62% at 93% 83%, transparent 62%, #8bfde0 78%, transparent 92%),
+      radial-gradient(ellipse at 15% 60%, #13f9ae, transparent 57%);
+  }
+
+  .fj-orb[data-appearance="glacier"] {
+    --fj-orb-halo: #459cff;
+    --fj-orb-base: radial-gradient(circle at 38% 23%, #e4fdff, #5db4fb 44%, #052461 90%);
+    --fj-orb-light:
+      conic-gradient(from 30deg at 42% 64%, #184993, #ceffff 14%, #1342a2 14%, #74caff 37%,
+        #024a99 37%, #40e2ff 54%, #fff 54%, #5383c9 76%, #ceffff 76%, #184993);
+    --fj-orb-glint:
+      repeating-conic-gradient(from 20deg at 70% 27%, transparent 0 25deg, #cafbffc9 45deg, transparent 46deg 70deg);
+  }
+
+  .fj-orb[data-appearance="plasma"] {
+    --fj-orb-halo: #f64cac;
+    --fj-orb-base: radial-gradient(circle, #fff3bd, #ff5265 20%, #6f0054 48%, #230f58 81%);
+    --fj-orb-light:
+      radial-gradient(ellipse 45% 36% at 53% 39%, transparent 58%, #ff8c20 76%, #fff6bb 79%, #ff4c99 83%, transparent),
+      radial-gradient(ellipse 33% 43% at 44% 54%, transparent 45%, #a232e8 75%, #ff7ad7 80%, transparent);
+    --fj-orb-glint:
+      radial-gradient(ellipse 47% 33% at 52% 54%, transparent 55%, #fc2171 80%, #ffcd80 83%, transparent);
+  }
+
+  .fj-orb[data-appearance]:where([data-state="thinking"], [data-state="idle"]) {
+    isolation: isolate;
+    background: var(--fj-orb-base);
+    box-shadow: 0 0 calc(var(--fj-orb-size, 4rem) * .28) color-mix(in srgb, var(--fj-orb-halo) 32%, transparent);
+  }
+
+  .fj-orb[data-appearance]::before {
+    inset: 1%;
+    background: var(--fj-orb-light);
+  }
+
+  .fj-orb[data-appearance]:where([data-state="thinking"], [data-state="idle"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse 29% 13% at 44% 13%, #ffffffdc, transparent),
+      radial-gradient(circle, transparent 53%, #ffffff5c 69%, #ffffffea 71%),
+      var(--fj-orb-glint);
+    mix-blend-mode: screen;
+  }
+
   .fj-orb[data-state="success"] { background: radial-gradient(circle at 30% 20%, #bcffdd, #007c55 70%); }
   .fj-orb[data-state="error"] { background: radial-gradient(circle at 30% 20%, #ffdee7, #af153e 70%); }
   .fj-orb:is([data-state="success"], [data-state="error"])::before { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {
     .fj-orb[data-state="thinking"]::before { animation: fj-swirl 2.6s linear infinite; }
+    .fj-orb[data-state="thinking"][data-appearance]::after {
+      animation: fj-swirl 5.6s linear infinite reverse;
+    }
+    .fj-orb[data-appearance="glacier"][data-state="thinking"]::before { animation-duration: 8s; }
+    .fj-orb[data-appearance="plasma"][data-state="thinking"]::before { animation-duration: 1.8s; }
   }
 
   @keyframes fj-swirl {
@@ -122,6 +182,6 @@
 
   @media (forced-colors: active) {
     .fj-orb, .fj-button, .fj-input { border: 1px solid ButtonText; }
-    .fj-orb::before { display: none; }
+    .fj-orb::before, .fj-orb::after { display: none; }
   }
 }

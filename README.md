@@ -1,8 +1,8 @@
 # Fjord UI
 
-An open-source design system by CaskStack. The first alpha pairs CSS with React 19 components and a small standalone JavaScript orb. The packages are local npm workspaces and have not been published.
+An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are local npm workspaces and have not been published.
 
-## Try the orb
+## Try the studio
 
 Use Node 24 and Python 3 from the project root.
 
@@ -12,7 +12,7 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [the demo](http://127.0.0.1:8080/examples/) to switch between four activity states and two color schemes. The test command also compiles the libraries.
+Open [the interactive documentation](http://127.0.0.1:8080/examples/) to switch between four activity states and two color schemes. The test command also compiles the libraries.
 
 ## React and Inertia
 
@@ -45,11 +45,30 @@ orb.destroy()
 
 Pair the orb with visible status text. Only the thinking state animates, and only when motion preferences permit. Use data-fjord-mode="light" or "dark" on the root to override the system theme.
 
-## Next milestones
+## Orb appearances
 
-1. Verify keyboard, screen reader and motion behavior in real browsers.
-2. Build a Laravel Go and Inertia example with server validation and job updates.
-3. Pilot scheduling controls, then evaluate optional WebGL effects.
+Choose `appearance="aurora"`, `"glacier"` or `"plasma"` on ThinkingOrb, or pass the same string as the appearance option to mountOrb. Each material uses CSS and preserves the text status. Success and error have shared treatments across all materials.
+
+## Glass
+
+```js
+import { mountGlass } from '@caskstack/fjord-glass'
+const glass = mountGlass(outputCanvas, paintedSourceCanvas, { highlight: 0.8 })
+// On teardown
+glass.destroy()
+```
+
+Set CSS dimensions on the output and layer it over a fallback image or CSS surface. The renderer refracts a snapshot of a painted canvas. Remount for a new source. It skips WebGL when transparency preferences require an opaque surface. Set motion to false to disable pointer tracking.
+
+## Laravel Go
+
+[Run the Inertia reference application](examples/laravel-go/README.md) to see a real Go route drive an email subject check, form errors and an orb.
+
+## Offline demo and browser checks
+
+Run `npm run studio` after `npm ci` to produce a self-contained `dist/index.html`. Open it directly in a browser. CI also uploads this file as the fjord-studio artifact.
+
+Run `npx playwright install chromium` followed by `npm run test:browser` after building. Alternatively set CHROMIUM_PATH to an installed Chrome executable.
 
 ## Contributing
 

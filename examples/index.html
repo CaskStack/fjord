@@ -1,54 +1,146 @@
 <!doctype html>
 <html lang="en" data-fjord-mode="dark">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fjord UI · Orb studio</title>
-<link rel="stylesheet" href="../packages/css/style.css">
-<style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;font:1rem/1.55 system-ui;color:var(--fj-text);background:radial-gradient(ellipse at 35% 20%,#12c39838,transparent 50%),radial-gradient(ellipse at 75% 75%,#705bff44,transparent 60%),var(--fj-bg)}
-main{width:min(90%,35rem);padding-block:2rem}
-header,nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
-small{letter-spacing:.16em;color:var(--fj-primary);font-weight:700}
-section{text-align:center;margin-top:2rem}
-#orb{margin:3rem auto 2rem}
-nav{justify-content:center;margin:2rem auto}
-h1{letter-spacing:-.04em;margin:.5rem 0}
-p{color:var(--fj-muted)}
-</style>
-<main>
-<header><small>CASKSTACK / FJORD</small><button class="fj-button" data-variant="secondary" id="mode">Light mode</button></header>
-<section class="fj-card fj-glass">
-<small>01 &nbsp; / &nbsp; COMPONENT PREVIEW</small>
-<h1>Thinking orb</h1>
-<div id="orb"></div>
-<p id="status" aria-hidden="true">Ready</p>
-<nav aria-label="Preview activity"></nav>
-</section>
-</main>
-<script type="module">
-import {mountOrb} from '../packages/orbs/dist/index.js'
-const orb = mountOrb(document.querySelector('#orb'),{size:156})
-const mode = document.querySelector('#mode')
-mode.onclick = () => {
-  const dark = document.documentElement.dataset.fjordMode === 'dark'
-  document.documentElement.dataset.fjordMode = dark ? 'light' : 'dark'
-  mode.textContent = dark ? 'Dark mode' : 'Light mode'
-}
-const nav = document.querySelector('nav')
-for (const state of ['idle','thinking','success','error']) {
-  const button = document.createElement('button')
-  button.className = 'fj-button'
-  button.textContent = state[0].toUpperCase() + state.slice(1)
-  button.onclick = () => {
-    orb.update({state})
-    document.querySelector('#status').textContent = orb.element.textContent
-    for (const item of nav.children) {
-      item.dataset.variant = item === button ? 'primary' : 'secondary'
-      item.setAttribute('aria-pressed',String(item === button))
-    }
-  }
-  nav.append(button)
-}
-nav.children[1].click()
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fjord UI · Component studio</title>
+  <link rel="stylesheet" href="../packages/css/style.css">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+        <path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/>
+      </svg>
+      Fjord UI
+    </a>
+    <nav aria-label="Documentation">
+      <a href="#studio">Orbs</a>
+      <a href="#glass">Glass</a>
+      <a href="#components">Components</a>
+      <a href="#setup">Setup</a>
+    </nav>
+    <button class="quiet" id="mode">Light mode</button>
+  </header>
+
+  <main id="top">
+    <section id="studio">
+      <small>CaskStack / UI playground</small>
+      <h1>Thinking orb</h1>
+      <p>Choose a material and preview each state. The code updates as you experiment.</p>
+      <div class="panel">
+        <div class="stage">
+          <div id="orb"></div>
+          <span id="status" aria-hidden="true"></span>
+        </div>
+        <form id="settings">
+          <fieldset>
+            <legend>Appearance</legend>
+            <div class="picks materials">
+              <label><input name="appearance" type="radio" value="aurora" checked>Aurora</label>
+              <label><input name="appearance" type="radio" value="glacier">Glacier</label>
+              <label><input name="appearance" type="radio" value="plasma">Plasma</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Activity</legend>
+            <div class="picks">
+              <label><input name="state" type="radio" value="idle">Idle</label>
+              <label><input name="state" type="radio" value="thinking" checked>Thinking</label>
+              <label><input name="state" type="radio" value="success">Success</label>
+              <label><input name="state" type="radio" value="error">Error</label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="size">Diameter</label>
+            <output for="size" id="pixels"></output>
+            <input id="size" name="size" type="range" min="32" max="240" step="4" value="188">
+          </div>
+          <button type="reset" class="quiet">Reset preview</button>
+        </form>
+        <div class="code">
+          <div class="tools">
+            <select aria-label="Code format" id="format">
+              <option>React</option>
+              <option>JavaScript</option>
+            </select>
+            <button id="copy" class="quiet">Copy code</button>
+          </div>
+          <pre><code id="snippet"></code></pre>
+        </div>
+      </div>
+      <p>Bind the state to actual activity. A live region announces changes. Keep a visible label nearby for people who prefer less motion.</p>
+    </section>
+
+    <section id="glass">
+      <small>Materials</small>
+      <h2>Liquid glass</h2>
+      <p>Switch between the original canvas and a refracted view of the same scene.</p>
+      <div class="panel">
+        <div id="scene">
+          <canvas id="source" width="960" height="720" aria-hidden="true"></canvas>
+          <canvas id="lens" aria-hidden="true"></canvas>
+        </div>
+        <div class="guide">
+          <h3 id="renderer">Canvas preview</h3>
+          <p>The shader samples a canvas you supply. For ordinary page content, use the CSS class <code>fj-glass</code> on a card.</p>
+          <label><input type="checkbox" id="refraction" checked> Enable refraction</label>
+        </div>
+        <pre class="code"><code>import { mountGlass } from '@caskstack/fjord-glass'
+
+// Paint the source first. Size the lens with CSS.
+const view = mountGlass(lens, source)
+// When removing the preview
+view.destroy()</code></pre>
+      </div>
+    </section>
+
+    <section id="components">
+      <small>Core components</small>
+      <h2>Cards and forms</h2>
+      <p>Try submitting an empty field to preview validation. This example runs entirely in your browser.</p>
+      <div class="panel">
+        <div class="stage">
+          <form class="fj-card fj-glass" id="project">
+            <div class="fj-field">
+              <label for="name">Project name</label>
+              <input class="fj-input" id="name" placeholder="Northern lights" aria-describedby="feedback" required maxlength="60">
+              <span id="feedback" role="status"></span>
+            </div>
+            <div class="tools">
+              <button class="fj-button" type="reset" data-variant="secondary">Clear</button>
+              <button class="fj-button">Preview</button>
+            </div>
+          </form>
+        </div>
+        <div class="guide">
+          <h3>React 19</h3>
+          <p><code>TextField</code> links its label and error to the input. Set the button type explicitly to submit a form.</p>
+          <pre><code>&lt;Card glass&gt;
+  &lt;TextField label="Project name"
+    error={error} /&gt;
+  &lt;Button type="submit"&gt;Preview&lt;/Button&gt;
+&lt;/Card&gt;</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <small>Local development</small>
+      <h2>Run the studio</h2>
+      <p>These packages are local workspaces. Use Node 24 and Python 3 to build and serve the examples.</p>
+      <pre><code>git clone https://github.com/CaskStack/fjord.git
+cd fjord
+npm ci
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
+      <p>Visit <a href="http://127.0.0.1:8080/examples/">localhost on port 8080</a>. Import the stylesheet once at the entry point of your app.</p>
+      <pre><code>import '@caskstack/fjord-css'
+import { Button, Card, TextField } from '@caskstack/fjord-react'</code></pre>
+    </section>
+  </main>
+  <footer>Fjord UI · CaskStack <a href="https://github.com/CaskStack/fjord">View on GitHub ↗</a></footer>
+</body>
 </html>

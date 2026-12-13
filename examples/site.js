@@ -1,0 +1,113 @@
+import { mountOrb } from '../packages/orbs/dist/index.js'
+import { mountGlass } from '../packages/glass/dist/index.js'
+
+const byId = id => document.getElementById(id)
+const mode = byId('mode')
+mode.onclick = () => {
+  const root = document.documentElement
+  const dark = root.dataset.fjordMode === 'dark'
+  root.dataset.fjordMode = dark ? 'light' : 'dark'
+  mode.textContent = dark ? 'Dark mode' : 'Light mode'
+}
+
+const settings = byId('settings')
+const orb = mountOrb(byId('orb'))
+const snippet = byId('snippet')
+const copy = byId('copy')
+function preview() {
+  const { appearance, state } = Object.fromEntries(new FormData(settings))
+  const size = byId('size').valueAsNumber
+  orb.update({ state, appearance, size })
+  byId('status').textContent = orb.element.textContent
+  byId('pixels').value = size + ' px'
+  copy.textContent = 'Copy code'
+  snippet.textContent = byId('format').value === 'React'
+    ? `import { ThinkingOrb } from '@caskstack/fjord-react'
+
+<ThinkingOrb appearance="${appearance}" state="${state}" size={${size}} />`
+    : `import { mountOrb } from '@caskstack/fjord-orbs'
+
+const orb = mountOrb(document.querySelector('#orb'), {
+  appearance: '${appearance}', state: '${state}', size: ${size}
+})`
+}
+settings.oninput = preview
+settings.onreset = () => requestAnimationFrame(preview)
+byId('format').onchange = preview
+preview()
+
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(snippet.textContent)
+    copy.textContent = 'Copied'
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(snippet)
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    copy.textContent = 'Selected for copying'
+  }
+}
+
+const project = byId('project')
+const name = byId('name')
+function feedback(message = '', invalid = false) {
+  name.setAttribute('aria-invalid', String(invalid))
+  byId('feedback').textContent = message
+}
+project.noValidate = true
+project.onsubmit = event => {
+  event.preventDefault()
+  if (name.value.trim()) feedback('Preview · ' + name.value.trim())
+  else {
+    feedback('Enter a project name.', true)
+    name.focus()
+  }
+}
+project.onreset = name.oninput = () => feedback()
+
+// Draw the source at a fixed resolution. The CSS preview and lens both use cover.
+const source = byId('source')
+const ctx = source.getContext('2d')
+const sky = ctx.createLinearGradient(0, 0, 960, 720)
+sky.addColorStop(0, '#0d1f68')
+sky.addColorStop(.46, '#7f61f0')
+sky.addColorStop(.74, '#faad9c')
+sky.addColorStop(1, '#f4eed6')
+ctx.fillStyle = sky
+ctx.fillRect(0, 0, 960, 720)
+ctx.beginPath()
+ctx.arc(590, 255, 120, 0, 2 * Math.PI)
+ctx.fillStyle = '#fff0ce'
+ctx.fill()
+for (let i = 0; i < 44; i++) {
+  ctx.beginPath()
+  ctx.moveTo(0, 720)
+  for (let x = 0; x <= 960; x += 4) {
+    const y = 360 + 9 * i + 72 * Math.sin(x / 158 + i * .09) + 19 * Math.sin(x / 58 - i * .04)
+    ctx.lineTo(x, y)
+  }
+  ctx.lineTo(960, 720)
+  ctx.fillStyle = `hsl(${172 + i * 1.35} 73% ${71 - i * 1.4}%)`
+  ctx.fill()
+  ctx.strokeStyle = '#ffffff4a'
+  ctx.stroke()
+}
+const lens = byId('lens')
+const toggle = byId('refraction')
+const view = mountGlass(lens, source)
+function showRenderer() {
+  toggle.disabled = !view.active
+  if (toggle.disabled) toggle.checked = false
+  lens.hidden = !toggle.checked
+  byId('renderer').textContent = toggle.checked ? 'WebGL refraction' :
+    view.active ? 'Original canvas' : 'Canvas fallback'
+}
+toggle.onchange = showRenderer
+showRenderer()
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) {
+    view.destroy()
+    orb.destroy()
+  }
+})

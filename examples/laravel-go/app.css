@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  background: radial-gradient(circle at 15% 0%, #33dfb54a, transparent 65%), var(--fj-bg);
+}
+
+main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+
+.fj-card { width: min(92vw, 30rem); }
+p, .fj-field span { font-size: .875rem; color: var(--fj-muted); }
+h1 { margin: 0 0 1rem; letter-spacing: -.035em; }
+form { display: grid; gap: 1.25rem; }
+.fj-field [role=alert] { color: var(--fj-danger); }

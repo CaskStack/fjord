@@ -5,14 +5,18 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "tsc -p packages/orbs && tsc -p packages/react",
-    "test": "npm run build && node --test tests/*.mjs"
+    "build": "tsc -p packages/orbs && tsc -p packages/react && tsc -p packages/glass",
+    "test": "npm run build && node --test tests/*.mjs",
+    "test:browser": "playwright test",
+    "studio": "npm run build && node scripts/studio.mjs"
   },
   "devDependencies": {
-    "typescript": "~5.9.3",
+    "@playwright/test": "^1.66.0",
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.27.7",
+    "jsdom": "^26.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@types/react": "^19.0.0",
-    "jsdom": "^26.1.0"
+    "typescript": "~5.9.3"
   }
 }

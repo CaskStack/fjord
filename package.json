@@ -11,6 +11,7 @@
     "studio": "npm run build",
     "distribute": "npm run build && node scripts/distribute.mjs",
     "test:draft": "playwright test --config playwright.draft.config.mjs",
+    "test:compat": "node scripts/compatibility.mjs",
     "check:release": "node scripts/release-check.mjs"
   },
   "devDependencies": {

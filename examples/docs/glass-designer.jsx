@@ -100,6 +100,8 @@ export default function GlassDesigner() {
     ...(changes.tint !== undefined || changes.color ? {'--fj-glass-tint':color+alpha(tint)} : {}),
     ...(rim !== undefined && {'--fj-glass-rim':'#ffffff'+alpha(rim)}),
     ...(changes.highlight !== undefined && {'--fj-glass-highlight':highlight/100}),
+    ...(changes.depth !== undefined && {'--fj-glass-depth':changes.depth/100}),
+    ...(changes.dispersion !== undefined && {'--fj-glass-dispersion':changes.dispersion/100}),
     ...(radius !== undefined && {'--fj-glass-radius':radius+'px'}),
   }
   const attributes = Object.entries(scope).map(([key,value])=>key+'="'+value+'"')
@@ -133,7 +135,7 @@ export default function GlassDesigner() {
     </div>
     <div className="fgd-editor">
       <Preview scope={scope} tokens={tokens} classic={classic}/>
-      <div className="fgd-options" onChange={()=>setMessage('')}>
+      <div className="fgd-options fj-pane" data-fjord-material="frosted" onChange={()=>setMessage('')}>
         <div className="fgd-selects">
           <label>Preview mode
             <select value={mode} onChange={e=>setMode(e.target.value)}>
@@ -157,6 +159,11 @@ export default function GlassDesigner() {
             <input type="color" aria-label="Tint color" value={color} onChange={e=>edit('color')(e.target.value)}/>
           </div>
           {!classic && <Adjust name="Highlight" value={highlight} onChange={edit('highlight')}/>}
+          {!classic && <>
+            <Adjust name="Lens depth" value={changes.depth ?? 50} onChange={edit('depth')}/>
+            <Adjust name="Dispersion" value={changes.dispersion ?? 0} onChange={edit('dispersion')}/>
+            <small>Depth changes the bend at the edge. Dispersion separates colors on enhanced lenses.</small>
+          </>}
           <label><input type="checkbox" checked={rim!==undefined}
             onChange={e=>edit('rim')(e.target.checked?12:undefined)}/> Uniform rim</label>
           {rim!==undefined && <Adjust name="Rim opacity" max={60} value={rim} onChange={edit('rim')}/>}

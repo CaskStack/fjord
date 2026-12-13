@@ -42,7 +42,7 @@ Wrap the page or just a panel in `<x-fjord::provider>`. The wrapper emits a div 
 </x-fjord::provider>
 ```
 
-- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, metrics, tables, buttons, text fields, native pickers, multi-selects, tabs, disclosures, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
+- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, metrics, tables, buttons, text fields, native pickers, multi-selects, tabs, disclosures, dialogs, file inputs, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
 - Choose `light` or `dark` with `theme`. Omit it to inherit the surrounding color scheme.
 - Choose `aurora`, `glacier`, `midnight`, `arctic`, `fjord`, `sunset` or `brand` with `background`. The optional `brand-color` accepts a six-digit hex color beginning with `#` and sets `--fj-brand`.
 - For an existing layout, put `data-fjord-material="glass"` on the body. Use the [glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) to preview the result and adjust the finish.
@@ -77,10 +77,12 @@ Give each component a unique ID without whitespace. Tabs derive panel IDs by app
 <x-fjord::disclosure id="notes" label="Delivery notes">
     Times use the winery time zone.
 </x-fjord::disclosure>
-<x-fjord::dialog id="preview" title="Campaign preview" trigger="Open preview">
+<x-fjord::dialog id="preview" title="Campaign preview" trigger="Open preview" material="frosted" drawer="bottom">
     <p>Join us for the spring release.</p>
 </x-fjord::dialog>
 ```
+
+Use `drawer="bottom"` for a bottom sheet or `drawer="end"` for a side panel. Omit `drawer` for a centered modal. All three use the same native dialog, close button and Escape behavior. The material applies to both the opener and the dialog.
 
 ### Action menus
 
@@ -88,7 +90,7 @@ Use the same standalone module above. Give each menu a unique panel ID and put o
 
 ```blade
 <form action="/drafts" method="get">
-    <x-fjord::menu id="draft-actions" label="Drafts" data-fjord-glass="frosted">
+    <x-fjord::menu id="draft-actions" label="Drafts" material="frosted">
         <button type="submit" name="channel" value="SMS">SMS drafts</button>
         <a href="/drafts">All drafts</a>
     </x-fjord::menu>

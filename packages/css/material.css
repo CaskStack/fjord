@@ -43,6 +43,12 @@
       backdrop-filter: none;
       box-shadow: none;
     }
+    :is(:scope,*).fj-liquid-group button:is([aria-pressed=true],[aria-selected=true]),
+    button.fj-liquid[aria-pressed=true] {
+      background:var(--fj-primary);
+      color:var(--fj-on-primary);
+      box-shadow:none;
+    }
     :is(:scope,*).fj-liquid[role=switch]:not(:checked) { background: var(--fj-border); }
   }
 
@@ -73,6 +79,10 @@
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
             blur(var(--fj-glass-blur,var(--fj-material-blur,var(--fj-optical-blur))));
         }
+        :is(:scope,*):is(.fj-alert,.fj-badge) {
+          background:linear-gradient(145deg,#fff1,transparent),color-mix(in srgb,var(--fj-surface) 86%,transparent);
+          box-shadow:inset 0 1px #ffffff20,0 2px 6px #0409210d;
+        }
         :is(:scope,*).fj-pane {
           --fj-ice: var(--fj-pane-tint,var(--fj-material-tint,var(--fj-surface)));
           color: var(--fj-text);
@@ -102,6 +112,7 @@
     .fj-pane { background:var(--fj-surface); backdrop-filter:none; color:var(--fj-text); }
   }
   @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    :is(:scope,*):is(.fj-alert,.fj-badge) {background:var(--fj-surface);box-shadow:none}
     :is(:scope,*):is(.fj-button,.fj-input,.fj-card,.fj-pane,.fj-glass,.fj-liquid) {
       background: var(--fj-surface);
       border-color: var(--fj-border);

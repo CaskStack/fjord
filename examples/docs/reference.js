@@ -247,7 +247,7 @@ export const reference = [
       'Use defaultSize or controlled size and onSizeChange. Width is a percentage from 15 to 85, or zero for collapsed. Narrow layouts stack.',
       '<SplitPane label="Filters" primary={<p>Regions</p>} secondary={<p>Audience</p>} />'],
     ['Popover', 'Reveal contextual help next to its trigger, with an inline fallback.',
-      'trigger sets the button text. Pass the help content as children.',
+      'trigger sets the button text. Pass the help content as children. Set tooltip for a short hint on hover or focus. Escape dismisses it.',
       `<Popover trigger="What is reach?">
   <p>Reach counts unique recipients.</p>
 </Popover>`],
@@ -260,7 +260,7 @@ export const reference = [
   <p>Join us on Saturday.</p>
 </Dialog>`],
     ['Drawer', 'Show secondary information in a modal side panel.',
-      'Provide trigger content, a title and children. The panel includes a Close button.',
+      'Provide trigger content, a title and children. The panel includes a Close button. Set placement="bottom" for a bottom sheet.',
       `<Drawer trigger="Guide" title="Writing tips">
   <p>Keep your subject short.</p>
 </Drawer>`],
@@ -286,7 +286,7 @@ export const reference = [
   ]),
   ...section('Feedback', [
     ['AssistantChat', 'Offer suggested questions and cancellable replies with a thinking orb.',
-      'Provide respond(message, {signal,history}) returning a Promise of plain text. Pass signal to your request. History contains completed turns. Enter sends, Shift+Enter inserts a line and Escape stops.',
+      'Provide respond(message, {signal,history,update}) returning a Promise of plain text. Pass signal to your request. Call update({status,partial}) to show tool progress and streamed text. History contains completed turns. Pass voice with a state and optional amplitude to animate the orb. Enter sends, Shift+Enter inserts a line and Escape stops.',
       '<AssistantChat label="Assistant" suggestions={["Help"]} respond={async message => "You asked about " + message} />'],
     ['NotificationCenter', 'Review updates, filter unread messages and dismiss items.',
       'Provide unique IDs, title and optional detail and read fields. Use items and onChange to persist the updated list.',

@@ -1,6 +1,7 @@
+import type { MaterialProps } from './material.js'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-export type FileUploadProps = {
+export type FileUploadProps = MaterialProps & {
   label: ReactNode
   name?: string
   id?: string
@@ -60,7 +61,7 @@ function synchronize(input: HTMLInputElement, files: File[]) {
 }
 
 export function FileUpload({
-  label, name, id, className, accept = '', multiple = false, maxFiles = Infinity,
+  material, label, name, id, className, accept = '', multiple = false, maxFiles = Infinity,
   maxSize = Infinity, required, disabled, description, error, onChange, onUpload,
 }: FileUploadProps) {
   const generated = useId()
@@ -157,14 +158,14 @@ export function FileUpload({
     }
   }
 
-  return <div className={['fj-field', 'fj-upload', className].filter(Boolean).join(' ')}>
+  return <div data-fjord-material={material} className={['fj-field', 'fj-upload', className].filter(Boolean).join(' ')}>
     <label htmlFor={key}>{label}</label>
     <span id={key + '-help'}>{description || 'Choose files or drop them here.'}
       {accept && ' Accepted: ' + accept + '.'}
       {Number.isFinite(maxSize) && ' Up to ' + size(maxSize) + ' each.'}
       {multiple && Number.isFinite(limit) && ' Maximum ' + limit + ' files.'}
     </span>
-    <div className="fj-upload-zone" data-dragging={dragging}
+    <div className="fj-upload-zone fj-pane" data-dragging={dragging}
       onDragOver={event => { event.preventDefault(); if (!busy && !disabled) setDragging(true) }}
       onDragLeave={() => setDragging(false)}
       onDrop={event => {

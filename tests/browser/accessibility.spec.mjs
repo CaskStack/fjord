@@ -23,6 +23,8 @@ const scenarios = [
   ['FjordProvider', 320, 'light'],
   ['glass-designer', 1280, 'light'],
   ['glass-designer', 320, 'dark'],
+  ['orb-designer', 1280, 'dark'],
+  ['orb-designer', 320, 'light'],
   ['playground', 375, 'light'],
   ['composer', 1280, 'light'],
   ['composer', 375, 'dark'],

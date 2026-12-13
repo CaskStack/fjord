@@ -22,7 +22,7 @@ export type CommandItem = {
   onSelect: () => void;
 };
 
-export type CommandPaletteProps = {
+export type CommandPaletteProps = MaterialProps & {
   items: readonly CommandItem[];
   trigger?: string;
   title?: string;
@@ -34,7 +34,7 @@ export type CommandPaletteProps = {
 };
 
 export function CommandPalette({
-  items, trigger = 'Commands', title = 'Command palette',
+  material, items, trigger = 'Commands', title = 'Command palette',
   placeholder = 'Search commands', shortcut = false, rankMatches = false,
 }: CommandPaletteProps) {
   const id = useId();
@@ -90,11 +90,11 @@ export function CommandPalette({
   }
 
   return <>
-    <button type="button" className="fj-button" data-variant="secondary"
+    <button data-fjord-material={material} type="button" className="fj-button" data-variant="secondary"
       aria-haspopup="dialog" aria-controls={id}
       aria-keyshortcuts={shortcut ? 'Control+k Meta+k' : undefined}
       onClick={open}>{trigger}</button>
-    <dialog id={id} ref={dialog} className="fj-modal fj-glass fj-commands"
+    <dialog data-fjord-material={material} id={id} ref={dialog} className="fj-modal fj-pane fj-glass fj-commands"
       aria-labelledby={id + '-title'}>
       <div className="fj-modal-heading">
         <h2 id={id + '-title'}>{title}</h2>

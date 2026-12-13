@@ -52,6 +52,7 @@ final class FjordTest extends TestCase
         $this->app['view']->addLocation(__DIR__.'/../examples');
 
         Livewire::test(SubjectCheck::class)
+            ->assertSeeHtml('data-fjord-material="glass"')
             ->assertSeeHtml('wire:model="subject"')
             ->call('check')->assertHasErrors(['subject' => 'required'])
             ->assertSeeHtml('id="subject-error"')

@@ -1,3 +1,4 @@
+import OrbDesigner from './orb-designer.jsx'
 import Workspace, {workspaces} from './workspace.jsx'
 import Schedule from './schedule.jsx'
 import Dashboard from './dashboard.jsx'
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import Playground from './playground.jsx'
 import Composer from './composer.jsx'
 import Planner from './planner.jsx'
-import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import { Drawer, Popover, CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
 import Controls from './controls.jsx'
 import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
@@ -19,8 +20,8 @@ const additions = [
     props:'label names the navigation landmark. Give each item a label and href. Set current to the active href. Optional icons are decorative.',
     code:'<GlassDock label="Sections" current="#drafts" items={[\n  { label: "Drafts", href: "#drafts" },\n  { label: "Reports", href: "#reports" }\n]} />'},
   {name:'GlassDropdown', description:'Group related actions in a menu that works with a keyboard, a pointer or touch.',
-    props:'label names the trigger. Supply items with label, onSelect and optional disabled. Arrow keys move through available actions. Escape closes the menu.',
-    code:'<GlassDropdown label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
+    props:'label names the trigger. Supply items with label, onSelect and optional disabled. Enable contextMenu to support right-click and Shift+F10 on the trigger. Arrow keys move through available actions. Escape closes the menu.',
+    code:'<GlassDropdown contextMenu label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
   {name:'GlassDialog', description:'Keep focus on a short task and return it to the trigger when the dialog closes.',
     props:'Provide open, title, onClose and children. Use onClose to update application state after dismissal.',
     code:'<GlassDialog open={open} title="Rename draft" onClose={() => setOpen(false)}>\n  <form onSubmit={save}>\n    <label>Name <input name="title" required /></label>\n    <button type="submit">Save</button>\n  </form>\n</GlassDialog>'},
@@ -64,7 +65,7 @@ function Water({page}) {
     show(false)
     notify('Draft renamed to ' + next)
   }
-  return <div className="water" data-fjord-mode="dark">
+  return <div className="water" data-fjord-material="glass" data-fjord-mode="dark">
     <svg aria-hidden="true" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="sky" x2="0" y2="1">
@@ -87,7 +88,7 @@ function Water({page}) {
     </svg>
     <div className="water-top">
       <div><span>Campaign draft</span><strong>{title}</strong></div>
-      <GlassDropdown label="Actions" items={[
+      <GlassDropdown contextMenu label="Actions" items={[
         {label:'Rename draft',onSelect:() => show(true)},
         {label:'Show notification',onSelect:() => notify('Preview ready')},
       ]}/>
@@ -112,6 +113,7 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once in your application and render a component.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.20.0-beta.0/"}>Versioned manual</a></p>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Install the optional glass package for refraction on dynamically inserted elements.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
@@ -123,6 +125,7 @@ function Intro() {
 function App() {
   const [page, navigate] = useState(route)
   const [visitedControls, visitControls] = useState(page === 'controls')
+  const [visitedOrb, visitOrb] = useState(page === 'orb-designer')
   const [visitedGlass, visitGlass] = useState(page === 'glass-designer')
   const [appearance, setAppearance] = useState({material:'glass',background:'aurora'})
   const [visitedSchedule, visitSchedule] = useState(page === 'schedule')
@@ -135,6 +138,7 @@ function App() {
   const item = components.find(x => x.name === page)
   const tools = {
     controls: {name:'Control gallery', group:'Design', description:'Edit an invitation with glass controls. Change the finish and backdrop without losing your draft.'},
+    'orb-designer': {name:'Orb designer',group:'Design',description:'Choose an appearance, size and state for your assistant. Copy the configuration into your app.'},
     'glass-designer': {name:'Glass designer', group:'Design', description:'Try individual controls against different backgrounds, adjust the glass and take the CSS into your app.'},
     playground: {name:'Component playground', group:'Design', description:'Try presets, adjust properties and copy JSX for your app.'},
     schedule: {name:'Campaign calendar',group:'Examples',description:'Move a campaign to a new date or open an event to change its time. Edits stay in this preview.'},
@@ -148,6 +152,7 @@ function App() {
   const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => {
     function change() {
+      if (route() === 'orb-designer') visitOrb(true)
       if (route() === 'controls') visitControls(true)
       if (route() === 'glass-designer') visitGlass(true)
       if (route() === 'schedule') visitSchedule(true)
@@ -180,6 +185,7 @@ function App() {
     {id:'composer', label:'Campaign composer', keywords:['editor','attachments','write','message']},
     {id:'planner', label:'Campaign planner', keywords:['schedule','reschedule','bulk']},
     {id:'controls',label:'Control gallery',keywords:['invitation','forms','glass','slider','stepper','controls','navigation']},
+    {id:'orb-designer',label:'Orb designer',keywords:['voice','thinking','appearance']},
     {id:'glass-designer',label:'Glass designer',keywords:['liquid','refraction','frosted','clear','blur','material','css']},
     {id:'theme', label:'Theme designer', keywords:['colors','css','contrast']},
     ...components.map(({name,group}) => ({id:name,label:name,keywords:[group]})),
@@ -188,7 +194,7 @@ function App() {
   const demo = !item && !tools[page] && page !== 'theme' || additions.some(x => x.name === page)
   return <>
     <a className="docs-skip" href="#content" onClick={e=>{e.preventDefault();main.current.focus()}}>Skip to content</a>
-    <header className="docs-bar">
+    <header className="docs-bar fj-pane" data-fjord-material="frosted">
       <a href="#start" className="brand"><svg viewBox="0 0 40 32" width="32" height="28" aria-hidden="true"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg>Fjord <span>Docs</span></a>
       <button className="docs-toggle" aria-expanded={expanded} aria-controls="index" onClick={()=>{expand(!expanded);if(!expanded)requestAnimationFrame(()=>field.current?.focus())}}>Browse</button>
       <CommandPalette items={commands} rankMatches shortcut trigger="Jump to" title="Navigate Fjord" placeholder="Search pages and components"/>
@@ -196,9 +202,9 @@ function App() {
       <button onClick={()=>setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
     </header>
     <div className="docs-layout">
-      <nav id="index" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
-        <input type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('controls','Control gallery')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('schedule','Campaign calendar')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
+      <nav id="index" className="fj-pane" data-fjord-material="glass" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
+        <input className="fj-input" type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
+        {link('start','Getting started')}{link('controls','Control gallery')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('schedule','Campaign calendar')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}{link('orb-designer','Orb designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -206,10 +212,14 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.17.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.20.0-beta.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
+        {['theme','glass-designer','orb-designer'].includes(page) && <nav className="design-links fj-pane" data-fjord-material="frosted" aria-label="Designers">
+          {link('theme','Theme')}{link('glass-designer','Glass')}{link('orb-designer','Orb')}
+        </nav>}
+        {visitedOrb && <div hidden={page !== 'orb-designer'}><OrbDesigner active={page==='orb-designer'}/></div>}
         <div hidden={page !== 'theme'}><ThemeDesigner/></div>
         {visitedControls && <div hidden={page !== 'controls'}><Controls/></div>}
         {visitedGlass && <div hidden={page !== 'glass-designer'}><GlassDesigner/></div>}
@@ -218,10 +228,11 @@ function App() {
             {page === 'dashboard' && <Dashboard/>}
             {visitedSchedule && <div hidden={page !== 'schedule'}><Schedule/></div>}
             {visitedWorkflow && <div hidden={page !== 'workflow'}><Workflow/></div>}
+            <div hidden={page !== 'composer'}><Composer/></div>
             <div hidden={page !== 'planner'}><Planner/></div>
           </Workspace>
         </div>
-        <div hidden={page !== 'composer'}><Composer/></div>
+
         <div hidden={page !== 'playground'}><Playground/></div>
         {page === 'theme' || tools[page] ? null : item ? <div key={item.name}>
           {['Slider','RangeSlider','Stepper','SplitButton','Tabs','Navbar','Switch','Checkbox','RadioGroup','Autocomplete','MultiSelect','TextField','Select'].includes(item.name) &&
@@ -236,7 +247,10 @@ function App() {
             <p><a href="#dashboard">Try this in the campaign dashboard</a></p>}
           {['Calendar','Scheduler'].includes(item.name) && <p><a href="#schedule">Try day, week, month and agenda views</a></p>}
           {['FjordProvider','Card','TextField','Button'].includes(item.name) && <MaterialPreview/>}
-          {['Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart'].includes(item.name) &&
+          {item.name==='Drawer' && <Drawer material="frosted" placement="bottom" trigger="Open bottom sheet" title="Writing tips"><p>Keep your subject short.</p></Drawer>}
+          {item.name==='Popover' && <Popover material="glass" tooltip trigger="What is reach?">Reach counts unique recipients.</Popover>}
+          {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}
+          {['AssistantChat','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart'].includes(item.name) &&
             <p>Inherits the nearest <a href="#FjordProvider">FjordProvider</a> finish. Set <code>material="solid"</code> on this component for an opaque surface.</p>}
           <h2>Usage</h2>
           <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
@@ -247,7 +261,7 @@ function App() {
           </>}
           <h2>Props and behavior</h2><p>{item.props}</p>
           {item.name.startsWith('Glass') && <p><a href="#glass-designer">Customize glass and export CSS</a></p>}
-          {item.name === 'ThinkingOrb' && <p><a href="https://caskstack.github.io/fjord/lab/#orb-designer">Customize an orb</a></p>}
+          {item.name === 'ThinkingOrb' && <p><a href="https://caskstack.github.io/fjord/lab/#orb-designer">Try the audio sample</a></p>}
           <p><a href="#start">Installation</a> · <a href="#theme">Theme designer</a> · <a href={studio}>Open Studio</a></p>
         </div> : <Intro/>}
       </main>

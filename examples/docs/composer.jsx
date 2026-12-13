@@ -44,7 +44,7 @@ export default function Composer() {
     <FileUpload label="Attachments" name="attachments" multiple maxFiles={3} maxSize={5242880}
       accept="image/png,image/jpeg,application/pdf" description="Choose files or drop them below." onChange={setFiles}/>
   </div>
-  const preview = <article className="compose-preview">
+  const preview = <article className="compose-preview fj-card">
     <div className="compose-art" aria-hidden="true">
       <svg viewBox="0 0 760 150" preserveAspectRatio="xMidYMid slice">
         <rect width="760" height="150" fill="#ffcfaa"/>

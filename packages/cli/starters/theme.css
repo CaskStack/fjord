@@ -1,7 +1,6 @@
 * { box-sizing: border-box }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top left, #00c48d21, transparent 32rem), var(--fj-bg);
   color: var(--fj-text);
   min-height: 100vh;
   font: 1rem/1.55 system-ui, sans-serif;

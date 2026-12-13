@@ -20,7 +20,7 @@ Open [the draft editor](http://127.0.0.1:8088). Enter a subject, select **Save d
 
 ## Standalone controls
 
-Open [campaign details](http://127.0.0.1:8088/controls). Use the arrow keys to switch from Summary to Audience. Use Open workspace to navigate to the editor, campaign stages or analytics. The links remain visible when JavaScript is unavailable. Toggle Delivery notes. Open the preview and press Escape to return focus to its button.
+Open [campaign details](http://127.0.0.1:8088/controls). Use the arrow keys to switch from Summary to Audience. Use Open workspace to navigate to the editor, campaign stages or analytics. The links remain visible when JavaScript is unavailable. Toggle Delivery notes. Open the preview in a bottom sheet and press Escape to return focus to its button.
 
 Open **Appearance**, choose a material, theme and background, then select **Apply appearance**. Go renders the applied settings into HTML, so you can bookmark the [dark, frosted example](http://127.0.0.1:8088/controls?material=frosted&theme=dark&background=aurora) or use the form with JavaScript disabled. Unknown values fall back to glass, light and fjord respectively. To customize the brand background, set `--fj-brand` in the template stylesheet.
 
@@ -42,7 +42,7 @@ The [Inertia form](Pipeline.tsx) uses a native glass select. The [Go handlers](p
 
 ## Liquid glass editor and inbox
 
-The editor uses `GlassInput` and `GlassButton` for the subject and save action. In the [inbox preview](InboxPreview.tsx), compare the trimmed edit with the server-confirmed subject using `GlassButtonGroup`. Choose a phone or wide inbox with `GlassSelect`, change the text size with `GlassSlider` and try a dark inbox with `GlassSwitch`. The preview uses a fictional sender and illustrates truncation rather than simulating a particular mail client.
+The editor uses `GlassInput` and `GlassButton` for the subject and save action. Use **Material** to change the finish on the editor, save dialog and review panel together. The switch preserves your edit and saved revision. The dashboard uses the same [material picker](MaterialPicker.tsx). In the [inbox preview](InboxPreview.tsx), compare the trimmed edit with the server-confirmed subject using `GlassButtonGroup`. Choose a phone or wide inbox with `GlassSelect`, change the text size with `GlassSlider` and try a dark inbox with `GlassSwitch`. The preview uses a fictional sender and illustrates truncation rather than simulating a particular mail client.
 
 Preview settings remain local to the page and reset on reload. Selecting **Saved** leaves the edit untouched. Only **Confirm save** submits the new subject, and reviews use the saved revision.
 

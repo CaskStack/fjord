@@ -169,15 +169,15 @@ export function Menu({ material, label, children }: MaterialProps & { label: str
   </details>;
 }
 
-type ModalProps = { trigger: ReactNode; title: string; children: ReactNode };
+type ModalProps = MaterialProps & { trigger: ReactNode; title: string; children: ReactNode };
 
-function Modal({ trigger, title, children, drawer }: ModalProps & { drawer?: boolean }) {
+function Modal({ material, trigger, title, children, drawer }: ModalProps & { drawer?: 'end' | 'bottom' }) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
   return <>
-    <button type="button" className="fj-button" data-variant="secondary" aria-haspopup="dialog"
+    <button data-fjord-material={material} type="button" className="fj-button" data-variant="secondary" aria-haspopup="dialog"
       onClick={() => ref.current?.showModal()}>{trigger}</button>
-    <dialog className={drawer ? 'fj-modal fj-drawer' : 'fj-modal'} ref={ref} aria-labelledby={id}>
+    <dialog data-fjord-material={material} className={drawer ? 'fj-modal fj-pane fj-drawer' : 'fj-modal fj-pane'} data-placement={drawer} ref={ref} aria-labelledby={id}>
       <div className="fj-modal-heading">
         <h2 id={id}>{title}</h2>
         <button type="button" className="fj-button" data-variant="secondary"
@@ -192,8 +192,8 @@ export function Dialog(props: ModalProps) {
   return <Modal {...props} />;
 }
 
-export function Drawer(props: ModalProps) {
-  return <Modal {...props} drawer />;
+export function Drawer({ placement = 'end', ...props }: ModalProps & { placement?: 'end' | 'bottom' }) {
+  return <Modal {...props} drawer={placement} />;
 }
 
 export function Accordion({ material, items }: Panels) {

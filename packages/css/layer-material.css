@@ -1,0 +1,31 @@
+@layer fjord {
+  /* A reading surface in the top layer must still work over a busy page. */
+  .fj-pane:is(.fj-modal,.fj-popover) {
+    --fj-pane-tint:color-mix(in srgb,var(--fj-surface) 76%,var(--fj-material-tint,transparent));
+    overflow-wrap:anywhere;
+    overscroll-behavior:contain;
+  }
+  .fj-pane.fj-drawer {
+    border-start-end-radius:0;
+    border-end-end-radius:0;
+    max-inline-size:100%;
+  }
+  .fj-modal.fj-pane .fj-modal-heading h2 { min-inline-size:0 }
+  .fj-commands.fj-pane [role=option] { min-block-size:2.75rem; box-sizing:border-box }
+}
+@layer fjord {
+  .fj-drawer.fj-pane[data-placement=bottom] {
+    margin:auto auto 0;
+    inline-size:min(36rem,100%);
+    block-size:fit-content;
+    max-block-size:90dvh;
+    padding-block-end:calc(1.5rem + env(safe-area-inset-bottom));
+    border-radius:var(--fj-glass-radius,1.5rem) var(--fj-glass-radius,1.5rem) 0 0;
+  }
+  .fj-popover.fj-pane[role=tooltip] {
+    font-size:.875rem;
+    inline-size:fit-content;
+    max-inline-size:min(20rem,100vw - 1rem);
+    padding:.55rem .85rem;
+  }
+}

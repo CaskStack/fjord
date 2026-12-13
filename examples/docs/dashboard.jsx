@@ -1,7 +1,7 @@
 import {useState, useRef} from 'react'
 import {
   DashboardBuilder, CommandCenter, GlassRail, GlassFloatingPanel, GlassSegmentedControl,
-  TrendChart, DonutChart, AssistantChat,
+  TrendChart, DonutChart, AssistantChat, ThinkingOrb,
 } from '@caskstack/fjord-react'
 
 const reports = {
@@ -32,6 +32,8 @@ export default function Dashboard() {
   const [notice, setNotice] = useState('')
   const [selected, select] = useState(0)
   const assistant = useRef(null)
+  const [voice, setVoice] = useState('off')
+  function ask() { assistant.current.querySelector('textarea').focus() }
   const report = reports[period]
   const series = [{label:'Email',values:report.email},{label:'SMS',values:report.sms}]
   const channels = series.map(({label,values},i) => ({label,value:sum(values),delivered:report.delivered[i]}))
@@ -53,14 +55,24 @@ export default function Dashboard() {
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
-  function respond(question,{signal}) {
+  function respond(question,{signal,update}) {
+    setVoice('off')
+    update({status:'Reading the '+period+'-day report'})
     const summary = 'Over '+period+' days, '+format(delivered)+' deliveries generated '+format(clicks)+' clicks ('+rate(clicks,delivered)+').'
     const breakdown = channels.map(c=>c.label+' had '+format(c.value)+' clicks from '+format(c.delivered)+' deliveries ('+rate(c.value,c.delivered)+').').join(' ')
     const answer = /channel|sms|email|compare/i.test(question) ? summary+' '+breakdown :
       /click|rate|deliver|report|summar/i.test(question) ? summary :
       'This local demo can summarize the sample report or compare email and SMS. Try one of the suggested questions.'
     return new Promise((resolve,reject)=>{
-      const timer = setTimeout(()=>resolve(answer),1100)
+      const parts = answer.match(/\S+\s*/g)
+      let count = 0
+      function advance() {
+        count += 3
+        if (count >= parts.length) return resolve(answer)
+        update({status:'Writing reply',partial:parts.slice(0,count).join('')})
+        timer = setTimeout(advance,100)
+      }
+      let timer = setTimeout(advance,600)
       signal.addEventListener('abort',()=>{ clearTimeout(timer); reject(signal.reason) },{once:true})
     })
   }
@@ -69,7 +81,7 @@ export default function Dashboard() {
     ...layout.filter(item=>item.hidden).map(item=>({id:item.id,label:'Restore '+({trend:'click trend',channels:'channel mix',detail:'channel detail'})[item.id],
       contexts:['custom'],onSelect:()=>save(layout.map(w=>w===item?{...w,hidden:false}:w))})),
     {id:'csv',label:'Download report CSV',onSelect:exportReport},
-    {id:'chat',label:'Ask the assistant',onSelect:()=>assistant.current.querySelector('textarea').focus()},
+    {id:'chat',label:'Ask the assistant',onSelect:ask},
     {id:'reset',label:'Reset widget layout',onSelect:()=>save(initial)},
   ]
   const widgets = [
@@ -98,13 +110,20 @@ export default function Dashboard() {
         <p>Click rate is clicks divided by deliveries. Select a channel to update its detail card.</p>
         <p>Choose Customize to hide, resize or move widgets. Report actions lets you restore them or download the sample totals.</p>
       </GlassFloatingPanel>
+      <button className="fj-button" data-variant="secondary" type="button" onClick={ask}>
+        <span aria-hidden="true"><ThinkingOrb appearance="aurora" size={24}/></span>Ask about this report
+      </button>
       <small role="status">{notice}</small>
     </div>
     <DashboardBuilder label="Performance" widgets={widgets} layout={layout} onLayoutChange={save}/>
     <div ref={assistant}>
       <h2>Explore the report</h2>
       <p>Replies use local sample data. No AI service receives your messages. Select the orb to change its appearance.</p>
-      <AssistantChat label="Report assistant" suggestions={['Summarize the report','Compare channels']} respond={respond}/>
+      <p>Preview voice states without using your microphone.</p>
+      <GlassSegmentedControl label="Voice preview" options={[{label:'Off',value:'off'},{label:'Listening',value:'listening'},{label:'Speaking',value:'speaking'}]}
+        value={voice} onChange={setVoice}/>
+      <AssistantChat voice={voice==='off' ? undefined : {state:voice,amplitude:voice==='listening' ? .4 : .8}}
+        label="Report assistant" suggestions={['Summarize the report','Compare channels']} respond={respond}/>
     </div>
   </div>
 }

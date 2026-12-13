@@ -11,6 +11,9 @@ export function optics(element: HTMLElement) {
   }
   return {
     solid, motion,
+    // The midpoint preserves the original optical path length.
+    depth: .5 + token('depth', .5),
+    dispersion: token('dispersion', -1),
     refraction: token('refraction', material === 'frosted' ? .4 : material === 'elevated' ? .75 : 1),
     highlight: token('highlight', material === 'crystal' ? .6 : material === 'elevated' ? .9 : .8),
   };

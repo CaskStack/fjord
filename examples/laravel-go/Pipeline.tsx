@@ -31,7 +31,7 @@ export function Pipeline({ stages, stage, version, errors }: PipelineProps) {
     })
   }
 
-  return <main>
+  return <main data-fjord-background="fjord" data-fjord-material="frosted">
     <Card className="draft-card">
       <small>Campaign planning</small>
       <h1>Harvest weekend</h1>
@@ -54,7 +54,7 @@ export function Pipeline({ stages, stage, version, errors }: PipelineProps) {
         <GlassButton type="submit" disabled={busy || failed}>Move campaign</GlassButton>
       </form>
       {failed ? <p role="alert">Could not confirm this move. <a href="/pipeline">Reload the campaign</a></p>
-        : <p role="status">Current stage · {stages[stage]}</p>}
+        : <p role="status"><span className="fj-liquid fj-liquid-badge">Current stage · {stages[stage]}</span></p>}
       <a href="/">Open the draft editor</a>
     </Card>
   </main>

@@ -52,19 +52,42 @@ final class NativeControlsTest extends TestCase
         $this->assertStringNotContainsString('role="menu', $html);
     }
 
+    public function test_native_drawer_uses_known_placements_and_keeps_the_dialog_controls(): void
+    {
+        foreach (['bottom', 'end', 'other'] as $side) {
+            $html = Blade::render(<<<'BLADE'
+                <x-fjord::dialog id="sheet" trigger="Review" title="Preview" :drawer="$side"
+                    wire:ignore.self data-placement="wrong">Club preview</x-fjord::dialog>
+                BLADE, compact('side'));
+            $this->assertStringContainsString('data-fj-open="sheet"', $html);
+            $this->assertStringContainsString('wire:ignore.self', $html);
+            $this->assertStringContainsString('data-fj-close', $html);
+            $this->assertStringNotContainsString('wrong', $html);
+            if ($side === 'other') {
+                $this->assertStringNotContainsString('fj-drawer', $html);
+                $this->assertStringNotContainsString('data-placement=', $html);
+            } else {
+                $this->assertStringContainsString('fj-modal fj-pane fj-drawer', $html);
+                $this->assertStringContainsString('data-placement="'.$side.'"', $html);
+            }
+        }
+    }
+
     public function test_disclosure_and_dialog_forward_attributes_and_keep_button_semantics(): void
     {
         $html = Blade::render(<<<'BLADE'
             <x-fjord::disclosure id="notes" label="Delivery notes" wire:key="delivery">Local time</x-fjord::disclosure>
             <x-fjord::disclosure id="more" label="Summary" :expanded="true">Visible</x-fjord::disclosure>
             <x-fjord::dialog id="preview" title="Campaign preview" trigger="Open preview" close-label="Done"
-                open aria-labelledby="other" class="wide">Spring release</x-fjord::dialog>
+                material="frosted" open aria-labelledby="other" class="wide">Spring release</x-fjord::dialog>
             BLADE);
         foreach (['wire:key="delivery"', 'data-fj-disclosure="notes"', 'id="notes" hidden', 'id="more"',
             'data-fj-open="preview"', 'aria-labelledby="preview-title"', 'id="preview-title">Campaign preview',
-            'data-fj-close>Done', 'class="fj-modal wide"'] as $text) {
+            'data-fj-close>Done', 'class="fj-modal fj-pane wide"'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
+        $this->assertSame(2, substr_count($html, 'data-fjord-material="frosted"'));
+        $this->assertStringNotContainsString(' material=', $html);
         $this->assertSame(1, substr_count($html, 'hidden'));
         $this->assertSame(4, substr_count($html, 'type="button"'));
         $this->assertStringNotContainsString(' open', $html);

@@ -30,15 +30,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 24 | 89 | 17 |
+| CSS | 25 | 94 | 18 |
 | React | 108 | 128 | 45 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 11 | 15 | 7 |
-| CLI | 23 | — | — |
+| Glass | 12 | 15 | 7 |
+| CLI | 24 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 550 | 175 |
+| Documentation | — | 560 | 175 |
 | Lab | — | 150 | 50 |
+
+Sprints 18–20 ship together as 0.20.0-beta.0. The shared editor, assistant and overlay materials bring CSS to 24.03 KiB packed, 91.02 KiB minified and 17.09 KiB gzipped, up 0.62 KiB compressed. The CLI embeds the CSS and now packs to 23.08 KiB. Adaptive optics and package metadata bring Glass to 11.47 KiB packed. Its 14.76 KiB minified entry stays within the previous limit. The standalone manual now includes the orb renderer and designer, with a 560 KiB raw limit and the original 175 KiB gzip limit. All other budgets remain unchanged.
 
 Sprint 17 extends the shared stylesheet to scheduling, data controls, boards and reporting. CSS measures 22.98 KiB packed, 87.28 KiB minified and 16.47 KiB gzipped. Keeping one stylesheet adds 1.10 KiB compressed for existing consumers. Only the CSS limits increased, from 22/80/16 to 24/89/17 KiB.
 
@@ -48,9 +50,15 @@ The grid fixture uses 10,000 records, a 360-pixel viewport, 44-pixel rows and th
 
 If a limit fails, inspect the changed entry, duplicated dependencies, bundled assets and emitted files before adjusting the limit. Record the measured cost and reason alongside any change to [the release check](scripts/release-check.mjs) and this table.
 
+## Beta acceptance checks
+
+- Run the unit, browser and package checks above. The release check compares the runtime name and type of all 96 JavaScript exports against the 0.17.0-alpha.0 Pages archives, compiles a strict consumer, and verifies the versioned manual equals the current one. This guards against removals and changes of runtime kind. It cannot establish behavioral compatibility for every consumer.
+- Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
+- Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages beta does not authorize registry uploads.
+
 ## Distribution checklist
 
 1. Keep all six workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
 2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the candidate manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
-3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Keep prereleases on the alpha channel. The React starter currently references the Pages archive.
+3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use the beta distribution tag for this candidate and keep stable releases separate. The React starter currently references the Pages archive.
 4. Before a Composer release, prepare a separately versioned package source rooted at `integrations/laravel`, with its license and service provider. Confirm the tag and package name before registering that source with Packagist.

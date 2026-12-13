@@ -35,6 +35,9 @@
 @import "./data-material.css";
 @import "./chart-material.css";
 @import "./board-material.css";
+@import "./composer-material.css";
+@import "./feedback-material.css";
+@import "./layer-material.css";
 @layer fjord {
   :root, [data-fjord-mode] {
     color-scheme: light dark;

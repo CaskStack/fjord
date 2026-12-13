@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js'
 import { useId, useRef, useState } from 'react'
 
 export type NotificationItem = {
@@ -7,7 +8,7 @@ export type NotificationItem = {
   read?: boolean
 }
 
-export type NotificationCenterProps = {
+export type NotificationCenterProps = MaterialProps & {
   label: string
   items?: readonly NotificationItem[]
   defaultItems?: readonly NotificationItem[]
@@ -15,7 +16,7 @@ export type NotificationCenterProps = {
   className?: string
 }
 
-export function NotificationCenter({label, items, defaultItems = [], onChange, className}: NotificationCenterProps) {
+export function NotificationCenter({material, label, items, defaultItems = [], onChange, className}: NotificationCenterProps) {
   const [local, setLocal] = useState(defaultItems)
   const [onlyUnread, filter] = useState(false)
   const heading = useId()
@@ -28,7 +29,7 @@ export function NotificationCenter({label, items, defaultItems = [], onChange, c
     if (items === undefined) setLocal(next)
     onChange?.(next)
   }
-  return <section className={['fj-notifications',className].filter(Boolean).join(' ')} aria-labelledby={heading}>
+  return <section data-fjord-material={material} className={['fj-notifications fj-pane',className].filter(Boolean).join(' ')} aria-labelledby={heading}>
     <header>
       <strong id={heading}>{label}</strong>
       <span role="status">{unread.length} unread</span>

@@ -5,14 +5,17 @@ import { GlassButton, GlassIconButton } from './liquid.js';
 
 export type GlassDropdownProps = MaterialProps & {
   label: string;
+  /** Also open at a secondary click or with Shift+F10 on the trigger. */
+  contextMenu?: boolean;
   items: readonly { label: string; onSelect: () => void; disabled?: boolean }[];
 };
 
-export function GlassDropdown({material, label, items}: GlassDropdownProps) {
+export function GlassDropdown({material, label, items, contextMenu}: GlassDropdownProps) {
   const id = useId();
   const anchor = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [start, setStart] = useState<'first' | 'last' | null>(null);
+  const pointer = useRef<{x:number; y:number} | null>(null);
   const enabled = items.some(item => !item.disabled);
   const open = enabled && start !== null;
 
@@ -31,11 +34,13 @@ export function GlassDropdown({material, label, items}: GlassDropdownProps) {
     const win = doc.defaultView!;
     const root = doc.documentElement;
 
+    const offset = pointer.current;
+    pointer.current = null;
     function place() {
       const rect = trigger.getBoundingClientRect();
-      const left = win.getComputedStyle(trigger).direction === 'rtl'
+      const left = offset ? rect.left + offset.x : win.getComputedStyle(trigger).direction === 'rtl'
         ? rect.right - panel.offsetWidth : rect.left;
-      const top = rect.bottom + panel.offsetHeight + 16 <= root.clientHeight
+      const top = offset ? rect.top + offset.y : rect.bottom + panel.offsetHeight + 16 <= root.clientHeight
         ? rect.bottom + 8 : rect.top - panel.offsetHeight - 8;
       panel.style.left = Math.max(8, Math.min(left, root.clientWidth - panel.offsetWidth - 8)) + 'px';
       panel.style.top = Math.max(8, Math.min(top, root.clientHeight - panel.offsetHeight - 8)) + 'px';
@@ -83,7 +88,19 @@ export function GlassDropdown({material, label, items}: GlassDropdownProps) {
   return <div data-fjord-material={material} className="fj-glass-dropdown">
     <GlassButton ref={anchor} aria-controls={id} aria-haspopup="menu" aria-expanded={open}
       disabled={!enabled} onClick={() => setStart(open ? null : 'first')}
+      onContextMenu={event => {
+        if (!enabled || !contextMenu) return;
+        event.preventDefault();
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.button === 2) pointer.current = {x:event.clientX - rect.left, y:event.clientY - rect.top};
+        setStart('first');
+      }}
       onKeyDown={event => {
+        if (contextMenu && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+          event.preventDefault();
+          setStart('first');
+          return;
+        }
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
           setStart(event.key === 'ArrowDown' ? 'first' : 'last');

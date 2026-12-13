@@ -1,0 +1,27 @@
+@layer fjord {
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated]):not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *)) to ([data-fjord-material],[data-fjord-preset=contrast]) {
+    @supports (backdrop-filter:blur(1px)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+        /* Blur the containing panel once, even for long conversations and inboxes. */
+        .fj-chat-log [data-speaker=assistant] > div,
+        .fj-activity > ul,
+        .fj-notifications button:not([aria-pressed=true]) {
+          background:color-mix(in srgb,var(--fj-surface) 74%,transparent);
+          border-color:transparent;
+          border-radius:var(--fj-radius);
+          box-shadow:inset 0 1px #ffffff26,0 3px 9px -5px #041d3536;
+        }
+        .fj-chat-log [data-speaker=assistant] > div {border-start-start-radius:.25rem}
+        .fj-chat-log [data-speaker=user] > div {border-start-end-radius:.25rem}
+        .fj-activity > ul {padding:.75rem 1rem .75rem 2rem}
+        .fj-notifications li {border-color:color-mix(in srgb,var(--fj-text) 12%,transparent)}
+        .fj-notifications li:has(small) {background:color-mix(in srgb,var(--fj-primary) 6%,transparent)}
+        .fj-notifications button:enabled:hover {text-decoration:underline}
+        .fj-chat > header [role=status], .fj-chat > small, .fj-chat-log strong,
+        .fj-notifications p, .fj-notifications header span, .fj-activity-revision {
+          color:var(--fj-text);
+        }
+      }
+    }
+  }
+}

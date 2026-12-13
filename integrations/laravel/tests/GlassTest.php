@@ -80,6 +80,7 @@ final class GlassTest extends TestCase
             ->assertSee('3 matching')
             ->assertSeeHtml('wire:model.live.debounce.250ms="query"')
             ->assertSeeHtml('wire:click="clearFilters"')
+            ->assertSeeHtml('data-fjord-material="frosted"')
             ->assertSeeHtml('data-fj-menu="draft-actions-')
             ->assertSeeHtml('wire:click="starredSms"')
             ->set('channel', 'SMS')->assertSee('2 matching')->assertDontSee('Harvest weekend')

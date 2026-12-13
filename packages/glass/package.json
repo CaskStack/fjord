@@ -1,6 +1,13 @@
 {
   "name": "@caskstack/fjord-glass",
-  "version": "0.17.0-alpha.0",
+  "version": "0.20.0-beta.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CaskStack/fjord.git",
+    "directory": "packages/glass"
+  },
+  "homepage": "https://caskstack.github.io/fjord/docs/",
+  "description": "Optional optics and lighting for Fjord controls",
   "type": "module",
   "license": "MIT",
   "files": [

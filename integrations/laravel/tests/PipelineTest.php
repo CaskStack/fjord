@@ -27,6 +27,7 @@ final class PipelineTest extends TestCase
     public function test_campaign_moves_only_between_neighbouring_stages(): void
     {
         Livewire::test(CampaignPipeline::class)
+            ->assertSeeHtml('data-fjord-material="frosted"')
             ->assertSee('Current stage · Brief')
             ->assertSeeHtml('wire:model="destination"')
             ->assertDontSeeHtml('value="Review"')

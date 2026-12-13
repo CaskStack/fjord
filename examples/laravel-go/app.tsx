@@ -1,10 +1,11 @@
+import { MaterialPicker } from './MaterialPicker'
 import { Dashboard } from './Dashboard'
 import { Pipeline } from './Pipeline'
 import { createInertiaApp, router } from '@inertiajs/react'
 import { startTransition, useOptimistic, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@caskstack/fjord-css'
-import { Button, Card, GlassButton, GlassInput, ThinkingOrb } from '@caskstack/fjord-react'
+import { Button, Card, GlassButton, GlassInput, ThinkingOrb, type FjordMaterial } from '@caskstack/fjord-react'
 import { InboxPreview } from './InboxPreview'
 import { Review } from './Review'
 import './app.css'
@@ -30,6 +31,7 @@ const messages = {
 type Phase = keyof typeof messages
 
 function Subject({ savedSubject, revision, errors }: SubjectProps) {
+  const [material, setMaterial] = useState<FjordMaterial>('glass')
   const [subject, setSubject] = useState(savedSubject)
   const [phase, setPhase] = useState<Phase>(errors.subject ? 'validation' : 'idle')
   // Never treat the proposed subject as the server-confirmed revision.
@@ -132,14 +134,15 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
   }
 
   return (
-    <main>
-      <Card className="draft-card" glass>
+    <main data-fjord-background="glacier" data-fjord-material={material}>
+      <Card className="draft-card">
         <header>
           <ThinkingOrb state={orbState} label={messages[phase]} size={72} appearance="dots" />
           <div>
             <small>Fjord UI / Laravel Go</small>
             <h1>Email draft</h1>
           </div>
+          <MaterialPicker value={material} onChange={setMaterial} />
         </header>
         <form method="post" action="/draft" onSubmit={review} aria-busy={pending}>
           <div className="fj-field">
@@ -174,6 +177,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
       {revision > 0 && <Review key={revision} revision={revision} pending={pending} />}
       <InboxPreview subject={subject} savedSubject={savedSubject} />
       <dialog
+        className="fj-modal fj-pane"
         ref={dialog}
         aria-labelledby="review-title"
         aria-describedby="review-text"

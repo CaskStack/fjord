@@ -67,6 +67,11 @@ test('button lens follows committed state only and preserves fallback selections
   for(const [attr,value] of [['material','solid'],['motion','none'],['preset','contrast']]) {
     await track.evaluate((el,[key,val])=>el.setAttribute('data-fjord-'+key,val),[attr,value])
     await expect.poll(indicator).toBe('none')
+    if (value==='solid') {
+      const selected = track.locator('[aria-pressed=true]')
+      await expect(selected).toHaveCSS('background-image','none')
+      await expect(selected).toHaveCSS('background-color',/^rgb\(/)
+    }
     await track.evaluate((el,key)=>el.removeAttribute('data-fjord-'+key),attr)
     await expect.poll(()=>aligned(track)).toBeLessThan(1)
   }

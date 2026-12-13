@@ -22,12 +22,12 @@ const html = `<!doctype html>
   <title>Fjord starter</title>
   <link rel="stylesheet" href="./fjord.css">
   <style>
-    body { margin: 0; background: var(--fj-bg); font: 1rem/1.5 system-ui; }
-    main { margin: 10vh auto; width: min(92%, 32rem); }
+    body { box-sizing: border-box; margin: 0; min-height: 100vh; padding: 10vh 0; font: 1rem/1.5 system-ui; }
+    main { margin: auto; width: min(92%, 32rem); }
   </style>
 </head>
-<body>
-  <main class="fj-card fj-glass">
+<body data-fjord-material="glass" data-fjord-background="aurora">
+  <main class="fj-card">
     <span class="fj-badge" data-tone="success">CSS installed</span>
     <h1>Welcome to Fjord</h1>
     <p>Try selecting a channel and resetting the form.</p>
@@ -44,21 +44,23 @@ const html = `<!doctype html>
 </html>
 `
 
-const react = `import { Button, Card, Select } from '@caskstack/fjord-react'
+const react = `import { Button, Card, FjordProvider, Select } from '@caskstack/fjord-react'
 import './fjord.css'
 
 export default function FjordDemo() {
   return (
-    <Card glass>
-      <h1>Welcome to Fjord</h1>
-      <form className="fj-field">
-        <Select label="Campaign channel" name="channel">
-          <option>Email</option>
-          <option>SMS</option>
-        </Select>
-        <Button type="reset">Reset channel</Button>
-      </form>
-    </Card>
+    <FjordProvider material="glass" background="aurora" style={{padding: '1rem'}}>
+      <Card>
+        <h1>Welcome to Fjord</h1>
+        <form className="fj-field">
+          <Select label="Campaign channel" name="channel">
+            <option>Email</option>
+            <option>SMS</option>
+          </Select>
+          <Button type="reset">Reset channel</Button>
+        </form>
+      </Card>
+    </FjordProvider>
   )
 }
 `

@@ -6,10 +6,12 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Design a control
 
-- [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Set the blur, tint, saturation and edge highlight, then export CSS for an app.
-- [Orb designer](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
+- [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Set the blur, tint, saturation, depth, dispersion and edge highlight, then export CSS for an app.
+- [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install the alpha
+## Install the beta
+
+See the [migration guide](MIGRATION.md) and [0.20.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -58,7 +60,7 @@ Set `data-fjord-preset` on the document or a section to `light`, `dark` or `cont
 
 Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. Materials cover cards, form fields, choices, liquid controls, tabs, navigation, menus and disclosure panels. Scheduling, date and time pickers, tables, grids, trees, split panes, boards, dashboard widgets and charts also inherit the finish. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
 
-Try the [calendar](https://caskstack.github.io/fjord/docs/#schedule), [planner](https://caskstack.github.io/fjord/docs/#planner), [workflow](https://caskstack.github.io/fjord/docs/#workflow) and [dashboard](https://caskstack.github.io/fjord/docs/#dashboard). Finish and Backdrop carry across views. Each demo has its own sample data. Moving an event changes only the calendar preview.
+Try the [calendar](https://caskstack.github.io/fjord/docs/#schedule), [planner](https://caskstack.github.io/fjord/docs/#planner), [workflow](https://caskstack.github.io/fjord/docs/#workflow), [composer](https://caskstack.github.io/fjord/docs/#composer) and [dashboard](https://caskstack.github.io/fjord/docs/#dashboard). Finish and Backdrop carry across views. Each demo has its own sample data. Moving an event changes only the calendar preview.
 
 In React, use a shared `FjordProvider` or pass `material="solid"` to an individual component inside a glass workspace. Glass tables apply blur to the sticky header and leave body cells clear. Chart values are available on hover and keyboard focus. Escape dismisses the tooltip, and the data table remains available. Use `selectable` on `KanbanBoard` to make card titles toggle selection.
 

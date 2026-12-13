@@ -144,6 +144,38 @@ function attach(element: HTMLElement) {
   lens.setAttribute('xChannelSelector', 'R');
   lens.setAttribute('yChannelSelector', 'G');
   filter.append(field, lens);
+  // Split only the backdrop, never the label. Reuse the bevel texture and
+  // filter nodes while a designer edits depth or dispersion.
+  const channels: SVGElement[] = [];
+  function tune(scale: number, spread: number) {
+    lens.setAttribute('scale', String(scale));
+    if (!spread) {
+      if (channels.length) filter.replaceChildren(field, lens);
+      channels.length = 0;
+      return;
+    }
+    if (!channels.length) {
+      filter.replaceChildren(field);
+      for (let i = 0; i < 3; i++) {
+        const ray = i === 1 ? lens : lens.cloneNode() as SVGElement;
+        channels.push(ray);
+        const mask = doc.createElementNS(svgNS, 'feColorMatrix');
+        const values = new Array(20).fill(0);
+        values[i * 6] = values[18] = 1;
+        mask.setAttribute('values', values.join(' '));
+        filter.append(ray, mask);
+        if (i) {
+          const mix = doc.createElementNS(svgNS, 'feBlend');
+          mix.setAttribute('mode', 'screen');
+          mix.setAttribute('in2', 'sum' + (i - 1));
+          mix.setAttribute('result', 'sum' + i);
+          filter.append(mix);
+        } else mask.setAttribute('result', 'sum0');
+      }
+    }
+    channels[0].setAttribute('scale', String(scale + spread));
+    channels[2].setAttribute('scale', String(scale - spread));
+  }
   svg.append(filter);
   doc.body.append(svg);
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
@@ -163,11 +195,15 @@ function attach(element: HTMLElement) {
       clearLens();
       reset();
       field.removeAttribute('href');
+      tune(0, 0);
       return;
     }
     const corner = win!.getComputedStyle(element).borderTopLeftRadius;
     const shape = w + ':' + h + ':' + corner;
-    lens.setAttribute('scale', String(material.refraction * Math.min(42, h * .64, w * .64)));
+    const scale = material.depth * material.refraction * Math.min(42, h * .64, w * .64);
+    // Cap separation at two CSS pixels per side. Large panels use a
+    // single pass, irrespective of the setting inherited from a parent.
+    tune(scale, w * h > 65536 ? 0 : Math.max(0, material.dispersion) * Math.min(4, scale * .16));
     if (shape === lastShape) return;
     lastShape = shape;
     const radius = Math.min(w / 2, h / 2, corner.endsWith('%') ? Math.min(w,h) * parseFloat(corner) / 100 : parseFloat(corner) || 0);

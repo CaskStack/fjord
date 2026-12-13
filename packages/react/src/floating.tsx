@@ -115,6 +115,13 @@ export function GlassFloatingPanel({
     <GlassButton material={material} ref={anchor} aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
       onClick={() => change(!open, open)}>{trigger}</GlassButton>
     <div data-fjord-material={material} ref={panel} id={id} role="dialog" aria-labelledby={id+'-title'} tabIndex={-1}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault()
+          event.stopPropagation()
+          change(false, true)
+        }
+      }}
       hidden={!open} className={('fj-liquid fj-glass-panel ' + className).trim()}>
       <div className="fj-glass-panel-heading">
         <strong id={id+'-title'}>{label}</strong>

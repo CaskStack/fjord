@@ -20,7 +20,7 @@ func TestServerRenderedControls(t *testing.T) {
 		"/dist/controls.js", "/dist/controls.css",
 		`data-fj-tab="audience"`, `id="audience" data-fj-panel>Club members`,
 		`data-fj-disclosure="notes"`, `id="notes" hidden`,
-		`data-fj-open="preview"`, `<dialog id="preview"`, "data-fj-close",
+		`data-fj-open="preview"`, `<dialog id="preview" class="fj-modal fj-pane fj-drawer" data-placement="bottom"`, "data-fj-close",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q", want)

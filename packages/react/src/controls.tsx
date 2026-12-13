@@ -158,14 +158,14 @@ export function Progress({ label, max = 100, className, ...props }: Named & Comp
   return <progress {...props} max={max} aria-label={label} className={cx('fj-progress', className)} />;
 }
 
-type Tone = { tone?: 'neutral' | 'success' | 'danger' };
-export function Badge({ tone = 'neutral', className, ...props }: Tone & ComponentPropsWithRef<'span'>) {
-  return <span {...props} data-tone={tone} className={cx('fj-badge', className)} />;
+type Tone = MaterialProps & { tone?: 'neutral' | 'success' | 'danger' };
+export function Badge({ material, tone = 'neutral', className, ...props }: Tone & ComponentPropsWithRef<'span'>) {
+  return <span {...props} data-fjord-material={material} data-tone={tone} className={cx('fj-badge', className)} />;
 }
 
-export function Alert({ tone = 'neutral', className, ...props }: Tone & ComponentPropsWithRef<'div'>) {
+export function Alert({ material, tone = 'neutral', className, ...props }: Tone & ComponentPropsWithRef<'div'>) {
   return <div role={tone === 'danger' ? 'alert' : 'status'} {...props}
-    data-tone={tone} className={cx('fj-alert', className)} />;
+    data-fjord-material={material} data-tone={tone} className={cx('fj-alert', className)} />;
 }
 
 export type AvatarProps = IndicatorProps & { name: string; src?: string };

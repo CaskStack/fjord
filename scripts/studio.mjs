@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 
 const options = { bundle: true, minify: true, jsx: 'automatic', legalComments: 'inline' }
 await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js'})
@@ -19,7 +19,7 @@ await writeFile('dist/index.html', html)
 
 // Keep the docs independently downloadable, like the Studio.
 const docs = await build({...options, entryPoints: ['examples/docs/app.jsx'], write:false})
-const styles = await Promise.all(['packages/css/style.css', 'examples/docs/docs.css', 'examples/docs/theme.css', 'examples/docs/glass-designer.css', 'examples/docs/playground.css', 'examples/docs/controls.css', 'examples/docs/schedule.css'].map(
+const styles = await Promise.all(['packages/css/style.css', 'examples/docs/docs.css', 'examples/docs/theme.css', 'examples/docs/glass-designer.css', 'examples/docs/playground.css', 'examples/docs/controls.css', 'examples/docs/schedule.css','examples/docs/orb-designer.css'].map(
   async path => (await build({...options,entryPoints:[path],write:false})).outputFiles[0].text
 ))
 await mkdir('dist/docs', {recursive:true})
@@ -28,6 +28,11 @@ await writeFile('dist/docs/index.html', `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fjord UI · Documentation</title><style>${styles.join('\n')}</style></head>
 <body><div id="docs"></div><script type="module">${docs.outputFiles[0].text}</script></body></html>`)
+
+// Bundle a self-contained, version-addressable manual alongside the current one.
+const {version} = JSON.parse(await readFile('packages/react/package.json','utf8'))
+await mkdir('dist/docs/'+version,{recursive:true})
+await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
 
 // A separately downloadable, framework-free demo.
 const lab = await build({...options, entryPoints:['examples/lab/main.js'],write:false})

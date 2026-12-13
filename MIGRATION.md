@@ -1,0 +1,38 @@
+# Moving from 0.17.0-alpha.0 to 0.20.0-beta.0
+
+The [beta manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Upgrade one workspace first
+
+1. Save the current CSS, package archives, checksums and lockfile for rollback. Follow the [install instructions](README.md#install-the-beta) to update CSS and the packages you use together. React consumers need React 19. Rebuild bundled styles and remove any older duplicate stylesheet.
+2. Keep existing HTML and component names. Applications already using a material scope will see glass applied to more controls, including editors, dialogs, notifications and chat. Check custom rules that set backgrounds, borders and shadows. Unlayered app CSS can override the Fjord layers.
+3. Start with a single group. An opaque child is useful for long passages. Existing applications can keep their default appearance outside the scope.
+
+```jsx
+import '@caskstack/fjord-css'
+import { FjordProvider, Card, Drawer } from '@caskstack/fjord-react'
+
+export function Review() {
+  return <FjordProvider material="glass" background="aurora">
+    <Card material="solid">Review the final copy before scheduling.</Card>
+    <Drawer placement="bottom" trigger="Details" title="Delivery">
+      Local time applies to each recipient.
+    </Drawer>
+  </FjordProvider>
+}
+```
+
+For HTML and Go templates, put `data-fjord-material="glass"` and `data-fjord-background="aurora"` on the section. Use `data-fjord-material="solid"` for a local override. Blade dialogs accept `drawer="bottom"` or `drawer="end"`. See the [Laravel examples](integrations/laravel/README.md) and [Go starter](examples/laravel-go/README.md).
+
+## New opt-in behavior
+
+- Use `Popover tooltip` for short, noninteractive hints. Keep interactive content in a click-open popover. Set `contextMenu` on GlassDropdown to enable right-click and Shift+F10 on its trigger. Retain the visible trigger for touch.
+- Existing AssistantChat responders still return the completed text. Call `update({status, partial})` with the current tool label and full preview text while the promise is pending. Respect the abort signal. Only the final response enters the conversation history. The optional voice state visualizes an input supplied by your app. The dashboard simulates voice and tool activity locally.
+- For enhanced lenses, set `--fj-glass-depth` and `--fj-glass-dispersion` between 0 and 1. Depth defaults to 0.5. Omit dispersion to retain the renderer default. The SVG path skips color separation for large surfaces and reduced motion. These effects require the optional lens renderer. A CSS-only page still gets the surface finish.
+- CLI starters now use Glass and Aurora. Existing projects are unchanged. Generate into an empty directory and compare files before adopting new defaults.
+
+## Verify and roll back
+
+Check the editor, selected segments, overlays, keyboard focus and long messages in light and dark modes. Exercise solid, reduced transparency, forced colors and reduced motion with your actual brand colors. Test the fallback when graphics acceleration is unavailable. See [accessibility coverage](ACCESSIBILITY.md).
+
+To revert, remove new optional props and restore the previous dependencies, lockfile and CSS as a set. Rebuild the app and verify its cached assets point at the same version. The demos require no database migration.

@@ -13,11 +13,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
-  css:   {archive:24, raw:89, gzip:17},
+  css:   {archive:25, raw:94, gzip:18},
   react: {archive:108, raw:128, gzip:45},
   orbs:  {archive:22, raw:36, gzip:15},
-  glass: {archive:11, raw:15, gzip:7},
-  cli:   {archive:23},
+  glass: {archive:12, raw:15, gzip:7},
+  cli:   {archive:24},
   dom:   {archive:7, raw:8, gzip:3},
 }
 const required = {
@@ -73,6 +73,8 @@ try {
     assert.equal(pkg.name,'@caskstack/fjord-'+name)
     assert.equal(pkg.version,version,pkg.name+' version mismatch')
     assert.equal(JSON.parse(await readFile('packages/'+name+'/package.json')).version,version)
+    assert.equal(pkg.repository.directory,'packages/'+name)
+    assert.ok(pkg.description && pkg.homepage)
     assert.equal(pkg.license,'MIT')
     assert.equal(await readFile(join(target,'LICENSE'),'utf8'),workspaceLicense)
     assert.notEqual(pkg.private,true)
@@ -100,6 +102,13 @@ try {
   const source = imports.join('\n')+'\nexport { '+Object.keys(required).join(', ')+' }\n'
   await writeFile(join(dir,'client.mjs'),source)
   const api = await import(pathToFileURL(join(dir,'client.mjs')))
+  // Baseline captured from the six Sprint 17 Pages archives. New exports are additive.
+  const baseline = JSON.parse(await readFile('scripts/api-0.17.json','utf8'))
+  for (const [name, entries] of Object.entries(baseline)) {
+    for (const [key,kind] of Object.entries(entries)) {
+      assert.equal(typeof api[name][key],kind,name+' incompatible export '+key)
+    }
+  }
   const calls = []
   for (const [name, exports] of Object.entries(required)) {
     for (const key of exports) {
@@ -126,7 +135,10 @@ try {
   assert.ok(count >= 10 && count <= 16,'Expected one viewport plus overscan, got '+count+' rows')
   console.log('10,000 records, '+count+' initial rows including header')
   measure('Studio',await readFile('dist/index.html'),500,155)
-  measure('Docs',await readFile('dist/docs/index.html'),550,175)
+  const docs = await readFile('dist/docs/index.html')
+  assert.ok(docs.includes(version),'Documentation version differs from packages')
+  assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
+  measure('Docs',docs,560,175)
   measure('Lab',await readFile('dist/lab/index.html'),150,50)
   console.log('Verified Fjord '+version+' release artifacts')
 } finally {

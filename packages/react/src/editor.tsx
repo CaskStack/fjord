@@ -1,6 +1,7 @@
+import type { MaterialProps } from './material.js'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-export type RichTextEditorProps = {
+export type RichTextEditorProps = MaterialProps & {
   label: ReactNode
   name?: string
   id?: string
@@ -65,7 +66,7 @@ function serialize(box: HTMLElement) {
 }
 
 export function RichTextEditor({
-  label, id, name, className, description, error, placeholder, value,
+  material, label, id, name, className, description, error, placeholder, value,
   defaultValue = '', onChange, disabled = false, readOnly = false,
 }: RichTextEditorProps) {
   const generated = useId()
@@ -168,12 +169,13 @@ export function RichTextEditor({
     publish()
   }
 
-  return <div className={['fj-field fj-editor', className].filter(Boolean).join(' ')}>
+  return <div data-fjord-material={material} className={['fj-field fj-editor', className].filter(Boolean).join(' ')}>
     <span id={key+'-label'}>{label}</span>
     {description && <span id={key+'-help'}>{description}</span>}
-    <div className="fj-editor-frame" data-invalid={!!error}>
+    <div className="fj-editor-frame fj-pane" data-invalid={!!error}>
       {!readOnly && <div ref={toolbar} role="toolbar" aria-label="Formatting" onKeyDown={event => {
-        const target = { ArrowRight:(current+1)%tools.length, ArrowLeft:(current+tools.length-1)%tools.length,
+        const step = event.currentTarget.matches(':dir(rtl)') ? -1 : 1
+        const target = { ArrowRight:(current+tools.length+step)%tools.length, ArrowLeft:(current+tools.length-step)%tools.length,
           Home:0, End:tools.length-1 }[event.key]
         if (typeof target !== 'number') return
         event.preventDefault()

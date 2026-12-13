@@ -22,6 +22,7 @@ uniform vec2 size;
 uniform vec2 light;
 uniform float intensity;
 uniform float strength;
+uniform float spreadRatio;
 uniform vec4 region;
 uniform bool aligned;
 uniform float radius;
@@ -45,7 +46,7 @@ void main() {
   vec2 bend = strength * .39 * ray.xy / -ray.z;
   vec2 center = .5 + (p * (1.0 - .035 * strength) + bend) / shape * fit;
   vec2 coord = region.xy + center * region.zw;
-  vec2 spread = .048 * bend * fit * region.zw / shape;
+  vec2 spread = spreadRatio * bend * fit * region.zw / shape;
   vec4 base = texture(scene,coord);
   base.r = texture(scene,coord + spread).r;
   base.b = texture(scene,coord - spread).b;
@@ -171,6 +172,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     const light = gl.getUniformLocation(program, 'light');
     const intensity = gl.getUniformLocation(program, 'intensity');
     const strength = gl.getUniformLocation(program, 'strength');
+    const spreadRatio = gl.getUniformLocation(program, 'spreadRatio');
     let track = false;
     const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
     function draw(x = -.75, y = .85) {
@@ -185,8 +187,12 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       const material = optics(host ?? canvas);
       track = material.motion;
       gl.uniform1f(intensity, Math.max(0, Math.min(1, highlight ?? material.highlight)));
-      gl.uniform1f(strength, material.refraction);
+      gl.uniform1f(strength, material.refraction * material.depth);
       const { clientWidth: w, clientHeight: h } = canvas;
+      // A larger lens needs less angular separation to get the same
+      // apparent fringe. Keep the original shader for unconfigured apps.
+      gl.uniform1f(spreadRatio, material.dispersion < 0 ? .048 :
+        material.dispersion * Math.min(.16, 5 / Math.max(1, Math.min(w,h))));
       if (w && h && gl) {
         if (host && view) {
           const target = canvas.getBoundingClientRect();

@@ -75,3 +75,65 @@ test('WebGL optics pause and resume with material and contrast changes without d
   await expect(layer).toHaveCount(0)
   expect(await page.evaluate(()=>ui.active)).toBe(false)
 })
+
+test('dispersion reuses the SVG bevel and drops extra passes for panels and reduced motion', async ({page})=>{
+  const rays = page.locator('feDisplacementMap')
+  await page.evaluate(()=>{
+    group.dataset.fjordMaterial = 'glass'
+    window.ui = glass.mountLiquidGlass(host)
+  })
+  await expect(page.locator('feImage')).toHaveAttribute('href', /^data:image/)
+  const image = await page.locator('feImage').getAttribute('href')
+  const original = Number(await rays.getAttribute('scale'))
+  await page.evaluate(()=>{
+    group.style.setProperty('--fj-glass-depth','1')
+    group.style.setProperty('--fj-glass-dispersion','1')
+  })
+  await expect(rays).toHaveCount(3)
+  const [red,green,blue] = await rays.evaluateAll(nodes=>nodes.map(node=>Number(node.getAttribute('scale'))))
+  expect(green).toBeCloseTo(original*1.5)
+  expect(red-green).toBeCloseTo(4)
+  expect(green-blue).toBeCloseTo(4)
+  expect(await page.locator('feImage').getAttribute('href')).toBe(image)
+  await page.evaluate(()=>{ host.style.height = '350px' })
+  await expect(rays).toHaveCount(1)
+  await page.evaluate(()=>{ host.style.height = '60px' })
+  await expect(rays).toHaveCount(3)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(rays).toHaveCount(1)
+  await expect(page.locator('feImage')).not.toHaveAttribute('href', /^data:/)
+  await page.evaluate(()=>ui.destroy())
+  await expect(rays).toHaveCount(0)
+})
+
+test('WebGL depth shifts rim samples and dispersion separates their colors without tinting the center', async ({page})=>{
+  const [shallow,deep,split,center] = await page.evaluate(()=>{
+    group.dataset.fjordMaterial = 'glass'
+    const scene = document.createElement('canvas')
+    scene.width = 200
+    scene.height = 60
+    const ctx = scene.getContext('2d')
+    for(let x=0;x<200;x++){
+      ctx.fillStyle = 'rgb('+[x,x,x].join(',')+')'
+      ctx.fillRect(x,0,1,60)
+    }
+    const lens = glass.mountGlassControl(host,scene,{highlight:0})
+    const gl = host.querySelector('canvas').getContext('webgl2')
+    function sample(depth, dispersion, x) {
+      group.style.setProperty('--fj-glass-depth',depth)
+      group.style.setProperty('--fj-glass-dispersion',dispersion)
+      lens.refresh()
+      const pixel = new Uint8Array(4)
+      gl.readPixels(x,gl.drawingBufferHeight/2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+      return [...pixel].slice(0,3)
+    }
+    const result = [sample(0,0,2),sample(1,0,2),sample(1,1,2),sample(1,1,gl.drawingBufferWidth/2)]
+    lens.destroy()
+    return result
+  })
+  expect(deep[1]).toBeGreaterThan(shallow[1])
+  expect(new Set(deep).size).toBe(1)
+  expect(split[0]).toBeGreaterThan(split[1])
+  expect(split[1]).toBeGreaterThan(split[2])
+  expect(new Set(center).size).toBe(1)
+})

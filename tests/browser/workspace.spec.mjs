@@ -9,7 +9,7 @@ test('campaign views share appearance and retain planner selections', async ({pa
   await planner.getByRole('button',{name:'Select all matches'}).click()
   await workspace.getByRole('combobox',{name:'Finish',exact:true}).selectOption('frosted')
   await workspace.getByRole('combobox',{name:'Backdrop',exact:true}).selectOption('sunset')
-  for (const name of ['Calendar','Workflow','Dashboard','Planner']) {
+  for (const name of ['Calendar','Workflow','Composer','Dashboard','Planner']) {
     const link = views.getByRole('link',{name})
     await link.click()
     await expect(link).toHaveAttribute('aria-current','page')

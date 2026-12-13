@@ -16,11 +16,11 @@ final class AttachmentFieldsTest extends TestCase
     public function test_file_input_preserves_multipart_and_livewire_attributes_without_prefilling_a_path(): void
     {
         $html = Blade::render(<<<'BLADE'
-            <x-fjord::file-upload id="files" label="Attachments" name="attachments[]" multiple
+            <x-fjord::file-upload id="files" label="Attachments" material="solid" name="attachments[]" multiple
                 type="text" value="previous.pdf" accept=".pdf" wire:model="attachments" required
                 aria-describedby="terms" description="PDF only" error="Select a smaller file." />
             BLADE);
-        foreach (['for="files">Attachments', 'type="file"', 'name="attachments[]"', 'multiple', 'required',
+        foreach (['for="files">Attachments', 'type="file"', 'data-fjord-material="solid"', 'name="attachments[]"', 'multiple', 'required',
             'accept=".pdf"', 'wire:model="attachments"', 'aria-invalid="true"', 'class="fj-input"',
             'aria-describedby="terms files-description files-error"', 'role="alert">Select a smaller file.'] as $expected) {
             $this->assertStringContainsString($expected, $html);

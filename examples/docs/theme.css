@@ -7,9 +7,9 @@
 }
 .fj-designer *, .fj-designer *::before, .fj-designer *::after { box-sizing: border-box; }
 .fj-designer .fjd-editor, .fj-designer .fjd-export {
-  border: 1px solid var(--docs-line);
+  border: 0;
   border-radius: 1.15rem;
-  background: var(--docs-panel);
+  background: var(--docs-bg);
   min-width: 0;
 }
 .fj-designer .fjd-editor { display: grid; grid-template-columns: minmax(19rem, 40%) minmax(0, 1fr); }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-fjord-preset="dark">
+<html lang="en" data-fjord-preset="dark" data-fjord-background="fjord">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,8 +21,8 @@
     </div>
   </div>
   <section id="preview" data-fj-panel>
-    <div class="experiments">
-      <article>
+    <div class="experiments" data-fjord-material="frosted">
+      <article class="fj-pane">
         <div class="stage landscape">
           <canvas id="scene" width="1000" height="800" aria-hidden="true"></canvas>
           <div class="controls">
@@ -39,7 +39,7 @@
           <span class="state" id="glass-status" role="status"></span>
         </div>
       </article>
-      <article id="orb-designer" aria-labelledby="orb-title">
+      <article class="fj-pane" id="orb-designer" aria-labelledby="orb-title">
         <div class="stage space"><div id="orb" data-fjord-mode="dark"></div></div>
         <div class="info">
           <small>02 &nbsp; / &nbsp; MOTION &amp; SOUND</small>

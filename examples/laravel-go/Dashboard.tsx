@@ -1,3 +1,4 @@
+import { MaterialPicker } from './MaterialPicker'
 import { useState } from 'react'
 import {
   BarChart, Card, FjordProvider, GlassSelect, GlassSwitch, MetricCard, Table,
@@ -10,7 +11,6 @@ type DashboardProps = {
 
 const count = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
-const materials: FjordMaterial[] = ['crystal', 'glass', 'frosted', 'elevated', 'solid']
 
 export function Dashboard({reports}: DashboardProps) {
   const [period, setPeriod] = useState('7')
@@ -34,12 +34,7 @@ export function Dashboard({reports}: DashboardProps) {
               {Object.keys(reports).map(days => <option key={days} value={days}>Last {days} days</option>)}
             </GlassSelect>
           </div>
-          <div className="fj-field">
-            <label htmlFor="material">Material</label>
-            <GlassSelect id="material" value={material} onChange={e => setMaterial(e.currentTarget.value as FjordMaterial)}>
-              {materials.map(name => <option key={name} value={name}>{name[0].toUpperCase() + name.slice(1)}</option>)}
-            </GlassSelect>
-          </div>
+          <MaterialPicker value={material} onChange={setMaterial} />
         </div>
         <label className="actions">
           <GlassSwitch checked={dark} onChange={e => setDark(e.currentTarget.checked)}/>

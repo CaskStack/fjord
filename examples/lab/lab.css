@@ -18,8 +18,8 @@ h2 {font-size:2rem}
 [data-fj-tab] {border:0}
 [aria-selected=true] {background:var(--fj-primary);color:var(--fj-on-primary)}
 .experiments {display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
-article,dialog,pre {border:1px solid var(--fj-line);background:var(--fj-surface);border-radius:1.5rem;color:inherit}
-article {overflow:hidden}
+article:not(.fj-pane),dialog,pre {border:1px solid var(--fj-line);background:var(--fj-surface);border-radius:1.5rem;color:inherit}
+article {overflow:hidden;border-radius:1.5rem}
 .info,dialog,pre {padding:clamp(1.25rem,3vw,2rem)}
 .stage {position:relative;display:grid;place-items:center;min-height:clamp(19rem,31vw,24rem);overflow:hidden}
 .landscape {background:#22466b}

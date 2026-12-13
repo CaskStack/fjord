@@ -20,6 +20,8 @@ test('packed CLI installs CSS offline and preserves existing project files', t =
 
   cli('init')
   assert.match(read('fjord.html'), /href="\.\/fjord\.css"/)
+  const glassScope = /<body data-fjord-material="glass" data-fjord-background="aurora">/
+  assert.match(read('fjord.html'), glassScope)
   const css = read('fjord.css')
   for (const selector of ['.fj-calendar', '.fj-input', '.fj-alert', '.fj-data-table', '.fj-tabs']) {
     assert.ok(css.includes(selector), selector)
@@ -28,6 +30,12 @@ test('packed CLI installs CSS offline and preserves existing project files', t =
   cli('init', '--react', '--dir', 'project folder')
   assert.equal(read('project folder/fjord.css'), css)
   assert.match(read('project folder/FjordDemo.tsx'), /@caskstack\/fjord-react/)
+  assert.match(read('project folder/FjordDemo.tsx'), /<FjordProvider material="glass" background="aurora"/)
+  for (const mode of ['dashboard', 'dashboard-react']) {
+    cli('init', mode, '--dir', mode)
+    assert.match(read(mode + '/index.html'), glassScope)
+    assert.equal(read(mode + '/fjord.css'), css)
+  }
   assert.equal(read('package.json'), '{}')
 
   writeFileSync(join(cwd, 'fjord.css'), 'custom')

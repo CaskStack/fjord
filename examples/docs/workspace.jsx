@@ -1,7 +1,7 @@
 import {FjordProvider} from '@caskstack/fjord-react'
 
 export const workspaces = {
-  dashboard:'Dashboard', schedule:'Calendar', planner:'Planner', workflow:'Workflow'
+  dashboard:'Dashboard', schedule:'Calendar', planner:'Planner', workflow:'Workflow', composer:'Composer'
 }
 
 export default function Workspace({page,appearance,onChange,children}) {

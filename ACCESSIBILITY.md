@@ -1,6 +1,6 @@
 # Accessibility audit
 
-## Sprint 17 scope
+## Sprint 20 beta scope
 
 The audit exercises the built Studio, controls lab and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
 
@@ -13,6 +13,8 @@ The audit exercises the built Studio, controls lab and documentation in Chromium
 | Standalone controls lab | 320 × 840 | High contrast |
 | Glass designer | 1280 × 840 | Light |
 | Glass designer | 320 × 840 | Dark |
+| Orb designer | 1280 × 840 | Dark |
+| Orb designer | 320 × 840 | Light |
 | Material preview | 1280 × 840 | Dark |
 | Material preview | 320 × 840 | Light |
 | Control gallery | 1280 × 840 | Light |

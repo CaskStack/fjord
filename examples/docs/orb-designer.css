@@ -1,0 +1,14 @@
+.orb-studio {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
+  align-items:center;
+  gap:1rem;
+  padding:clamp(.8rem,3vw,2rem);
+  border-radius:1.6rem;
+}
+.orb-stage {text-align:center}
+.orb-stage > div {display:grid;place-items:center;min-height:18rem}
+.orb-stage .fj-orb {max-inline-size:100%}
+.orb-settings {display:grid;gap:1rem;padding:1.25rem;min-width:0}
+.orb-settings label {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem;font-weight:600}
+.orb-settings :is(select,input[type=range]) {flex-basis:100%;min-width:0}

@@ -21,6 +21,7 @@ main {
 #draft-review > .fj-button { margin-block-start: 1rem; }
 :where(.draft-card, main > dialog) :is(header, .actions) { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .draft-card header { margin-block-end: 1.5rem; gap: 1.25rem; }
+.draft-card header .fj-field { flex: 1 1 8rem; }
 .draft-card small { font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; }
 :where(.draft-card, main > dialog) :is(p, small, .fj-field span) { color: var(--fj-muted); }
 :where(.draft-card, main > dialog) :is(p, .fj-field span) { font-size: .9rem; overflow-wrap: anywhere; }
@@ -30,20 +31,11 @@ main {
 .draft-card section { border-block-start: 1px solid var(--fj-line); padding-block-start: 1rem; }
 #saved-subject, #review-text { color: var(--fj-text); font-size: 1rem; }
 #saved-subject { margin: .25rem 0 0; }
-main > dialog {
-  box-sizing: border-box;
-  width: min(92vw, 25rem);
-  padding: 1.5rem;
-  color: var(--fj-text);
-  background: var(--fj-surface);
-  border-radius: var(--fj-radius);
-  border: 1px solid var(--fj-line);
-}
-main > dialog::backdrop { background: rgb(3 15 33 / .65); }
+main > dialog { inline-size: min(92vw, 25rem); }
 main > dialog .actions { justify-content: end; }
 
 .draft-card .fj-field { min-width: 0; }
-.draft-card .fj-field input { width: 100%; border-color: var(--fj-border); font-size: 1rem; }
+.draft-card .fj-field input { width: 100%; font-size: 1rem; }
 .draft-card .fj-field input[aria-invalid=true] { border-color: var(--fj-danger); }
 @media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
   .draft-card button[type=submit] { background-color: #00584f; color: white; }

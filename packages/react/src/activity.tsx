@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js';
 import { useId, useRef } from 'react';
 import { Button, ThinkingOrb, type OrbState } from './index.js';
 import { Alert, Progress } from './controls.js';
@@ -12,7 +13,7 @@ export type ActivityJob = {
   results: string[];
 };
 
-export type ActivityPanelProps = {
+export type ActivityPanelProps = MaterialProps & {
   job: ActivityJob | null;
   onStart?: () => void;
   onCancel: () => void;
@@ -40,7 +41,7 @@ function Approval({ job, busy, onApprove }: Pick<ActivityPanelProps, 'busy' | 'o
     <Button disabled={busy} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       Approve results
     </Button>
-    <dialog className="fj-modal" ref={dialog} aria-labelledby={id} aria-describedby={id + '-details'}>
+    <dialog className="fj-modal fj-pane" ref={dialog} aria-labelledby={id} aria-describedby={id + '-details'}>
       <h2 id={id}>Approve results?</h2>
       <p id={id + '-details'}>Confirm the review for revision {job.revision}.</p>
       <div className="fj-activity-actions">
@@ -55,13 +56,13 @@ function Approval({ job, busy, onApprove }: Pick<ActivityPanelProps, 'busy' | 'o
 }
 
 /** Controlled status panel. Only the caller changes the job after a server response. */
-export function ActivityPanel({ job, onStart, onCancel, onApprove, busy = false, error }: ActivityPanelProps) {
+export function ActivityPanel({ material, job, onStart, onCancel, onApprove, busy = false, error }: ActivityPanelProps) {
   const id = useId();
   const state = job?.state ?? 'idle';
   const stage = stages[state];
   const active = state === 'queued' || state === 'running' || state === 'awaiting_approval';
   const value = Math.min(100, Math.max(0, job?.progress ?? 0));
-  return <section aria-labelledby={id} className="fj-card fj-activity" data-state={state}>
+  return <section data-fjord-material={material} aria-labelledby={id} className="fj-card fj-activity" data-state={state}>
     <div className="fj-activity-status">
       <ThinkingOrb appearance="dots" size={52} state={stage.orb} label={stage.label} />
       <div>

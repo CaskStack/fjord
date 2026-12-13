@@ -2,7 +2,7 @@
 body {
   margin: auto;
   width: min(92%, 68rem);
-  background: var(--fj-bg);
+  background: transparent;
   color: var(--fj-text);
   font: 1rem/1.55 system-ui, sans-serif;
   accent-color: var(--fj-primary);
@@ -14,7 +14,7 @@ body > header, body > header nav, body > footer, .tools, .logo {
   gap: 1rem;
 }
 body > header, body > footer { padding: 1.25rem 0; flex-wrap: wrap; }
-body > header { border-bottom: 1px solid var(--fj-line); }
+body > header { margin:1rem 0; padding:1rem 1.3rem; border-radius:1.5rem; }
 body > footer { border-top: 1px solid var(--fj-line); margin-top: 5rem; }
 .logo { gap: .6rem; font-size: 1.35rem; font-weight: 750; letter-spacing: -.05em; }
 body > header nav { flex-wrap: wrap; gap: clamp(.75rem, 3vw, 2.5rem); font-size: .925rem; }

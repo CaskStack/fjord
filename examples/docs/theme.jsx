@@ -132,7 +132,7 @@ export default function ThemeDesigner() {
   }
   return <div className="fj-designer" onChangeCapture={() => setFeedback('')}>
     <div className="fjd-editor">
-      <div className="fjd-fields">
+      <div className="fjd-fields fj-pane" data-fjord-material="frosted">
         <div className="fjd-row">
           <strong>Palette</strong>
           <button type="button" className="fjd-link" onClick={reset}>Reset theme</button>
@@ -170,7 +170,7 @@ export default function ThemeDesigner() {
         </div>
       </div>
     </div>
-    <div className="fjd-export">
+    <div className="fjd-export fj-pane" data-fjord-material="frosted">
       <div className="fjd-row">
         <strong>Theme CSS</strong>
         <a download="fjord-theme.css" href={'data:text/css;charset=utf-8,' + encodeURIComponent(css)}>Download CSS</a>

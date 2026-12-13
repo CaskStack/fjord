@@ -108,7 +108,7 @@
 
 {{define "dialog"}}
 <button type="button" class="fj-button" data-fj-open="{{.ID}}">{{.Trigger}}</button>
-<dialog id="{{.ID}}" class="fj-modal" aria-labelledby="{{.ID}}-title">
+<dialog id="{{.ID}}" class="fj-modal fj-pane fj-drawer" data-placement="bottom" aria-labelledby="{{.ID}}-title">
   <h2 id="{{.ID}}-title">{{.Title}}</h2>
   <p>{{.Content}}</p>
   <button type="button" class="fj-button" data-variant="secondary" data-fj-close>Close</button>

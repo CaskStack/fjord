@@ -1,4 +1,4 @@
-import { mountOrb } from '../packages/orbs/dist/index.js'
+import { mountOrb, mountWebGLOrb } from '../packages/orbs/dist/index.js'
 import { mountGlass } from '../packages/glass/dist/index.js'
 
 const byId = id => document.getElementById(id)
@@ -16,6 +16,7 @@ const snippet = byId('snippet')
 const copy = byId('copy')
 const simulate = byId('simulate')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let gpu
 let sampleTimer
 function stopVoice() {
   clearInterval(sampleTimer)
@@ -31,6 +32,13 @@ function preview() {
   if (!voice || reducedMotion.matches) simulate.checked = false
   stopVoice()
   orb.update({ state, appearance, size, amplitude })
+  const enhanced = byId('gpu').checked
+  if (enhanced && !gpu) gpu = mountWebGLOrb(orb.element)
+  if (!enhanced && gpu) {
+    gpu.destroy()
+    gpu = undefined
+  }
+  byId('gpu-status').textContent = enhanced && !gpu.active ? 'Using CSS fallback' : ''
   if (simulate.checked && !document.hidden) {
     sampleTimer = setInterval(() => {
       const t = performance.now() / 1000
@@ -41,7 +49,7 @@ function preview() {
   byId('status').textContent = orb.element.textContent
   byId('pixels').value = size + ' px'
   copy.textContent = 'Copy code'
-  snippet.textContent = byId('format').value === 'React'
+  const code = byId('format').value === 'React'
     ? `import { ThinkingOrb } from '@caskstack/fjord-react'
 
 <ThinkingOrb appearance="${appearance}" state="${state}" size={${size}}${voice ? ` amplitude={${amplitude}}` : ''} />`
@@ -50,6 +58,10 @@ function preview() {
 const orb = mountOrb(document.querySelector('#orb'), {
   appearance: '${appearance}', state: '${state}', size: ${size}${voice ? `, amplitude: ${amplitude}` : ''}
 })`
+  snippet.textContent = !enhanced ? code : byId('format').value === 'React'
+    ? `import { mountWebGLOrb } from '@caskstack/fjord-orbs'
+${code.replace('<ThinkingOrb ', '<ThinkingOrb ref={attachOrb} ').replace('\n\n', '\n\nfunction attachOrb(element) {\n  const gpu = mountWebGLOrb(element)\n  return () => gpu.destroy()\n}\n\n')}`
+    : code.replace('{ mountOrb }','{ mountOrb, mountWebGLOrb }') + '\nconst gpu = mountWebGLOrb(orb.element)\n// On teardown call gpu.destroy() before orb.destroy()'
 }
 reducedMotion.addEventListener('change', preview)
 document.addEventListener('visibilitychange', preview)
@@ -130,6 +142,7 @@ showRenderer()
 window.addEventListener('pagehide', event => {
   if (!event.persisted) {
     stopVoice()
+    gpu?.destroy()
     view.destroy()
     orb.destroy()
   }

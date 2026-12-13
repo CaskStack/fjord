@@ -72,6 +72,8 @@
             <label><input id="simulate" type="checkbox"> Simulate speech</label>
             <p>No microphone needed. Reduced motion keeps the waveform static.</p>
           </div>
+          <label><input type="checkbox" id="gpu"> WebGL2 orb</label>
+          <span id="gpu-status" role="status"></span>
           <button type="reset" class="quiet">Reset preview</button>
         </form>
         <div class="code">
@@ -144,7 +146,12 @@ view.destroy()</code></pre>
 
     <section id="setup">
       <small>Local development</small>
-      <h2>Run the studio</h2>
+      <h2>Install Fjord</h2>
+      <p>Run the CLI in a new folder to create an HTML demo and its stylesheet.</p>
+      <pre><code>npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init css</code></pre>
+      <p>For React 19 projects, install the React and CSS packages together.</p>
+      <pre><code>npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz</code></pre>
+      <h3>Run the studio from source</h3>
       <p>These packages are local workspaces. Use Node 24 and Python 3 to build and serve the examples.</p>
       <pre><code>git clone https://github.com/CaskStack/fjord.git
 cd fjord

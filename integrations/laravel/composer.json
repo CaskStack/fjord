@@ -1,0 +1,30 @@
+{
+    "name": "caskstack/fjord-blade",
+    "description": "Fjord UI components for Laravel Blade with optional Livewire support",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^13.0",
+        "illuminate/view": "^13.0"
+    },
+    "require-dev": {
+        "livewire/livewire": "^4.0",
+        "orchestra/testbench": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "CaskStack\\Fjord\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CaskStack\\Fjord\\FjordServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit tests"
+    }
+}

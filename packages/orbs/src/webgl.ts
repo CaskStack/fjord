@@ -1,0 +1,172 @@
+const vertex = `#version 300 es
+out vec2 p;
+void main() {
+  p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
+  gl_Position = vec4(p, 0., 1.);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+in vec2 p;
+out vec4 color;
+uniform float time, level;
+uniform int material, activity;
+
+vec3 aurora(vec3 q) {
+  vec3 tint = vec3(.025, .056, .22);
+  for (int i = 0; i < 5; ++i) {
+    float k = float(i);
+    float x = q.x * 3. + k * .91 + time * .68;
+    float y = q.y + .32 * cos(x + sin(q.y * 3. + time)) + k * .13 - .24;
+    float curtain = exp(-abs(y) * 11.) * (.64 + .36 * sin(x * 1.72 + time));
+    tint += mix(vec3(.49,.16,.84), vec3(.0,.95,.8), k * .25) * curtain;
+  }
+  return tint;
+}
+
+vec3 glacier(vec3 q) {
+  vec3 crystal = q * 3.2 + .22 * sin(time + q.zxy);
+  float first = 8., second = 8.;
+  for (int i = 0; i < 14; ++i) {
+    float k = float(i);
+    vec3 center = sin(vec3(2.4, 5.3, 3.5) * k + vec3(.23,.61,1.)) * 2.9;
+    float d = distance(crystal, center);
+    second = min(second, max(first, d));
+    first = min(first, d);
+  }
+  float seam = second - first;
+  return mix(vec3(.02,.14,.52), vec3(.55,.94,1.), clamp(.4 * first + .23 * q.y, 0., 1.))
+    + vec3(.67,.91,1.) * exp(-seam * 16.) * .7;
+}
+
+vec3 plasma(vec3 q) {
+  float radius = length(q.xy);
+  float theta = atan(q.y, q.x + .00001);
+  float waves = 6. * theta + 3. * sin(radius * 5. - time * 1.7 + theta * 2.);
+  float arc = abs(sin(waves + time + .3 * sin(17. * theta - time)));
+  return vec3(.19,.01,.26) + vec3(1.,.16,.47) * exp(-arc * 4.)
+    + vec3(1.,.79,.26) * exp(-3.9 * radius) * 2.;
+}
+
+void main() {
+  float z = sqrt(max(0., 1. - dot(p,p)));
+  vec3 normal = vec3(p, z);
+  vec3 q = normal + .24 * refract(vec3(0,0,-1), normal, .68);
+  q.xy *= 1. - .12 * level;
+  vec3 rgb = material == 2 ? plasma(q) : material == 1 ? glacier(q) : aurora(q);
+  if (activity == 1) rgb += .62 * pow(max(0., dot(p, vec2(cos(time*2.),sin(time*2.)))), 9.);
+  if (activity == 2) rgb += .22 * pow(.5 + .5 * sin(18.*p.y - time*3.), 5.);
+  if (activity == 3) rgb *= .54 + .28 * level;
+  if (activity == 4) rgb = vec3(.03,.86,.56) * z;
+  if (activity == 5) rgb = vec3(1.,.13,.32) * z;
+  float shine = max(0., dot(normal, normalize(vec3(-.38,.67,.67))));
+  rgb = rgb * (.58 + .5 * z) + .79 * pow(shine, 28.) + .88 * pow(1.-z, 3.);
+  color = vec4(rgb, 1.);
+}`;
+
+/** Enhance an existing Fjord orb. Its CSS and accessible label remain available without WebGL. */
+export function mountWebGLOrb(element: HTMLElement) {
+  const doc = element.ownerDocument;
+  const view = doc.defaultView;
+  const canvas = doc.createElement('canvas');
+  const cleanups: (() => void)[] = [];
+  let frame = 0;
+  let active = false;
+  function destroy() {
+    active = false;
+    view?.cancelAnimationFrame(frame);
+    while (cleanups.length) cleanups.pop()?.();
+  }
+  const handle = { get active() { return active; }, destroy };
+  if (!view?.matchMedia || !view.IntersectionObserver || !view.ResizeObserver || element.dataset.renderer === 'webgl') return handle;
+  const contrast = view.matchMedia('(forced-colors: active), (prefers-contrast: more)');
+  const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
+  if (contrast.matches) return handle;
+
+  try {
+    const gl = canvas.getContext('webgl2', { depth: false, antialias: false });
+    if (!gl) return handle;
+    const program = gl.createProgram();
+    if (!program) return handle;
+    cleanups.push(() => gl.deleteProgram(program));
+    for (const [kind, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+      const shader = gl.createShader(kind);
+      if (!shader) throw new Error('Shader unavailable');
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
+    gl.useProgram(program);
+    const time = gl.getUniformLocation(program, 'time');
+    const material = gl.getUniformLocation(program, 'material');
+    const activity = gl.getUniformLocation(program, 'activity');
+    const level = gl.getUniformLocation(program, 'level');
+
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%';
+    element.prepend(canvas);
+    element.dataset.renderer = 'webgl';
+    cleanups.push(() => {
+      canvas.remove();
+      delete element.dataset.renderer;
+    });
+
+    let visible = true;
+    let previous = 0;
+    let elapsed = 0;
+    const draw = (now: number, force = false) => {
+      if (!active || !visible || doc.hidden) return;
+      const { state, appearance } = element.dataset;
+      const animate = !reduced.matches && state !== 'success' && state !== 'error';
+      if (animate) frame = view.requestAnimationFrame(draw);
+      if (!force && previous && now - previous < 32) return;
+      if (previous) elapsed += Math.min(80, now - previous) * (state === 'idle' ? .0003 : .001);
+      previous = now;
+      gl.uniform1f(time, reduced.matches ? 0 : elapsed);
+      gl.uniform1f(level, reduced.matches ? 0 : Number(element.style.getPropertyValue('--fj-amplitude')) || 0);
+      gl.uniform1i(material, appearance === 'plasma' ? 2 : appearance === 'glacier' ? 1 : 0);
+      gl.uniform1i(activity, ['thinking','searching','composing','listening','success','error'].indexOf(state === 'speaking' ? 'listening' : state || 'idle'));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const refresh = () => {
+      view.cancelAnimationFrame(frame);
+      if (!active) return;
+      const size = Math.min(512, Math.max(1, Math.round(element.clientWidth * view.devicePixelRatio)));
+      if (canvas.width !== size || canvas.height !== size) {
+        canvas.width = canvas.height = size;
+        gl.viewport(0, 0, size, size);
+      }
+      draw(view.performance.now(), true);
+    };
+    const changes = new view.MutationObserver(refresh);
+    const resize = new view.ResizeObserver(refresh);
+    const intersection = new view.IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh();
+    });
+    changes.observe(element, {attributeFilter:['data-state','data-appearance','style']});
+    resize.observe(element);
+    intersection.observe(element);
+    doc.addEventListener('visibilitychange', refresh);
+    reduced.addEventListener('change', refresh);
+    contrast.addEventListener('change', destroy);
+    canvas.addEventListener('webglcontextlost', destroy);
+    cleanups.push(() => {
+      changes.disconnect();
+      resize.disconnect();
+      intersection.disconnect();
+      doc.removeEventListener('visibilitychange', refresh);
+      reduced.removeEventListener('change', refresh);
+      contrast.removeEventListener('change', destroy);
+      canvas.removeEventListener('webglcontextlost', destroy);
+    });
+    active = true;
+    refresh();
+  } catch {
+    destroy();
+  }
+  return handle;
+}

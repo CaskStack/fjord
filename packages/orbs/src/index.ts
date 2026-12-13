@@ -72,3 +72,5 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
   host.append(element);
   return { element, update, destroy };
 }
+
+export { mountWebGLOrb } from './webgl.js'

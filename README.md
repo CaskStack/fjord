@@ -1,20 +1,38 @@
 # Fjord UI
 
-An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are local npm workspaces and have not been published.
+An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are available as npm archives on GitHub Pages. They have not been published to the npm registry.
 
 [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
+## Install the alpha
+
+Use Node 24. Start in a new directory for the standalone HTML example.
+
+```sh
+npx --yes --package=https://caskstack.github.io/fjord/npm/cli.tgz fjord init css
+```
+
+For an existing React 19 project, install the packages below. The CLI can scaffold a React component with `fjord init react`. It leaves dependencies and existing files alone.
+
+```sh
+npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz
+```
+
+Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz) and [glass](https://caskstack.github.io/fjord/npm/glass.tgz). These URLs track the latest deployment. Save the archives and [SHA256SUMS](https://caskstack.github.io/fjord/npm/SHA256SUMS) together for reproducible builds. Run `npm run distribute` to build all five locally.
+
+[Laravel Blade and Livewire setup](integrations/laravel/README.md) · [CLI examples](packages/cli/README.md)
+
 ## Component catalog
 
-The React workspace exports 38 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 44 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
-| Navigation | AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
+| Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
 | Surfaces | Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
 | Feedback | ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
-| Data and scheduling | Table, DataTable, Calendar, Scheduler |
+| Data and scheduling | Table, DataTable, Calendar, Scheduler, MetricCard, LineChart, BarChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
 
@@ -61,9 +79,22 @@ orb.destroy()
 
 Pair the orb with visible status text. Listening and speaking accept an amplitude from 0 to 1. The studio simulates voice levels locally without requesting microphone access. Searching and composing have distinct motion treatments. Reduced motion is supported. Use data-fjord-mode="light" or "dark" on the root to override the system theme.
 
+## Campaign workspace
+
+Use Ctrl+K or Cmd+K in Studio to open the command palette outside text fields. Select Analytics to compare campaign channels. The charts include exact values. Drag events onto dates in month or week view, or use Edit to reschedule with touch or a keyboard.
+
 ## Orb appearances
 
 Choose `appearance="aurora"`, `"glacier"` or `"plasma"` on ThinkingOrb, or pass the same string as the appearance option to mountOrb. Each material uses CSS and preserves the text status. Success and error have shared treatments across all materials.
+
+For WebGL2 pass the mounted orb element to the optional renderer. It observes state, size and amplitude changes. The CSS fallback remains available when the renderer cannot start.
+
+```js
+import { mountWebGLOrb } from '@caskstack/fjord-orbs'
+const gpu = mountWebGLOrb(orb.element)
+// Before removing the orb
+gpu.destroy()
+```
 
 ## Glass
 

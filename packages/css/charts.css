@@ -1,0 +1,70 @@
+@layer fjord {
+  .fj-chart, .fj-metric {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .fj-metric dt, .fj-chart p, .fj-metric-comparison { color: var(--fj-muted); font-size: .9rem; }
+  .fj-metric dd { margin: .5rem 0 0; }
+  .fj-metric dd:first-of-type { font-size: 2rem; font-weight: 650; letter-spacing: -.035em; }
+  .fj-metric-comparison { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .fj-metric-comparison span {
+    padding: .125rem .5rem;
+    border-radius: 99rem;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    font-weight: 650;
+  }
+  .fj-metric-comparison [data-direction="up"] { color: var(--fj-primary); }
+  .fj-metric-comparison [data-direction="down"] { color: var(--fj-danger); }
+  .fj-chart figcaption { font-size: 1.1rem; font-weight: 650; }
+  .fj-chart p { margin: .4rem 0; }
+  .fj-chart-readout { margin-block: .75rem; color: var(--fj-muted); }
+  .fj-chart-readout strong { color: var(--fj-text); margin-inline-start: .35rem; }
+  .fj-chart-grid {
+    --plot-height: 12rem;
+    display: grid;
+    grid-template-columns: fit-content(30%) minmax(0, 1fr);
+    gap: .75rem;
+    font-size: .8125rem;
+    color: var(--fj-muted);
+    direction: ltr;
+  }
+  .fj-chart-axis {
+    height: var(--plot-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: end;
+    line-height: 1.2rem;
+  }
+  .fj-chart-scroll { overflow: auto; }
+  .fj-chart-plot { position: relative; padding-bottom: 2rem; }
+  .fj-chart-plot > svg { display: block; height: var(--plot-height); color: var(--fj-primary); }
+  .fj-chart-targets { position: absolute; inset: 0; display: flex; }
+  .fj-chart-targets button {
+    padding: 0 .25rem .5rem;
+    border: 0;
+    font: inherit;
+    background: none;
+    color: inherit;
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    cursor: pointer;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .fj-chart-targets button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fj-chart-targets button:is(:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--fj-primary) 6%, transparent);
+    color: var(--fj-primary);
+  }
+  .fj-chart :is(button,summary):focus-visible { outline: 2px solid var(--fj-focus); outline-offset: -2px; }
+  .fj-chart summary { color: var(--fj-muted); font-size: .875rem; cursor: pointer; padding-block: .5rem; }
+  .fj-chart details { margin-top: .75rem; border-top: 1px solid var(--fj-line); overflow: auto; }
+  @media (forced-colors: active) {
+    .fj-chart svg { forced-color-adjust: none; color: CanvasText; --fj-surface: Canvas; --fj-line: GrayText; --fj-border: CanvasText; }
+    .fj-chart polygon { display: none; }
+  }
+}

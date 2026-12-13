@@ -13,6 +13,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node scripts/distribute.mjs
       - run: npm run test:browser
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome

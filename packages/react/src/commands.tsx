@@ -1,0 +1,126 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Toolbar } from './navigation.js';
+
+type Region = { label?: string; children: ReactNode };
+
+export function GlassNav({ label = 'Primary', children }: Region) {
+  return <nav className="fj-navbar fj-glass fj-glass-nav" aria-label={label}>{children}</nav>;
+}
+
+/** Place at the end of a scrolling region to keep actions near the lower edge. */
+export function FloatingToolbar({ label, children }: Region) {
+  return <div className="fj-glass fj-floating-toolbar">
+    <Toolbar label={label}>{children}</Toolbar>
+  </div>;
+}
+
+export type CommandItem = {
+  id: string;
+  label: string;
+  keywords?: readonly string[];
+  onSelect: () => void;
+};
+
+export type CommandPaletteProps = {
+  items: readonly CommandItem[];
+  trigger?: string;
+  title?: string;
+  placeholder?: string;
+  /** Enable the document shortcut for one palette per page. */
+  shortcut?: boolean;
+};
+
+export function CommandPalette({
+  items, trigger = 'Commands', title = 'Command palette',
+  placeholder = 'Search commands', shortcut = false,
+}: CommandPaletteProps) {
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState(0);
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matches = items.filter(item => {
+    const text = [item.label, ...(item.keywords ?? [])].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  const active = matches[index] ? index : 0;
+  const optionId = (position: number) => id + '-option-' + position;
+
+  function open() {
+    if (!dialog.current || dialog.current.open) return;
+    setQuery('');
+    setIndex(0);
+    dialog.current.showModal();
+    input.current?.focus();
+  }
+
+  useEffect(() => {
+    const doc = dialog.current?.ownerDocument;
+    if (!shortcut || !doc) return;
+    function keyboard(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.shiftKey ||
+          !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      if (doc?.querySelector('dialog[open]') || doc?.activeElement?.closest(
+        'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+      )) return;
+      event.preventDefault();
+      open();
+    }
+    doc.addEventListener('keydown', keyboard);
+    return () => doc.removeEventListener('keydown', keyboard);
+  }, [shortcut]);
+
+  function select(item: CommandItem) {
+    dialog.current?.close();
+    item.onSelect();
+  }
+
+  return <>
+    <button type="button" className="fj-button" data-variant="secondary"
+      aria-haspopup="dialog" aria-controls={id}
+      aria-keyshortcuts={shortcut ? 'Control+k Meta+k' : undefined}
+      onClick={open}>{trigger}</button>
+    <dialog id={id} ref={dialog} className="fj-modal fj-glass fj-commands"
+      aria-labelledby={id + '-title'}>
+      <div className="fj-modal-heading">
+        <h2 id={id + '-title'}>{title}</h2>
+        <button type="button" className="fj-button" data-variant="secondary"
+          onClick={() => dialog.current?.close()}>Close</button>
+      </div>
+      <input ref={input} className="fj-input" role="combobox" type="text"
+        aria-label={placeholder || 'Search commands'} placeholder={placeholder}
+        aria-expanded="true" aria-controls={id + '-list'} aria-autocomplete="list"
+        aria-activedescendant={matches.length ? optionId(active) : undefined}
+        value={query} autoComplete="off"
+        onChange={event => {
+          setQuery(event.currentTarget.value);
+          setIndex(0);
+          dialog.current?.querySelector('[role="listbox"]')?.scrollTo?.(0, 0);
+        }}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (matches.length) select(matches[active]);
+            return;
+          }
+          if (!matches.length || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+          event.preventDefault();
+          const delta = event.key === 'ArrowUp' ? -1 : 1;
+          const next = (active + matches.length + delta) % matches.length;
+          setIndex(next);
+          event.currentTarget.ownerDocument.getElementById(optionId(next))
+            ?.scrollIntoView?.({ block: 'nearest' });
+        }} />
+      <ul role="listbox" id={id + '-list'} aria-label={title}>
+        {matches.map((item, i) => (
+          <li key={item.id} id={optionId(i)} role="option" aria-selected={i === active}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => select(item)}>{item.label}</li>
+        ))}
+      </ul>
+      <div role="status">{!matches.length && 'No matching commands'}</div>
+    </dialog>
+  </>;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { type DragEvent, useEffect, useId, useRef, useState } from 'react'
 
 /** Calendar days use local YYYY-MM-DD. UTC arithmetic prevents DST from shifting a day. */
 function today() {
@@ -34,10 +34,17 @@ export interface CalendarProps {
   onChange?: (day: string) => void
   view?: 'month' | 'week'
   counts?: Readonly<Record<string, number>>
+  /** Supply while dragging an event. Omit to leave day buttons as ordinary date selectors. */
+  onDateDrop?: (day: string, event: DragEvent<HTMLButtonElement>) => void
 }
 
-export function Calendar({value, defaultValue, onChange, view = 'month', counts = {}}: CalendarProps) {
+export function Calendar({value, defaultValue, onChange, view = 'month', counts = {}, onDateDrop}: CalendarProps) {
   const [local, setLocal] = useState(defaultValue ?? today)
+  const [target, setTarget] = useState<string | null>(null)
+  const acceptingDrops = Boolean(onDateDrop)
+  useEffect(() => {
+    if (!acceptingDrops) setTarget(null)
+  }, [acceptingDrops])
   const selected = value ?? local
   if (!valid(selected)) throw new RangeError('Expected a YYYY-MM-DD calendar date')
   const week = view === 'week'
@@ -70,7 +77,7 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
         <strong aria-live="polite">{week ? start + ' – ' + end : period.format(dateOf(anchor))}</strong>
         <button type="button" aria-label={'Next ' + view} onClick={() => choose(step(1))}>›</button>
       </div>
-      <div className="fj-cal-days">
+      <div className="fj-cal-days" data-dragging={acceptingDrops || undefined}>
         {['Mo','Tu','We','Th','Fr','Sa','Su'].map(name => <span aria-hidden="true" key={name}>{name}</span>)}
         {Array.from({length}, (_, i) => {
           const day = shift(start, i)
@@ -79,6 +86,20 @@ export function Calendar({value, defaultValue, onChange, view = 'month', counts 
           return <button type="button" key={day} ref={active ? focused : null}
             aria-label={describe(day) + (count ? ', ' + count + (count === 1 ? ' event' : ' events') : '')}
             aria-pressed={active} aria-current={day === now ? 'date' : undefined}
+            data-date={day} data-drop-target={(acceptingDrops && target === day) || undefined}
+            onDragOver={event => {
+              if (!onDateDrop) return
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'move'
+              setTarget(day)
+            }}
+            onDragLeave={() => setTarget(current => current === day ? null : current)}
+            onDrop={event => {
+              if (!onDateDrop) return
+              event.preventDefault()
+              setTarget(null)
+              onDateDrop(day, event)
+            }}
             data-outside={!week && (day < anchor || day > end) || undefined}
             tabIndex={active ? 0 : -1} onClick={() => choose(day)}
             onKeyDown={event => {
@@ -114,6 +135,9 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
   const [message, setMessage] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useId()
+  const instructions = useId()
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [announcement, setAnnouncement] = useState('')
   const counts: Record<string, number> = {}
   for (const item of items) counts[item.date] = (counts[item.date] || 0) + 1
   const agenda = view === 'agenda'
@@ -133,6 +157,14 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
     if (!events) setLocal(next)
     onEventsChange?.(next)
   }
+  function move(day: string) {
+    const item = visible.find(entry => entry.id === dragId)
+    setDragId(null)
+    if (!item || item.date === day) return
+    setDate(day)
+    commit(items.map(entry => entry.id === item.id ? {...entry, date: day} : entry))
+    setAnnouncement(item.title + ' moved to ' + describe(day) + ' at ' + item.time)
+  }
   return <div className="fj-scheduler">
     <div className="fj-cal-actions">
       {(['month','week','agenda'] as const).map(mode =>
@@ -141,11 +173,32 @@ export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month
         </button>)}
       <button type="button" className="fj-button" onClick={() => open(null)}>Add event</button>
     </div>
-    {!agenda && <Calendar value={date} onChange={setDate} counts={counts} view={view}/>}
+    {!agenda && <Calendar value={date} onChange={setDate} counts={counts} view={view}
+      onDateDrop={dragId === null ? undefined : move}/>}
     <strong aria-live="polite">{agenda ? 'All events' : describe(date)}</strong>
     {!visible.length && <span>No events scheduled</span>}
+    {!agenda && visible.length > 0 && <span className="fj-cal-hint" id={instructions}>
+      Drag an event to a day or select Edit to change its date and time.
+    </span>}
+    <span className="fj-cal-announcement" role="status">{announcement}</span>
     {visible.map(item => <button key={item.id} type="button" className="fj-cal-event"
+      draggable={!agenda} aria-describedby={agenda ? undefined : instructions}
+      data-dragging={dragId === item.id || undefined}
+      onDragStart={event => {
+        if (agenda) return
+        event.dataTransfer.effectAllowed = 'move'
+        // Keep the event ID local. A drop in another scheduler cannot move this event.
+        event.dataTransfer.setData('application/x-fjord-calendar', 'move')
+        setAnnouncement('')
+        setDragId(item.id)
+      }}
+      onDragEnd={() => setDragId(null)}
       onClick={() => open(item)}>
+      {!agenda && <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true" fill="currentColor">
+        <circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/>
+        <circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/>
+        <circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/>
+      </svg>}
       <time dateTime={item.date + 'T' + item.time}>{agenda ? item.date + ' ' : ''}{item.time}</time>
       <span>{item.title}</span> Edit
     </button>)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  AppShell, Navbar, Menu, Tabs, Drawer, Dialog, Collapsible,
+  AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -32,6 +32,7 @@ const columns = [
 
 function Schedule() {
   return <>
+    <p>Drag an event onto a date or open it to edit its date and time.</p>
     <Scheduler defaultDate="2026-12-14" defaultEvents={events} />
     <Collapsible label="Scheduler usage">
       <p>Use local dates and 24-hour times. To save changes outside the component, pass <code>events</code> and <code>onEventsChange</code> together.</p>
@@ -42,6 +43,30 @@ function Schedule() {
 <Scheduler defaultDate="2026-12-14"
   events={events} onEventsChange={setEvents} />`}</pre>
     </Collapsible>
+  </>
+}
+
+function Analytics() {
+  const [channel,setChannel] = useState('All')
+  const filtered = campaigns.filter(row => channel === 'All' || row.channel === channel)
+  const sum = key => filtered.reduce((n,row) => n + row[key],0)
+  const data = filtered.map(row => ({label:row.name,value:row.clicks}))
+  const series = [12,16,10,17,13,18,14].map((weight,i) => ({
+    label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],
+    value: Math.round(sum('clicks') * weight / 100),
+  }))
+  return <>
+    <div className="catalog-stats">
+      <MetricCard label="Messages sent" value={sum('sent').toLocaleString()} />
+      <MetricCard label="Clicks" value={sum('clicks').toLocaleString()} />
+      <MetricCard label="Click rate" value={(sum('clicks')*100/sum('sent')).toFixed(1)+'%'} />
+    </div>
+    <LineChart title="Projected weekly clicks" data={series} description="Illustrative daily distribution based on the selected campaigns." />
+    <BarChart title="Clicks by campaign" data={data} />
+    <FloatingToolbar label="Filter by channel">
+      {['All','Email','SMS'].map(c => <Button key={c} aria-pressed={channel===c}
+        variant={channel===c?'primary':'secondary'} onClick={()=>setChannel(c)}>{c}</Button>)}
+    </FloatingToolbar>
   </>
 }
 
@@ -111,8 +136,18 @@ function Controls() {
 
 function Catalog() {
   return <AppShell mainAs="div" header={
-    <Navbar label="Demo workspace">
+    <GlassNav label="Demo workspace">
       <strong>North Coast</strong>
+      <CommandPalette shortcut items={[
+        ...['Schedule','Reports','Analytics','Controls'].map(label=>({
+          id:label,label:'Open '+label,onSelect:()=>{
+            const tab = [...document.querySelectorAll('#catalog [role=tab]')].find(t=>t.textContent===label)
+            tab?.click()
+            tab?.focus()
+          }
+        })),
+        {id:'theme',label:'Switch theme',onSelect:()=>document.getElementById('mode').click()},
+      ]} />
       <Menu label="Docs">
         <a href="#studio">Orbs</a>
         <a href="#glass">Glass</a>
@@ -123,11 +158,12 @@ function Catalog() {
         <p>Examples use fictional data. Refresh the page to reset the workspace.</p>
       </Drawer>
       <Avatar name="Alex Reed" />
-    </Navbar>
+    </GlassNav>
   }>
     <Tabs label="Campaign workspace" items={[
       { label: 'Schedule', content: <Schedule /> },
       { label: 'Reports', content: <Reports /> },
+      { label: 'Analytics', content: <Analytics /> },
       { label: 'Controls', content: <Controls /> },
     ]} />
   </AppShell>

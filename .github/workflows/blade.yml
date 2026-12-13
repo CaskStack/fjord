@@ -1,0 +1,20 @@
+name: Blade and Livewire
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  blade:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer test

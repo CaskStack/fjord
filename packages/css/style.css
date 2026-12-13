@@ -1,3 +1,5 @@
+@import "./commands.css";
+@import "./charts.css";
 @import "./controls.css";
 @import "./navigation.css";
 @import "./calendar.css";
@@ -228,3 +230,6 @@
     .fj-orb::before, .fj-orb::after { display: none; }
   }
 }
+
+.fj-orb[data-renderer="webgl"]::before,
+.fj-orb[data-renderer="webgl"]::after { display:none; animation:none; }

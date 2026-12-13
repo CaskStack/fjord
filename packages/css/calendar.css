@@ -69,6 +69,26 @@
   .fj-cal-event { flex-wrap: wrap; color: var(--fj-primary); }
   .fj-cal-event span { flex: 1; min-width: 6em; overflow-wrap: anywhere; text-align: start; color: var(--fj-text); }
   .fj-cal-event time { color: var(--fj-muted); font-variant-numeric: tabular-nums; }
+  .fj-cal-hint { color: var(--fj-muted); font-size: .9em; }
+  .fj-cal-announcement {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .fj-cal-event[draggable=true] { cursor: grab; }
+  .fj-cal-event[data-dragging] { cursor: grabbing; border-style: dashed; border-color: currentColor; }
+  .fj-cal-days[data-dragging] button:not([aria-pressed=true]) {
+    border: 1px dashed var(--fj-border);
+  }
+  .fj-cal-days[data-dragging] button > span { pointer-events: none; }
+  .fj-cal-days[data-dragging] button[data-drop-target] {
+    outline: 2px solid var(--fj-primary);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--fj-primary) 18%, var(--fj-surface));
+    color: var(--fj-text);
+  }
   .fj-cal-dialog {
     inline-size: min(22rem, 92vw);
     box-sizing: border-box;

@@ -24,3 +24,6 @@
   #catalog .fj-navbar strong { flex-basis: 100%; }
   #catalog [role=tablist] [role=tab] { flex: 1; padding-inline: .4rem; font-size: .875rem; }
 }
+#catalog .catalog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; margin-block:1rem; }
+#catalog .fj-glass-nav { flex-wrap:wrap; }
+#catalog [role=tablist] { flex-wrap:wrap; }

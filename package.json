@@ -8,7 +8,8 @@
     "build": "tsc -p packages/orbs && tsc -p packages/react && tsc -p packages/glass && node scripts/studio.mjs",
     "test": "npm run build && node --test tests/*.mjs",
     "test:browser": "playwright test",
-    "studio": "npm run build"
+    "studio": "npm run build",
+    "distribute": "npm run build && node scripts/distribute.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

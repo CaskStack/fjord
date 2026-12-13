@@ -1,0 +1,20 @@
+{
+  "name": "@caskstack/fjord-cli",
+  "version": "0.2.0-alpha.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Scaffold a Fjord CSS or React starter offline.",
+  "bin": {
+    "fjord": "./fjord.mjs"
+  },
+  "files": [
+    "fjord.mjs",
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "node prepack.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -29,14 +29,27 @@ test('reload resumes a running review, shows incremental checks and requires exp
     if (req.url().endsWith('/review/start')) starts.push(req)
     if (req.url().endsWith('/review/approve')) approvals.push(req)
   })
+  // Pin the first real partial snapshot across reload. The server keeps
+  // working, so the next live poll may already contain all three checks.
+  let snapshot
+  const pinProgress = async route => {
+    if (snapshot) return route.fulfill({response:snapshot})
+    const response = await route.fetch()
+    const {job} = await response.json()
+    if (job?.state === 'running' && job.results.length > 0) snapshot = response
+    await route.fulfill({response})
+  }
+  await page.route('**/review', pinProgress)
   await button(page, 'Start review').click()
   await expect(button(page, 'Cancel review')).toBeEnabled()
+  await expect(results(page).first()).toContainText('Length: 13 of 60 characters.', {timeout:10_000})
   await page.reload()
-  await expect(results(page).first()).toContainText('Length: 13 of 60 characters.', {timeout: 10_000})
+  await expect(results(page).first()).toContainText('Length: 13 of 60 characters.', {timeout:10_000})
   expect(await results(page).count()).toBeLessThan(3)
   const partial = await progress(page).evaluate(bar => bar.value / bar.max)
   expect(partial).toBeGreaterThan(0)
   expect(partial).toBeLessThan(1)
+  await page.unroute('**/review', pinProgress)
   await waitForState(page, 'Awaiting approval')
   await expect(results(page)).toHaveCount(3)
   await expect(results(page).nth(1)).toContainText('Word count: 2.')

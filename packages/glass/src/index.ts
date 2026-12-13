@@ -22,6 +22,7 @@ uniform vec2 size;
 uniform vec2 light;
 uniform float intensity;
 uniform float strength;
+uniform float ior;
 uniform float spreadRatio;
 uniform vec4 region;
 uniform bool aligned;
@@ -32,19 +33,20 @@ void main() {
   vec2 shape = size / min(size.x, size.y);
   vec2 p = (uv - .5) * shape;
 
-  vec2 corner = max(abs(p) - .5 * shape + radius, 0.0);
-  float distanceInside = max(radius - length(corner), 0.0);
-  vec2 outward = sign(p) * corner / max(length(corner), .0001);
-  // A shallow crown meets a steep rolled rim. Use the surface normal
-  // for both refraction and the two opposing bands of reflected light.
-  float bevel = 1.0 - smoothstep(0.0, min(radius, .32), distanceInside);
-  vec3 normal = normalize(vec3(outward * bevel * 2.8, 1.0));
-  vec3 ray = refract(vec3(0,0,-1),normal,1.0/1.49);
+  vec2 d = abs(p) - .5 * shape + radius;
+  vec2 corner = max(d, 0.0);
+  float distanceInside = max(radius - length(corner) - min(max(d.x,d.y),0.0), 0.0);
+  vec2 outward = sign(p) * (length(corner) > .0001 ? normalize(corner) :
+    (d.x > d.y ? vec2(1,0) : vec2(0,1)));
+  // Same circular shoulder and optical path as the SVG displacement map.
+  float q = max(0.0, 1.0-distanceInside/.36);
+  vec3 normal = vec3(outward*q,sqrt(1.0-q*q));
+  vec3 ray = refract(vec3(0,0,-1),normal,1.0/ior);
   vec2 image = vec2(textureSize(scene, 0)) * region.zw;
   vec2 ratio = size / image;
   vec2 fit = aligned ? vec2(1.0) : ratio / max(ratio.x, ratio.y);
-  vec2 bend = strength * .39 * ray.xy / -ray.z;
-  vec2 center = .5 + (p * (1.0 - .035 * strength) + bend) / shape * fit;
+  vec2 bend = strength * .60 * (.43 + .57*normal.z) * ray.xy / max(.001,-ray.z);
+  vec2 center = .5 + (p + bend) / shape * fit;
   vec2 coord = region.xy + center * region.zw;
   vec2 spread = spreadRatio * bend * fit * region.zw / shape;
   vec4 base = texture(scene,coord);
@@ -58,7 +60,9 @@ void main() {
   float inner = exp(-pow(abs(distanceInside-.085)*21.0,2.0));
   float caustic = exp(-pow(abs(distanceInside-.16)*15.0,2.0));
   float specular = pow(max(0.0,dot(normal,normalize(vec3(key,.62)))),22.0);
-  float shine = rim*.59*reflection+specular*.26+caustic*.12*max(-facing,.0);
+  float r = (ior-1.)/(ior+1.);
+  float fresnel = r*r + (1.-r*r)*pow(1.-normal.z,5.);
+  float shine = reflection*(.62*fresnel+.18*rim)+specular*.32+caustic*.14*max(-facing,.0);
   vec3 glass = base.rgb * (1.0-intensity*inner*.09);
   color = vec4(mix(glass,vec3(1.0),clamp(shine*intensity,0.0,1.0)),base.a);
 }`;
@@ -171,6 +175,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     const size = gl.getUniformLocation(program, 'size');
     const light = gl.getUniformLocation(program, 'light');
     const intensity = gl.getUniformLocation(program, 'intensity');
+    const ior = gl.getUniformLocation(program, 'ior');
     const strength = gl.getUniformLocation(program, 'strength');
     const spreadRatio = gl.getUniformLocation(program, 'spreadRatio');
     let track = false;
@@ -187,6 +192,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       const material = optics(host ?? canvas);
       track = material.motion;
       gl.uniform1f(intensity, Math.max(0, Math.min(1, highlight ?? material.highlight)));
+      gl.uniform1f(ior, material.index);
       gl.uniform1f(strength, material.refraction * material.depth);
       const { clientWidth: w, clientHeight: h } = canvas;
       // A larger lens needs less angular separation to get the same

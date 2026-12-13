@@ -1,3 +1,4 @@
+import { gesture } from './gesture.js';
 import { optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
 let serial = 0;
@@ -6,7 +7,7 @@ let serial = 0;
  * Shape a displacement field for the control's bevel. The two channels
  * encode sample offsets only. Page content stays in the browser compositor.
  */
-function bevel(doc: Document, w: number, h: number, radius: number) {
+function bevel(doc: Document, w: number, h: number, radius: number, index: number) {
   const map = doc.createElement('canvas');
   map.width = w;
   map.height = h;
@@ -14,6 +15,15 @@ function bevel(doc: Document, w: number, h: number, radius: number) {
   if (!ctx) return;
   const pixels = ctx.createImageData(w, h);
   const edge = Math.min(22, h * .36, w * .36);
+  // Circular shoulder. q = sin(incidence), z = cos(incidence).
+  // Trace through the curved face into glass, then intersect the flat back.
+  // Tabulate the profile once, independent of the length of the perimeter.
+  const profile = new Float32Array(257);
+  for (let i = 0; i <= 256; i++) {
+    const q = i / 256, z = Math.sqrt(1 - q*q);
+    const angle = Math.asin(q) - Math.asin(q / index);
+    profile[i] = Math.tan(angle) * (.43 + .57*z);
+  }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const dx = x + .5 - w / 2, dy = y + .5 - h / 2;
@@ -22,7 +32,7 @@ function bevel(doc: Document, w: number, h: number, radius: number) {
       const length = Math.hypot(Math.max(u,0), Math.max(v,0));
       const depth = radius - length - Math.min(Math.max(u,v), 0);
       const t = Math.min(1, Math.max(0, depth / edge));
-      const slope = 1 - t*t*(3 - 2*t);
+      const slope = profile[Math.round((1-t)*256)];
       const nx = length ? Math.max(u,0) / length : Number(u > v);
       const ny = length ? Math.max(v,0) / length : Number(u <= v);
       const i = (y * w + x) * 4;
@@ -125,8 +135,10 @@ export function observeLiquidGlass(root: HTMLElement | Document = document): Han
 function attach(element: HTMLElement) {
   const doc = element.ownerDocument;
   const win = doc.defaultView;
-  if (!doc.body || !win?.ResizeObserver || !win.matchMedia ||
-      !win.CSS?.supports('backdrop-filter', 'url("#lens")')) return () => {};
+  if (!doc.body || !win?.ResizeObserver || !win.matchMedia) return () => {};
+  const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement) : null;
+  const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
+  if (!enhanced && !thumb) return () => {};
   const svg = doc.createElementNS(svgNS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
@@ -177,20 +189,22 @@ function attach(element: HTMLElement) {
     channels[2].setAttribute('scale', String(scale - spread));
   }
   svg.append(filter);
-  doc.body.append(svg);
+  if (enhanced) doc.body.append(svg);
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
   let lastShape = '';
   let track = false;
   function clearLens() {
     element.style.removeProperty('--fj-lens');
     element.style.removeProperty('--fj-optical-blur');
+    element.style.removeProperty('--fj-focused-blur');
   }
   function resize() {
     const w = element.offsetWidth, h = element.offsetHeight;
     const material = optics(element);
     track = material.motion && !material.solid && !quiet.matches && material.highlight > 0;
+    thumb?.motion(material.motion && !material.solid && !quiet.matches);
     if (!track) reset();
-    if (material.solid || !material.refraction || quiet.matches || !w || !h || w * h > 300000) {
+    if (!enhanced || material.solid || !material.refraction || quiet.matches || !w || !h || w * h > 300000) {
       lastShape = '';
       clearLens();
       reset();
@@ -199,17 +213,20 @@ function attach(element: HTMLElement) {
       return;
     }
     const corner = win!.getComputedStyle(element).borderTopLeftRadius;
-    const shape = w + ':' + h + ':' + corner;
-    const scale = material.depth * material.refraction * Math.min(42, h * .64, w * .64);
+    const shape = [w,h,corner,material.index].join(':');
+    const scale = material.depth * material.refraction * Math.min(76, h * 1.2, w * 1.2);
     // Cap separation at two CSS pixels per side. Large panels use a
     // single pass, irrespective of the setting inherited from a parent.
     tune(scale, w * h > 65536 ? 0 : Math.max(0, material.dispersion) * Math.min(4, scale * .16));
+    const finish = element.closest('[data-fjord-material]')?.getAttribute('data-fjord-material');
+    if (finish === 'glass' || finish === 'crystal') element.style.setProperty('--fj-focused-blur',finish === 'glass' ? '1.2px' : '.45px');
+    else element.style.removeProperty('--fj-focused-blur');
     if (shape === lastShape) return;
     lastShape = shape;
     const radius = Math.min(w / 2, h / 2, corner.endsWith('%') ? Math.min(w,h) * parseFloat(corner) / 100 : parseFloat(corner) || 0);
     let url: string | undefined;
     try {
-      url = bevel(doc, w, h, radius);
+      url = bevel(doc, w, h, radius, material.index);
     } catch {
       // Canvas reads may be unavailable under stricter browser settings.
     }
@@ -224,9 +241,9 @@ function attach(element: HTMLElement) {
   function point(event: PointerEvent) {
     if (!track) return;
     const rect = element.getBoundingClientRect();
-    if (!rect.width) return;
-    element.style.setProperty('--fj-gleam', ((event.clientX - rect.left) / rect.width * 100) + '%');
-    element.style.setProperty('--fj-glint-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
+    if (!rect.width || !rect.height) return;
+    element.style.setProperty('--fj-gleam', (Math.max(0,Math.min(1,(event.clientX - rect.left) / rect.width)) * 100) + '%');
+    element.style.setProperty('--fj-glint-y', (Math.max(0,Math.min(1,(event.clientY - rect.top) / rect.height)) * 100) + '%');
   }
   const reset = () => {
     element.style.removeProperty('--fj-gleam');
@@ -240,6 +257,7 @@ function attach(element: HTMLElement) {
   quiet.addEventListener('change', resize);
   return () => {
     observer.disconnect();
+    thumb?.destroy();
     stop();
     quiet.removeEventListener('change', resize);
     element.removeEventListener('pointermove', point);

@@ -8,7 +8,7 @@
       @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
         /* Preserve the native focus outline and validation border. */
         :is(:scope,*).fj-input {
-          --fj-well: inset 0 2px 5px #071a3424,0 1px 1px #fff4;
+          --fj-well: inset 0 2px 5px #071a3424,var(--fj-cast);
           box-shadow:var(--fj-glass-shadow,var(--fj-well));
         }
         :is(:scope,*).fj-input:focus-visible {

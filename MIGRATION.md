@@ -1,6 +1,6 @@
-# Moving from 0.17.0-alpha.0 to 0.20.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.20.0-beta.1
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.20.0-beta.1/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
 
 ## Upgrade one workspace first
 

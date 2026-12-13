@@ -16,7 +16,7 @@ const budgets = {
   css:   {archive:25, raw:94, gzip:18},
   react: {archive:108, raw:128, gzip:45},
   orbs:  {archive:22, raw:36, gzip:15},
-  glass: {archive:12, raw:15, gzip:7},
+  glass: {archive:14, raw:19, gzip:7},
   cli:   {archive:24},
   dom:   {archive:7, raw:8, gzip:3},
 }
@@ -138,8 +138,8 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(version),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,560,175)
-  measure('Lab',await readFile('dist/lab/index.html'),150,50)
+  measure('Docs',docs,566,175)
+  measure('Lab',await readFile('dist/lab/index.html'),158,50)
   console.log('Verified Fjord '+version+' release artifacts')
 } finally {
   await rm(dir,{recursive:true,force:true})

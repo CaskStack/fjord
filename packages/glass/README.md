@@ -4,7 +4,11 @@ Load the Fjord stylesheet and use the `fj-liquid` class for the CSS finish. To r
 
 Use <code>&lt;input class="fj-liquid" type="checkbox" role="switch"&gt;</code> or <code>&lt;input class="fj-liquid" type="range"&gt;</code> with a visible label. CSS expands the thumb into a translucent lens while pressed. The switch also expands in transit. Reduced motion keeps the thumb steady as the value changes.
 
+Mounted switches follow horizontal drags and commit at the midpoint on release. A cancelled swipe leaves the value intact. Native range inputs keep browser keyboard and form behavior. The thumb expands on contact, stretches with horizontal speed and relaxes on a damped spring. Reduced motion disables the spring. No frame loop runs at rest.
+
 ## Material optics
+
+The SVG map and WebGL shader trace light through the same circular shoulder with Snell’s law. WebGL adds angle-dependent Fresnel highlights. Set `--fj-glass-ior` between 1 and 1.75 (default 1.49). At 1 the model has no index contrast. Try 1.33 for a gentler bend. Use `--fj-glass-depth` from 0 to 1 for thickness and `--fj-glass-dispersion` from 0 to 1 for color separation. On browsers that cannot sample a native slider track the thumb uses a CSS highlight and magnified band.
 
 Set `data-fjord-material` on the control or a parent. The nearest material wins. The table gives the relative strength of the SVG and WebGL displacement and the intensity of WebGL highlights.
 

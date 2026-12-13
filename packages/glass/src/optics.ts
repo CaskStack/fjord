@@ -11,6 +11,7 @@ export function optics(element: HTMLElement) {
   }
   return {
     solid, motion,
+    index: Math.min(1.75,Math.max(1,Number.parseFloat(style.getPropertyValue('--fj-glass-ior')) || 1.49)),
     // The midpoint preserves the original optical path length.
     depth: .5 + token('depth', .5),
     dispersion: token('dispersion', -1),

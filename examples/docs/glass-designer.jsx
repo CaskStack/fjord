@@ -67,9 +67,10 @@ function Preview({ scope, tokens, classic }) {
   </div>
 }
 
-function Adjust({name, value, unit='%', min=0, max=100, onChange}) {
-  return <label className="fgd-range">{name}<span>{value}{unit}</span>
-    <input aria-label={name} type="range" min={min} max={max} value={value} aria-valuetext={value+unit}
+function Adjust({name, value, ratio=false, unit='%', min=0, max=100, onChange}) {
+  const display = ratio ? (value/100).toFixed(2) : value+unit
+  return <label className="fgd-range">{name}<span>{display}</span>
+    <input aria-label={name} type="range" min={min} max={max} value={value} aria-valuetext={display}
       onChange={event=>onChange(event.target.valueAsNumber)}/>
   </label>
 }
@@ -100,6 +101,8 @@ export default function GlassDesigner() {
     ...(changes.tint !== undefined || changes.color ? {'--fj-glass-tint':color+alpha(tint)} : {}),
     ...(rim !== undefined && {'--fj-glass-rim':'#ffffff'+alpha(rim)}),
     ...(changes.highlight !== undefined && {'--fj-glass-highlight':highlight/100}),
+    ...(changes.elevation !== undefined && {'--fj-glass-elevation':changes.elevation/100}),
+    ...(changes.index !== undefined && {'--fj-glass-ior':changes.index/100}),
     ...(changes.depth !== undefined && {'--fj-glass-depth':changes.depth/100}),
     ...(changes.dispersion !== undefined && {'--fj-glass-dispersion':changes.dispersion/100}),
     ...(radius !== undefined && {'--fj-glass-radius':radius+'px'}),
@@ -160,9 +163,11 @@ export default function GlassDesigner() {
           </div>
           {!classic && <Adjust name="Highlight" value={highlight} onChange={edit('highlight')}/>}
           {!classic && <>
+            <Adjust name="Shadow height" value={changes.elevation ?? ({Crystal:76,Glass:100,Frosted:90,Elevated:155})[preset]} max={200} onChange={edit('elevation')}/>
+            <Adjust name="Refractive index" ratio min={100} max={175} value={changes.index ?? 149} onChange={edit('index')}/>
             <Adjust name="Lens depth" value={changes.depth ?? 50} onChange={edit('depth')}/>
             <Adjust name="Dispersion" value={changes.dispersion ?? 0} onChange={edit('dispersion')}/>
-            <small>Depth changes the bend at the edge. Dispersion separates colors on enhanced lenses.</small>
+            <small>Drag Starlight or Tide. At 1.00 light passes straight through. Higher indices bend the scene around the rim.</small>
           </>}
           <label><input type="checkbox" checked={rim!==undefined}
             onChange={e=>edit('rim')(e.target.checked?12:undefined)}/> Uniform rim</label>

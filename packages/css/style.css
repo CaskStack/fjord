@@ -1,0 +1,127 @@
+@layer fjord {
+  :root, [data-fjord-mode] {
+    color-scheme: light dark;
+    --fj-bg: light-dark(#f1f6f9, #09121e);
+    --fj-surface: light-dark(#fff, #132333);
+    --fj-text: light-dark(#11273c, #edf7ff);
+    --fj-muted: light-dark(#435871, #adbed2);
+    --fj-line: light-dark(#d4dfe9, #314258);
+    --fj-border: light-dark(#677d90, #8399b1);
+    --fj-primary: light-dark(#006751, #63efc6);
+    --fj-on-primary: light-dark(#fff, #062c26);
+    --fj-danger: light-dark(#b4233c, #ff9da8);
+    --fj-focus: light-dark(#324cb7, #97bfff);
+    --fj-radius: 0.75rem;
+    --fj-space: 0.25rem;
+  }
+
+  [data-fjord-mode="light"] { color-scheme: light; }
+  [data-fjord-mode="dark"] { color-scheme: dark; }
+
+  .fj-card, .fj-glass {
+    box-sizing: border-box;
+    padding: calc(6 * var(--fj-space));
+    color: var(--fj-text);
+    background: var(--fj-surface);
+    border: 1px solid var(--fj-line);
+    border-radius: calc(1.5 * var(--fj-radius));
+    box-shadow: 0 12px 36px -16px rgb(5 24 56 / 18%);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .fj-glass {
+      background: color-mix(in srgb, var(--fj-surface) 88%, transparent);
+      backdrop-filter: blur(22px) saturate(135%);
+    }
+  }
+
+  .fj-button, .fj-input {
+    box-sizing: border-box;
+    min-block-size: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--fj-radius);
+    font: inherit;
+    line-height: 1.4;
+  }
+
+  .fj-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(2 * var(--fj-space));
+    color: var(--fj-on-primary);
+    background: var(--fj-primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fj-button[data-variant="secondary"], .fj-input {
+    color: var(--fj-text);
+    background: var(--fj-surface);
+    border-color: var(--fj-border);
+  }
+
+  .fj-button:enabled:hover { box-shadow: inset 0 0 0 2px currentColor; }
+  .fj-button:enabled:active { text-decoration: underline; }
+
+  .fj-field {
+    display: grid;
+    gap: calc(2 * var(--fj-space));
+    color: var(--fj-text);
+  }
+
+  .fj-input { inline-size: 100%; min-inline-size: 0; }
+  .fj-input::placeholder { color: var(--fj-muted); opacity: 1; }
+  .fj-input[aria-invalid="true"] { border-color: var(--fj-danger); }
+  :is(.fj-input, .fj-button):disabled { opacity: 0.6; cursor: not-allowed; }
+
+  :is(.fj-input, .fj-button):focus-visible {
+    outline: 3px solid var(--fj-focus);
+    outline-offset: 3px;
+  }
+
+  /* Pair the decorative sphere with a visible status label. */
+  .fj-orb {
+    display: inline-block;
+    position: relative;
+    flex: none;
+    inline-size: var(--fj-orb-size, 4rem);
+    aspect-ratio: 1;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 20%, #fff, #79f5ef 25%, #4647ad 72%, #15193e);
+    box-shadow: inset 0 0 0 1px #ffffff75, 0 4px 24px #4f99d545;
+  }
+
+  .fj-orb::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 32% 24%, #fff, transparent 22%),
+      conic-gradient(from 50deg, transparent, #77ffd9, transparent, #887aff, transparent);
+  }
+
+  .fj-orb[data-state="success"] { background: radial-gradient(circle at 30% 20%, #bcffdd, #007c55 70%); }
+  .fj-orb[data-state="error"] { background: radial-gradient(circle at 30% 20%, #ffdee7, #af153e 70%); }
+  .fj-orb:is([data-state="success"], [data-state="error"])::before { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fj-orb[data-state="thinking"]::before { animation: fj-swirl 2.6s linear infinite; }
+  }
+
+  @keyframes fj-swirl {
+    to { transform: rotate(1turn); }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .fj-glass { background: var(--fj-surface); backdrop-filter: none; }
+  }
+
+  @media (forced-colors: active) {
+    .fj-orb, .fj-button, .fj-input { border: 1px solid ButtonText; }
+    .fj-orb::before { display: none; }
+  }
+}

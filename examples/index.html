@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-fjord-mode="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fjord UI · Orb studio</title>
+<link rel="stylesheet" href="../packages/css/style.css">
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;font:1rem/1.55 system-ui;color:var(--fj-text);background:radial-gradient(ellipse at 35% 20%,#12c39838,transparent 50%),radial-gradient(ellipse at 75% 75%,#705bff44,transparent 60%),var(--fj-bg)}
+main{width:min(90%,35rem);padding-block:2rem}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+small{letter-spacing:.16em;color:var(--fj-primary);font-weight:700}
+section{text-align:center;margin-top:2rem}
+#orb{margin:3rem auto 2rem}
+nav{justify-content:center;margin:2rem auto}
+h1{letter-spacing:-.04em;margin:.5rem 0}
+p{color:var(--fj-muted)}
+</style>
+<main>
+<header><small>CASKSTACK / FJORD</small><button class="fj-button" data-variant="secondary" id="mode">Light mode</button></header>
+<section class="fj-card fj-glass">
+<small>01 &nbsp; / &nbsp; COMPONENT PREVIEW</small>
+<h1>Thinking orb</h1>
+<div id="orb"></div>
+<p id="status" aria-hidden="true">Ready</p>
+<nav aria-label="Preview activity"></nav>
+</section>
+</main>
+<script type="module">
+import {mountOrb} from '../packages/orbs/dist/index.js'
+const orb = mountOrb(document.querySelector('#orb'),{size:156})
+const mode = document.querySelector('#mode')
+mode.onclick = () => {
+  const dark = document.documentElement.dataset.fjordMode === 'dark'
+  document.documentElement.dataset.fjordMode = dark ? 'light' : 'dark'
+  mode.textContent = dark ? 'Dark mode' : 'Light mode'
+}
+const nav = document.querySelector('nav')
+for (const state of ['idle','thinking','success','error']) {
+  const button = document.createElement('button')
+  button.className = 'fj-button'
+  button.textContent = state[0].toUpperCase() + state.slice(1)
+  button.onclick = () => {
+    orb.update({state})
+    document.querySelector('#status').textContent = orb.element.textContent
+    for (const item of nav.children) {
+      item.dataset.variant = item === button ? 'primary' : 'secondary'
+      item.setAttribute('aria-pressed',String(item === button))
+    }
+  }
+  nav.append(button)
+}
+nav.children[1].click()
+</script>
+</html>

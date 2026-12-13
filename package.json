@@ -1,0 +1,18 @@
+{
+  "name": "fjord",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -p packages/orbs && tsc -p packages/react",
+    "test": "npm run build && node --test tests/*.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "jsdom": "^26.1.0"
+  }
+}

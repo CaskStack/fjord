@@ -187,7 +187,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.13.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.13.1-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

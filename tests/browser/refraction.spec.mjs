@@ -75,3 +75,32 @@ test('controls use their CSS fallback when WebGL is unavailable or contrast incr
   await expect(page.locator('.fj-glass-refraction')).toHaveCount(0)
   expect(await page.evaluate(()=>window.handle.active)).toBe(false)
 })
+
+test('a glass rim bends both edges inward while preserving the center', async ({page}) => {
+  await page.goto('/packages/css/style.css')
+  const [left,middle,right] = await page.evaluate(async () => {
+    const {mountGlassControl} = await import('/packages/glass/dist/index.js')
+    document.body.innerHTML = '<canvas width="200" height="60"></canvas><button>Save</button>'
+    const [scene,host] = document.body.children
+    for (const el of [scene,host]) el.style.cssText = 'position:absolute;left:0;top:0;width:200px;height:60px;border-radius:30px;border:none;padding:0'
+    const ctx = scene.getContext('2d')
+    for(let x=0;x<200;x++){
+      ctx.fillStyle = 'rgb('+x+',0,0)'
+      ctx.fillRect(x,0,1,60)
+    }
+    const lens = mountGlassControl(host,scene,{highlight:0})
+    lens.refresh()
+    const gl = host.querySelector('canvas').getContext('webgl2')
+    const samples = [0.01,0.5,0.99].map(fraction=>{
+      const pixel = new Uint8Array(4)
+      gl.readPixels(Math.floor(fraction*gl.drawingBufferWidth),Math.floor(gl.drawingBufferHeight/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+      return pixel[0]
+    })
+    lens.destroy()
+    return samples
+  })
+  expect(left).toBeGreaterThan(12)
+  expect(Math.abs(middle-100)).toBeLessThan(3)
+  expect(right).toBeLessThan(188)
+  expect(Math.abs(left+right-199)).toBeLessThan(4)
+})

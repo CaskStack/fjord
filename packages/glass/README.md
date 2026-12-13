@@ -2,6 +2,8 @@
 
 Load the Fjord stylesheet and use the `fj-liquid` class for the CSS finish. To refract an arbitrary page backdrop using the browser compositor, use `mountLiquidGlass(element)` or `observeLiquidGlass(root)`. For a painted canvas, use WebGL2 to sample the region under each control.
 
+Use <code>&lt;input class="fj-liquid" type="checkbox" role="switch"&gt;</code> or <code>&lt;input class="fj-liquid" type="range"&gt;</code> with a visible label. CSS expands the thumb into a translucent lens while pressed. The switch also expands in transit. Reduced motion keeps the thumb steady as the value changes.
+
 ## Native controls over a canvas
 
 ```html

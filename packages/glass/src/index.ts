@@ -32,23 +32,32 @@ void main() {
   vec2 corner = max(abs(p) - .5 * shape + radius, 0.0);
   float distanceInside = max(radius - length(corner), 0.0);
   vec2 outward = sign(p) * corner / max(length(corner), .0001);
-  float slope = 1.0 - smoothstep(.0, min(radius, .24), distanceInside);
-  vec3 normal = normalize(vec3(outward * slope * 1.9, 1.0));
-
-  // Bend the incident ray at the air/glass interface and intersect the
-  // texture plane. Center crop like object-fit: cover.
-  vec3 ray = refract(vec3(0, 0, -1), normal, 1.0 / 1.5);
+  // A shallow crown meets a steep rolled rim. Use the surface normal
+  // for both refraction and the two opposing bands of reflected light.
+  float bevel = 1.0 - smoothstep(0.0, min(radius, .32), distanceInside);
+  vec3 normal = normalize(vec3(outward * bevel * 2.8, 1.0));
+  vec3 ray = refract(vec3(0,0,-1),normal,1.0/1.49);
   vec2 image = vec2(textureSize(scene, 0)) * region.zw;
   vec2 ratio = size / image;
   vec2 fit = aligned ? vec2(1.0) : ratio / max(ratio.x, ratio.y);
-  vec2 sampleUV = .5 + (p + .15 * ray.xy / -ray.z) / shape * fit;
-  vec4 base = texture(scene, region.xy + sampleUV * region.zw);
+  vec2 bend = .39 * ray.xy / -ray.z;
+  vec2 center = .5 + (p * .965 + bend) / shape * fit;
+  vec2 coord = region.xy + center * region.zw;
+  vec2 spread = .048 * bend * fit * region.zw / shape;
+  vec4 base = texture(scene,coord);
+  base.r = texture(scene,coord + spread).r;
+  base.b = texture(scene,coord - spread).b;
 
-  vec3 halfVector = normalize(vec3(light, 1.0));
-  float shine = pow(max(dot(normal, halfVector), 0.0), 14.0);
-  float rim = 1.0 - smoothstep(0.0, .012, distanceInside);
-  float gleam = intensity * (.65 * shine + .42 * rim);
-  color = vec4(mix(base.rgb, vec3(1.0), min(1.0, gleam)), base.a);
+  vec2 key = normalize(vec2(-.66,.77) + light * .52);
+  float facing = dot(outward,key);
+  float rim = 1.0-smoothstep(.0,.034,distanceInside);
+  float reflection = pow(abs(facing),3.0);
+  float inner = exp(-pow(abs(distanceInside-.085)*21.0,2.0));
+  float caustic = exp(-pow(abs(distanceInside-.16)*15.0,2.0));
+  float specular = pow(max(0.0,dot(normal,normalize(vec3(key,.62)))),22.0);
+  float shine = rim*(.24+.81*reflection)+specular*.46+caustic*.21*max(-facing,.0);
+  vec3 glass = base.rgb * (1.0-intensity*inner*.24);
+  color = vec4(mix(glass,vec3(1.0),clamp(shine*intensity,0.0,1.0)),base.a);
 }`;
 
 /**

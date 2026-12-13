@@ -12,7 +12,7 @@ function bevel(doc: Document, w: number, h: number, radius: number) {
   const ctx = map.getContext('2d');
   if (!ctx) return;
   const pixels = ctx.createImageData(w, h);
-  const edge = Math.min(16, h * .32, w * .32);
+  const edge = Math.min(22, h * .36, w * .36);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const dx = x + .5 - w / 2, dy = y + .5 - h / 2;
@@ -20,7 +20,8 @@ function bevel(doc: Document, w: number, h: number, radius: number) {
       const v = Math.abs(dy) - h / 2 + radius;
       const length = Math.hypot(Math.max(u,0), Math.max(v,0));
       const depth = radius - length - Math.min(Math.max(u,v), 0);
-      const slope = Math.pow(1 - Math.min(1, Math.max(0, depth / edge)), 2);
+      const t = Math.min(1, Math.max(0, depth / edge));
+      const slope = 1 - t*t*(3 - 2*t);
       const nx = length ? Math.max(u,0) / length : Number(u > v);
       const ny = length ? Math.max(v,0) / length : Number(u <= v);
       const i = (y * w + x) * 4;
@@ -171,7 +172,7 @@ function attach(element: HTMLElement) {
       return;
     }
     field.setAttribute('href', url);
-    lens.setAttribute('scale', String(Math.min(36, h * .7, w * .7)));
+    lens.setAttribute('scale', String(Math.min(42, h * .64, w * .64)));
     element.style.setProperty('--fj-lens', 'url("#' + filter.id + '")');
   }
   function point(event: PointerEvent) {
@@ -179,8 +180,12 @@ function attach(element: HTMLElement) {
     const rect = element.getBoundingClientRect();
     if (!rect.width) return;
     element.style.setProperty('--fj-gleam', ((event.clientX - rect.left) / rect.width * 100) + '%');
+    element.style.setProperty('--fj-glint-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
   }
-  const reset = () => element.style.removeProperty('--fj-gleam');
+  const reset = () => {
+    element.style.removeProperty('--fj-gleam');
+    element.style.removeProperty('--fj-glint-y');
+  };
   const observer = new win.ResizeObserver(resize);
   observer.observe(element);
   element.addEventListener('pointermove', point);

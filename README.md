@@ -29,6 +29,20 @@ export default function Activity({ state }: { state: OrbState }) {
 
 Button defaults to type="button". TextField connects the label, description and validation error to its input.
 
+## Application components
+
+`Button` supports primary, secondary, ghost and danger variants. Set `loading` to disable activation and expose the busy state; provide meaningful visible text such as Saving.
+
+```tsx
+import { Button, Badge, Avatar } from '@caskstack/fjord-react'
+
+<Button variant="secondary" loading>Saving</Button>
+<Badge tone="success">Ready</Badge>
+<Avatar name="Ada Lovelace" />
+```
+
+Badge tones are neutral, success and danger. Avatar displays initials and exposes the supplied name to assistive technology. The matching CSS classes can also be used without React.
+
 ## Plain JavaScript
 
 Load packages/css/style.css, provide a host with id="activity" and use the built module.

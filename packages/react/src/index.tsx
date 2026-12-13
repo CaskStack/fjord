@@ -5,12 +5,13 @@ function classes(...names: (string | undefined | false)[]) {
 }
 
 export type ButtonProps = ComponentPropsWithRef<'button'> & {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  loading?: boolean;
 };
 
-export function Button({ variant = 'primary', type = 'button', className, ...props }: ButtonProps) {
+export function Button({ variant = 'primary', type = 'button', className, loading = false, disabled, ...props }: ButtonProps) {
   return (
-    <button {...props} type={type} className={classes('fj-button', className)} data-variant={variant} />
+    <button {...props} type={type} className={classes('fj-button', className)} data-variant={variant} disabled={disabled || loading} aria-busy={loading || props['aria-busy']} />
   );
 }
 
@@ -88,4 +89,21 @@ export function ThinkingOrb({ state = 'idle', appearance, size = 64, label, clas
       <span style={visuallyHidden}>{label ?? statusLabels[state]}</span>
     </span>
   );
+}
+
+export type BadgeProps = ComponentPropsWithRef<'span'> & {
+  tone?: 'neutral' | 'success' | 'danger';
+};
+export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {
+  return <span {...props} className={classes('fj-badge', className)} data-tone={tone} />;
+}
+
+export type AvatarProps = Omit<ComponentPropsWithRef<'span'>, 'children'> & {
+  name: string;
+  initials?: string;
+};
+export function Avatar({ name, initials, className, ...props }: AvatarProps) {
+  const fallback = name.trim().split(/\s+/u).filter(Boolean).slice(0, 2)
+    .map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+  return <span {...props} role="img" aria-label={name} className={classes('fj-avatar', className)}>{initials ?? fallback}</span>;
 }

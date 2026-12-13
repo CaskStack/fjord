@@ -137,7 +137,8 @@ function attach(element: HTMLElement) {
   const doc = element.ownerDocument;
   const win = doc.defaultView;
   if (!doc.body || !win?.ResizeObserver || !win.matchMedia) return () => {};
-  const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement) : null;
+  const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  const thumb = element.matches('input:is([type=range],[role=switch])') ? gesture(element as HTMLInputElement, quiet) : null;
   const enhanced = win.CSS?.supports('backdrop-filter', 'url("#lens")');
   const button = element.matches('button');
   if (!enhanced && !thumb && !button) return () => {};
@@ -194,7 +195,6 @@ function attach(element: HTMLElement) {
   }
   svg.append(filter);
   if (enhanced) doc.body.append(svg);
-  const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
   let lastShape = '';
   let track = false;
   function clearLens() {

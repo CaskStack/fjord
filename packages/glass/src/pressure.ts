@@ -25,12 +25,17 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     const damping = motion==='spring' ? 15 : 22
     const pos = [0,0,0], velocity = [0,0,0], target = [0,0,0]
     let frame = 0, last = 0
-    function tick(now:number) {
-      const dt = Math.min(.032, (now-last)/1000)/4
+    function tick() {
+      // A delayed frame can carry a timestamp older than the press.
+      // Catch up in stable steps of at most eight milliseconds.
+      const now = win.performance.now()
+      const elapsed = Math.min(.25, (now-last)/1000)
+      const steps = Math.max(4, Math.ceil(elapsed*125))
+      const dt = elapsed/steps
       last = now
       let error = 0
       for (let i=0;i<3;i++) {
-        for(let n=0;n<4;n++) {
+        for(let n=0;n<steps;n++) {
           velocity[i] += ((target[i]-pos[i])*620 - damping*velocity[i])*dt
           pos[i] += velocity[i]*dt
         }

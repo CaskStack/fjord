@@ -40,7 +40,7 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | Documentation | — | 569 | 175 |
 | Lab | — | 161 | 50 |
 
-Beta 2 adds button pressure and drag response to the optional renderer and its React bindings. The spring sleeps once settled. The packaged renderer now measures 15.24 KiB packed, 20.92 KiB minified and 7.81 KiB gzipped. Its limits move from 14/19/7 to 16/22/8 KiB. The designer and lab also embed that behavior and measure 567.25 and 160.08 KiB respectively. Their raw limits move to 569 and 161 KiB with the same gzip limits.
+Beta 2 adds button pressure and drag response to the optional renderer and its React bindings. The spring sleeps once settled. The packaged renderer now measures 15.40 KiB packed, 21.04 KiB minified and 7.84 KiB gzipped. Its limits move from 14/19/7 to 16/22/8 KiB. The designer and lab also embed that behavior and measure 567.38 and 160.21 KiB respectively. Their raw limits move to 569 and 161 KiB with the same gzip limits.
 
 Beta 1 adds a shared refraction profile, refractive index control and drag physics for switches and range inputs. Glass measures 13.70 KiB packed, 18.10 KiB minified and 6.90 KiB gzipped. The archive and raw limits increase from 12/15 to 14/19 KiB. The manual now includes the interaction code, lens settings and adjustable cast shadows (564.03 KiB), and the standalone lab now bundles the DOM lens renderer alongside WebGL (157.03 KiB). Their raw limits increase to 566 and 158 KiB. All gzip limits remain unchanged.
 

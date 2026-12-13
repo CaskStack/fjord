@@ -1,6 +1,6 @@
 // Preserve the browser's range value, focus, keyboard and form behavior.
 // Only the switch needs a custom drag position. A tap still uses native click.
-export function gesture(input: HTMLInputElement) {
+export function gesture(input: HTMLInputElement, quiet: MediaQueryList) {
   const toggle = input.type === 'checkbox'
   const win = input.ownerDocument.defaultView!
   const style = input.style
@@ -14,13 +14,15 @@ export function gesture(input: HTMLInputElement) {
     style.removeProperty('--fj-stretch')
   }
   // A damped spring for lift, with a faster relaxation for lateral strain.
-  function step(now: number) {
+  function step() {
+    const now = win.performance.now()
     const target = id < 0 ? 0 : 1
-    const dt = Math.min(.032, (now - last) / 1000)
+    const dt = Math.min(.25, (now - last) / 1000)
+    const steps = Math.max(4, Math.ceil(dt * 125))
     last = now
-    for (let t = 0; t < 4; t++) {
-      velocity += (900 * (target - lift) - 34 * velocity) * dt / 4
-      lift += velocity * dt / 4
+    for (let t = 0; t < steps; t++) {
+      velocity += (900 * (target - lift) - 34 * velocity) * dt / steps
+      lift += velocity * dt / steps
     }
     speed *= Math.exp(-15 * dt)
     const settled = Math.abs(target - lift) + Math.abs(velocity)/30 + speed < .006
@@ -48,6 +50,7 @@ export function gesture(input: HTMLInputElement) {
     win.addEventListener('pointerup', finish, true)
     win.addEventListener('pointercancel', finish, true)
     fill()
+    if (quiet.matches) moving = false
     if (moving) style.setProperty('--fj-lift',String(lift))
     previous = start = e.clientX
     time = e.timeStamp

@@ -29,3 +29,65 @@
     padding:.55rem .85rem;
   }
 }
+
+/* Keep the browser's focus and dismissal timeline. Only the painted surface
+   stays in the top layer during release, and it cannot intercept another tap. */
+@layer fjord {
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
+    @scope (:root) to ([data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-preset=contrast]) {
+      :is(.fj-glass-menu,.fj-glass-panel,.fj-popover,.fj-menu[open] > div,dialog:is(.fj-modal,.fj-glass-dialog)) {
+        --fj-enter:.88 .66;
+        --fj-slide:none;
+        --fj-leave:.95 .82;
+        transform-origin:var(--fj-origin,top left);
+        transition-property:scale,opacity,translate;
+        transition-duration:var(--fj-glass-speed,var(--fj-tempo,.32s)),.14s;
+        transition-timing-function:var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.2,1.32,.36,1))),ease-out,cubic-bezier(.18,.86,.3,1);
+        &:dir(rtl) { transform-origin:var(--fj-origin,top right) }
+        &:is(dialog) {
+          --fj-enter:.94 .90;
+          --fj-leave:.96 .93;
+          transform-origin:50% 60%;
+        }
+        &.fj-drawer {
+          --fj-enter:.89 .99;
+          --fj-slide:58% 0;
+          --fj-leave:.96 1;
+          transform-origin:right center;
+          &:dir(rtl) { transform-origin:left center; --fj-slide:-58% 0 }
+          &[data-placement=bottom] {
+            --fj-enter:.99 .88;
+            --fj-slide:0 66%;
+            --fj-leave:.99 .94;
+            transform-origin:center bottom;
+          }
+        }
+        &[role=tooltip] { --fj-enter:.97; transition-duration:.14s }
+        @starting-style {
+          scale:var(--fj-enter);
+          translate:var(--fj-slide);
+          opacity:0;
+        }
+        @supports (transition-behavior:allow-discrete) and (overlay:auto) and (interactivity:inert) {
+          &:is(dialog:not([open]),[popover][hidden]) {
+            transition:scale .16s ease-in,translate .16s ease-in,opacity .16s ease-in,display .16s allow-discrete,overlay .16s allow-discrete;
+            scale:var(--fj-leave);
+            translate:var(--fj-slide);
+            opacity:0;
+            interactivity:inert;
+            pointer-events:none;
+          }
+        }
+      }
+      dialog:is(.fj-modal,.fj-glass-dialog)::backdrop {
+        transition:opacity .18s ease-out;
+        @starting-style { opacity:0 }
+      }
+      dialog:is(.fj-modal,.fj-glass-dialog):not([open])::backdrop {
+        opacity:0;
+        pointer-events:none;
+        transition:opacity .16s,display .16s allow-discrete,overlay .16s allow-discrete;
+      }
+    }
+  }
+}

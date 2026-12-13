@@ -19,10 +19,10 @@ const additions = [
   {name:'GlassDock', description:'Move between destinations using ordinary links in a compact glass navigation bar.',
     props:'label names the navigation landmark. Give each item a label and href. Set current to the active href. Optional icons are decorative.',
     code:'<GlassDock label="Sections" current="#drafts" items={[\n  { label: "Drafts", href: "#drafts" },\n  { label: "Reports", href: "#reports" }\n]} />'},
-  {name:'GlassDropdown', description:'Group related actions in a menu that works with a keyboard, a pointer or touch.',
+  {name:'GlassDropdown', description:'Open Actions with a keyboard, pointer or touch. The menu expands from the trigger or your context click.',
     props:'label names the trigger. Supply items with label, onSelect and optional disabled. Enable contextMenu to support right-click and Shift+F10 on the trigger. Arrow keys move through available actions. Escape closes the menu.',
     code:'<GlassDropdown contextMenu label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
-  {name:'GlassDialog', description:'Keep focus on a short task and return it to the trigger when the dialog closes.',
+  {name:'GlassDialog', description:'Choose Actions, then Rename draft. Press Escape to return focus as the dialog recedes.',
     props:'Provide open, title, onClose and children. Use onClose to update application state after dismissal.',
     code:'<GlassDialog open={open} title="Rename draft" onClose={() => setOpen(false)}>\n  <form onSubmit={save}>\n    <label>Name <input name="title" required /></label>\n    <button type="submit">Save</button>\n  </form>\n</GlassDialog>'},
   {name:'GlassToast', description:'Announce a result without moving focus away from the current task.',
@@ -113,7 +113,7 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once in your application and render a component.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.22.0-beta.0/"}>Versioned manual</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.23.0-beta.0/"}>Versioned manual</a></p>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Use observeHighlights for pressure inside a material scope and observeLiquidGlass for refraction on individual lenses.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
@@ -212,7 +212,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.22.0-beta.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.23.0-beta.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

@@ -43,6 +43,7 @@ test('bottom sheet and commands keep their local finish over the workspace',asyn
   await trigger.press('Enter')
   const sheet = page.getByRole('dialog',{name:'Filters'})
   await expect(sheet).toHaveCSS('backdrop-filter',/blur\(16px\)/)
+  await expect(sheet).toHaveCSS('translate','none')
   const rect = await sheet.boundingBox()
   expect(rect.y+rect.height).toBeCloseTo(600)
   const help = sheet.getByRole('button',{name:'Details'})
@@ -95,4 +96,86 @@ test('tooltip and inspector dismiss one layer at a time inside a glass dialog',a
   await expect(inspect).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(launch).toBeFocused()
+})
+
+test('sheet springs from the bottom, releases focus immediately and can reverse before exit', async ({page})=>{
+  const result = await page.evaluate(()=>{
+    const trigger = document.querySelector('button[aria-haspopup=dialog]')
+    const sheet = document.querySelector('.fj-drawer')
+    trigger.focus()
+    trigger.click()
+    const animations = () => sheet.getAnimations().filter(a=>!a.effect.pseudoElement)
+    const enter = animations()
+    const from = enter.find(a=>a.transitionProperty==='translate').effect.getKeyframes()[0].translate
+    enter.forEach(a=>a.finish())
+    getComputedStyle(sheet).opacity
+    sheet.close()
+    const exit = animations()
+    const released = document.activeElement===trigger && !sheet.open
+    const inert = getComputedStyle(sheet).interactivity
+    const hit = document.elementFromPoint(80,innerHeight-24)
+    const passesThrough = !!hit && !sheet.contains(hit)
+    exit.forEach(a=>a.currentTime=75)
+    trigger.click()
+    const reopened = sheet.open && sheet.contains(document.activeElement)
+    return {from,released,inert,passesThrough,reopened,exit:exit.map(a=>a.transitionProperty)}
+  })
+  expect(result.from).toContain('66%')
+  expect(result.exit).toEqual(expect.arrayContaining(['opacity','scale','translate','overlay','display']))
+  expect(result).toMatchObject({released:true,inert:'inert',passesThrough:true,reopened:true})
+  await expect(page.locator('.fj-drawer')).toHaveCSS('translate','none')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.fj-drawer')).toHaveCSS('display','none')
+})
+
+test('context lens grows from a clamped click and leaves the menu inert on dismissal',async ({page})=>{
+  const trigger = page.getByRole('button',{name:'Options'})
+  await trigger.evaluate(el=>Object.assign(el.style,{position:'fixed',bottom:'12px',right:'10px'}))
+  const rect = await trigger.boundingBox()
+  await trigger.click({button:'right',position:{x:14,y:15}})
+  const menu = page.locator('.fj-glass-menu')
+  const origin = await menu.evaluate(el=>{
+    const [x,y] = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat)
+    return [x+el.offsetLeft,y+el.offsetTop]
+  })
+  expect(Math.abs(origin[0]-rect.x-14)).toBeLessThan(2)
+  expect(Math.abs(origin[1]-rect.y-15)).toBeLessThan(2)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await expect(menu).toHaveAttribute('inert','')
+  await expect(menu).toHaveCSS('display','none')
+})
+
+test('quiet settings skip surface and backdrop transitions',async ({page})=>{
+  for (const mode of ['solid','none','contrast','system']) {
+    await page.emulateMedia({reducedMotion:mode==='system'?'reduce':'no-preference'})
+    const transitions = await page.evaluate(mode=>{
+      const root = document.querySelector('main')
+      root.dataset.fjordMaterial=mode==='solid'?'solid':'glass'
+      root.dataset.fjordMotion=mode==='none'?'none':'spring'
+      root.dataset.fjordPreset=mode==='contrast'?'contrast':''
+      const sheet = document.querySelector('.fj-drawer')
+      sheet.showModal()
+      const count = sheet.getAnimations({subtree:true}).filter(a=>a.effect.target===sheet).length
+      sheet.close()
+      return count + sheet.getAnimations({subtree:true}).filter(a=>a.effect.target===sheet).length
+    },mode)
+    expect(transitions,mode).toBe(0)
+  }
+})
+
+test('side drawers enter from the trailing edge in each writing direction', async ({page})=>{
+  const starts = await page.evaluate(()=>['ltr','rtl'].map(dir=>{
+    const drawer = document.createElement('dialog')
+    drawer.className='fj-modal fj-pane fj-drawer'
+    drawer.dir=dir
+    document.querySelector('main').append(drawer)
+    drawer.showModal()
+    const start = drawer.getAnimations().find(a=>a.transitionProperty==='translate').effect.getKeyframes()[0].translate
+    drawer.close()
+    drawer.remove()
+    return parseFloat(start)
+  }))
+  expect(starts[0]).toBeGreaterThan(0)
+  expect(starts[1]).toBe(-starts[0])
 })

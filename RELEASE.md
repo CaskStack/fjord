@@ -30,15 +30,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 27 | 100 | 19 |
+| CSS | 27.5 | 101.5 | 19.25 |
 | React | 108 | 132 | 45 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 19 | 27 | 10 |
-| CLI | 25 | — | — |
+| CLI | 25.25 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 580 | 175 |
-| Lab | — | 174 | 50 |
+| Documentation | — | 582 | 175 |
+| Lab | — | 176 | 50 |
+
+Sprint 23 ships as 0.23.0-beta.0. Overlay transitions bring CSS to 100.99 KiB raw and 19.08 KiB compressed. The CLI embeds the stylesheet and packs to 25.11 KiB. The documentation and lab include the styles at 580.74 and 175.34 KiB raw respectively. Their limits and the CSS and CLI limits reflect those changes. React measures 131.42 KiB raw and 44.23 KiB compressed within its existing budget. No runtime dependencies were added.
 
 Sprint 22 ships as 0.22.0-beta.0. The new depth styles and selection lenses bring CSS to 99.16 KiB raw and 18.66 KiB compressed. The CLI archive includes that stylesheet and measures 24.66 KiB. Temporary refraction during selection changes brings Glass to 26.43 KiB raw and 9.65 KiB compressed. React bundles this behavior at 131.32 KiB total raw. The documentation and lab embed the changes at 578.73 and 173.50 KiB raw respectively. The table includes the revised limits. No runtime dependencies were added.
 

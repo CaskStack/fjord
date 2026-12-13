@@ -57,7 +57,6 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
       doc.removeEventListener('focusin', outside, true);
       if (panel.hasAttribute('popover')) {
         if (panel.isConnected && panel.matches(':popover-open')) panel.hidePopover();
-        panel.removeAttribute('popover');
       }
     };
   }, [open, enabled, start]);
@@ -85,7 +84,7 @@ export function GlassDropdown({material, label, items, contextMenu}: GlassDropdo
       }}>
       {label}<span aria-hidden="true" className="fj-glass-chevron" />
     </GlassButton>
-    <div ref={menu} id={id} hidden={!open} role="menu" aria-label={label}
+    <div ref={menu} id={id} hidden={!open} inert={!open} role="menu" aria-label={label}
       className="fj-liquid fj-glass-menu" onKeyDown={event => {
         if (event.key === 'Tab') {
           dismiss();

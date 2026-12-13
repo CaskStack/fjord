@@ -69,7 +69,6 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
       release?.();
       if (box.hasAttribute('popover')) {
         if (box.isConnected && box.matches(':popover-open')) box.hidePopover();
-        box.removeAttribute('popover');
       }
     };
   }, [open, tooltip]);
@@ -86,7 +85,7 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
     </button>
     <div data-fjord-material={material} id={id} ref={panel} className="fj-popover fj-pane" {...hover}
       role={tooltip ? 'tooltip' : 'dialog'} aria-label={tooltip ? undefined : trigger}
-      aria-describedby={tooltip ? undefined : id + '-text'} tabIndex={tooltip ? undefined : -1} hidden={!open}
+      aria-describedby={tooltip ? undefined : id + '-text'} tabIndex={tooltip ? undefined : -1} hidden={!open} inert={!open}
       onKeyDown={event => {
         // Give help inside a dialog the first chance to handle Escape.
         if (event.key === 'Escape' && !event.defaultPrevented) {

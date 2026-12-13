@@ -259,7 +259,7 @@ export const reference = [
       `<Dialog trigger="Preview" title="Message preview">
   <p>Join us on Saturday.</p>
 </Dialog>`],
-    ['Drawer', 'Show secondary information in a modal side panel.',
+    ['Drawer', 'Slide a panel in from the trailing edge or raise a sheet from the bottom of the screen.',
       'Provide trigger content, a title and children. The panel includes a Close button. Set placement="bottom" for a bottom sheet.',
       `<Drawer trigger="Guide" title="Writing tips">
   <p>Keep your subject short.</p>

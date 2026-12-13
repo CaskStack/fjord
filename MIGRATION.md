@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.22.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.23.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.22.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.23.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.22.0-beta.0
+
+Update CSS and React together. No new props are required. React menus and popovers keep the `popover` attribute after dismissal so the browser can finish the visual transition. Use `:popover-open`, the trigger’s `aria-expanded` or the panel’s `hidden` state when checking visibility. For dialogs, use `open`. Focus returns immediately and the closing surface is inert during the 160 ms exit. Keep controlled dialogs mounted through dismissal if you want that exit to play.
+
+Check the [dropdown](https://caskstack.github.io/fjord/docs/#GlassDropdown) near a viewport edge and the [bottom sheet](https://caskstack.github.io/fjord/docs/#Drawer) with Escape. Review app styles that override `scale`, `translate`, `opacity` or `transition`. Set `data-fjord-motion="none"` on the surrounding region for instant changes. Older browsers may switch immediately, including engines that cannot evaluate the transparency preference.
 
 ## Coming from 0.21.0-beta.0
 

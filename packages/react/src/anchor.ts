@@ -29,8 +29,15 @@ export function anchorPanel(button: HTMLElement, panel: HTMLElement, dismiss: ()
       (align === 'end') !== rtl ? rect.right - width : rect.left
     const top = offset ? rect.top + offset.y :
       below >= height + 2 * gap || below >= rect.top ? rect.bottom + gap : rect.top - gap - height
-    panel.style.left = Math.max(gap, Math.min(left, maxX)) + 'px'
-    panel.style.top = Math.max(gap, Math.min(top, maxY)) + 'px'
+    const x = Math.max(gap, Math.min(left, maxX)), y = Math.max(gap, Math.min(top, maxY))
+    panel.style.left = x + 'px'
+    panel.style.top = y + 'px'
+    // Keep the attached corner still as the panel grows, including a clamped
+    // context click or a menu flipped above its trigger.
+    const end = (align === 'end') !== rtl
+    const ox = offset ? left - x : end ? rect.right - x : rect.left - x
+    const oy = offset ? top - y : y < rect.top ? height : 0
+    panel.style.setProperty('--fj-origin', Math.max(0, Math.min(width,ox))+'px '+Math.max(0, Math.min(height,oy))+'px')
   }
   place()
   view.addEventListener('scroll',place,true)

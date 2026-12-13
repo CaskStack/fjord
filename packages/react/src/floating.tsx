@@ -77,7 +77,6 @@ export function GlassFloatingPanel({
       doc.removeEventListener('keydown', escape)
       if (box.hasAttribute('popover')) {
         if (box.isConnected && box.matches(':popover-open')) box.hidePopover()
-        box.removeAttribute('popover')
       }
     }
   }, [open, align])
@@ -93,7 +92,7 @@ export function GlassFloatingPanel({
           change(false, true)
         }
       }}
-      hidden={!open} className={('fj-liquid fj-glass-panel ' + className).trim()}>
+      hidden={!open} inert={!open} className={('fj-liquid fj-glass-panel ' + className).trim()}>
       <div className="fj-glass-panel-heading">
         <strong id={id+'-title'}>{label}</strong>
         <GlassIconButton aria-label="Close" onClick={() => change(false,true)}><span aria-hidden="true">×</span></GlassIconButton>

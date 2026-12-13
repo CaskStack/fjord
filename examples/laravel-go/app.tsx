@@ -1,3 +1,4 @@
+import { Pipeline } from './Pipeline'
 import { createInertiaApp, router } from '@inertiajs/react'
 import { startTransition, useOptimistic, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -189,7 +190,7 @@ function Subject({ savedSubject, revision, errors }: SubjectProps) {
 }
 
 createInertiaApp({
-  resolve: () => Subject,
+  resolve: name => name === 'Pipeline' ? Pipeline : Subject,
   setup({ el, App, props }) {
     createRoot(el).render(<App {...props} />)
   },

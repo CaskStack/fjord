@@ -1,3 +1,9 @@
+@import "./notifications.css";
+@import "./kanban.css";
+@import "./tree.css";
+@import "./grid.css";
+@import "./segments.css";
+@import "./split.css";
 @import "./editor.css";
 @import "./choices.css";
 @import "./upload.css";

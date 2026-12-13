@@ -1,0 +1,42 @@
+@layer fjord {
+  .fj-notifications {
+    color:var(--fj-text);
+    background:var(--fj-surface);
+    border:1px solid var(--fj-line);
+    border-radius:var(--fj-radius);
+    overflow-wrap:anywhere;
+  }
+  .fj-notifications :is(header,li) {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.5rem;
+    padding:.85rem 1rem;
+  }
+  .fj-notifications header span, .fj-notifications li div {margin-inline-end:auto}
+  .fj-notifications li div {flex:1 1 16rem; min-width:0}
+  .fj-notifications ul {margin:0;padding:0;list-style:none}
+  .fj-notifications li {border-block-start:1px solid var(--fj-line)}
+  .fj-notifications small {
+    margin-inline-end:.5rem;
+    font-weight:650;
+    color:var(--fj-primary);
+  }
+  .fj-notifications p, .fj-notifications header span {margin-block:0;font-size:.9rem;color:var(--fj-muted)}
+  .fj-notifications > p {padding:1rem}
+  .fj-notifications button {
+    background:transparent;
+    color:var(--fj-primary);
+    font:inherit;
+    font-size:.875rem;
+    font-weight:600;
+    border:1px solid var(--fj-line);
+    border-radius:var(--fj-radius);
+    padding:.55rem .7rem;
+    cursor:pointer;
+  }
+  .fj-notifications button:disabled {opacity:.65;cursor:default}
+  .fj-notifications button:enabled:hover {border-color:currentColor}
+  .fj-notifications button[aria-pressed=true] {background:var(--fj-primary);color:var(--fj-on-primary)}
+  .fj-notifications button:focus-visible {outline:3px solid var(--fj-focus);outline-offset:2px}
+}

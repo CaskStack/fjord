@@ -14,10 +14,14 @@ const scenarios = [
   ['playground', 375, 'light'],
   ['composer', 1280, 'light'],
   ['composer', 375, 'dark'],
+  ['workflow', 1280, 'light'],
+  ['workflow', 375, 'dark'],
+  ['workflow', 1280, 'dark', 'Audience'],
+  ['workflow', 375, 'light', 'Audience'],
 ]
 
-for (const [view, width, mode] of scenarios) {
-  test(`accessibility · ${view} · ${width}px · ${mode}`, async ({page}, info) => {
+for (const [view, width, mode, panel] of scenarios) {
+  test(`accessibility · ${view} · ${width}px · ${mode}${panel ? " · "+panel : ""}`, async ({page}, info) => {
     await page.setViewportSize({width, height:840})
     await page.emulateMedia({reducedMotion:'reduce'})
     const studio = view === 'studio'
@@ -34,6 +38,7 @@ for (const [view, width, mode] of scenarios) {
       if (view !== 'start') await expect(page.locator('#index a[aria-current=page]')).toHaveAttribute('href', '#' + view)
       if (mode === 'dark') await page.locator('.docs-bar').getByRole('button',{name:'Dark',exact:true}).click()
     }
+    if (panel) await page.getByRole('radio',{name:panel,exact:true}).check()
     await expect(page.locator('html')).toHaveAttribute('data-fjord-mode',mode)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.addScriptTag({path:axe})

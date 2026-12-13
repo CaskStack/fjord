@@ -183,12 +183,16 @@ In a Laravel 13 application with Livewire 4 installed, copy each pair you want t
 
 | Sample | Application path |
 | --- | --- |
+| examples/CampaignPipeline.php | app/Livewire/CampaignPipeline.php |
+| examples/livewire/campaign-pipeline.blade.php | resources/views/livewire/campaign-pipeline.blade.php |
 | examples/ScheduleCheck.php | app/Livewire/ScheduleCheck.php |
 | examples/livewire/schedule-check.blade.php | resources/views/livewire/schedule-check.blade.php |
 | examples/DraftFilters.php | app/Livewire/DraftFilters.php |
 | examples/livewire/draft-filters.blade.php | resources/views/livewire/draft-filters.blade.php |
 | examples/SubjectCheck.php | app/Livewire/SubjectCheck.php |
 | examples/livewire/subject-check.blade.php | resources/views/livewire/subject-check.blade.php |
+
+Render `<livewire:campaign-pipeline />` to move a sample campaign from Brief through Writing to Review and back. The glass select offers adjacent stages. Livewire validates every move and stores the stage and version in the session. Reopen a stale tab and submit to see the current stage and a conflict message. Production systems should authorize moves and check versions atomically in shared storage. The [Laravel Go version](../../examples/laravel-go/README.md#campaign-handoffs) follows the same flow.
 
 Render `<livewire:schedule-check />` to check an inclusive date range and local start time. The example validates without storing or dispatching a campaign.
 

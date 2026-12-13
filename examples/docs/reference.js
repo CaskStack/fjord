@@ -81,6 +81,12 @@ export const reference = [
 </Select>`],
   ]),
   ...section('Liquid glass', [
+    ['GlassSegmentedControl', 'Select one workspace view with a glass switcher.',
+      'Supply options with unique values. Pass value and onChange for a controlled selection. Native radios support arrow keys.',
+      '<GlassSegmentedControl label="View" defaultValue="board" options={[{value:"board", label:"Board"}, {value:"list", label:"List"}]} />'],
+    ['GlassRadioGroup', 'Choose one form value from individual glass controls.',
+      'Set name for form submission. Supports required, disabled, defaultValue and controlled value with onChange.',
+      '<GlassRadioGroup label="Channel" name="channel" required options={[{value:"email", label:"Email"}, {value:"sms", label:"SMS"}]} />'],
     ['GlassButton', 'Place a translucent action over a varied background.',
       'Native button props pass through. type defaults to button. Use aria-pressed for a toggle action.',
       '<GlassButton type="submit">Save draft</GlassButton>'],
@@ -130,6 +136,9 @@ export const reference = [
 ]} />`],
   ]),
   ...section('Navigation', [
+    ['TreeView', 'Navigate nested choices with arrow keys and typeahead.',
+      'Use unique IDs across the tree. Control selection with value and onChange and disclosure with expanded and onExpandedChange. Enter or Space selects.',
+      '<TreeView label="Regions" defaultExpanded={["west"]} items={[{id:"west", label:"West", children:[{id:"ca", label:"California"}]}]} />'],
     ['GlassNav', 'Place navigation links in a translucent navigation landmark.',
       'label names the landmark and defaults to Primary. Pass links or controls as children.',
       `<GlassNav label="Campaigns">
@@ -200,6 +209,9 @@ export const reference = [
 </Toolbar>`],
   ]),
   ...section('Surfaces', [
+    ['SplitPane', 'Resize and collapse a panel next to its content.',
+      'Use defaultSize or controlled size and onSizeChange. Width is a percentage from 15 to 85, or zero for collapsed. Narrow layouts stack.',
+      '<SplitPane label="Filters" primary={<p>Regions</p>} secondary={<p>Audience</p>} />'],
     ['Popover', 'Reveal contextual help next to its trigger, with an inline fallback.',
       'trigger sets the button text. Pass the help content as children.',
       `<Popover trigger="What is reach?">
@@ -239,6 +251,9 @@ export const reference = [
       '<Separator orientation="vertical" />'],
   ]),
   ...section('Feedback', [
+    ['NotificationCenter', 'Review updates, filter unread messages and dismiss items.',
+      'Provide unique IDs, title and optional detail and read fields. Use items and onChange to persist the updated list.',
+      '<NotificationCenter label="Updates" defaultItems={[{id:"1",title:"Review requested"}]} />'],
     ['ActivityPanel', 'Show review progress, intermediate results and explicit approval for a job.',
       'job is an ActivityJob or null. Provide onCancel and onApprove. onStart, busy and error are optional. Your application updates the job.',
       `<ActivityPanel job={{
@@ -271,6 +286,12 @@ export const reference = [
       '<Avatar name="Alex Reed" />'],
   ]),
   ...section('Data and scheduling', [
+    ['KanbanBoard', 'Move cards between stages and reorder them within a column.',
+      'Use unique column and card IDs. Array order sets position. Use cards and onChange to persist moves. Every drag action has a select or button alternative.',
+      '<KanbanBoard label="Campaigns" columns={[{id:"draft",title:"Draft"},{id:"ready",title:"Ready"}]} defaultCards={[{id:"1",title:"Club newsletter",columnId:"draft"}]} />'],
+    ['VirtualGrid', 'Browse large local datasets with fixed-height rows and sortable columns.',
+      'Supply stable row IDs and column keys. Set height, rowHeight and overscan to tune rendering. Use single-line, noninteractive cells. Arrow keys move the active cell. Enter sorts a heading.',
+      '<VirtualGrid label="Members" columns={[{key:"id",label:"Member"}]} rows={Array.from({length:10000},(_,i) => ({id:i+1}))} />'],
     ['Table', 'Place native table markup inside a keyboard-focusable scrolling region.',
       'caption names the table and its region. Pass native table sections as children.',
       `<Table caption="Delivery totals">

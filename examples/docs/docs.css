@@ -100,3 +100,14 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
 .compose-preview dl {display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--docs-line)}
 .compose-preview dt {color:var(--docs-muted)}
 .compose-preview dd {margin:0}
+
+.flow-demo {margin-top:1.75rem; min-width:0}
+.flow-switch {
+  padding:1rem 1.25rem;
+  background:radial-gradient(ellipse at 85% -10%, #f4c99780, transparent 55%),
+    linear-gradient(115deg,#56cbae45,#4696dc33),var(--docs-panel);
+  border-radius:1.1rem;
+}
+.flow-demo p {color:var(--docs-muted)}
+.flow-demo .fj-notifications {margin-top:1.25rem}
+.flow-filters,.flow-results {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:.65rem}

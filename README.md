@@ -24,20 +24,30 @@ Optional packages include [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz)
 
 ## Component catalog
 
-The React workspace exports 68 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 75 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
-| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast |
-| Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
-| Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
-| Feedback | ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
-| Data and scheduling | Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart |
+| Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup |
+| Navigation | GlassNav, FloatingToolbar, CommandPalette, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
+| Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane |
+| Feedback | NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Data and scheduling | KanbanBoard, VirtualGrid, Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
 
 In [Schedule](https://caskstack.github.io/fjord/#workspace), choose **Day** to add an event at a specific hour. **Agenda** groups events by date. Set `defaultAgendaRange` to `7`, `30` or `'all'` and use `defaultView="agenda"` to start there.
+
+## Campaign workflow
+
+[Try the workflow](https://caskstack.github.io/fjord/docs/#workflow) or [read the example](examples/docs/workflow.jsx). Use the glass switcher to move between the board and audience views. The demo keeps changes locally until reload.
+
+- **Board** uses `KanbanBoard` with unique card and column IDs. Drag cards, choose a destination or use the arrow buttons to change priority. Pass `cards` and `onChange` to save the ordered array in your app. Each move adds an entry to `NotificationCenter`. Read status and dismissal are independent of campaign approval.
+- **Audience** combines `TreeView` and `GlassRadioGroup` to filter 10,000 sample records. Drag the `SplitPane` divider, use its buttons or focus it and press the arrow keys. Enter collapses or restores the filters. The panes stack on small screens.
+- **VirtualGrid** renders a window of fixed-height rows. Press Ctrl+End to jump to the last cell, Ctrl+Home to return to the first heading and Enter to sort. The full dataset stays in memory. Use single-line, noninteractive cells. For paged tables with row selection, use DataTable.
+
+For server-side examples see [Livewire](integrations/laravel/README.md) and [Laravel Go](examples/laravel-go/README.md). These separate demos validate adjacent moves between Brief, Writing and Review and reject stale updates. They do not send a campaign.
 
 ## Campaign composer
 

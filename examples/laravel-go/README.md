@@ -18,6 +18,12 @@ go run .
 
 Open [the draft editor](http://127.0.0.1:8088). Enter a subject, select **Save draft** and review the text. Escape closes the dialog without submitting. Confirm a save and refresh to see the saved subject and revision. A separate browser profile starts with an empty draft.
 
+## Campaign handoffs
+
+Open [the planning example](http://127.0.0.1:8088/pipeline). Choose **Writing** and select **Move campaign**. From Writing, return to Brief or advance to Review. The sample campaign lives in its own session entry and leaves subject edits, approval and sending untouched.
+
+The [Inertia form](Pipeline.tsx) uses a native glass select. The [Go handlers](pipeline.go) return the current stage and version on GET. POST checks adjacency and rejects outdated versions. Open the example in two tabs, move in one and submit in the second to see the conflict and the latest stage. Reload after an interrupted request to confirm the result. The [Livewire example](../../integrations/laravel/README.md#livewire-examples) implements the same transitions.
+
 ## Liquid glass editor and inbox
 
 The editor uses `GlassInput` and `GlassButton` for the subject and save action. In the [inbox preview](InboxPreview.tsx), compare the trimmed edit with the server-confirmed subject using `GlassButtonGroup`. Choose a phone or wide inbox with `GlassSelect`, change the text size with `GlassSlider` and try a dark inbox with `GlassSwitch`. The preview uses a fictional sender and illustrates truncation rather than simulating a particular mail client.

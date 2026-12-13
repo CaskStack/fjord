@@ -13,7 +13,11 @@ const controls = [
   ['Select', 'select', 'name="channel" aria-label="Channel"', '<option>Email</option><option>SMS</option>'],
   ['ButtonGroup', 'div', 'aria-label="Draft actions"', '\n  <button type="submit">Save</button>\n  <button type="reset">Reset</button>\n', 'fj-liquid-group'],
   ['Tabs'],
+  ['SegmentedControl', null, 'label="View" defaultValue="board" options={[{value:"board", label:"Board"}, {value:"list", label:"List"}]}'],
+  ['RadioGroup', null, 'label="Channel" name="channel" required options={[{value:"email", label:"Email"}, {value:"sms", label:"SMS"}]}'],
 ]
+
+const reactOnly = choice => controls.some(([name,tag]) => name === choice && !tag)
 
 function example([name, tag, attrs, children, extra], format) {
   const react = format === 'React'
@@ -58,12 +62,12 @@ export default function GlassCode() {
     <div className="glass-tools">
       <select aria-label="Glass component" value={choice} onChange={e => {
         choose(e.target.value)
-        if (e.target.value === 'Tabs') setFormat('React')
+        if (reactOnly(e.target.value)) setFormat('React')
         setResult('')
       }}>
         {controls.map(([name]) => <option key={name} value={name}>Glass{name}</option>)}
       </select>
-      <select aria-label="Glass framework" value={format} disabled={choice === 'Tabs'}
+      <select aria-label="Glass framework" value={format} disabled={reactOnly(choice)}
         onChange={e => {setFormat(e.target.value); setResult('')}}>
         <option>React</option><option>Blade</option><option>HTML</option>
       </select>

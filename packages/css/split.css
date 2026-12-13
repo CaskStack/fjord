@@ -1,0 +1,41 @@
+@layer fjord {
+  .fj-split { container: fj-split / inline-size; min-inline-size: 0; color: var(--fj-text); }
+  .fj-split-layout { display: grid; grid-template-columns: var(--fj-split-tracks); }
+  .fj-split-primary, .fj-split-secondary { min-inline-size: 0; overflow-wrap: anywhere; }
+  .fj-split-rail {
+    grid-column: 2; display: flex; flex-direction: column; align-items: stretch;
+    gap: .25rem; padding-inline: .25rem; color: var(--fj-muted);
+  }
+  .fj-split-rail button {
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .25rem; border: 1px solid var(--fj-line); border-radius: calc(.65 * var(--fj-radius));
+    min-inline-size: 2rem; min-block-size: 2rem; cursor: pointer;
+    color: inherit; background: var(--fj-surface); font: inherit;
+  }
+  .fj-split-toggle span { display: none; }
+  .fj-split-toggle:dir(rtl) svg { transform: scaleX(-1); }
+  .fj-split-rail button[aria-disabled=true] { opacity: .5; cursor: default; }
+  .fj-split-rail button:not([aria-disabled=true]):hover { color: var(--fj-primary); border-color: currentColor; }
+  .fj-split-rail [role=separator] {
+    display: grid; place-items: center; flex: 1; min-block-size: 3rem;
+    cursor: col-resize; touch-action: none; user-select: none;
+    border-radius: calc(.65 * var(--fj-radius));
+    background: linear-gradient(var(--fj-line),var(--fj-line)) center / 1px 100% no-repeat;
+  }
+  .fj-split-rail [role=separator]::after {
+    content: ""; inline-size: 4px; block-size: 2rem; border-radius: 4px;
+    background: currentColor;
+  }
+  .fj-split-rail [role=separator]:is(:hover,:focus-visible,:active) { color: var(--fj-primary); background: var(--fj-bg); }
+  .fj-split-rail > :focus-visible { outline: 3px solid var(--fj-focus); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    .fj-split-rail [role=separator]::after { border-inline: 1px solid ButtonText; }
+  }
+  @container fj-split (max-width: 40rem) {
+    .fj-split-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .fj-split-rail { grid-column: 1; padding: 0; }
+    .fj-split-rail > :not(.fj-split-toggle) { display: none; }
+    .fj-split-toggle span { display: inline; overflow-wrap: anywhere; }
+    .fj-split-rail .fj-split-toggle { min-block-size: 2.75rem; }
+  }
+}

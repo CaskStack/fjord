@@ -1,3 +1,4 @@
+import { optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
 let serial = 0;
 
@@ -147,13 +148,17 @@ function attach(element: HTMLElement) {
   doc.body.append(svg);
   const quiet = win.matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
   let lastShape = '';
+  let track = false;
   function clearLens() {
     element.style.removeProperty('--fj-lens');
     element.style.removeProperty('--fj-optical-blur');
   }
   function resize() {
     const w = element.offsetWidth, h = element.offsetHeight;
-    if (quiet.matches || !w || !h || w * h > 300000) {
+    const material = optics(element);
+    track = material.motion && !material.solid && !quiet.matches && material.highlight > 0;
+    if (!track) reset();
+    if (material.solid || !material.refraction || quiet.matches || !w || !h || w * h > 300000) {
       lastShape = '';
       clearLens();
       reset();
@@ -162,6 +167,7 @@ function attach(element: HTMLElement) {
     }
     const corner = win!.getComputedStyle(element).borderTopLeftRadius;
     const shape = w + ':' + h + ':' + corner;
+    lens.setAttribute('scale', String(material.refraction * Math.min(42, h * .64, w * .64)));
     if (shape === lastShape) return;
     lastShape = shape;
     const radius = Math.min(w / 2, h / 2, corner.endsWith('%') ? Math.min(w,h) * parseFloat(corner) / 100 : parseFloat(corner) || 0);
@@ -176,12 +182,11 @@ function attach(element: HTMLElement) {
       return;
     }
     field.setAttribute('href', url);
-    lens.setAttribute('scale', String(Math.min(42, h * .64, w * .64)));
     element.style.setProperty('--fj-optical-blur', '.45px');
     element.style.setProperty('--fj-lens', 'url("#' + filter.id + '")');
   }
   function point(event: PointerEvent) {
-    if (quiet.matches) return;
+    if (!track) return;
     const rect = element.getBoundingClientRect();
     if (!rect.width) return;
     element.style.setProperty('--fj-gleam', ((event.clientX - rect.left) / rect.width * 100) + '%');
@@ -191,6 +196,7 @@ function attach(element: HTMLElement) {
     element.style.removeProperty('--fj-gleam');
     element.style.removeProperty('--fj-glint-y');
   };
+  const stop = watchOptics(element, resize);
   const observer = new win.ResizeObserver(resize);
   observer.observe(element);
   element.addEventListener('pointermove', point);
@@ -198,6 +204,7 @@ function attach(element: HTMLElement) {
   quiet.addEventListener('change', resize);
   return () => {
     observer.disconnect();
+    stop();
     quiet.removeEventListener('change', resize);
     element.removeEventListener('pointermove', point);
     element.removeEventListener('pointerleave', reset);

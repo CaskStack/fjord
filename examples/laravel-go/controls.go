@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"html/template"
 	"net/http"
+	"slices"
 )
 
 //go:embed controls.html
@@ -24,14 +25,32 @@ type dialog struct {
 	ID, Title, Trigger, Content string
 }
 
-type campaignControls struct {
-	Tabs    []panel
-	Notes   disclosure
-	Preview dialog
+type appearanceChoice struct {
+	Name, Label, Value string
+	Values             []string
 }
 
-func showControls(w http.ResponseWriter, _ *http.Request) {
+// Keep the server-rendered attributes and the form's selected options in sync.
+func appearance(r *http.Request, name, label string, values ...string) appearanceChoice {
+	value := r.URL.Query().Get(name)
+	if !slices.Contains(values, value) {
+		value = values[0]
+	}
+	return appearanceChoice{name, label, value, values}
+}
+
+type campaignControls struct {
+	Material, Theme, Background appearanceChoice
+	Tabs                        []panel
+	Notes                       disclosure
+	Preview                     dialog
+}
+
+func showControls(w http.ResponseWriter, r *http.Request) {
 	sample := campaignControls{
+		Material:   appearance(r, "material", "Material", "glass", "crystal", "frosted", "elevated", "solid"),
+		Theme:      appearance(r, "theme", "Theme", "light", "dark"),
+		Background: appearance(r, "background", "Background", "fjord", "aurora", "glacier", "midnight", "arctic", "sunset", "brand"),
 		Tabs: []panel{
 			{"summary", "Summary", "Spring release"},
 			{"audience", "Audience", "Club members"},

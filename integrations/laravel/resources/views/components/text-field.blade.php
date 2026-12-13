@@ -1,4 +1,4 @@
-@props(['id', 'label', 'description' => null, 'error' => null])
+@props(['id', 'label', 'description' => null, 'error' => null, 'material' => null])
 @php
     $descriptions = implode(' ', array_filter([
         $attributes->get('aria-describedby'),
@@ -12,7 +12,7 @@
         <span id="{{ $id }}-description">{{ $description }}</span>
     @endif
     <input id="{{ $id }}"
-        {{ $attributes->except('aria-describedby')->class('fj-input')->merge(['type' => 'text']) }}
+        {{ $attributes->except('aria-describedby')->class('fj-input')->merge(['data-fjord-material' => $material, 'type' => 'text']) }}
         @if ($descriptions !== '') aria-describedby="{{ $descriptions }}" @endif
         @if (filled($error) && !$attributes->has('aria-invalid')) aria-invalid="true" @endif
     >

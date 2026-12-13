@@ -4,6 +4,28 @@ Load the Fjord stylesheet and use the `fj-liquid` class for the CSS finish. To r
 
 Use <code>&lt;input class="fj-liquid" type="checkbox" role="switch"&gt;</code> or <code>&lt;input class="fj-liquid" type="range"&gt;</code> with a visible label. CSS expands the thumb into a translucent lens while pressed. The switch also expands in transit. Reduced motion keeps the thumb steady as the value changes.
 
+## Material optics
+
+Set `data-fjord-material` on the control or a parent. The nearest material wins. The table gives the relative strength of the SVG and WebGL displacement and the intensity of WebGL highlights.
+
+| Material | Refraction | Highlight |
+| --- | ---: | ---: |
+| Crystal | 1 | 0.6 |
+| Glass or no material | 1 | 0.8 |
+| Frosted | 0.4 | 0.8 |
+| Elevated | 0.75 | 0.9 |
+| Solid | Off | Off |
+
+```html
+<section data-fjord-material="crystal" style="--fj-glass-refraction:.65; --fj-glass-highlight:.4">
+  <button class="fj-liquid" type="button">Save</button>
+</section>
+```
+
+Use numbers from 0 to 1 for both CSS properties. At zero refraction, SVG displacement stops and WebGL samples the undistorted source. An explicit WebGL `highlight` option overrides the CSS intensity. A material change or a direct edit to these inline properties updates mounted controls automatically. Use `data-fjord-motion="none"` to stop pointer tracking for a subtree.
+
+Solid material, the contrast preset, forced colors, increased contrast and reduced transparency suspend the lens and restore it automatically when allowed. A nested glass material inside a solid group can restore optics, subject to contrast and transparency preferences. Reduced motion suspends SVG displacement and keeps WebGL lighting still.
+
 ## Native controls over a canvas
 
 ```html
@@ -44,4 +66,4 @@ The host must accept children. Wrap an input, range or select in a label with a 
 
 The source must be a readable canvas. For aligned rendering, use an unpadded, borderless source covering the controls. An offscreen source with no layout dimensions uses a centered crop. There is no DOM screen capture. Geometry updates on resize. Call `refresh()` for a new snapshot after repainting or repositioning. Use a small number of simultaneous lenses, as each requires its own WebGL context and texture. Use `mountGlass(outputCanvas, sourceCanvas, options)` for an independent output canvas.
 
-Check `active` to see whether enhancement succeeded. When WebGL2 is unavailable, a texture upload fails, a context is lost, or the user requests increased contrast or reduced transparency, controls retain their underlying CSS. Remount to opt back in after conditions change. Reduced motion disables pointer tracking. Call `destroy()` before removing controls to release resources.
+Check `active` to see whether enhancement succeeded. If WebGL2 is unavailable, a texture upload fails or a context is lost, the control keeps its CSS fallback. Remount after correcting the rendering issue. Call `destroy()` before removing controls to release resources.

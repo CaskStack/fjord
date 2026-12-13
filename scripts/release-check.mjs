@@ -21,7 +21,7 @@ const budgets = {
   dom:   {archive:7, raw:8, gzip:3},
 }
 const required = {
-  react:['Button', 'DashboardBuilder', 'VirtualGrid'],
+  react:['FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
   glass:['mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
   dom:['mountFjord'],
@@ -111,6 +111,12 @@ try {
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
     '--strict','--noEmit','--target','ES2022','--module','NodeNext','client.mts'],{cwd:dir,stdio:'inherit'})
 
+  const form = renderToStaticMarkup(createElement(api.react.FjordProvider,
+    {material:'frosted', background:'aurora'},
+    createElement(api.react.Button,{material:'solid'},'Save')))
+  for (const attribute of ['material="frosted"','background="aurora"','material="solid"']) {
+    assert.ok(form.includes('data-fjord-'+attribute),'Missing provider markup for '+attribute)
+  }
   const grid = renderToStaticMarkup(createElement(api.react.VirtualGrid,{
     label:'Release fixture', columns:[{key:'id',label:'ID'}],
     rows:Array.from({length:10000},(_,id)=>({id})), height:360, rowHeight:44, overscan:3,

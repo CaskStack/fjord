@@ -1,20 +1,34 @@
 .fgd {container-type:inline-size;overflow-wrap:anywhere}
 .fgd-editor {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(16rem,1fr);gap:1rem}
-.fgd-options,.fgd-scene {min-width:0;border-radius:1.4rem;padding:clamp(1rem,3cqi,2rem)}
-.fgd-options {display:grid;align-content:center;gap:1rem;background:var(--docs-panel);border:1px solid var(--docs-line);accent-color:var(--docs-accent)}
-.fgd-row,.fgd-presets,.fgd-tint {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.92rem}
+.fgd-options,.fgd-scene,.fgd-preview {min-width:0;border-radius:1.4rem;padding:clamp(1rem,3cqi,2rem)}
+.fgd-options {display:grid;align-content:start;gap:.75rem;background:var(--docs-panel);border:1px solid var(--docs-line);accent-color:var(--docs-accent)}
+.fgd-top,.fgd-row,.fgd-presets,.fgd-tint {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.92rem}
 .fgd-row strong {margin-right:auto;font-size:1.05rem}
-.fgd button:not(.fj-liquid) {border:1px solid var(--docs-line);border-radius:.75rem;color:var(--docs-accent);font:600 .87rem system-ui;background:var(--docs-panel);padding:.65rem .8rem;cursor:pointer}
+.fgd button:not(.fj-liquid,.fj-button) {border:1px solid var(--docs-line);border-radius:.75rem;color:var(--docs-accent);font:600 .87rem system-ui;background:var(--docs-panel);padding:.65rem .8rem;cursor:pointer}
 .fgd .fgd-presets button {flex:auto;padding-inline:.4rem}
 .fgd .fgd-presets button[aria-pressed=true] {color:var(--fj-on-primary);background:var(--fj-primary)}
 .fgd-range {display:grid;grid-template-columns:1fr auto;align-items:center;flex:1 1 8rem}
 .fgd-range span {font:600 .86rem monospace;color:var(--docs-muted)}
 .fgd-range input {grid-column:1/-1;margin:0;width:100%;min-width:0;height:1.65rem}
-.fgd input {cursor:pointer}
+.fgd-options input {cursor:pointer}
 .fgd input[type=color] {width:2.5rem;height:2.5rem;padding:.1rem .25rem;border:1px solid var(--docs-line);background:var(--docs-panel);border-radius:.6rem}
 .fgd-options input[type=checkbox] {width:1rem;height:1rem;margin:0 .3rem 0 0;vertical-align:middle}
 .fgd pre {padding:1rem;border-radius:1rem;font-size:.91rem;background:#0e2031;color:#e4f4fa;white-space:pre-wrap}
 .fgd .hint {color:var(--docs-muted);margin:1rem 0 1.5rem}
+.fgd-top {margin-bottom:1rem}
+.fgd-presets {flex:auto}
+.fgd-preview {display:grid;gap:1rem;grid-template-rows:1fr auto;color:var(--fj-text)}
+.fgd-preview[data-fjord-glass] {padding:0;gap:0}
+.fgd-preview .fgd-sample {min-width:0;padding:clamp(.85rem,2cqi,1.4rem)}
+.fgd-sample form {display:flex;flex-wrap:wrap;align-items:end;gap:.75rem}
+.fgd-sample .fj-field {flex:1 1 10rem;min-width:0}
+.fgd-sample input {width:100%;min-width:0}
+.fgd-sample button {flex:auto}
+.fgd-options select {background:var(--docs-panel);color:var(--docs-text);border:1px solid var(--docs-line);border-radius:.6rem;font:inherit;padding:.6rem .35rem}
+.fgd-selects {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.fgd-selects label {display:grid;gap:.3rem;font-size:.85rem}
+.fgd-selects select {width:100%;min-width:0}
+.fgd-classic {border-top:1px solid var(--docs-line);padding-top:.75rem;color:var(--docs-muted)}
 .fgd-scene {
   position:relative;isolation:isolate;overflow:hidden;min-height:22rem;
   display:flex;flex-direction:column;justify-content:space-between;gap:3rem;
@@ -36,9 +50,16 @@
 .fgd-demo :focus-visible {outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 2px #061124}
 @container (max-width:37rem) {
   .fgd-editor {grid-template-columns:minmax(0,1fr)}
-  .fgd-scene {min-height:19rem;gap:2rem}
+  .fgd-scene {min-height:17rem;gap:2rem}
+  .fgd-preview {padding:.75rem}
+  .fgd-top>button {width:100%}
   .fgd-demo {margin-bottom:.5rem}
 }
+.fgd-preview[data-fjord-mode=light] .fgd-scene {
+  background:radial-gradient(ellipse at 80% 24%,var(--moon),transparent 46%),linear-gradient(150deg,#e4fbff,color-mix(in srgb,var(--glow),white 50%))
+}
+.fgd-preview[data-fjord-mode=light] .fgd-scene>svg:last-of-type {opacity:.36}
+.fgd-preview[data-fjord-mode=light] :is(.fgd-sky,.fgd-demo label,.fgd-demo button) {text-shadow:none}
 @media (forced-colors:active) {
   .fgd-demo :focus-visible {outline-color:Highlight}
   .fgd-moon,.fgd-scene>svg {display:none}

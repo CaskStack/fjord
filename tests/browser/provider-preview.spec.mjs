@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test'
+
+test('changing a section finish keeps draft edits and respects a solid override',async ({page})=>{
+  await page.goto('/dist/docs/index.html#FjordProvider')
+  const section = page.getByRole('region',{name:'Material preview'})
+  const field = section.getByLabel('Draft name')
+  await field.fill('Spring release')
+  await section.getByLabel('Section finish').selectOption('elevated')
+  await expect(field).toHaveCSS('backdrop-filter',/blur\(24px\)/)
+  const confirm = section.getByRole('button',{name:'Rename'})
+  await expect(confirm).toHaveCSS('backdrop-filter','none')
+  await confirm.click()
+  await expect(section.getByRole('status')).toHaveText('Spring release')
+  await field.fill(' ')
+  await expect(confirm).toBeDisabled()
+  await section.getByRole('button',{name:'Undo edits'}).click()
+  await expect(field).toHaveValue('Spring release')
+  await section.getByLabel('Section finish').selectOption('solid')
+  await expect(field).toHaveCSS('backdrop-filter','none')
+})

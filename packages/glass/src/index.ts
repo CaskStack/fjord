@@ -1,3 +1,4 @@
+import { optics, watchOptics } from './optics.js';
 export interface GlassOptions {
   /** Move the highlight with the pointer when reduced motion is off. */
   motion?: boolean;
@@ -20,6 +21,7 @@ uniform sampler2D scene;
 uniform vec2 size;
 uniform vec2 light;
 uniform float intensity;
+uniform float strength;
 uniform vec4 region;
 uniform bool aligned;
 uniform float radius;
@@ -40,8 +42,8 @@ void main() {
   vec2 image = vec2(textureSize(scene, 0)) * region.zw;
   vec2 ratio = size / image;
   vec2 fit = aligned ? vec2(1.0) : ratio / max(ratio.x, ratio.y);
-  vec2 bend = .39 * ray.xy / -ray.z;
-  vec2 center = .5 + (p * .965 + bend) / shape * fit;
+  vec2 bend = strength * .39 * ray.xy / -ray.z;
+  vec2 center = .5 + (p * (1.0 - .035 * strength) + bend) / shape * fit;
   vec2 coord = region.xy + center * region.zw;
   vec2 spread = .048 * bend * fit * region.zw / shape;
   vec4 base = texture(scene,coord);
@@ -66,11 +68,48 @@ void main() {
  */
 export function mountGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
   options: GlassOptions = {}) {
-  return renderGlass(canvas, source, options);
+  return manage(canvas, () => renderGlass(canvas, source, options));
+}
+
+function manage(element: HTMLElement, mount: () => ReturnType<typeof renderGlass>) {
+  const view = element.ownerDocument.defaultView;
+  const contrast = view?.matchMedia?.('(forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce)');
+  let lens: ReturnType<typeof renderGlass> | undefined;
+  let disposed = false;
+  const stop = view?.MutationObserver ? watchOptics(element, update) : () => {};
+  function destroy() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    contrast?.removeEventListener('change', update);
+    lens?.destroy();
+    if (hosts.get(element) === destroy) hosts.delete(element);
+  }
+  function update() {
+    if (disposed) return;
+    if (!contrast) return destroy();
+    if (contrast.matches || optics(element).solid) {
+      lens?.destroy();
+      lens = undefined;
+    } else if (lens) {
+      lens.resize();
+    } else {
+      lens = mount();
+      if (!lens.active) destroy();
+    }
+  }
+  contrast?.addEventListener('change', update);
+  update();
+  if (!disposed && !(element instanceof view!.HTMLCanvasElement)) hosts.set(element, destroy);
+  return {
+    get active() { return lens?.active ?? false; },
+    refresh() { if (!disposed) lens?.refresh(); },
+    destroy,
+  };
 }
 
 function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
-  { motion = true, highlight = .8 }: GlassOptions, host?: HTMLElement, detach?: () => void) {
+  { motion = true, highlight }: GlassOptions, host?: HTMLElement, detach?: () => void) {
   let active = false;
   let disposed = false;
   const cleanup: Array<() => void> = [];
@@ -82,11 +121,10 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     detach?.();
   }
   let refresh = () => {};
-  const handle = { get active() { return active; }, refresh: () => { if (active) refresh(); }, destroy };
+  let resize = () => {};
+  const handle = { resize: () => { if (active) resize(); }, get active() { return active; }, refresh: () => { if (active) refresh(); }, destroy };
   const view = canvas.ownerDocument.defaultView;
   if (!view?.matchMedia || !view.ResizeObserver || source === canvas || !source.width || !source.height) return handle;
-  const contrast = view.matchMedia('(forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce)');
-  if (contrast.matches) return handle;
 
   try {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
@@ -131,7 +169,9 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
 
     const size = gl.getUniformLocation(program, 'size');
     const light = gl.getUniformLocation(program, 'light');
-    gl.uniform1f(gl.getUniformLocation(program, 'intensity'), Math.max(0, Math.min(1, highlight)));
+    const intensity = gl.getUniformLocation(program, 'intensity');
+    const strength = gl.getUniformLocation(program, 'strength');
+    let track = false;
     const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
     function draw(x = -.75, y = .85) {
       if (disposed || !gl) return;
@@ -140,8 +180,12 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       gl.uniform2f(light, x, y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    function resize() {
+    resize = () => {
       if (disposed) return;
+      const material = optics(host ?? canvas);
+      track = material.motion;
+      gl.uniform1f(intensity, Math.max(0, Math.min(1, highlight ?? material.highlight)));
+      gl.uniform1f(strength, material.refraction);
       const { clientWidth: w, clientHeight: h } = canvas;
       if (w && h && gl) {
         if (host && view) {
@@ -175,7 +219,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     const reset = () => draw();
     const pointerTarget = host ?? canvas;
     function point(event: PointerEvent) {
-      if (reduced.matches) return;
+      if (reduced.matches || !track) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       draw(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
@@ -198,11 +242,9 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       cleanup.push(() => view.removeEventListener('resize', resize));
     }
     canvas.addEventListener('webglcontextlost', destroy);
-    contrast.addEventListener('change', destroy);
     cleanup.push(() => {
       observer.disconnect();
       canvas.removeEventListener('webglcontextlost', destroy);
-      contrast.removeEventListener('change', destroy);
       gl.clear(gl.COLOR_BUFFER_BIT);
     });
     resize();
@@ -230,6 +272,11 @@ export function mountGlassControl(host: HTMLElement, source: HTMLCanvasElement,
   if (!view || host === source || host.matches('input,select,textarea,canvas,img,video')) {
     return { active:false, refresh() {}, destroy() {} };
   }
+  return manage(host, () => mountLayer(host, source, options));
+}
+
+function mountLayer(host: HTMLElement, source: HTMLCanvasElement, options: GlassOptions) {
+  const view = host.ownerDocument.defaultView!;
   const layer = host.ownerDocument.createElement('canvas');
   layer.setAttribute('aria-hidden', 'true');
   layer.className = 'fj-glass-refraction';
@@ -244,10 +291,6 @@ export function mountGlassControl(host: HTMLElement, source: HTMLCanvasElement,
     layer.remove();
     if (position && host.style.position === 'relative') host.style.position = oldPosition;
     if (host.style.isolation === 'isolate') host.style.isolation = oldIsolation;
-    hosts.delete(host);
   }
-  const lens = renderGlass(layer, source, options, host, detach);
-  if (lens.active) hosts.set(host, lens.destroy);
-  else lens.destroy();
-  return lens;
+  return renderGlass(layer, source, options, host, detach);
 }

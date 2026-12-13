@@ -24,6 +24,8 @@
 @import "./navigation.css";
 @import "./calendar.css";
 @import "./table.css";
+@import "./ambient.css";
+@import "./material.css";
 @layer fjord {
   :root, [data-fjord-mode] {
     color-scheme: light dark;

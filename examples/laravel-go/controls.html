@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-fjord-mode="{{.Theme.Value}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,19 +7,24 @@
   <link rel="stylesheet" href="/dist/controls.css">
   <script defer src="/dist/controls.js"></script>
   <style>
-    body { margin:0; background:var(--fj-bg); font:1rem/1.5 system-ui; }
+    body { margin:0; min-height:100dvh; display:flow-root; --fj-brand:#008473; font:1rem/1.5 system-ui; }
     main { width:min(92%,36rem); margin:8vh auto; }
     h1 { margin:0; line-height:1.2; }
     .fj-glass-dropdown { margin-block:1rem; }
     #campaign-links a { display:block; }
+    .appearance { display:flex; flex-wrap:wrap; gap:.8rem; align-items:end; }
+    .appearance label { display:grid; gap:.3rem; font-weight:600; }
+    .appearance select { text-transform:capitalize; }
+    details { margin-top:1.5rem; }
+    summary { cursor:pointer; font-weight:600; margin-bottom:.75rem; }
     section { margin-block:1rem; }
     .actions { display:flex; gap:1rem; flex-wrap:wrap; align-items:start; }
   </style>
 </head>
-<body>
+<body data-fjord-background="{{.Background.Value}}" data-fjord-material="{{.Material.Value}}">
   <main class="fj-card">
     <h1>Campaign details</h1>
-    <div class="fj-glass-dropdown" data-fjord-glass="frosted">
+    <div class="fj-glass-dropdown">
       <button class="fj-liquid" type="button" data-fj-menu="campaign-links" hidden>
         Open workspace<span class="fj-glass-chevron" aria-hidden="true"></span>
       </button>
@@ -34,9 +39,26 @@
       {{template "disclosure" .Notes}}
       {{template "dialog" .Preview}}
     </div>
+    <details>
+      <summary>Appearance</summary>
+      <form method="get" action="/controls" class="appearance">
+        {{template "choice" .Material}}
+        {{template "choice" .Theme}}
+        {{template "choice" .Background}}
+        <button class="fj-button" type="submit">Apply appearance</button>
+      </form>
+    </details>
   </main>
 </body>
 </html>
+
+{{define "choice"}}
+<label>{{.Label}}
+  <select class="fj-input" name="{{.Name}}">
+    {{range .Values}}<option value="{{.}}"{{if eq . $.Value}} selected{{end}}>{{.}}</option>{{end}}
+  </select>
+</label>
+{{end}}
 
 {{define "tabs"}}
 <div class="fj-tabs" data-fj-tabs>

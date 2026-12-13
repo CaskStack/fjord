@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { mountLiquidGlass } from '../../glass/dist/liquid.js'
 import { GlassDock, type GlassDockProps } from './dock.js'
@@ -10,7 +11,7 @@ export function GlassRail({className = '', ...props}: GlassRailProps) {
   return <GlassDock {...props} className={('fj-glass-rail ' + className).trim()} />
 }
 
-export type GlassFloatingPanelProps = {
+export type GlassFloatingPanelProps = MaterialProps & {
   label: string
   trigger: ReactNode
   children: ReactNode
@@ -21,7 +22,7 @@ export type GlassFloatingPanelProps = {
 
 /** Non-modal, with an inline fallback when the browser lacks the Popover API. */
 export function GlassFloatingPanel({
-  label, trigger, children, className = '', align = 'start', onOpenChange,
+  material, label, trigger, children, className = '', align = 'start', onOpenChange,
 }: GlassFloatingPanelProps) {
   const id = useId()
   const anchor = useRef<HTMLButtonElement>(null)
@@ -111,9 +112,9 @@ export function GlassFloatingPanel({
   }, [open, align])
 
   return <>
-    <GlassButton ref={anchor} aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
+    <GlassButton material={material} ref={anchor} aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
       onClick={() => change(!open, open)}>{trigger}</GlassButton>
-    <div ref={panel} id={id} role="dialog" aria-labelledby={id+'-title'} tabIndex={-1}
+    <div data-fjord-material={material} ref={panel} id={id} role="dialog" aria-labelledby={id+'-title'} tabIndex={-1}
       hidden={!open} className={('fj-liquid fj-glass-panel ' + className).trim()}>
       <div className="fj-glass-panel-heading">
         <strong id={id+'-title'}>{label}</strong>

@@ -6,6 +6,7 @@ import Playground from './playground.jsx'
 import Composer from './composer.jsx'
 import Planner from './planner.jsx'
 import { CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
 import { reference } from './reference.js'
@@ -102,6 +103,7 @@ function Water({page}) {
 function Intro() {
   return <>
     <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Visit the <a href="https://caskstack.github.io/fjord/lab/">standalone controls lab</a> or try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
+    <p><a href="#FjordProvider">Try a material on a whole form</a> or <a href="#glass-designer">customize glass and export CSS</a>.</p>
     <h2>Install Fjord</h2>
     <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
@@ -192,7 +194,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.14.0-alpha.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.15.0-alpha.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
@@ -213,8 +215,14 @@ function App() {
           {['DashboardBuilder','AssistantChat','CommandCenter','DonutChart','TrendChart','GlassRail','GlassFloatingPanel'].includes(item.name) &&
             <p><a href="#dashboard">Try this in the campaign dashboard</a></p>}
           {item.name === 'Scheduler' && <p><a href={studio+'#workspace'}>Try day, week, month and agenda views</a></p>}
+          {['FjordProvider','Card','TextField','Button'].includes(item.name) && <MaterialPreview/>}
           <h2>Usage</h2>
           <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
+          {item.name === 'FjordProvider' && <>
+            <h2>HTML and Go templates</h2>
+            <Code text={'<section data-fjord-material="glass" data-fjord-background="aurora">\n  <button type="button" class="fj-button">Preview</button>\n</section>'}/>
+            <p>Load the Fjord stylesheet once. Put the attributes on the page root to style the whole app. Set a different material on any supported control to override its section.</p>
+          </>}
           <h2>Props and behavior</h2><p>{item.props}</p>
           {item.name.startsWith('Glass') && <p><a href="#glass-designer">Customize glass and export CSS</a></p>}
           {item.name === 'ThinkingOrb' && <p><a href="https://caskstack.github.io/fjord/lab/#orb-designer">Customize an orb</a></p>}

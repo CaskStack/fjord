@@ -1,4 +1,4 @@
-@props(['label' => 'Navigation'])
-<nav {{ $attributes->class('fj-liquid fj-glass-dock')->merge(['aria-label' => $label]) }}>
+@props(['label' => 'Navigation', 'material' => null])
+<nav {{ $attributes->class('fj-liquid fj-glass-dock')->merge(['data-fjord-material' => $material, 'aria-label' => $label]) }}>
     {{ $slot }}
 </nav>

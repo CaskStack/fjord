@@ -52,12 +52,67 @@ The [DOM module](packages/dom/README.md) supports keyboard tabs, disclosures, ac
 
 Set `data-fjord-preset` on the document or a section to `light`, `dark` or `contrast`. The contrast preset defaults to a white surface. Add `data-fjord-mode="dark"` on the same element to use a black one. The [theme designer](https://caskstack.github.io/fjord/docs/#theme) exports both contrast palettes.
 
+## Adopt shared materials
+
+[Try a working form](https://caskstack.github.io/fjord/docs/#FjordProvider) or [design a finish](https://caskstack.github.io/fjord/docs/#glass-designer). The material API is opt-in. Existing pages can keep their current CSS, glass components and `data-fjord-glass` presets.
+
+Set `data-fjord-material` on the page root, on a section or on a single control. The nearest material wins. The first migration covers cards, buttons, text fields and liquid controls. Navigation, tables and calendar layouts still have their own styles. CSS handles the finish without JavaScript in browsers with CSS scope and backdrop filtering. Test the fallback in the browsers you support.
+
+| Material | Default blur | Suggested use |
+| --- | ---: | --- |
+| `crystal` | 2px | Small controls over a quiet background |
+| `glass` | 6px | Everyday actions and fields |
+| `frosted` | 16px | Forms and cards over a busy backdrop |
+| `elevated` | 24px | Floating panels with a deeper shadow |
+| `solid` | Off | Opaque controls and important actions |
+
+```jsx
+import '@caskstack/fjord-css'
+import { FjordProvider, Card, Button, TextField } from '@caskstack/fjord-react'
+
+export function Draft() {
+  return <FjordProvider theme="dark" background="aurora" material="glass">
+    <Card>
+      <TextField label="Subject" name="subject" />
+      <Button material="solid" type="submit">Save draft</Button>
+    </Card>
+  </FjordProvider>
+}
+```
+
+HTML and [Laravel Go templates](examples/laravel-go/README.md#standalone-controls) use the same attributes. In [Blade](integrations/laravel/README.md), use `<x-fjord::provider>` and pass `material` to individual components. Use `data-fjord-mode` for light or dark surfaces and `data-fjord-preset="contrast"` for a high-contrast region.
+
+```html
+<main data-fjord-mode="light" data-fjord-background="brand" style="--fj-brand:#008473"
+      data-fjord-material="glass" data-fjord-motion="soft">
+  <section class="fj-card" data-fjord-material="frosted">
+    <label>Subject <input class="fj-input" name="subject"></label>
+    <button class="fj-button" data-fjord-material="solid" type="button">Preview</button>
+  </section>
+</main>
+```
+
+### Tune a finish
+
+Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midnight, Arctic, Fjord and Sunset use built-in palettes. Use lowercase names in markup. The `brand` option takes `--fj-brand` or the primary theme color. Apply backgrounds to containers so they remain visible behind controls.
+
+| Property | Value |
+| --- | --- |
+| `--fj-glass-blur`, `--fj-glass-saturation` | CSS length and percentage |
+| `--fj-glass-tint`, `--fj-glass-rim` | Surface and edge colors with alpha |
+| `--fj-glass-highlight`, `--fj-glass-refraction` | Numbers from 0 to 1. Refraction needs the [optional optics renderer](packages/glass/README.md#material-optics). |
+| `--fj-glass-radius`, `--fj-glass-shadow` | CSS radius and box shadow |
+| `--fj-glass-speed`, `--fj-glass-ease` | Transition duration and timing function |
+
+Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `soft`, `spring` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
+
 ## Component catalog
 
-The React workspace exports 82 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+The React workspace exports 83 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
 
 | Area | Components |
 | --- | --- |
+| Materials | FjordProvider |
 | Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select, Autocomplete, MultiSelect, RichTextEditor, FileUpload |
 | Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup, GlassRail, GlassFloatingPanel |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, CommandCenter, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |

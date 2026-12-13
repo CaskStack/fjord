@@ -1,7 +1,8 @@
+import type { MaterialProps } from './material.js';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { mountLiquidGlass } from '../../glass/dist/liquid.js';
 
-export type GlassDockProps = {
+export type GlassDockProps = MaterialProps & {
   label: string;
   items: readonly { label: string; href: string; icon?: ReactNode }[];
   current?: string;
@@ -13,10 +14,10 @@ function attach(node: HTMLElement | null) {
   if (node) return mountLiquidGlass(node).destroy;
 }
 
-export function GlassDock({label, items, current, className = ''}: GlassDockProps) {
+export function GlassDock({material, label, items, current, className = ''}: GlassDockProps) {
   if (!items.length) return null;
   const active = items.findIndex(item => item.href === current);
-  return <nav aria-label={label} ref={attach} className={('fj-liquid fj-glass-dock ' + className).trim()}>
+  return <nav data-fjord-material={material} aria-label={label} ref={attach} className={('fj-liquid fj-glass-dock ' + className).trim()}>
     {items.map(({label, href, icon}, index) => (
       <a key={index} href={href} aria-current={active === index ? (href.startsWith('#') ? 'location' : 'page') : undefined}>
         {icon != null && <span aria-hidden="true">{icon}</span>}
@@ -26,7 +27,7 @@ export function GlassDock({label, items, current, className = ''}: GlassDockProp
   </nav>;
 }
 
-export type GlassToastProps = {
+export type GlassToastProps = MaterialProps & {
   message: string;
   onDismiss: () => void;
   tone?: 'info' | 'success' | 'error';
@@ -35,7 +36,7 @@ export type GlassToastProps = {
   className?: string;
 };
 
-export function GlassToast({message, onDismiss, tone = 'info', duration = 0, className = ''}: GlassToastProps) {
+export function GlassToast({material, message, onDismiss, tone = 'info', duration = 0, className = ''}: GlassToastProps) {
   const container = useRef<HTMLDivElement>(null);
   const latest = useRef(onDismiss);
   const dismissed = useRef(false);
@@ -91,7 +92,7 @@ export function GlassToast({message, onDismiss, tone = 'info', duration = 0, cla
     };
   }, [message, duration, tone]);
 
-  return <div ref={container} data-tone={tone} className={('fj-liquid fj-glass-toast ' + className).trim()}>
+  return <div data-fjord-material={material} ref={container} data-tone={tone} className={('fj-liquid fj-glass-toast ' + className).trim()}>
     <span aria-hidden="true">{tone === 'success' ? '✓' : tone === 'error' ? '!' : 'i'}</span>
     <div role={tone === 'error' ? 'alert' : 'status'} aria-atomic="true">{message}</div>
     <button type="button" aria-label="Dismiss notification" onClick={dismiss}>×</button>

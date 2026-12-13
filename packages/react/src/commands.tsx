@@ -1,15 +1,16 @@
+import type { MaterialProps } from './material.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Toolbar } from './navigation.js';
 
-type Region = { label?: string; children: ReactNode };
+type Region = MaterialProps & { label?: string; children: ReactNode };
 
-export function GlassNav({ label = 'Primary', children }: Region) {
-  return <nav className="fj-navbar fj-glass fj-glass-nav" aria-label={label}>{children}</nav>;
+export function GlassNav({ material, label = 'Primary', children }: Region) {
+  return <nav data-fjord-material={material} className="fj-navbar fj-glass fj-glass-nav" aria-label={label}>{children}</nav>;
 }
 
 /** Place at the end of a scrolling region to keep actions near the lower edge. */
-export function FloatingToolbar({ label, children }: Region) {
-  return <div className="fj-glass fj-floating-toolbar">
+export function FloatingToolbar({ material, label, children }: Region) {
+  return <div data-fjord-material={material} className="fj-glass fj-floating-toolbar">
     <Toolbar label={label}>{children}</Toolbar>
   </div>;
 }

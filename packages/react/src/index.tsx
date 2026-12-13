@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js';
 import { mountDots } from '../../orbs/dist/dots.js';
 import { useId, useEffect, useRef, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
 
@@ -5,23 +6,25 @@ function classes(...names: (string | undefined | false)[]) {
   return names.filter(Boolean).join(' ');
 }
 
-export type ButtonProps = ComponentPropsWithRef<'button'> & {
+export { FjordProvider, type FjordProviderProps, type FjordMaterial, type FjordBackground } from './material.js';
+
+export type ButtonProps = MaterialProps & ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary';
 };
 
-export function Button({ variant = 'primary', type = 'button', className, ...props }: ButtonProps) {
+export function Button({ material, variant = 'primary', type = 'button', className, ...props }: ButtonProps) {
   return (
-    <button {...props} type={type} className={classes('fj-button', className)} data-variant={variant} />
+    <button data-fjord-material={material} {...props} type={type} className={classes('fj-button', className)} data-variant={variant} />
   );
 }
 
-export type CardProps = ComponentPropsWithRef<'div'> & { glass?: boolean };
+export type CardProps = MaterialProps & ComponentPropsWithRef<'div'> & { glass?: boolean };
 
-export function Card({ glass = false, className, ...props }: CardProps) {
-  return <div {...props} className={classes('fj-card', glass && 'fj-glass', className)} />;
+export function Card({ material, glass = false, className, ...props }: CardProps) {
+  return <div data-fjord-material={material} {...props} className={classes('fj-card', glass && 'fj-glass', className)} />;
 }
 
-export type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children' | 'type'> & {
+export type TextFieldProps = MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'children' | 'type'> & {
   label: ReactNode;
   type?: 'text' | 'search' | 'email' | 'url' | 'tel' | 'password';
   description?: string;
@@ -29,7 +32,7 @@ export type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children' | '
 };
 
 export function TextField({
-  label, description, error, className, type = 'text', id, ...props
+  material, label, description, error, className, type = 'text', id, ...props
 }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -44,6 +47,7 @@ export function TextField({
       <label htmlFor={inputId}>{label}</label>
       {description && <span id={`${inputId}-description`}>{description}</span>}
       <input
+        data-fjord-material={material}
         {...props}
         type={type}
         id={inputId}

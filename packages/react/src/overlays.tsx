@@ -1,13 +1,14 @@
+import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { mountLiquidGlass } from '../../glass/dist/liquid.js';
 import { GlassButton, GlassIconButton } from './liquid.js';
 
-export type GlassDropdownProps = {
+export type GlassDropdownProps = MaterialProps & {
   label: string;
   items: readonly { label: string; onSelect: () => void; disabled?: boolean }[];
 };
 
-export function GlassDropdown({label, items}: GlassDropdownProps) {
+export function GlassDropdown({material, label, items}: GlassDropdownProps) {
   const id = useId();
   const anchor = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export function GlassDropdown({label, items}: GlassDropdownProps) {
     };
   }, [open, enabled, start]);
 
-  return <div className="fj-glass-dropdown">
+  return <div data-fjord-material={material} className="fj-glass-dropdown">
     <GlassButton ref={anchor} aria-controls={id} aria-haspopup="menu" aria-expanded={open}
       disabled={!enabled} onClick={() => setStart(open ? null : 'first')}
       onKeyDown={event => {
@@ -133,14 +134,14 @@ export function GlassDropdown({label, items}: GlassDropdownProps) {
   </div>;
 }
 
-export type GlassDialogProps = {
+export type GlassDialogProps = MaterialProps & {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
 };
 
-export function GlassDialog({open, onClose, title, children}: GlassDialogProps) {
+export function GlassDialog({material, open, onClose, title, children}: GlassDialogProps) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -168,7 +169,7 @@ export function GlassDialog({open, onClose, title, children}: GlassDialogProps) 
     };
   }, [open]);
 
-  return <dialog ref={ref} aria-labelledby={id} className="fj-liquid fj-glass-dialog"
+  return <dialog data-fjord-material={material} ref={ref} aria-labelledby={id} className="fj-liquid fj-glass-dialog"
     onCancel={event => { event.preventDefault(); onClose(); }}
     onClose={event => { if (open && !event.currentTarget.open) onClose(); }}
     onKeyDown={event => {

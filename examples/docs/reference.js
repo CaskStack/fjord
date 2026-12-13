@@ -4,6 +4,15 @@ function section(group, entries) {
 }
 
 export const reference = [
+  ...section('Materials', [
+    ['FjordProvider', 'Set a shared surface, color mode and background for a section or an entire app.',
+      'material accepts crystal, glass, frosted, elevated or solid. Set theme to light or dark, or inherit the current mode. Choose aurora, glacier, midnight, arctic, fjord, sunset or brand as the background. For brand, supply brandColor. This wrapper renders a div and forwards native attributes.',
+      `<FjordProvider material="glass" theme="dark" background="aurora">
+  <section className="fj-card">
+    <button className="fj-button" type="button" data-fjord-material="solid">Save draft</button>
+  </section>
+</FjordProvider>`],
+  ]),
   ...section('Forms', [
     ['RichTextEditor', 'Format a message with bold, italic, underline and lists.',
       'Use value with onChange or defaultValue for formatted HTML. name adds a hidden form input. Pasted content is plain text. The server must validate and sanitize submitted content.',
@@ -33,7 +42,7 @@ export const reference = [
       'Use label for the legend and startName and endName for submission. Pass a value or defaultValue with start and end strings. onChange receives the new pair.',
       '<DateRangePicker label="Report dates" defaultValue={{ start: "2027-01-01", end: "2027-01-31" }} />'],
     ['Button', 'Trigger an action or submit a form. The default type prevents accidental submission.',
-      'variant accepts primary or secondary. type defaults to button. Native button props pass through.',
+      'variant accepts primary or secondary. type defaults to button. Set material to override the surrounding finish. Native button props pass through.',
       '<Button type="submit">Save draft</Button>'],
     ['IconButton', 'Name an action that uses only a symbol or icon.',
       'label supplies the accessible name. variant defaults to secondary. Pass the icon as children.',
@@ -54,7 +63,7 @@ export const reference = [
       'htmlFor points to the input id. You can also nest the input inside the label.',
       '<Label>Pickup date <input type="date" name="pickup" /></Label>'],
     ['TextField', 'Collect one line of text with linked help and validation feedback.',
-      'label is required. type supports text, search, email, url, tel and password. description adds help. error marks the input invalid.',
+      'label is required. type supports text, search, email, url, tel and password. description adds help. error marks the input invalid. material applies to the input.',
       `<TextField label="Reply address" name="reply" type="email"
   description="Replies go to this inbox." required />`],
     ['Textarea', 'Collect a multiline message with an associated label and optional error.',
@@ -94,7 +103,7 @@ export const reference = [
       'Set name for form submission. Supports required, disabled, defaultValue and controlled value with onChange.',
       '<GlassRadioGroup label="Channel" name="channel" required options={[{value:"email", label:"Email"}, {value:"sms", label:"SMS"}]} />'],
     ['GlassButton', 'Place a translucent action over a varied background.',
-      'Native button props pass through. type defaults to button. Use aria-pressed for a toggle action.',
+      'Set material to override the surrounding finish. Native button props pass through. type defaults to button. Use aria-pressed for a toggle action.',
       '<GlassButton type="submit">Save draft</GlassButton>'],
     ['GlassButtonGroup', 'Combine related buttons in a shared glass surface.',
       'Supply aria-label and child buttons. For persistent choices, keep aria-pressed in sync with selection.',
@@ -130,7 +139,7 @@ export const reference = [
       'Accepts native span props. Pass a brief text label as children.',
       '<GlassBadge>Scheduled</GlassBadge>'],
     ['GlassIconButton', 'Fit a named icon action into a compact glass button.',
-      'aria-label is required. Supply an icon as children. Native button props pass through.',
+      'aria-label is required. Supply an icon as children. Set material to override the surrounding finish. Native button props pass through.',
       `<GlassIconButton aria-label="Print draft" onClick={() => window.print()}>
   <span aria-hidden="true">⎙</span>
 </GlassIconButton>`],
@@ -230,7 +239,7 @@ export const reference = [
   <p>Reach counts unique recipients.</p>
 </Popover>`],
     ['Card', 'Group related content in a padded surface.',
-      'Set glass for a translucent background. Native div props pass through.',
+      'Choose a material or keep the original glass boolean for a translucent background. Native div props pass through.',
       '<Card glass><h2>Audience</h2><p>120 members</p></Card>'],
     ['Dialog', 'Open a native modal with a heading and built-in close action.',
       'trigger supplies the button content. title names the dialog. Pass the body as children.',

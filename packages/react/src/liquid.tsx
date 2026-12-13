@@ -1,3 +1,4 @@
+import type { MaterialProps } from './material.js';
 import { useEffect, useId, useState, type ReactNode, useImperativeHandle, useRef, type ComponentPropsWithRef, type Ref } from 'react';
 import { mountLiquidGlass } from '../../glass/dist/liquid.js';
 
@@ -12,47 +13,47 @@ function useGlass<T extends HTMLElement>(ref: Ref<T> | undefined) {
 
 const classes = (extra = '') => ('fj-liquid ' + extra).trim();
 
-export function GlassButton({ref, className, type = 'button', ...props}: ComponentPropsWithRef<'button'>) {
-  return <button {...props} type={type} ref={useGlass(ref)} className={classes(className)} />;
+export function GlassButton({material, ref, className, type = 'button', ...props}: MaterialProps & ComponentPropsWithRef<'button'>) {
+  return <button data-fjord-material={material} {...props} type={type} ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassInput({ref, className, ...props}: ComponentPropsWithRef<'input'>) {
-  return <input {...props} ref={useGlass(ref)} className={classes(className)} />;
+export function GlassInput({material, ref, className, ...props}: MaterialProps & ComponentPropsWithRef<'input'>) {
+  return <input data-fjord-material={material} {...props} ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassSelect({ref, className, ...props}: ComponentPropsWithRef<'select'>) {
-  return <select {...props} ref={useGlass(ref)} className={classes(className)} />;
+export function GlassSelect({material, ref, className, ...props}: MaterialProps & ComponentPropsWithRef<'select'>) {
+  return <select data-fjord-material={material} {...props} ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassSwitch({ref, className, ...props}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'role'>) {
-  return <input {...props} type="checkbox" role="switch" ref={useGlass(ref)} className={classes(className)} />;
+export function GlassSwitch({material, ref, className, ...props}: MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'type' | 'role'>) {
+  return <input data-fjord-material={material} {...props} type="checkbox" role="switch" ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassSlider({ref, className, ...props}: Omit<ComponentPropsWithRef<'input'>, 'type'>) {
-  return <input {...props} type="range" ref={useGlass(ref)} className={classes(className)} />;
+export function GlassSlider({material, ref, className, ...props}: MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'type'>) {
+  return <input data-fjord-material={material} {...props} type="range" ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassButtonGroup({ref, className, ...props}: ComponentPropsWithRef<'div'>) {
-  return <div role="group" {...props} ref={useGlass(ref)} className={classes('fj-liquid-group ' + (className || ''))} />;
+export function GlassButtonGroup({material, ref, className, ...props}: MaterialProps & ComponentPropsWithRef<'div'>) {
+  return <div role="group" data-fjord-material={material} {...props} ref={useGlass(ref)} className={classes('fj-liquid-group ' + (className || ''))} />;
 }
 
-export function GlassCheckbox({ref, className, ...props}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'role'>) {
-  return <input {...props} type="checkbox" ref={useGlass(ref)} className={classes(className)} />;
+export function GlassCheckbox({material, ref, className, ...props}: MaterialProps & Omit<ComponentPropsWithRef<'input'>, 'type' | 'role'>) {
+  return <input data-fjord-material={material} {...props} type="checkbox" ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export function GlassIconButton({className, ...props}: ComponentPropsWithRef<'button'> & {'aria-label': string}) {
+export function GlassIconButton({className, ...props}: MaterialProps & ComponentPropsWithRef<'button'> & {'aria-label': string}) {
   return <GlassButton {...props} className={('fj-liquid-icon ' + (className || '')).trim()} />;
 }
 
-export function GlassBadge({ref, className, ...props}: ComponentPropsWithRef<'span'>) {
-  return <span {...props} ref={useGlass(ref)} className={classes('fj-liquid-badge ' + (className || ''))} />;
+export function GlassBadge({material, ref, className, ...props}: MaterialProps & ComponentPropsWithRef<'span'>) {
+  return <span data-fjord-material={material} {...props} ref={useGlass(ref)} className={classes('fj-liquid-badge ' + (className || ''))} />;
 }
 
-export function GlassTextarea({ref, className, ...props}: ComponentPropsWithRef<'textarea'>) {
-  return <textarea {...props} ref={useGlass(ref)} className={classes(className)} />;
+export function GlassTextarea({material, ref, className, ...props}: MaterialProps & ComponentPropsWithRef<'textarea'>) {
+  return <textarea data-fjord-material={material} {...props} ref={useGlass(ref)} className={classes(className)} />;
 }
 
-export type GlassTabsProps = {
+export type GlassTabsProps = MaterialProps & {
   label: string;
   items: readonly { label: string; content: ReactNode; disabled?: boolean }[];
   index?: number;
@@ -61,7 +62,7 @@ export type GlassTabsProps = {
   className?: string;
 };
 
-export function GlassTabs({label, items, index: controlledIndex, defaultIndex = 0, onChange, className}: GlassTabsProps) {
+export function GlassTabs({material, label, items, index: controlledIndex, defaultIndex = 0, onChange, className}: GlassTabsProps) {
   const id = useId();
   const [internal, select] = useState(defaultIndex);
   const selected = controlledIndex ?? internal;
@@ -75,7 +76,7 @@ export function GlassTabs({label, items, index: controlledIndex, defaultIndex = 
     onChange?.(index);
   }
   return <div className={('fj-liquid-tabs ' + (className || '')).trim()}>
-    <GlassButtonGroup role="tablist" aria-label={label}>
+    <GlassButtonGroup material={material} role="tablist" aria-label={label}>
       {items.map((item, i) => (
         <button type="button" role="tab" key={i} ref={node => { buttons.current[i] = node; }}
           id={id + '-tab-' + i} aria-controls={id + '-panel-' + i}

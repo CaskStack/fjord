@@ -1,6 +1,6 @@
 # Fjord for Blade and Livewire
 
-The Composer package includes 28 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
+The Composer package includes 29 anonymous Blade components for Laravel 13. Livewire 4 is optional. The components use the same CSS classes as the React package and forward HTML and Livewire attributes.
 
 ## Try a local checkout
 
@@ -26,6 +26,26 @@ Add `<link rel="stylesheet" href="{{ asset('fjord/style.css') }}">` to your layo
 ```
 
 Use a unique field ID for every input. Buttons default to `type="button"`. Orb states include idle, thinking, searching, composing, listening, speaking, success and error. Set `label` for a localized status.
+
+## Materials
+
+Wrap the page or just a panel in `<x-fjord::provider>`. The wrapper emits a div with the same attributes used by the HTML and React packages. Styling works without JavaScript.
+
+```blade
+<x-fjord::provider material="glass" theme="dark" background="brand"
+    brand-color="#008473" style="padding: 2rem">
+    <x-fjord::card material="frosted">
+        <x-fjord::text-field id="subject" label="Subject" wire:model="subject" />
+        <x-fjord::button material="crystal" wire:click="save">Save draft</x-fjord::button>
+        <x-fjord::button material="solid" variant="secondary">Cancel</x-fjord::button>
+    </x-fjord::card>
+</x-fjord::provider>
+```
+
+- Set `material` to `crystal`, `glass`, `frosted`, `elevated` or `solid`. Cards, buttons, text fields, menus and the glass components accept the prop individually. The nearest material setting applies. Existing `glass` cards still work.
+- Choose `light` or `dark` with `theme`. Omit it to inherit the surrounding color scheme.
+- Choose `aurora`, `glacier`, `midnight`, `arctic`, `fjord`, `sunset` or `brand` with `background`. The optional `brand-color` accepts a six-digit hex color beginning with `#` and sets `--fj-brand`.
+- For an existing layout, put `data-fjord-material="glass"` on the body. Use the [glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) to preview the result and adjust the finish.
 
 ## Standalone controls
 

@@ -1,0 +1,109 @@
+/* A material changes the finish of a subtree. Legacy glass controls also
+   consume these tokens. Keep author overrides separate from preset values. */
+@layer fjord {
+  [data-fjord-material=crystal] {
+    --fj-material-blur: 2px;
+    --fj-material-saturation: 140%;
+    --fj-material-tint: light-dark(#ffffff24,#08132e1f);
+    --fj-material-rim: #ffffff33 #ffffff06 #ffffff1a #ffffff0f;
+    --fj-material-light: .24;
+    --fj-depth: 0 2px 6px #04092112;
+  }
+  [data-fjord-material=glass] {
+    --fj-material-blur: 6px;
+    --fj-material-saturation: 155%;
+    --fj-material-tint: light-dark(#ffffff42,#08132e2e);
+    --fj-material-rim: initial;
+    --fj-material-light: .31;
+    --fj-depth: initial;
+  }
+  [data-fjord-material=frosted] {
+    --fj-material-blur: 16px;
+    --fj-material-saturation: 120%;
+    --fj-material-tint: light-dark(#ffffff99,#08132e85);
+    --fj-material-rim: initial;
+    --fj-material-light: .31;
+    --fj-depth: 0 5px 14px -5px #04092124;
+  }
+  [data-fjord-material=elevated] {
+    --fj-material-blur: 24px;
+    --fj-material-saturation: 135%;
+    --fj-material-tint: light-dark(#ffffffd1,#08132ec2);
+    --fj-material-rim: initial;
+    --fj-material-light: .35;
+    --fj-depth: 0 3px 8px #04092112, 0 16px 32px -8px #04092142;
+  }
+
+  /* Include the scope root itself with :is(:scope,*). This lets the same
+     attribute work on a single control and on a container of controls. */
+  @scope ([data-fjord-material=solid]) to ([data-fjord-material]) {
+    :is(:scope,*):is(.fj-card,.fj-glass,.fj-liquid) {
+      background: var(--fj-surface);
+      border-color: var(--fj-line);
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    :is(:scope,*).fj-liquid[role=switch]:not(:checked) { background: var(--fj-border); }
+  }
+
+  [data-fjord-motion=soft] { --fj-tempo: .2s; --fj-curve: ease-out; }
+  [data-fjord-motion=spring] { --fj-tempo: .36s; --fj-curve: cubic-bezier(.25,1.55,.45,1); }
+  @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+    :is(:scope,*):is(.fj-button,button.fj-liquid,.fj-liquid-group button,.fj-liquid[role=switch]),
+    :is(:scope,*).fj-liquid[role=switch]::before { transition: none; }
+    :is(:scope,*):is(.fj-button,button.fj-liquid,.fj-liquid-group button):enabled:active { transform: none; }
+    :is(:scope,*).fj-liquid[role=switch]:enabled:active::before { --fj-press: 0; }
+    :is(:scope,*).fj-liquid[type=range]:enabled:active { --fj-knob-scale: 1; }
+  }
+
+  @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+    @supports (backdrop-filter: blur(1px)) {
+      @media not ((forced-colors: active) or (prefers-contrast: more) or (prefers-reduced-transparency: reduce)) {
+        :is(:scope,*):is(.fj-card,.fj-glass,.fj-button,.fj-input) {
+          --fj-lens: initial;
+          --fj-optical-blur: 6px;
+          --fj-ice: var(--fj-material-tint,light-dark(#ffffff42,#08132e2e));
+          --fj-round: 1rem;
+          border-radius: var(--fj-glass-radius,var(--fj-round));
+          border-color: var(--fj-glass-rim,var(--fj-material-rim,#ffffff48 #ffffff0a #ffffff28 #ffffff16));
+          box-shadow: var(--fj-glass-shadow,var(--fj-depth,0 2px 5px #0409210a,0 7px 18px -6px #04092128));
+          background: radial-gradient(ellipse 50% 100% at var(--fj-gleam,18%) var(--fj-glint-y,-25%),
+            rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
+            var(--fj-glass-tint,var(--fj-ice));
+          backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
+            blur(var(--fj-glass-blur,var(--fj-material-blur,var(--fj-optical-blur))));
+        }
+        :is(:scope,*):is(.fj-card,.fj-glass) { --fj-round: 1.5rem; }
+        :is(:scope,*).fj-button:not([data-variant=secondary]) {
+          background-color: color-mix(in srgb,var(--fj-primary) 96%,transparent);
+        }
+        :is(:scope,*).fj-button:enabled:hover {
+          box-shadow: var(--fj-glass-shadow,0 5px 16px -4px #04092138);
+        }
+        :is(:scope,*).fj-input[aria-invalid=true] { border-color: var(--fj-danger); }
+        @media (prefers-reduced-motion:no-preference) {
+          :is(:scope,*).fj-button {
+            transition: transform var(--fj-glass-speed,var(--fj-tempo,.2s)) var(--fj-glass-ease,var(--fj-curve,ease-out));
+          }
+          :is(:scope,*).fj-button:enabled:active { transform: scale(.97); }
+        }
+      }
+    }
+  }
+}
+
+@layer fjord-presets {
+  @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .fj-card,.fj-glass { box-shadow: none; }
+  }
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    :is(:scope,*):is(.fj-button,.fj-input,.fj-card,.fj-glass,.fj-liquid) {
+      background: var(--fj-surface);
+      border-color: var(--fj-border);
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    :is(:scope,*).fj-input[aria-invalid=true] { border-color: var(--fj-danger); }
+    :is(:scope,*).fj-button:not([data-variant=secondary]) { background: var(--fj-primary); }
+  }
+}

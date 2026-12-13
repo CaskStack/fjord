@@ -35,3 +35,22 @@ func TestPanelTextIsEscaped(t *testing.T) {
 		t.Fatalf("expected escaped panel text, got %q, %v", html.String(), err)
 	}
 }
+
+func TestAppearanceChoices(t *testing.T) {
+	for _, tc := range []struct{ query, material, theme, background string }{
+		{"", "glass", "light", "fjord"},
+		{"?material=solid&theme=dark&background=brand", "solid", "dark", "brand"},
+		{"?material=crystal&theme=dark&background=aurora", "crystal", "dark", "aurora"},
+		{"?material=unknown&theme=unknown&background=unknown", "glass", "light", "fjord"},
+	} {
+		w := httptest.NewRecorder()
+		showControls(w, httptest.NewRequest(http.MethodGet, "/controls"+tc.query, nil))
+		html := w.Body.String()
+		for attr, value := range map[string]string{"material": tc.material, "mode": tc.theme, "background": tc.background} {
+			if !strings.Contains(html, `data-fjord-`+attr+`="`+value+`"`) ||
+				!strings.Contains(html, `<option value="`+value+`" selected>`) {
+				t.Errorf("query %q did not select %s %q", tc.query, attr, value)
+			}
+		}
+	}
+}

@@ -34,3 +34,27 @@ test('workspace links work before enhancement and through keyboard menu navigati
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/dashboard$/)
 })
+
+test('Go appearance controls work without client scripting at phone width', async ({browser,baseURL})=>{
+  const page = await browser.newPage({javaScriptEnabled:false,baseURL,viewport:{width:320,height:720}})
+  try {
+    await page.goto('/controls')
+    await page.getByText('Appearance',{exact:true}).click()
+    await page.getByLabel('Material').selectOption('elevated')
+    await page.getByLabel('Theme').selectOption('dark')
+    await page.getByLabel('Background').selectOption('sunset')
+    await page.getByRole('button',{name:'Apply appearance'}).click()
+    await expect(page.locator('html')).toHaveAttribute('data-fjord-mode','dark')
+    await expect(page.locator('body')).toHaveAttribute('data-fjord-material','elevated')
+    await expect(page.locator('body')).toHaveAttribute('data-fjord-background','sunset')
+    await expect(page.locator('main')).toHaveCSS('backdrop-filter',/blur\(24px\)/)
+    await page.getByText('Appearance',{exact:true}).click()
+    await expect(page.getByLabel('Material')).toHaveValue('elevated')
+    await page.getByLabel('Material').selectOption('solid')
+    await page.getByRole('button',{name:'Apply appearance'}).click()
+    await expect(page.locator('body')).toHaveAttribute('data-fjord-material','solid')
+    await expect(page.locator('main')).toHaveCSS('backdrop-filter','none')
+  } finally {
+    await page.close()
+  }
+})

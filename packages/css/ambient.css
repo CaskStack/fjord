@@ -1,0 +1,27 @@
+/* Ambient color stays behind the content. No extra layers, scrolling listeners
+   or image assets are needed, even when an application sets its own brand. */
+@layer fjord {
+  [data-fjord-background=aurora] { --fj-a:#23d6ad; --fj-b:#8456ff }
+  [data-fjord-background=glacier] { --fj-a:#65deff; --fj-b:#3979e0 }
+  [data-fjord-background=midnight] { --fj-a:#5548bc; --fj-b:#182967 }
+  [data-fjord-background=arctic] { --fj-a:#cbf9ff; --fj-b:#8eabd6 }
+  [data-fjord-background=fjord] { --fj-a:#0b9e94; --fj-b:#225695 }
+  [data-fjord-background=sunset] { --fj-a:#ffb443; --fj-b:#e24286 }
+  [data-fjord-background=brand] { --fj-a:var(--fj-brand,var(--fj-primary)); --fj-b:var(--fj-a) }
+  [data-fjord-background] {
+    color:var(--fj-text);
+    background-color:var(--fj-bg);
+    background-image:
+      radial-gradient(ellipse 78% 112% at 12% 0%,color-mix(in srgb,var(--fj-a) 34%,transparent),transparent 95%),
+      radial-gradient(ellipse 74% 110% at 96% 95%,color-mix(in srgb,var(--fj-b) 31%,transparent),transparent 94%),
+      linear-gradient(152deg,transparent 28%,#ffffff13 48%,transparent 49%);
+  }
+  @media (forced-colors:active),(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+    :scope[data-fjord-background], [data-fjord-background] { background-image:none }
+  }
+}
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    :scope[data-fjord-background], [data-fjord-background] { background-image:none }
+  }
+}

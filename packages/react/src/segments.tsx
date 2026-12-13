@@ -1,7 +1,8 @@
+import type { MaterialProps } from './material.js';
 import { useId } from 'react'
 import { GlassBadge, GlassButtonGroup } from './liquid.js'
 
-export type GlassChoiceProps = {
+export type GlassChoiceProps = MaterialProps & {
   label: string
   /** Supply a unique value for each option. */
   options: readonly { value: string; label: string; disabled?: boolean }[]
@@ -16,7 +17,7 @@ export type GlassChoiceProps = {
 }
 
 function GlassChoices({
-  label, options, name, value, defaultValue, onChange, required, disabled, className, segmented,
+  material, label, options, name, value, defaultValue, onChange, required, disabled, className, segmented,
 }: GlassChoiceProps & { segmented: boolean }) {
   const id = useId()
   const choices = options.map(option => {
@@ -30,7 +31,7 @@ function GlassChoices({
         <GlassBadge>{radio}<span>{option.label}</span></GlassBadge>}
     </label>
   })
-  return <fieldset className={['fj-glass-choices', className].filter(Boolean).join(' ')} disabled={disabled}>
+  return <fieldset data-fjord-material={material} className={['fj-glass-choices', className].filter(Boolean).join(' ')} disabled={disabled}>
     <legend>{label}</legend>
     {segmented ? <GlassButtonGroup role="presentation" className="fj-segments">{choices}</GlassButtonGroup> :
       <div className="fj-glass-radios">{choices}</div>}

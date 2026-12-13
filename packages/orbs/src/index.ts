@@ -1,8 +1,10 @@
 export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
-export type OrbState = 'idle' | 'thinking' | 'success' | 'error';
+export type OrbState = 'idle' | 'thinking' | 'searching' | 'composing' | 'listening' | 'speaking' | 'success' | 'error';
 
 export interface OrbOptions {
   state?: OrbState;
+  /** Normalized voice level, from silence (0) to peak (1). */
+  amplitude?: number;
   appearance?: OrbAppearance;
   /** Diameter in CSS pixels. */
   size?: number;
@@ -13,6 +15,10 @@ export interface OrbOptions {
 const labels: Record<OrbState, string> = {
   idle: 'Ready',
   thinking: 'Thinking',
+  searching: 'Searching',
+  composing: 'Composing',
+  listening: 'Listening',
+  speaking: 'Speaking',
   success: 'Completed',
   error: 'Something went wrong',
 };
@@ -26,7 +32,10 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
 
   const status = host.ownerDocument.createElement('span');
   status.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
-  element.append(status);
+  const wave = host.ownerDocument.createElement('span');
+  wave.className = 'fj-wave';
+  wave.setAttribute('aria-hidden', 'true');
+  element.append(wave, status);
 
   let state: OrbState = 'idle';
   let size = 64;
@@ -43,9 +52,13 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
     size = diameter;
     if (next.label !== undefined) label = next.label;
 
-    element.dataset.state = state;
+    if (next.amplitude !== undefined) {
+      const level = Number.isFinite(next.amplitude) ? Math.min(1, Math.max(0, next.amplitude)) : 0;
+      element.style.setProperty('--fj-amplitude', String(level));
+    }
+    if (element.dataset.state !== state) element.dataset.state = state;
     if (next.appearance !== undefined) element.dataset.appearance = next.appearance;
-    element.style.setProperty('--fj-orb-size', size + 'px');
+    if (next.size !== undefined || !element.style.getPropertyValue('--fj-orb-size')) element.style.setProperty('--fj-orb-size', size + 'px');
     const message = label?.trim() || labels[state];
     if (status.textContent !== message) status.textContent = message;
   }

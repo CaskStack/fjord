@@ -1,0 +1,26 @@
+#catalog .fj-shell { border: 1px solid var(--fj-line); border-radius: 1.4rem; }
+#catalog .fj-shell > header { padding: 0; border: none; }
+#catalog .fj-navbar { width: 100%; border-radius: 1.4rem 1.4rem 0 0; gap: .6rem; }
+#catalog .fj-navbar strong { margin-inline-end: auto; font-size: 1.05rem; }
+#catalog .fj-modal-heading h2 { font-size: 1.4rem; }
+#catalog .fj-collapsible { margin-block-start: 1rem; }
+#catalog .fj-collapsible pre { padding: 1rem; background: var(--fj-surface); border-radius: var(--fj-radius); }
+#catalog .catalog-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+#catalog .catalog-editor > div { display: grid; gap: 1rem; min-width: 0; }
+#catalog .catalog-preview {
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-line);
+  border-radius: var(--fj-radius);
+  padding: 1rem;
+}
+#catalog .catalog-preview p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#catalog .fj-scheduler > .fj-cal-actions > .fj-button { margin-inline-start: auto; }
+@media (max-width: 30rem) {
+  #catalog .fj-navbar strong { flex-basis: 100%; }
+  #catalog [role=tablist] [role=tab] { flex: 1; padding-inline: .4rem; font-size: .875rem; }
+}

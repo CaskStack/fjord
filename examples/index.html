@@ -6,6 +6,8 @@
   <title>Fjord UI · Component studio</title>
   <link rel="stylesheet" href="../packages/css/style.css">
   <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./catalog.css">
+  <script type="module" src="./dist/catalog.js"></script>
   <script type="module" src="./site.js"></script>
 </head>
 <body>
@@ -19,6 +21,7 @@
     <nav aria-label="Documentation">
       <a href="#studio">Orbs</a>
       <a href="#glass">Glass</a>
+      <a href="#workspace">Workspace</a>
       <a href="#components">Components</a>
       <a href="#setup">Setup</a>
     </nav>
@@ -49,6 +52,10 @@
             <div class="picks">
               <label><input name="state" type="radio" value="idle">Idle</label>
               <label><input name="state" type="radio" value="thinking" checked>Thinking</label>
+              <label><input name="state" type="radio" value="searching">Searching</label>
+              <label><input name="state" type="radio" value="composing">Composing</label>
+              <label><input name="state" type="radio" value="listening">Listening</label>
+              <label><input name="state" type="radio" value="speaking">Speaking</label>
               <label><input name="state" type="radio" value="success">Success</label>
               <label><input name="state" type="radio" value="error">Error</label>
             </div>
@@ -57,6 +64,13 @@
             <label for="size">Diameter</label>
             <output for="size" id="pixels"></output>
             <input id="size" name="size" type="range" min="32" max="240" step="4" value="188">
+          </div>
+          <div id="voice" hidden>
+            <label for="amplitude">Voice level</label>
+            <output id="level" for="amplitude"></output>
+            <input id="amplitude" type="range" min="0" max="100" value="64">
+            <label><input id="simulate" type="checkbox"> Simulate speech</label>
+            <p>No microphone needed. Reduced motion keeps the waveform static.</p>
           </div>
           <button type="reset" class="quiet">Reset preview</button>
         </form>
@@ -71,7 +85,7 @@
           <pre><code id="snippet"></code></pre>
         </div>
       </div>
-      <p>Bind the state to actual activity. A live region announces changes. Keep a visible label nearby for people who prefer less motion.</p>
+      <p>Try Listening or Speaking to preview voice levels. Bind the state to actual activity. A live region announces changes. Keep a visible label nearby for people who prefer less motion.</p>
     </section>
 
     <section id="glass">
@@ -97,6 +111,7 @@ view.destroy()</code></pre>
       </div>
     </section>
 
+    <section id="workspace"><small>Application components</small><h2>Campaign workspace</h2><p>Explore a campaign planner built with Fjord’s React components. Changes stay in this preview.</p><div id="catalog"></div></section>
     <section id="components">
       <small>Core components</small>
       <h2>Cards and forms</h2>

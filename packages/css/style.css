@@ -1,3 +1,7 @@
+@import "./controls.css";
+@import "./navigation.css";
+@import "./calendar.css";
+@import "./table.css";
 @layer fjord {
   :root, [data-fjord-mode] {
     color-scheme: light dark;
@@ -136,7 +140,7 @@
       radial-gradient(ellipse 47% 33% at 52% 54%, transparent 55%, #fc2171 80%, #ffcd80 83%, transparent);
   }
 
-  .fj-orb[data-appearance]:where([data-state="thinking"], [data-state="idle"]) {
+  .fj-orb[data-appearance]:where(:not([data-state="success"], [data-state="error"])) {
     isolation: isolate;
     background: var(--fj-orb-base);
     box-shadow: 0 0 calc(var(--fj-orb-size, 4rem) * .28) color-mix(in srgb, var(--fj-orb-halo) 32%, transparent);
@@ -147,7 +151,7 @@
     background: var(--fj-orb-light);
   }
 
-  .fj-orb[data-appearance]:where([data-state="thinking"], [data-state="idle"])::after {
+  .fj-orb[data-appearance]:where(:not([data-state="success"], [data-state="error"]))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -163,13 +167,52 @@
   .fj-orb[data-state="error"] { background: radial-gradient(circle at 30% 20%, #ffdee7, #af153e 70%); }
   .fj-orb:is([data-state="success"], [data-state="error"])::before { display: none; }
 
+  .fj-orb[data-state="searching"]::before {
+    background: conic-gradient(transparent 60%, #b6fff9c9 98%, white 99%, transparent);
+  }
+
+  .fj-orb[data-state="composing"]::before {
+    background: repeating-linear-gradient(155deg, transparent 0 11%, #ffffff9c 12% 14%, transparent 15% 20%);
+  }
+
+  .fj-orb > .fj-wave { display: none; }
+  .fj-orb:is([data-state="listening"], [data-state="speaking"]) > .fj-wave {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: 30% 18%;
+    background: currentColor;
+    color: white;
+    clip-path: polygon(0 42%, 12% 42%, 12% 24%, 24% 24%, 24% 36%, 36% 36%,
+      36% 0, 48% 0, 48% 28%, 60% 28%, 60% 10%, 72% 10%, 72% 33%, 84% 33%,
+      84% 42%, 100% 42%, 100% 58%, 84% 58%, 84% 67%, 72% 67%, 72% 90%,
+      60% 90%, 60% 72%, 48% 72%, 48% 100%, 36% 100%, 36% 64%, 24% 64%,
+      24% 76%, 12% 76%, 12% 58%, 0 58%);
+    mask-image: repeating-linear-gradient(to right, #000 0 8%, transparent 8% 12%);
+  }
+  .fj-orb[data-state="speaking"] > .fj-wave { rotate: 180deg; }
+  .fj-orb:is([data-state="listening"], [data-state="speaking"])::before {
+    background: radial-gradient(ellipse, #07162be0 0 30%, transparent 75%), var(--fj-orb-light, transparent);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .fj-orb[data-state="searching"]::before { animation: fj-swirl 2s linear infinite; }
+    .fj-orb[data-state="composing"]::before { animation: fj-write 1.8s ease-in-out infinite alternate; }
+    .fj-orb > .fj-wave {
+      transform: scaleY(calc(.18 + var(--fj-amplitude, 0) * .82));
+      transition: transform 70ms linear;
+    }
     .fj-orb[data-state="thinking"]::before { animation: fj-swirl 2.6s linear infinite; }
     .fj-orb[data-state="thinking"][data-appearance]::after {
       animation: fj-swirl 5.6s linear infinite reverse;
     }
     .fj-orb[data-appearance="glacier"][data-state="thinking"]::before { animation-duration: 8s; }
     .fj-orb[data-appearance="plasma"][data-state="thinking"]::before { animation-duration: 1.8s; }
+  }
+
+  @keyframes fj-write {
+    from { transform: scale(.75); opacity: .5; }
+    to { transform: scale(1); opacity: 1; }
   }
 
   @keyframes fj-swirl {

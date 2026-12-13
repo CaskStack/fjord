@@ -1,0 +1,85 @@
+@layer fjord {
+  .fj-scheduler, .fj-calendar, .fj-cal-dialog form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    min-inline-size: 0;
+    color: var(--fj-text);
+  }
+  .fj-cal-period, .fj-cal-actions, .fj-cal-event {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .fj-cal-period {
+    justify-content: space-between;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .fj-cal-actions { flex-wrap: wrap; }
+  .fj-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    gap: .125rem;
+  }
+  .fj-cal-days > span {
+    font-size: .85em;
+    color: var(--fj-muted);
+  }
+  .fj-calendar button, .fj-cal-actions [aria-pressed], .fj-cal-event {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--fj-radius);
+    min-block-size: 2.75rem;
+    padding: .25rem .55rem;
+    cursor: pointer;
+  }
+  .fj-cal-period button { font-size: 1.25rem; min-inline-size: 2.75rem; }
+  .fj-cal-days button {
+    display: grid;
+    grid-template-rows: 1.5em 1em;
+    padding-inline: 0;
+    place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .fj-cal-days button > span {
+    font-size: .7em;
+    line-height: 1.2;
+    border-radius: 1em;
+    padding-inline: .45em;
+    color: var(--fj-on-primary);
+    background: var(--fj-primary);
+  }
+  .fj-cal-days button[data-outside] { color: var(--fj-muted); }
+  .fj-cal-days button[aria-current] { border-color: var(--fj-primary); }
+  .fj-cal-event, .fj-cal-actions [aria-pressed] { border-color: var(--fj-line); }
+  .fj-calendar button:hover, .fj-cal-event:hover, .fj-cal-actions [aria-pressed]:hover {
+    border-color: currentColor;
+  }
+  .fj-calendar button[aria-pressed=true], .fj-cal-actions button[aria-pressed=true] {
+    color: var(--fj-on-primary);
+    background: var(--fj-primary);
+    font-weight: 600;
+    outline: 1px solid transparent;
+  }
+  .fj-cal-days [aria-pressed=true] > span { color: var(--fj-primary); background: var(--fj-on-primary); }
+  .fj-cal-event { flex-wrap: wrap; color: var(--fj-primary); }
+  .fj-cal-event span { flex: 1; min-width: 6em; overflow-wrap: anywhere; text-align: start; color: var(--fj-text); }
+  .fj-cal-event time { color: var(--fj-muted); font-variant-numeric: tabular-nums; }
+  .fj-cal-dialog {
+    inline-size: min(22rem, 92vw);
+    box-sizing: border-box;
+    padding: 1.25rem;
+    background: var(--fj-surface);
+    border: 1px solid var(--fj-line);
+    border-radius: var(--fj-radius);
+    color: var(--fj-text);
+  }
+  .fj-cal-dialog::backdrop { background: rgb(6 13 35 / 52%); }
+  .fj-cal-dialog label { display: grid; gap: .25rem; }
+  .fj-cal-dialog [role=alert] { color: var(--fj-danger); }
+  :is(.fj-calendar, .fj-scheduler) button:focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 1px; }
+}

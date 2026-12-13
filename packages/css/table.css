@@ -1,0 +1,53 @@
+@layer fjord {
+  .fj-data-table {
+    min-inline-size: 0;
+    color: var(--fj-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .fj-table-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+    padding-block: 1rem;
+    color: var(--fj-muted);
+    font-size: .9rem;
+  }
+  .fj-table-tools .fj-input { max-inline-size: 20rem; }
+  .fj-table-scroll {
+    min-inline-size: 0;
+    overflow: auto;
+    border: 1px solid var(--fj-line);
+    border-radius: var(--fj-radius);
+    background: var(--fj-surface);
+  }
+  .fj-table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    color: var(--fj-text);
+    text-align: start;
+  }
+  .fj-table caption { padding: 1rem; text-align: start; font-weight: 650; }
+  .fj-table :is(th, td) { text-align: start; padding: .75rem 1rem; border-block-start: 1px solid var(--fj-line); }
+  .fj-table thead th { background: var(--fj-bg); padding-block: 0; color: var(--fj-muted); }
+  .fj-table th[aria-sort] { color: var(--fj-primary); }
+  .fj-table tbody tr:hover { background: var(--fj-bg); }
+  .fj-table tbody tr[data-selected="true"] { background: color-mix(in srgb, var(--fj-primary) 12%, var(--fj-surface)); }
+  .fj-table input[type="checkbox"] { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; vertical-align: middle; accent-color: var(--fj-primary); }
+  .fj-table-action {
+    cursor: pointer;
+    min-block-size: 2.75rem;
+    white-space: nowrap;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .fj-table-action:hover { color: var(--fj-primary); text-decoration: underline; }
+  :is(.fj-table-action, .fj-table-scroll, .fj-table input):focus-visible {
+    outline: 3px solid var(--fj-focus);
+    outline-offset: 2px;
+  }
+}

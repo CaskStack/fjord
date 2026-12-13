@@ -1,0 +1,181 @@
+import { useEffect, useId, useRef, useState } from 'react'
+
+/** Calendar days use local YYYY-MM-DD. UTC arithmetic prevents DST from shifting a day. */
+function today() {
+  const d = new Date()
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+}
+const dateOf = (day: string) => new Date(day + 'T00:00:00Z')
+const iso = (date: Date) => date.toISOString().slice(0, 10)
+function valid(day: string) {
+  const date = dateOf(day)
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(+date) && iso(date) === day
+}
+function shift(day: string, offset: number) {
+  const date = dateOf(day)
+  date.setUTCDate(date.getUTCDate() + offset)
+  return iso(date)
+}
+const first = (day: string) => day.slice(0, 8) + '01'
+const weekday = (day: string) => (dateOf(day).getUTCDay() + 6) % 7
+function month(day: string, offset: number) {
+  const last = dateOf(day)
+  last.setUTCMonth(last.getUTCMonth() + offset + 1, 0)
+  last.setUTCDate(Math.min(last.getUTCDate(), dateOf(day).getUTCDate()))
+  return iso(last)
+}
+const full = new Intl.DateTimeFormat('en', {timeZone: 'UTC', dateStyle: 'full'})
+const period = new Intl.DateTimeFormat('en', {timeZone: 'UTC', month: 'long', year: 'numeric'})
+const describe = (day: string) => full.format(dateOf(day))
+
+export interface CalendarProps {
+  value?: string
+  defaultValue?: string
+  onChange?: (day: string) => void
+  view?: 'month' | 'week'
+  counts?: Readonly<Record<string, number>>
+}
+
+export function Calendar({value, defaultValue, onChange, view = 'month', counts = {}}: CalendarProps) {
+  const [local, setLocal] = useState(defaultValue ?? today)
+  const selected = value ?? local
+  if (!valid(selected)) throw new RangeError('Expected a YYYY-MM-DD calendar date')
+  const week = view === 'week'
+  const anchor = week ? selected : first(selected)
+  const start = shift(anchor, -weekday(anchor))
+  const end = week ? shift(start, 6) : shift(month(anchor, 1), -1)
+  const length = week ? 7 : Math.ceil((weekday(anchor) + dateOf(end).getUTCDate()) / 7) * 7
+  const focused = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+  useEffect(() => {
+    if (restoreFocus.current) focused.current?.focus()
+    restoreFocus.current = false
+  }, [selected])
+  function choose(day: string, keyboard = false) {
+    if (!valid(day)) return
+    restoreFocus.current = keyboard && day !== selected
+    if (value === undefined) setLocal(day)
+    onChange?.(day)
+  }
+  const step = (direction: number) => week ? shift(selected, 7 * direction) : month(selected, direction)
+  const keys: Record<string, number> = {
+    ArrowRight: 1, ArrowLeft: -1, ArrowUp: -7, ArrowDown: 7,
+    Home: -weekday(selected), End: 6 - weekday(selected),
+  }
+  const now = today()
+  return (
+    <div className="fj-calendar" role="group" aria-label="Calendar">
+      <div className="fj-cal-period">
+        <button type="button" aria-label={'Previous ' + view} onClick={() => choose(step(-1))}>‹</button>
+        <strong aria-live="polite">{week ? start + ' – ' + end : period.format(dateOf(anchor))}</strong>
+        <button type="button" aria-label={'Next ' + view} onClick={() => choose(step(1))}>›</button>
+      </div>
+      <div className="fj-cal-days">
+        {['Mo','Tu','We','Th','Fr','Sa','Su'].map(name => <span aria-hidden="true" key={name}>{name}</span>)}
+        {Array.from({length}, (_, i) => {
+          const day = shift(start, i)
+          const active = selected === day
+          const count = counts[day] || 0
+          return <button type="button" key={day} ref={active ? focused : null}
+            aria-label={describe(day) + (count ? ', ' + count + (count === 1 ? ' event' : ' events') : '')}
+            aria-pressed={active} aria-current={day === now ? 'date' : undefined}
+            data-outside={!week && (day < anchor || day > end) || undefined}
+            tabIndex={active ? 0 : -1} onClick={() => choose(day)}
+            onKeyDown={event => {
+              if (Object.hasOwn(keys, event.key)) choose(shift(day, keys[event.key]), true)
+              else if (event.key === 'PageUp' || event.key === 'PageDown') choose(step(event.key === 'PageUp' ? -1 : 1), true)
+              else return
+              event.preventDefault()
+            }}>
+            {Number(day.slice(-2))}{count > 0 && <span aria-hidden="true">{count}</span>}
+          </button>
+        })}
+      </div>
+    </div>
+  )
+}
+
+export interface ScheduleEvent { id: string; date: string; time: string; title: string }
+export interface SchedulerProps {
+  defaultDate?: string
+  defaultView?: 'month' | 'week' | 'agenda'
+  defaultEvents?: ScheduleEvent[]
+  events?: ScheduleEvent[]
+  onEventsChange?: (events: ScheduleEvent[]) => void
+}
+
+export function Scheduler({defaultDate, defaultEvents = [], defaultView = 'month', events, onEventsChange}: SchedulerProps) {
+  const [date, setDate] = useState(defaultDate ?? today)
+  const [view, setView] = useState(defaultView)
+  const [local, setLocal] = useState(defaultEvents)
+  const items = events ?? local
+  const [editing, setEditing] = useState<ScheduleEvent | null>(null)
+  const [session, setSession] = useState(0)
+  const [message, setMessage] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const heading = useId()
+  const counts: Record<string, number> = {}
+  for (const item of items) counts[item.date] = (counts[item.date] || 0) + 1
+  const agenda = view === 'agenda'
+  const visible = items.filter(item => agenda || item.date === date)
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time))
+
+  function open(item: ScheduleEvent | null) {
+    setEditing(item)
+    setMessage('')
+    setSession(current => current + 1)
+  }
+  useEffect(() => {
+    if (session) dialog.current?.showModal()
+  }, [session])
+  function commit(next: ScheduleEvent[]) {
+    dialog.current?.close()
+    if (!events) setLocal(next)
+    onEventsChange?.(next)
+  }
+  return <div className="fj-scheduler">
+    <div className="fj-cal-actions">
+      {(['month','week','agenda'] as const).map(mode =>
+        <button type="button" key={mode} aria-pressed={mode === view} onClick={() => setView(mode)}>
+          {mode[0].toUpperCase() + mode.slice(1)}
+        </button>)}
+      <button type="button" className="fj-button" onClick={() => open(null)}>Add event</button>
+    </div>
+    {!agenda && <Calendar value={date} onChange={setDate} counts={counts} view={view}/>}
+    <strong aria-live="polite">{agenda ? 'All events' : describe(date)}</strong>
+    {!visible.length && <span>No events scheduled</span>}
+    {visible.map(item => <button key={item.id} type="button" className="fj-cal-event"
+      onClick={() => open(item)}>
+      <time dateTime={item.date + 'T' + item.time}>{agenda ? item.date + ' ' : ''}{item.time}</time>
+      <span>{item.title}</span> Edit
+    </button>)}
+    <dialog className="fj-cal-dialog" ref={dialog} aria-labelledby={heading} onClose={() => setEditing(null)}>
+      <form key={session} onSubmit={event => {
+        event.preventDefault()
+        const fields = new FormData(event.currentTarget)
+        const title = String(fields.get('title')).trim()
+        const day = String(fields.get('date'))
+        const time = String(fields.get('time'))
+        if (!title || !valid(day) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+          setMessage('Enter a title, a valid date and a time.')
+          return
+        }
+        const item = {title, date:day, time, id:editing?.id ?? crypto.randomUUID()}
+        setDate(day)
+        commit(editing ? items.map(old => old.id === editing.id ? item : old) : [...items, item])
+      }}>
+        <strong id={heading}>{editing ? 'Edit event' : 'Add event'}</strong>
+        <label>Title<input name="title" className="fj-input" maxLength={120} required defaultValue={editing?.title}/></label>
+        <label>Date<input name="date" type="date" className="fj-input" required defaultValue={editing?.date ?? date}/></label>
+        <label>Time<input name="time" type="time" className="fj-input" required defaultValue={editing?.time ?? '09:00'}/></label>
+        {message && <span role="alert">{message}</span>}
+        <div className="fj-cal-actions">
+          <button className="fj-button" type="submit">Save event</button>
+          <button className="fj-button" data-variant="secondary" type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+          {editing && <button className="fj-button" data-variant="secondary" type="button"
+            onClick={() => commit(items.filter(item => item.id !== editing.id))}>Delete</button>}
+        </div>
+      </form>
+    </dialog>
+  </div>
+}

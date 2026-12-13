@@ -14,23 +14,45 @@ const settings = byId('settings')
 const orb = mountOrb(byId('orb'))
 const snippet = byId('snippet')
 const copy = byId('copy')
+const simulate = byId('simulate')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let sampleTimer
+function stopVoice() {
+  clearInterval(sampleTimer)
+}
 function preview() {
   const { appearance, state } = Object.fromEntries(new FormData(settings))
   const size = byId('size').valueAsNumber
-  orb.update({ state, appearance, size })
+  const voice = state === 'listening' || state === 'speaking'
+  const amplitude = byId('amplitude').valueAsNumber / 100
+  byId('voice').hidden = !voice
+  byId('level').value = byId('amplitude').value + '%'
+  simulate.disabled = reducedMotion.matches
+  if (!voice || reducedMotion.matches) simulate.checked = false
+  stopVoice()
+  orb.update({ state, appearance, size, amplitude })
+  if (simulate.checked && !document.hidden) {
+    sampleTimer = setInterval(() => {
+      const t = performance.now() / 1000
+      const sample = Math.abs(Math.sin(4*t) * Math.cos(11*t))
+      orb.update({ amplitude: amplitude * sample })
+    }, 60)
+  }
   byId('status').textContent = orb.element.textContent
   byId('pixels').value = size + ' px'
   copy.textContent = 'Copy code'
   snippet.textContent = byId('format').value === 'React'
     ? `import { ThinkingOrb } from '@caskstack/fjord-react'
 
-<ThinkingOrb appearance="${appearance}" state="${state}" size={${size}} />`
+<ThinkingOrb appearance="${appearance}" state="${state}" size={${size}}${voice ? ` amplitude={${amplitude}}` : ''} />`
     : `import { mountOrb } from '@caskstack/fjord-orbs'
 
 const orb = mountOrb(document.querySelector('#orb'), {
-  appearance: '${appearance}', state: '${state}', size: ${size}
+  appearance: '${appearance}', state: '${state}', size: ${size}${voice ? `, amplitude: ${amplitude}` : ''}
 })`
 }
+reducedMotion.addEventListener('change', preview)
+document.addEventListener('visibilitychange', preview)
 settings.oninput = preview
 settings.onreset = () => requestAnimationFrame(preview)
 byId('format').onchange = preview
@@ -107,6 +129,7 @@ toggle.onchange = showRenderer
 showRenderer()
 window.addEventListener('pagehide', event => {
   if (!event.persisted) {
+    stopVoice()
     view.destroy()
     orb.destroy()
   }

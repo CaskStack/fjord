@@ -58,6 +58,10 @@ export function TextField({
 const statusLabels = {
   idle: 'Ready',
   thinking: 'Thinking',
+  searching: 'Searching',
+  composing: 'Composing',
+  listening: 'Listening',
+  speaking: 'Speaking',
   success: 'Completed',
   error: 'Something went wrong',
 };
@@ -66,6 +70,8 @@ export type OrbAppearance = 'aurora' | 'glacier' | 'plasma';
 export type OrbState = keyof typeof statusLabels;
 export type ThinkingOrbProps = {
   state?: OrbState;
+  /** Normalized voice level, from silence (0) to peak (1). */
+  amplitude?: number;
   appearance?: OrbAppearance;
   size?: number;
   label?: string;
@@ -81,11 +87,20 @@ const visuallyHidden: CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-export function ThinkingOrb({ state = 'idle', appearance, size = 64, label, className }: ThinkingOrbProps) {
-  const style: CSSProperties & { '--fj-orb-size': string } = { '--fj-orb-size': `${size}px` };
+export function ThinkingOrb({ state = 'idle', amplitude = 0, appearance, size = 64, label, className }: ThinkingOrbProps) {
+  const style: CSSProperties & { '--fj-orb-size': string; '--fj-amplitude': number } = {
+    '--fj-orb-size': `${size}px`,
+    '--fj-amplitude': Number.isFinite(amplitude) ? Math.min(1, Math.max(0, amplitude)) : 0,
+  };
   return (
     <span role="status" className={classes('fj-orb', className)} data-state={state} data-appearance={appearance} style={style}>
+      <span aria-hidden="true" className="fj-wave" />
       <span style={visuallyHidden}>{label ?? statusLabels[state]}</span>
     </span>
   );
 }
+
+export * from './controls.js'
+export * from './navigation.js'
+export * from './table.js'
+export * from './calendar.js'

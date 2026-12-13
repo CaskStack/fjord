@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "files": [
-    "style.css"
+    "*.css"
   ],
   "exports": "./style.css"
 }

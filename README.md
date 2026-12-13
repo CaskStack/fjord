@@ -2,6 +2,22 @@
 
 An open-source design system by CaskStack. Fjord pairs CSS with React 19 components, standalone JavaScript orbs and optional WebGL2 glass. The packages are local npm workspaces and have not been published.
 
+[Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
+
+## Component catalog
+
+The React workspace exports 38 components. Import the CSS once. See [the interactive example source](examples/catalog.jsx) for working compositions.
+
+| Area | Components |
+| --- | --- |
+| Forms | Button, IconButton, ButtonGroup, Field, Label, TextField, Textarea, Checkbox, RadioGroup, Switch, Select |
+| Navigation | AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar |
+| Surfaces | Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator |
+| Feedback | ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Data and scheduling | Table, DataTable, Calendar, Scheduler |
+
+Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
+
 ## Try the studio
 
 Use Node 24 and Python 3 from the project root.
@@ -12,7 +28,7 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [the interactive documentation](http://127.0.0.1:8080/examples/) to switch between four activity states and two color schemes. The test command also compiles the libraries.
+Open [the interactive documentation](http://127.0.0.1:8080/examples/) to switch between eight activity states and two color schemes. The test command also compiles the libraries.
 
 ## React and Inertia
 
@@ -43,7 +59,7 @@ orb.update({ state: 'success' })
 orb.destroy()
 ```
 
-Pair the orb with visible status text. Only the thinking state animates, and only when motion preferences permit. Use data-fjord-mode="light" or "dark" on the root to override the system theme.
+Pair the orb with visible status text. Listening and speaking accept an amplitude from 0 to 1. The studio simulates voice levels locally without requesting microphone access. Searching and composing have distinct motion treatments. Reduced motion is supported. Use data-fjord-mode="light" or "dark" on the root to override the system theme.
 
 ## Orb appearances
 

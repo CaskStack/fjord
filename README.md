@@ -43,6 +43,20 @@ import { Button, Badge, Avatar } from '@caskstack/fjord-react'
 
 Badge tones are neutral, success and danger. Avatar displays initials and exposes the supplied name to assistive technology. The matching CSS classes can also be used without React.
 
+## Form controls
+
+`Checkbox` and `Switch` use native checkbox inputs; Switch adds switch semantics. `Select` wraps a native select. All accept labels, descriptions, errors, native form attributes and controlled or uncontrolled values.
+
+```tsx
+import { Checkbox, Switch, Select } from '@caskstack/fjord-react'
+<Switch label="Notifications" name="notifications" defaultChecked />
+<Checkbox label="Receive updates" name="updates" />
+<Select label="Frequency" name="frequency" defaultValue="daily">
+  <option value="daily">Daily</option>
+  <option value="weekly">Weekly</option>
+</Select>
+```
+
 ## Plain JavaScript
 
 Load packages/css/style.css, provide a host with id="activity" and use the built module.

@@ -107,3 +107,39 @@ export function Avatar({ name, initials, className, ...props }: AvatarProps) {
     .map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
   return <span {...props} role="img" aria-label={name} className={classes('fj-avatar', className)}>{initials ?? fallback}</span>;
 }
+
+type FieldDetails = { label: ReactNode; description?: string; error?: string };
+export type CheckboxProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'children'> & FieldDetails;
+function CheckControl({ label, description, error, id, className, ...props }: CheckboxProps, isSwitch: boolean) {
+  const generated = useId();
+  const inputId = id ?? generated;
+  const describedBy = classes(props['aria-describedby'], description && inputId + '-description', error && inputId + '-error');
+  return <div className="fj-field">
+    <label className="fj-check-label" htmlFor={inputId}>
+      <input {...props} id={inputId} type="checkbox" role={isSwitch ? 'switch' : undefined}
+        className={classes(isSwitch ? 'fj-switch' : 'fj-checkbox', className)}
+        aria-describedby={describedBy || undefined} aria-invalid={error ? true : props['aria-invalid']} />
+      {label}
+    </label>
+    {description && <span id={inputId + '-description'}>{description}</span>}
+    {error && <span id={inputId + '-error'} role="alert">{error}</span>}
+  </div>;
+}
+export function Checkbox(props: CheckboxProps) { return <CheckField {...props} isSwitch={false} />; }
+export function Switch(props: CheckboxProps) { return <CheckField {...props} isSwitch />; }
+function CheckField({ isSwitch, ...props }: CheckboxProps & { isSwitch: boolean }) {
+  return CheckControl(props, isSwitch);
+}
+export type SelectProps = ComponentPropsWithRef<'select'> & FieldDetails;
+export function Select({ label, description, error, id, className, children, ...props }: SelectProps) {
+  const generated = useId();
+  const inputId = id ?? generated;
+  const describedBy = classes(props['aria-describedby'], description && inputId + '-description', error && inputId + '-error');
+  return <div className="fj-field">
+    <label htmlFor={inputId}>{label}</label>
+    {description && <span id={inputId + '-description'}>{description}</span>}
+    <select {...props} id={inputId} className={classes('fj-input', className)}
+      aria-describedby={describedBy || undefined} aria-invalid={error ? true : props['aria-invalid']}>{children}</select>
+    {error && <span id={inputId + '-error'} role="alert">{error}</span>}
+  </div>;
+}

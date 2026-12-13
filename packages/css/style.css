@@ -203,3 +203,25 @@
     .fj-badge, .fj-avatar { border-color: CanvasText; }
   }
 }
+
+@layer fjord {
+  .fj-check-label { display: flex; align-items: center; gap: .75rem; min-block-size: 2.75rem; cursor: pointer; }
+  .fj-checkbox, .fj-switch { flex: none; margin: 0; accent-color: var(--fj-primary); cursor: pointer; }
+  .fj-checkbox { inline-size: 1.25rem; block-size: 1.25rem; }
+  .fj-switch {
+    appearance: none; box-sizing: border-box; inline-size: 2.75rem; block-size: 1.5rem;
+    border: 1px solid var(--fj-border); border-radius: 999px; background: var(--fj-surface);
+    display: inline-grid; align-items: center; padding: .125rem;
+  }
+  .fj-switch::before { content: ""; inline-size: 1rem; block-size: 1rem; border-radius: 50%; background: var(--fj-muted); }
+  .fj-switch:checked { background: var(--fj-primary); border-color: var(--fj-primary); }
+  .fj-switch:checked::before { justify-self: end; background: var(--fj-on-primary); }
+  :is(.fj-checkbox,.fj-switch):focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 3px; }
+  :is(.fj-checkbox,.fj-switch):disabled { opacity: .6; cursor: not-allowed; }
+  :is(.fj-checkbox,.fj-switch)[aria-invalid="true"] { outline: 2px solid var(--fj-danger); outline-offset: 2px; }
+  :is(.fj-checkbox,.fj-switch)[aria-invalid="true"]:focus-visible { outline: 3px solid var(--fj-focus); }
+  @media (forced-colors: active) {
+    .fj-switch { appearance: auto; inline-size: 1.25rem; block-size: 1.25rem; display: inline-block; }
+    .fj-switch::before { display: none; }
+  }
+}

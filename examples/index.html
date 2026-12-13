@@ -20,6 +20,7 @@
       <a href="#studio">Orbs</a>
       <a href="#glass">Glass</a>
       <a href="#components">Components</a>
+      <a href="#form-controls">Controls</a>
       <a href="#setup">Setup</a>
     </nav>
     <button class="quiet" id="mode">Light mode</button>
@@ -125,6 +126,25 @@ view.destroy()</code></pre>
 &lt;/Card&gt;</code></pre>
         </div>
       </div>
+    </section>
+
+    <section id="form-controls">
+      <small>Application components</small>
+      <h2>Form controls</h2>
+      <div class="fj-card">
+        <form id="controls-preview">
+          <div class="fj-field"><label class="fj-check-label"><input class="fj-switch" type="checkbox" role="switch" name="notifications" checked> Notifications</label></div>
+          <div class="fj-field"><label class="fj-check-label"><input class="fj-checkbox" type="checkbox" name="updates"> Receive updates</label></div>
+          <div class="fj-field"><label for="frequency">Frequency</label><select class="fj-input" id="frequency" name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+          <button class="fj-button" data-variant="secondary" type="reset">Reset controls</button>
+        </form>
+      </div>
+      <pre><code>&lt;Switch label="Notifications" defaultChecked /&gt;
+&lt;Checkbox label="Receive updates" /&gt;
+&lt;Select label="Frequency" defaultValue="daily"&gt;
+  &lt;option value="daily"&gt;Daily&lt;/option&gt;
+  &lt;option value="weekly"&gt;Weekly&lt;/option&gt;
+&lt;/Select&gt;</code></pre>
     </section>
 
     <section id="setup">

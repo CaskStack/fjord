@@ -111,7 +111,7 @@ try {
       assert.equal(typeof api[name][key],kind,name+' incompatible export '+key)
     }
   }
-  // Freeze the previous beta's declarations for the candidate. Even an additive
+  // Freeze the previous beta's declarations for 1.0. Even an additive
   // change deserves review before replacing any of these fingerprints.
   const declarations = JSON.parse(await readFile('scripts/declarations-0.28.json','utf8'))
   for (const [file,digest] of Object.entries(declarations)) {
@@ -151,14 +151,14 @@ try {
   console.log('10,000 records, '+count+' initial rows including header')
   measure('Studio',await readFile('dist/index.html'),500,155)
   const docs = await readFile('dist/docs/index.html')
-  assert.ok(docs.includes(version),'Documentation version differs from packages')
+  assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
   measure('Docs',docs,588,175)
   measure('Lab',await readFile('dist/lab/index.html'),182,50)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
   assert.equal(manifest.version,version)
-  assert.equal(manifest.tag,'rc')
+  assert.equal(manifest.tag,'latest')
   assert.equal(manifest.packages.length,sums.length)
   for (const pkg of manifest.packages) {
     assert.equal(sizes[pkg.file.replace('.tgz',' archive')].bytes,pkg.bytes)

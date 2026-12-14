@@ -2,7 +2,7 @@
 
 The GitHub Pages distributions and registry releases have separate lifecycles. The checks below build and inspect local artifacts. They do not publish to npm or Packagist.
 
-## Verify a candidate
+## Verify a release
 
 Use a clean checkout, Node 24, npm and tar. Run these commands at the repository root.
 
@@ -26,11 +26,11 @@ That check validates Composer metadata, runs the PHP tests and inspects the gene
 
 ## Rehearse registry distribution
 
-The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `rc` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the six archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
+The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `latest` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the six archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
 
 GitHub Actions retains the six archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
 
-Before public distribution, confirm scope ownership, available versions, publisher access and an explicit release decision. Publish the tested archives with the public `rc` channel, keeping the CLI last. Verify the exact versions and integrity values against the manifest before using `fjord init dashboard-react --npm`. An offline rehearsal cannot establish registry availability or permissions. Packagist registration requires a separately versioned Laravel source.
+Before public distribution, confirm scope ownership, available versions, publisher access and an explicit release decision. Publish the tested archives with the public `latest` channel, keeping the CLI last. Verify the exact versions and integrity values against the manifest before using `fjord init dashboard-react --npm`. An offline rehearsal cannot establish registry availability or permissions. Packagist registration requires a separately versioned Laravel source.
 
 ## Performance budgets
 
@@ -86,20 +86,22 @@ The grid fixture uses 10,000 records, a 360-pixel viewport, 44-pixel rows and th
 
 If a limit fails, inspect the changed entry, duplicated dependencies, bundled assets and emitted files before adjusting the limit. Record the measured cost and reason alongside any change to [the release check](scripts/release-check.mjs) and this table.
 
-## Release candidate acceptance checks
+## Release acceptance checks
 
 - Run the unit, browser and package checks above. Compare all 43 packed declaration files with the SHA-256 fingerprints from 0.28.0-beta.0 in [the declaration baseline](scripts/declarations-0.28.json). The check normalizes CRLF and flags even documentation-only changes. Review differences before changing fingerprints. The [strict consumer](scripts/consumer.tsx) compiles scheduling, forms, glass, orbs and DOM lifecycle calls against the packed packages.
 - Inspect the runtime contract. The release check compares the runtime name and type of all 96 JavaScript exports against the 0.17.0-alpha.0 Pages archives, compiles a strict consumer, and verifies the versioned manual equals the current one. This guards against removals and changes of runtime kind. It cannot establish behavioral compatibility for every consumer.
 - Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
-- Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages candidate does not authorize registry uploads.
+- Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages build does not authorize registry uploads.
 
-### Before stable 1.0
+### 1.0.0 release review
 
-Keep the candidate label until the manual accessibility review, device checks and downstream app trials are recorded. Resolve blocking regressions and repeat the suite for the exact release archives. Confirm the registry owners and approve publication separately. Current validation rejects stable versions and the `latest` tag. Any stable channel change requires an explicit release review.
+The project owner requested stable 1.0.0 after Sprint 30. This release keeps the rc.1 component implementation. The registry rehearsal accepts stable 1.x versions with the public `latest` channel and rejects prereleases. GitHub distribution and registry uploads are separate decisions.
+
+Manual accessibility review, physical device checks and downstream application trials remain unverified at release. Before production adoption, record the app version, device, browser, assistive technology and results for the [manual review](ACCESSIBILITY.md). Check the [migration scenarios](MIGRATION.md) with your app's own data and themes.
 
 ## Distribution checklist
 
 1. Keep all six workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
-2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the candidate manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
-3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use the `rc` distribution tag for this candidate and keep stable releases separate. The React starter defaults to the Pages archive. The optional `--npm` flag pins the exact CLI version.
+2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the release manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
+3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use `latest` only for stable versions. The React starter defaults to the Pages archive. The optional `--npm` flag pins the exact CLI version.
 4. Before a Composer release, prepare a separately versioned package source rooted at `integrations/laravel`, with its license and service provider. Confirm the tag and package name before registering that source with Packagist.

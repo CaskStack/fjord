@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-css",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CaskStack/fjord.git",
@@ -10,7 +10,7 @@
   "description": "Fjord design tokens, scoped materials and component styles",
   "type": "module",
   "license": "MIT",
-  "publishConfig": { "access": "public", "tag": "rc" },
+  "publishConfig": { "access": "public", "tag": "latest" },
   "files": [
     "*.css"
   ],

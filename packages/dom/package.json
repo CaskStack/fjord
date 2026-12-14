@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-dom",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Dependency-free Fjord behaviors for native HTML controls",
   "repository": {
     "type": "git",
@@ -10,7 +10,7 @@
   "homepage": "https://caskstack.github.io/fjord/docs/",
   "type": "module",
   "license": "MIT",
-  "publishConfig": { "access": "public", "tag": "rc" },
+  "publishConfig": { "access": "public", "tag": "latest" },
   "files": ["index.js", "index.d.ts"],
   "exports": {
     "types": "./index.d.ts",

@@ -91,3 +91,24 @@ jobs:
       - run: npm run test:draft
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+  release-1-0-0:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Fjord 1.0.0'
+    needs: [test, pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fjord-npm-${{ github.run_attempt }}
+      - name: Publish verified 1.0.0 archives and tag the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -e '.version == "1.0.0" and .tag == "latest" and (.packages | length == 6)' release.json
+          sha256sum --check SHA256SUMS
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Fjord UI 1.0.0" --latest \
+            --notes "Fjord's first stable release includes CSS, React 19, DOM, Glass, Orbs and CLI archives. Verify the downloads with SHA256SUMS. See the [manual](https://caskstack.github.io/fjord/docs/1.0.0/) and [migration guide](https://github.com/CaskStack/fjord/blob/v1.0.0/MIGRATION.md). Manual assistive technology, device and downstream app checks remain unverified. Registry publication is separate." \
+            *.tgz SHA256SUMS release.json metrics.json

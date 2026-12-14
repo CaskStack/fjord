@@ -111,6 +111,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     }
     function release(point:PointerEvent) {
       if (point.pointerId!==e.pointerId) return
+      // A cancelled press may hand off to scrolling with no more animation frames.
+      if (point.type === "pointercancel") return clear()
       win.removeEventListener('pointermove',move,true)
       target.fill(0)
       wake()

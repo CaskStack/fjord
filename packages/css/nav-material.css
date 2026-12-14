@@ -36,7 +36,6 @@
           border:0;
           color:var(--fj-text);
           border-radius:inherit;
-          min-block-size:2.75rem;
           font-weight:600;
         }
         :is(:scope,*).fj-tabs > [role=tablist] > button[aria-selected=true] {

@@ -30,15 +30,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 28 | 102.5 | 19.5 |
+| CSS | 28 | 103.5 | 19.5 |
 | React | 108 | 134 | 45.5 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 21.5 | 29 | 10.75 |
 | CLI | 25.5 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 587 | 175 |
-| Lab | — | 179 | 50 |
+| Documentation | — | 588 | 175 |
+| Lab | — | 180 | 50 |
+
+Sprint 26 ships as 0.26.0-beta.0. Shared control dimensions, field typography and secondary shadows bring CSS to 102.90 KiB raw and 19.40 KiB compressed. The embedded stylesheet brings Docs to 587.44 KiB and Lab to 179.82 KiB raw. Cancelled presses now clear immediately when a browser takes over scrolling. Only those three raw limits increased. Archive and compressed limits are unchanged.
 
 Sprint 25 ships as 0.25.0-beta.0. Shared edge width, individual corner radii and directional lighting bring Glass to 28.96 KiB raw and 10.71 KiB compressed. The archive includes the revised optics guide and measures 21.06 KiB. The documentation with the interactive refraction grid measures 586.47 KiB raw. Only the Glass archive and documentation raw limits increased. No runtime dependencies were added.
 

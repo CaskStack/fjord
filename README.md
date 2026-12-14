@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.25.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.25.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.26.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.26.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -165,6 +165,19 @@ In the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer),
 ```
 
 In plain HTML, use the same group attribute, `button.fj-liquid` elements and `observeHighlights(root)` inside a glass material scope. The bridge uses the row’s `::before` pseudo-element. A nearby enabled button on the same row is required. Disabled actions, solid mode and reduced motion leave the controls separate.
+
+### Control sizing and quiet shadows
+
+Compare buttons and fields in the [control gallery](https://caskstack.github.io/fjord/docs/#controls) and try the Write and Preview buttons in the [composer](https://caskstack.github.io/fjord/docs/#composer). Standard and glass actions share a 2.75rem minimum height (44px at a 16px root). Labels can use smaller type while editable values stay at 1rem. Multiline fields can grow, and date cells, switches and badges keep their own proportions.
+
+Scope the following overrides to a screen or toolbar. The first increases the minimum to 48px at the default root size. The second adjusts secondary shadows on surfaces such as tokens and board controls while preserving pressure-driven shadows on primary buttons.
+
+```css
+.campaign-tools {
+  --fj-control-size: 3rem;
+  --fj-raised-shadow: 0 2px 6px -3px rgb(4 29 53 / 20%);
+}
+```
 
 ## Component catalog
 

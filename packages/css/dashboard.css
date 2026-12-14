@@ -51,7 +51,7 @@
     display: grid;
     place-items: center;
     min-inline-size: 2rem;
-    min-block-size: 2.5rem;
+    min-block-size: var(--fj-control-size);
     cursor: grab;
     color: var(--fj-muted);
     margin-inline-end: auto;
@@ -61,8 +61,8 @@
     font: inherit;
     font-size: .875rem;
     font-weight: 600;
-    min-block-size: 2.5rem;
-    min-inline-size: 2.5rem;
+    min-block-size: var(--fj-control-size);
+    min-inline-size: var(--fj-control-size);
     cursor: pointer;
     padding: .5rem .75rem;
     background: var(--fj-surface);
@@ -74,7 +74,7 @@
   .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button:is([aria-pressed=true],[aria-expanded=true]) {
     background: var(--fj-primary); color: var(--fj-on-primary); border-color: var(--fj-primary);
   }
-  .fj-dashboard .fj-dashboard-tools > button:disabled { opacity: .45; cursor: default; }
+  .fj-dashboard .fj-dashboard-tools > button:disabled { opacity: .6; cursor: not-allowed; }
   .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button:enabled:hover { text-decoration: underline; }
   .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar,.fj-dashboard-settings) :focus-visible {
     outline: 3px solid var(--fj-focus); outline-offset: 2px;

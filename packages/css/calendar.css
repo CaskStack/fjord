@@ -135,6 +135,6 @@
   .fj-cal-slot > button:hover, .fj-cal-pager button:hover, .fj-cal-group > button:first-child:hover {
     border-color: currentColor;
   }
-  .fj-cal-pager button:disabled { opacity: .55; cursor: not-allowed; }
+  .fj-cal-pager button:disabled { opacity: .6; cursor: not-allowed; }
   .fj-cal-slot .fj-cal-event span { min-width: min(100%, 6em); }
 }

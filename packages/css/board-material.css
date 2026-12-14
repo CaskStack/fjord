@@ -30,8 +30,8 @@
         .fj-kanban-move option { background:Canvas; color:CanvasText }
         .fj-dashboard-settings label { padding-inline:.7rem }
         .fj-dashboard-settings label:has(:checked) { background:color-mix(in srgb,var(--fj-primary) 12%,var(--fj-surface)) }
-        .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button {
-          box-shadow:0 2px 6px #04122c18;
+        .fj-kanban-move :is(button,select), .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button {
+          box-shadow:var(--fj-glass-shadow,var(--fj-raised-shadow));
         }
         :is(.fj-dashboard-widget,.fj-kanban-columns>section)[data-target] {
           outline:2px dashed var(--fj-focus);

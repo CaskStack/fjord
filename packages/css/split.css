@@ -14,7 +14,7 @@
   }
   .fj-split-toggle span { display: none; }
   .fj-split-toggle:dir(rtl) svg { transform: scaleX(-1); }
-  .fj-split-rail button[aria-disabled=true] { opacity: .5; cursor: default; }
+  .fj-split-rail button[aria-disabled=true] { opacity: .6; cursor: not-allowed; }
   .fj-split-rail button:not([aria-disabled=true]):hover { color: var(--fj-primary); border-color: currentColor; }
   .fj-split-rail [role=separator] {
     display: grid; place-items: center; flex: 1; min-block-size: 3rem;

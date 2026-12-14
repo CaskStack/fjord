@@ -1,6 +1,6 @@
 @layer fjord {
   .fj-stepper { display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.4rem }
-  .fj-stepper .fj-liquid { width:2.875rem;padding:0;font-size:1.3rem }
+  .fj-stepper .fj-liquid { width:var(--fj-control-size);padding:0;font-size:1.3rem }
   .fj-stepper input { text-align:center;appearance:textfield }
   .fj-stepper input::-webkit-inner-spin-button { appearance:none }
   .fj-split-button { display:inline-flex;max-width:100%;align-items:stretch;gap:2px }

@@ -93,7 +93,7 @@
   }
   .fj-kanban-move :is(select, button) {
     font: inherit;
-    font-size: .875rem;
+    font-size: 1rem; font-weight: 400;
     color: var(--fj-text);
     background: var(--fj-surface);
     border: 1px solid var(--fj-border);
@@ -101,10 +101,10 @@
     padding: .25rem;
     cursor: pointer;
     min-inline-size: 0;
-    min-block-size: 2.5rem;
+    min-block-size: var(--fj-control-size);
   }
-  .fj-kanban-move button { inline-size: 2.5rem; font-size: 1.1rem; }
-  .fj-kanban-move button:disabled { opacity: .45; cursor: default; }
+  .fj-kanban-move button { inline-size: var(--fj-control-size); font-size: 1.1rem; }
+  .fj-kanban-move button:disabled { opacity: .6; cursor: not-allowed; }
   .fj-kanban-move :enabled:hover { color: var(--fj-primary); border-color: currentColor; }
   .fj-kanban-move :focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 2px; }
   .fj-kanban [data-target] { outline: 2px solid var(--fj-primary); }

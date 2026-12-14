@@ -8,7 +8,7 @@
     display: flex;
     inline-size: fit-content;
     align-items: center;
-    min-block-size: 2.75rem;
+    min-block-size: var(--fj-control-size);
     gap: .65rem;
     cursor: pointer;
     color: var(--fj-text);
@@ -51,7 +51,7 @@
   }
 
   .fj-button-group { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-  .fj-button.fj-icon-button { padding: .5rem; min-inline-size: 2.75rem; }
+  .fj-button.fj-icon-button { padding: .5rem; min-inline-size: var(--fj-control-size); }
   .fj-spinner {
     display: inline-block;
     vertical-align: middle;

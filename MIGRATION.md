@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.25.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.26.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.25.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.26.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.25.0-beta.0
+
+Update the stylesheet and the package handling glass interaction. Standard and glass buttons and single-line fields now share a 2.75rem minimum height. Glass controls inherit the app font family. Editable text uses regular weight at 1rem even inside small, bold labels. Review fixed-height wrappers and narrow toolbars, especially segmented actions that used to fit in 36px.
+
+Set `--fj-control-size: 3rem` on a container for larger targets. Use `--fj-raised-shadow: none` to flatten secondary surfaces such as token buttons and board actions. An explicit `--fj-glass-shadow` wins. No React, Go or Blade markup changes are needed.
 
 ## Coming from 0.24.0-beta.0
 

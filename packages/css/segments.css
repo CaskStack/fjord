@@ -18,7 +18,7 @@
   }
   .fj-segments span {
     display: grid; place-items: center; text-align: center; box-sizing: border-box;
-    min-block-size: 2.75rem; block-size: 100%; padding: .45rem .95rem;
+    min-block-size: var(--fj-control-size); block-size: 100%; padding: .45rem .95rem;
     border-radius: 1.5rem;
   }
   .fj-segments input:checked + span {
@@ -28,7 +28,7 @@
   .fj-segments input:enabled:hover + span { box-shadow: inset 0 1px 1px #fffa, inset 0 -1px 2px #fff4; }
   .fj-glass-radios { display: flex; flex-wrap: wrap; gap: .65rem; }
   .fj-glass-radios .fj-liquid-badge {
-    display: flex; gap: .6rem; padding: .55rem .95rem; font-size: .94rem; min-block-size: 2.75rem;
+    display: flex; gap: .6rem; padding: .55rem .95rem; font-size: .94rem; min-block-size: var(--fj-control-size);
   }
   .fj-glass-radios input {
     flex: none; inline-size: 1.15rem; block-size: 1.15rem;
@@ -38,7 +38,7 @@
   .fj-glass-radios .fj-liquid-badge:has(:focus-visible), .fj-segments input:focus-visible + span {
     outline: 3px solid var(--fj-focus); outline-offset: 2px;
   }
-  .fj-glass-choices label:has(:disabled) { opacity: .55; cursor: not-allowed; }
+  .fj-glass-choices label:has(:disabled) { opacity: .6; cursor: not-allowed; }
   @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
     .fj-segments input:checked + span { color: HighlightText; background: Highlight; box-shadow: none; }
     .fj-glass-choices label:has(:disabled) { opacity: 1; color: GrayText; }

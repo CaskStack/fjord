@@ -12,7 +12,7 @@
     padding: .9rem; font: inherit; color: var(--fj-muted); cursor: pointer;
     text-overflow: ellipsis; border-radius: inherit;
   }
-  .fj-upload-zone input:disabled { opacity: .65; cursor: not-allowed; }
+  .fj-upload-zone input:disabled { opacity: .6; cursor: not-allowed; }
   .fj-upload-zone input::file-selector-button {
     margin-inline-end: .75rem; font: inherit; font-weight: 600; cursor: inherit;
     color: var(--fj-on-primary); background: var(--fj-primary);
@@ -27,7 +27,7 @@
     min-block-size: 2.75rem; cursor: pointer; color: var(--fj-primary); background: transparent;
     font: inherit; text-decoration: underline; border: 0;
   }
-  .fj-upload li button:disabled { opacity: .65; cursor: not-allowed; }
+  .fj-upload li button:disabled { opacity: .6; cursor: not-allowed; }
   .fj-upload :is(input,button):focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 2px; }
   .fj-upload progress { inline-size: 100%; accent-color: var(--fj-primary); }
   .fj-upload > [role=status]:empty { margin: 0; block-size: 0; }

@@ -1,12 +1,12 @@
 @layer fjord {
   .fj-choices { min-inline-size: 0; position: relative; }
   .fj-choice-box { position: relative; min-inline-size: 0; }
-  .fj-choice-box > input { padding-inline-end: 3rem; }
+  .fj-choice-box > input { padding-inline-end: calc(var(--fj-control-size) + .25rem); }
   .fj-choice-clear, .fj-tokens button {
     font: inherit; color: inherit; cursor: pointer; background: transparent;
     border: none; border-radius: var(--fj-radius);
   }
-  .fj-choice-clear { position: absolute; inset-inline-end: 0; inset-block: 0; width: 2.75rem; font-size: 1.3rem; }
+  .fj-choice-clear { position: absolute; inset-inline-end: 0; inset-block: 0; width: var(--fj-control-size); font-size: 1.3rem; }
   .fj-choice-popup {
     position: absolute; z-index: 12; inset-inline: 0; inset-block-start: calc(100% + .35rem);
     max-block-size: min(16rem, 40dvh); overflow: auto; overscroll-behavior: contain;
@@ -23,7 +23,7 @@
   .fj-choice-popup [aria-disabled=true], .fj-choices button:disabled { cursor: not-allowed; opacity: .6; }
   .fj-tokens { display: flex; flex-wrap: wrap; gap: .5rem; min-inline-size: 0; }
   .fj-tokens button {
-    background: var(--fj-bg); border: 1px solid var(--fj-line); padding: .35rem .65rem;
+    min-block-size: var(--fj-control-size); background: var(--fj-bg); border: 1px solid var(--fj-line); padding: .35rem .65rem;
     overflow-wrap: anywhere; min-inline-size: 0;
   }
   .fj-choices button:focus-visible { outline: 3px solid var(--fj-focus); outline-offset: 2px; }

@@ -12,7 +12,7 @@
   }
   .fj-editor [role=toolbar] button {
     color: inherit; background: transparent; border: 1px solid transparent;
-    padding: .4rem .6rem; min-block-size: 2.5rem; min-inline-size: 2.5rem;
+    padding: .4rem .6rem; min-block-size: var(--fj-control-size); min-inline-size: var(--fj-control-size);
     font: inherit; font-size: .93rem; cursor: pointer; border-radius: calc(var(--fj-radius) * .7);
   }
   .fj-editor [role=toolbar] button[data-format=bold] { font-weight: 750; }

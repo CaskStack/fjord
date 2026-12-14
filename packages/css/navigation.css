@@ -27,9 +27,11 @@
     .fj-sidebar { flex-direction: row; }
   }
 
+  .fj-navbar a { justify-content: center; }
   :is(.fj-navbar, .fj-sidebar, .fj-menu) a {
     color: var(--fj-text);
     padding: .6rem .8rem;
+    display: flex; align-items: center; box-sizing: border-box; min-block-size: var(--fj-control-size);
     border-radius: var(--fj-radius);
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -56,7 +58,7 @@
     border: 0;
     border-block-end: 3px solid transparent;
     white-space: nowrap;
-    padding: .75rem 1rem;
+    min-block-size: var(--fj-control-size); line-height: 1.35; padding: .55rem 1rem;
     cursor: pointer;
   }
   .fj-tabs > [role="tablist"] > button[aria-selected="true"] {

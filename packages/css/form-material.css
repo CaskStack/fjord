@@ -24,7 +24,7 @@
           background:color-mix(in srgb,var(--fj-surface) 86%,transparent);
           backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
         }
-        .fj-tokens button { box-shadow:0 2px 5px #071a341a }
+        .fj-tokens button { box-shadow:var(--fj-glass-shadow,var(--fj-raised-shadow)) }
         :is(:scope,*).fj-icon-button { --fj-round:50% }
 
         /* A single native input keeps labels, form reset, validity and keyboard behavior. */

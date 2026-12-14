@@ -25,6 +25,7 @@
   .fj-notifications p, .fj-notifications header span {margin-block:0;font-size:.9rem;color:var(--fj-muted)}
   .fj-notifications > p {padding:1rem}
   .fj-notifications button {
+    min-block-size:var(--fj-control-size);
     background:transparent;
     color:var(--fj-primary);
     font:inherit;
@@ -35,7 +36,7 @@
     padding:.55rem .7rem;
     cursor:pointer;
   }
-  .fj-notifications button:disabled {opacity:.65;cursor:default}
+  .fj-notifications button:disabled {opacity:.6;cursor:not-allowed}
   .fj-notifications button:enabled:hover {border-color:currentColor}
   .fj-notifications button[aria-pressed=true] {background:var(--fj-primary);color:var(--fj-on-primary)}
   .fj-notifications button:focus-visible {outline:3px solid var(--fj-focus);outline-offset:2px}

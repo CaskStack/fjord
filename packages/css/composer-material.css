@@ -10,8 +10,8 @@
         .fj-editor [role=toolbar] { border-color:transparent }
         .fj-editor [role=toolbar] button {
           border-radius:999px;
-          min-block-size:2.75rem;
-          min-inline-size:2.75rem;
+          min-block-size:var(--fj-control-size);
+          min-inline-size:var(--fj-control-size);
         }
         .fj-editor [role=toolbar] button:enabled:hover {
           border-color:transparent;
@@ -21,7 +21,7 @@
         .fj-upload-zone input { color:var(--fj-text) }
         .fj-upload-zone input::file-selector-button { border-radius:999px }
         .fj-editor [role=toolbar] button[aria-pressed=true],.fj-upload-zone input::file-selector-button {
-          box-shadow:inset 0 1px #ffffff45,0 3px 8px -3px #04183545;
+          box-shadow:var(--fj-glass-shadow,var(--fj-raised-shadow));
         }
       }
     }

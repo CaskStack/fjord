@@ -7,7 +7,7 @@ npm pack --workspace @caskstack/fjord-cli
 node packages/cli/fjord.mjs init css --dir my-demo
 ```
 
-To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.27.0-beta.0.tgz` from an empty project with the tarball present. Then choose one starter.
+To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-0.28.0-beta.0.tgz` from an empty project with the tarball present. Then choose one starter.
 
 ```sh
 ./node_modules/.bin/fjord init css --dir demo
@@ -40,3 +40,5 @@ npm run dev
 Open the printed local URL. Select Customize to arrange the dashboard and select a channel in the donut chart to inspect it. Layout changes last until reload. The dev server watches JSX. Restart it after editing static assets such as `reports.js`. Run `npm run build` to produce a deployable `dist/` folder.
 
 Both apps include a local stylesheet and sample records in `reports.js`. Edit the records to change the displayed counts. Scaffolding works offline using a previously installed CLI. The React app adds a new `package.json` and needs a separate dependency install. Its Fjord React archive follows the latest deployment. Keep your lockfile and a copy of the matching archive to reproduce a build.
+
+The React dashboard uses the current GitHub Pages archive by default. Once the matching React version is available on npm, use `fjord init dashboard-react --npm --dir dashboard` to pin it to the CLI's exact version. This option only writes the starter manifest. It never installs or publishes packages.

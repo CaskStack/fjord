@@ -4,12 +4,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-const usage = `Usage: fjord init [css|react|dashboard|dashboard-react] [--dir PATH]
+const usage = `Usage: fjord init [css|react|dashboard|dashboard-react] [--dir PATH] [--npm]
 
   css     Create fjord.css and fjord.html (default).
   react   Create fjord.css and FjordDemo.tsx for React 19.
   dashboard        Create an offline HTML dashboard.
   dashboard-react  Create a React 19 dashboard project.
+  --npm   Pin dashboard-react to this CLI version on npm (after publication).
   --dir   Choose a destination. Defaults to the current directory.
 
 No existing file will be overwritten. Dependencies are left unchanged.`
@@ -66,7 +67,7 @@ export default function FjordDemo() {
 `
 
 // Both dashboards use the same document, styles and local sample records.
-function starter(mode) {
+function starter(mode, npm) {
   if (mode === 'css') return {'fjord.html': html}
   if (mode === 'react') return {'FjordDemo.tsx': react}
   const asset = name => readFile(new URL('./starters/' + name, import.meta.url))
@@ -76,7 +77,13 @@ function starter(mode) {
     'reports.js': asset('reports.js'),
     ...(mode === 'dashboard' ? { 'app.js': asset('app.js') } : {
       'app.jsx': asset('app.jsx'),
-      'package.json': asset('manifest.json'),
+      'package.json': asset('manifest.json').then(async data => {
+        if (!npm) return data
+        const manifest = JSON.parse(data)
+        const {version} = JSON.parse(await readFile(new URL('./package.json', import.meta.url)))
+        manifest.dependencies['@caskstack/fjord-react'] = version
+        return JSON.stringify(manifest, null, 2) + '\n'
+      }),
       'build.mjs': asset('build.mjs'),
     }),
   }
@@ -87,6 +94,7 @@ async function init() {
     allowPositionals: true,
     options: {
       help: { type: 'boolean', short: 'h' },
+      npm: { type: 'boolean' },
       css: { type: 'boolean' },
       react: { type: 'boolean' },
       dir: { type: 'string', short: 'd' },
@@ -97,7 +105,7 @@ async function init() {
   if (values.react) modes.push('react')
   if (values.css) modes.push('css')
   const [mode = 'css'] = modes
-  if (command !== 'init' || modes.length > 1 || !['css', 'react', 'dashboard', 'dashboard-react'].includes(mode) || values.dir === '') {
+  if ((values.npm && mode !== 'dashboard-react') || command !== 'init' || modes.length > 1 || !['css', 'react', 'dashboard', 'dashboard-react'].includes(mode) || values.dir === '') {
     throw new Error(usage)
   }
 
@@ -106,7 +114,7 @@ async function init() {
   if (lstatSync(new URL('./prepack.mjs', import.meta.url), { throwIfNoEntry: false })) {
     await import('./prepack.mjs')
   }
-  const files = { 'fjord.css': readFile(bundle), ...starter(mode) }
+  const files = { 'fjord.css': readFile(bundle), ...starter(mode, values.npm) }
   const entries = await Promise.all(Object.entries(files).map(async ([name, data]) =>
     [join(dir, name), await data]))
   // Check every destination before writing anything, then use exclusive writes.

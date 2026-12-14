@@ -109,11 +109,11 @@ function Intro() {
     <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Visit the <a href="https://caskstack.github.io/fjord/lab/">standalone controls lab</a> or try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#schedule">calendar</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
     <p><a href="#controls">Explore the glass control gallery</a>, <a href="#FjordProvider">try a material on a whole form</a> or <a href="#glass-designer">customize glass and export CSS</a>.</p>
     <h2>Install Fjord</h2>
-    <p>For React 19, install the CSS and React packages from this site. These URLs follow the latest alpha.</p>
+    <p>React 19 · Current Pages beta. Save the archives and <a href={studio+"npm/release.json"}>release manifest</a> together.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once in your application and render a component.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.27.0-beta.0/"}>Versioned manual</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.28.0-beta.0/"}>Versioned manual</a></p>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Use observeHighlights for pressure inside a material scope and observeLiquidGlass for refraction on individual lenses.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
@@ -223,7 +223,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.27.0-beta.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.28.0-beta.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

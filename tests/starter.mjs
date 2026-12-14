@@ -23,6 +23,10 @@ test('packed dashboard starters work offline and protect existing files', t => {
   assert.deepEqual(readdirSync(join(cwd,'existing')),['package.json'])
   assert.equal(read('existing/package.json'),'{}')
 
+  run(process.execPath,['package/fjord.mjs','init','dashboard-react','--npm','--dir','pinned'])
+  assert.equal(JSON.parse(read('pinned/package.json')).dependencies['@caskstack/fjord-react'],
+    JSON.parse(read('package/package.json')).version)
+  assert.throws(()=>run(process.execPath,['package/fjord.mjs','init','css','--npm']),/Usage/)
   init('dashboard','static')
   const {window} = new JSDOM(read('static/index.html'), {runScripts:'outside-only'})
   t.after(() => window.close())

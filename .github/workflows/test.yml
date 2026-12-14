@@ -26,6 +26,11 @@ jobs:
         with:
           name: fjord-studio
           path: dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fjord-npm-${{ github.run_attempt }}
+          path: dist/npm/
+          if-no-files-found: error
       - id: archive
         run: echo "name=$PAGES_ARCHIVE" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3

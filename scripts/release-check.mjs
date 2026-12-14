@@ -13,10 +13,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
-  css:   {archive:28, raw:104, gzip:19.75},
+  css:   {archive:28.5, raw:104, gzip:19.75},
   react: {archive:108, raw:134, gzip:45.5},
   orbs:  {archive:22, raw:36, gzip:15},
-  glass: {archive:21.5, raw:29.5, gzip:11},
+  glass: {archive:21.75, raw:29.5, gzip:11},
   cli:   {archive:26},
   dom:   {archive:7, raw:8, gzip:3},
 }

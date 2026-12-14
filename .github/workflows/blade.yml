@@ -17,4 +17,9 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - run: composer test
+      - run: composer release:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fjord-blade-${{ github.run_attempt }}
+          path: integrations/laravel/release/fjord-blade.tar
+          if-no-files-found: error

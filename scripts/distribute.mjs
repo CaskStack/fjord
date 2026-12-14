@@ -17,4 +17,6 @@ for (const name of ['css','orbs','react','glass','cli','dom']) {
 }
 await writeFile(dest+'/SHA256SUMS',sums.join('\n')+'\n')
 
+const { checkRegistry } = await import('./registry.mjs')
+await checkRegistry({write:true})
 await import('./release-check.mjs')

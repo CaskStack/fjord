@@ -1,6 +1,10 @@
-# Moving from 0.17.0-alpha.0 to 0.27.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.28.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.27.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.28.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.27.0-beta.0
+
+Existing imports and dashboard starters continue to work. Save [release.json](https://caskstack.github.io/fjord/npm/release.json) and SHA256SUMS with the six archives for a reproducible install. The download URLs change contents on deployment. Use the default React dashboard starter with Pages today. The new `--npm` option pins the matching React package version for use after registry publication.
 
 ## Coming from 0.26.0-beta.0
 

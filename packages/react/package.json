@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-react",
-  "version": "0.27.0-beta.0",
+  "version": "0.28.0-beta.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CaskStack/fjord.git",
@@ -10,6 +10,7 @@
   "description": "React 19 components, campaign workspaces and accessible Liquid Glass controls",
   "type": "module",
   "license": "MIT",
+  "publishConfig": { "access": "public", "tag": "beta" },
   "files": [
     "dist"
   ],

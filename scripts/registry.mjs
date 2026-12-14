@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join, resolve} from 'node:path'
+import {build} from 'esbuild'
+
+const json = async path => JSON.parse(await readFile(path,'utf8'))
+const dest = resolve('dist/npm')
+const names = ['css','dom','orbs','glass','react','cli']
+
+export function validatePackage(pkg, name, version, lock) {
+  assert.match(version,/^\d+\.\d+\.\d+-beta\.\d+$/, 'Expected a beta version')
+  assert.equal(pkg.name,'@caskstack/fjord-'+name)
+  assert.equal(pkg.version,version)
+  assert.equal(lock.version,version,'Workspace lockfile drift for '+name)
+  assert.equal(lock.name,pkg.name)
+  assert.deepEqual(pkg.publishConfig,{access:'public',tag:'beta'})
+  assert.equal(pkg.repository.url,'git+https://github.com/CaskStack/fjord.git')
+  assert.equal(pkg.repository.directory,'packages/'+name)
+  assert.deepEqual(pkg.scripts ?? {},name==='cli'?{prepack:'node prepack.mjs'}:{})
+}
+
+export async function checkRegistry({write=false}={}) {
+  const lock = await json('package-lock.json')
+  const {version} = await json('packages/react/package.json')
+  const dir = await mkdtemp(join(tmpdir(),'fjord-npm-'))
+  const run = (cmd,args) => execFileSync(cmd,args,{cwd:dir,encoding:'utf8',stdio:'pipe'})
+  const npm = (...args) => run('npm',[...args,'--offline','--ignore-scripts','--no-audit','--no-fund','--cache',join(dir,'cache')])
+  try {
+    const packages = []
+    const sums = (await readFile(join(dest,'SHA256SUMS'),'utf8')).trim().split('\n')
+    assert.equal(sums.length,names.length)
+    const archives = names.map(name=>join(dest,name+'.tgz'))
+    assert.deepEqual((await readdir(dest)).filter(f=>f.endsWith('.tgz')).sort(),names.map(n=>n+'.tgz').sort())
+    for (const [i,name] of names.entries()) {
+      const file = archives[i]
+      const pkg = JSON.parse(run('tar',['-xOzf',file,'package/package.json']))
+      validatePackage(pkg,name,version,lock.packages['packages/'+name])
+      const report = JSON.parse(npm('publish',file,'--dry-run','--json','--access=public','--tag=beta'))
+      // npm versions return either a single record or a map keyed by package name.
+      const info = report[pkg.name] ?? report
+      const bytes = await readFile(file)
+      const integrity = 'sha512-'+createHash('sha512').update(bytes).digest('base64')
+      const sha256 = createHash('sha256').update(bytes).digest('hex')
+      assert.ok(sums.includes(sha256+'  '+name+'.tgz'),'Checksum mismatch for '+name)
+      assert.equal(info.id,pkg.name+'@'+version)
+      assert.equal(info.integrity,integrity)
+      assert.equal(info.size,bytes.length)
+      for (const path of ['LICENSE','README.md','package.json']) {
+        assert.ok(info.files.some(f=>f.path===path && f.size>0),pkg.name+' missing '+path)
+      }
+      packages.push({name:pkg.name,file:name+'.tgz',bytes:bytes.length,files:info.files.length,
+        sha256,integrity})
+      console.log('Offline npm dry run',info.id)
+    }
+
+    // Use the checkout's locked React peer without resolving anything from the network.
+    await writeFile(join(dir,'package.json'),'{"private":true}')
+    const peers = ['react','react-dom','scheduler'].map(name=>{
+      const [peer] = JSON.parse(npm('pack',resolve('node_modules',name),'--json'))
+      assert.equal(peer.version,lock.packages['node_modules/'+name].version)
+      return './'+peer.filename
+    })
+    npm('install','--save-exact','--strict-peer-deps',...peers,...archives)
+    npm('ci','--strict-peer-deps')
+    const installed = (await json(join(dir,'package-lock.json'))).packages
+    for (const pkg of packages) {
+      const entry = installed['node_modules/'+pkg.name]
+      assert.equal(entry.version,version)
+      assert.equal(entry.integrity,pkg.integrity)
+    }
+    const cli = join(dir,'node_modules/.bin/fjord')
+    run(process.execPath,[cli,'init','dashboard-react','--npm','--dir','dashboard'])
+    const app = await json(join(dir,'dashboard/package.json'))
+    assert.equal(app.dependencies['@caskstack/fjord-react'],version)
+    await build({absWorkingDir:dir,entryPoints:['dashboard/app.jsx'],bundle:true,jsx:'automatic',write:false})
+    const manifest = {version,tag:'beta',access:'public',packages}
+    const output = join(dest,'release.json')
+    if (write) await writeFile(output,JSON.stringify(manifest,null,2)+'\n')
+    else assert.deepEqual(await json(output),manifest,'Release manifest drift')
+    console.log('Verified offline npm install, clean install and dashboard bundle for '+version)
+  } finally {
+    await rm(dir,{recursive:true,force:true})
+  }
+}

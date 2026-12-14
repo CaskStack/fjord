@@ -13,7 +13,7 @@ npm run distribute
 npm run test:browser
 ```
 
-The distribution step packs all six workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `node scripts/release-check.mjs`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
+The distribution step packs all six workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `npm run check:release`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
 
 Use a local Chromium installation through `CHROMIUM_PATH` if Playwright has no managed browser. Review the Laravel Go tests and browser job on the same commit. For Blade, run the following commands with PHP 8.3 or later and Composer in `integrations/laravel`.
 
@@ -24,21 +24,31 @@ composer release:check
 
 That check validates Composer metadata, runs the PHP tests and inspects the generated distribution archive. See [the Laravel guide](integrations/laravel/README.md) for package setup.
 
+## Rehearse registry distribution
+
+The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public beta channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the six archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
+
+GitHub Actions retains the six archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
+
+Before public distribution, confirm scope ownership, available versions, publisher access and an explicit release decision. Publish the tested archives with the public beta channel, keeping the CLI last. Verify the exact versions and integrity values against the manifest before using `fjord init dashboard-react --npm`. An offline rehearsal cannot establish registry availability or permissions. Packagist registration requires a separately versioned Laravel source.
+
 ## Performance budgets
 
 All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm tarball, including declarations and documentation. Browser limits measure the minified ESM entry or bundled stylesheet with esbuild and gzip level 9. React is a consumer-provided peer and is excluded from the React entry. The page limits apply to each complete downloadable HTML file, including its embedded assets.
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 28 | 104 | 19.75 |
+| CSS | 28.5 | 104 | 19.75 |
 | React | 108 | 134 | 45.5 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 21.5 | 29.5 | 11 |
+| Glass | 21.75 | 29.5 | 11 |
 | CLI | 26 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
 | Documentation | — | 588 | 175 |
 | Lab | — | 182 | 50 |
+
+Sprint 28 ships as 0.28.0-beta.0. Package documentation and public beta metadata bring CSS to 28.19 KiB packed and Glass to 21.51 KiB packed. Only those two archive limits increased. The browser entries and their budgets are unchanged.
 
 Sprint 27 ships as 0.27.0-beta.0. In the Chromium mobile fixture, 24 matching controls encode one bevel map instead of 24. A synchronous burst of 30 pointer samples triggers one lighting draw. At 390 × 844 CSS pixels and 3× device scale the WebGL buffer drops from 1,316,640 to 1,048,176 pixels. These are workload counts. Physical device timing and energy use remain unmeasured.
 
@@ -82,5 +92,5 @@ If a limit fails, inspect the changed entry, duplicated dependencies, bundled as
 
 1. Keep all six workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
 2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the candidate manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
-3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use the beta distribution tag for this candidate and keep stable releases separate. The React starter currently references the Pages archive.
+3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use the beta distribution tag for this candidate and keep stable releases separate. The React starter defaults to the Pages archive. The optional `--npm` flag pins the exact CLI version.
 4. Before a Composer release, prepare a separately versioned package source rooted at `integrations/laravel`, with its license and service provider. Confirm the tag and package name before registering that source with Packagist.

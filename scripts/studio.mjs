@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 
@@ -34,6 +35,10 @@ await writeFile('dist/docs/index.html', `<!doctype html>
 const {version} = JSON.parse(await readFile('packages/react/package.json','utf8'))
 await mkdir('dist/docs/'+version,{recursive:true})
 await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
+
+// Preserve the manual linked from the first stable GitHub release.
+await mkdir('dist/docs/1.0.0',{recursive:true})
+await writeFile('dist/docs/1.0.0/index.html',gunzipSync(await readFile('examples/docs/archive/1.0.0.html.gz')))
 
 // A separately downloadable, framework-free demo.
 const lab = await build({...options, entryPoints:['examples/lab/main.js'],write:false})

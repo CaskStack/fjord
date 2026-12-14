@@ -91,7 +91,7 @@ test('touch cancellation rolls back while a completed swipe commits once', async
 test('cast shadow separates from the contact shadow and closes on press', async ({page})=>{
   const button = page.getByRole('button',{name:'Next scene',exact:true})
   const offset = () => button.evaluate(el=>{
-    const shadow = getComputedStyle(el).boxShadow
+    const shadow = getComputedStyle(el).boxShadow.split(/, (?=rgba?\()/).filter(layer=>!layer.includes('inset')).join(', ')
     const lengths = shadow.match(/-?[\d.]+px/g)
     return lengths?.length===8 ? parseFloat(lengths[5]) : -1
   })

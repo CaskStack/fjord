@@ -17,8 +17,8 @@
           :is(:scope,*):is(.fj-choice input[role=switch],.fj-choice-input[role=switch],.fj-interval input) {
             --rise:var(--fj-lift,0);
             --fj-swelling:scale(calc(1 + .35 * var(--rise) + .22 * var(--fj-stretch,0)),calc(1 + .23 * var(--rise) - .12 * var(--fj-stretch,0)));
-            --fj-raised:inset 0 1px 2px #fffd,0 1px 3px #06163342,0 calc(2px + 5px * var(--rise)) calc(5px + 6px * var(--rise)) #06163342;
-            --fj-bead:radial-gradient(ellipse at 28% 12%,#fffe,transparent 46%),radial-gradient(ellipse 44% 22% at 75% 98%,#fff9,transparent),color-mix(in srgb,var(--fj-surface) calc(100% - 82% * var(--rise)),transparent);
+            --fj-raised:var(--fj-edge),0 1px 3px #06163342,0 calc(2px + 5px * var(--rise)) calc(5px + 6px * var(--rise)) #06163342;
+            --fj-bead:var(--fj-pearl,none),color-mix(in srgb,var(--fj-surface) calc(100% - 100% * var(--fj-transmission,0) - 26% * var(--rise)),transparent);
           }
           :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid)::before {
             background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);

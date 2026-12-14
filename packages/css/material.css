@@ -34,8 +34,29 @@
     --fj-height: 1.55;
   }
 
+  /* Two polished interfaces around a narrow dark shoulder. Inset layers
+     follow the actual radius without masking text, outlines or hit targets. */
   :root {
     --fj-edge:inset 0 1px 1px light-dark(#ffffffac,#ffffff50),inset 0 -1px 1px #fff3;
+  }
+  @supports (backdrop-filter:blur(1px)) {
+    @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      :root,[data-fjord-material]:not([data-fjord-material=solid]) {
+        --fj-edge:inset 0 1px 0 #fffc,inset 0 -1px 0 #fff8,
+          inset 0 0 0 1px #fff4,inset 0 0 1px 2px #00102755,
+          inset 0 0 0 3px #fff3,inset 0 -4px 5px -3px #fffa;
+        --fj-transmission:.56;
+        --fj-pearl:radial-gradient(ellipse 55% 28% at 32% 12%,#ffff,#fff0 85%),
+          radial-gradient(ellipse 70% 28% at 60% 92%,#fffc,#fff0 86%),
+          radial-gradient(closest-side,#fff0 55%,#04172c70 81%,#fffc 94%,#fff0),
+          linear-gradient(154deg,#fff8,#fff0 38%,#020c234d 58%,#fff1 77%);
+      }
+      [data-fjord-material=solid],[data-fjord-preset=contrast] {
+        --fj-edge:inset 0 0 transparent;
+        --fj-pearl:none;
+        --fj-transmission:0;
+      }
+    }
   }
   /* The narrow contact shadow anchors the lower edge. The broader cast
      follows the same light direction and spreads with distance. */
@@ -95,7 +116,7 @@
           --fj-round: 1rem;
           border-radius: var(--fj-glass-radius,var(--fj-round));
           border-color: var(--fj-glass-rim,var(--fj-material-rim,#ffffff48 #ffffff0a #ffffff28 #ffffff16));
-          box-shadow: var(--fj-glass-shadow,var(--fj-cast));
+          box-shadow: var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
           background: radial-gradient(ellipse var(--fj-rim-light,48% 50% at var(--fj-pointer-x,var(--fj-gleam,18%)) min(7%,var(--fj-pointer-y,0%))),
             rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
             var(--fj-wash),var(--fj-glass-tint,var(--fj-ice));
@@ -104,7 +125,7 @@
         }
         :is(:scope,*):is(.fj-alert,.fj-badge) {
           background:linear-gradient(145deg,#fff1,transparent),color-mix(in srgb,var(--fj-surface) 86%,transparent);
-          box-shadow:inset 0 1px #ffffff20,0 2px 6px #0409210d;
+          box-shadow:var(--fj-edge),0 2px 6px #0409210d;
         }
         :is(:scope,*).fj-pane {
           --fj-ice: var(--fj-pane-tint,var(--fj-material-tint,var(--fj-surface)));
@@ -115,9 +136,6 @@
           --fj-relief:1.9;
         }
         :is(:scope,*):is(.fj-button,button.fj-liquid) { --fj-relief:.56 }
-        :is(:scope,*):is(.fj-card,.fj-glass,.fj-button,.fj-split-button button.fj-liquid) {
-          box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
-        }
         :is(:scope,*).fj-button:not([data-variant=secondary]) {
           /* A denser band protects the label while both ends pick up color. */
           --fj-wash:linear-gradient(145deg,transparent,color-mix(in srgb,var(--fj-primary) 84%,transparent) 48%,transparent);
@@ -156,9 +174,9 @@
       --fj-light:var(--fj-glass-highlight,var(--fj-material-light,.12));
       background-image:radial-gradient(ellipse var(--fj-rim-light,56% 48% at var(--fj-pointer-x,30%) 0%),
         rgb(255 255 255 / var(--fj-light)),transparent),var(--fj-pick-fill,none);
-      box-shadow:inset 0 1px rgb(255 255 255 / var(--fj-light)),var(--fj-glass-shadow,var(--fj-cast));
+      box-shadow:inset 0 1px rgb(255 255 255 / var(--fj-light)),var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
     }
-    button.fj-liquid[aria-pressed=true][data-fj-pulling] { box-shadow:var(--fj-glass-shadow,var(--fj-cast)) }
+    button.fj-liquid[aria-pressed=true][data-fj-pulling] { box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast)) }
     .fj-segments > label:is([data-fj-pulling],[data-fj-gleam]) { border-radius:1.5rem }
   }
   @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {

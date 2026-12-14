@@ -38,15 +38,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 28.5 | 104 | 19.75 |
+| CSS | 28.5 | 105 | 20 |
 | React | 108 | 134 | 45.5 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 21.75 | 29.5 | 11 |
-| CLI | 26 | — | — |
+| CLI | 26.25 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
 | Documentation | — | 588 | 175 |
 | Lab | — | 182 | 50 |
+
+Version 1.0.1 adds a double rim and directional reflections to glass controls. Switch and slider thumbs reveal more of the track. Shared CSS variables keep the extra cost to 738 raw bytes and 217 compressed bytes. CSS measures 104.53 KiB raw and 19.76 KiB compressed. The CLI embeds the stylesheet and measures 26.07 KiB packed. Only these three limits changed. The archived 1.0.0 manual was built from tag v1.0.0 and compressed with `gzip -n -9` to preserve the original release link.
 
 Sprint 30 prepares 1.0.0-rc.1. Sharing React and JSX runtime imports reduces the minified React entry from 137,203 to 133,249 bytes. React remains a peer. The UTF-8 manual includes the enlarged-text navigation changes and measures 600,931 bytes, down from 601,993. All limits and public declarations remain unchanged. Run the [keyboard and text resizing checks](ACCESSIBILITY.md) alongside the existing audit.
 

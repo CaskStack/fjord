@@ -113,7 +113,7 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.0.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.0.1/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Use observeHighlights for pressure and observeLiquidGlass for refraction.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
@@ -223,7 +223,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v1.0.0</span></div>
+        <div className="crumb">{selected.group} <span>v1.0.1</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

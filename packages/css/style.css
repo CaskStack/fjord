@@ -43,7 +43,7 @@
 @layer fjord {
   :root {
     --fj-control-size: 2.75rem;
-    --fj-raised-shadow: inset 0 1px #ffffff26, 0 3px 9px -5px #041d3536;
+    --fj-raised-shadow: var(--fj-edge), 0 3px 9px -5px #041d3536;
   }
   :root, [data-fjord-mode] {
     color-scheme: light dark;

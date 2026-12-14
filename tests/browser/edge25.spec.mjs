@@ -114,7 +114,7 @@ test('only the broad shadow responds to lateral pull and returns at rest',async 
   await page.evaluate(()=>{ window.ui=glass.mountLiquidGlass(host) })
   const button=page.locator('button')
   const box=await button.boundingBox()
-  const shadows=()=>button.evaluate(el=>getComputedStyle(el).boxShadow.match(/-?[\d.]+px/g).map(parseFloat))
+  const shadows=()=>button.evaluate(el=>getComputedStyle(el).boxShadow.split(/, (?=rgba?\()/).filter(layer=>!layer.includes('inset')).join(', ').match(/-?[\d.]+px/g).map(parseFloat))
   const x=box.x+100,y=box.y+30
   await page.mouse.move(x,y)
   await page.mouse.down()

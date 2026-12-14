@@ -25,7 +25,7 @@
           position:sticky; inset-block-start:0; z-index:1;
           background:color-mix(in srgb,var(--fj-surface) 88%,transparent);
           backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
-          box-shadow:0 4px 12px -7px #061a3945;
+          box-shadow:var(--fj-edge),0 4px 12px -7px #061a3945;
         }
         .fj-table thead th { background:none }
         .fj-table tbody tr[data-selected=true], :is(:scope,*).fj-virtual-grid:focus [role=rowgroup] [role=row]:has([data-active=true]) {

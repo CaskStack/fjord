@@ -45,7 +45,7 @@
     color: var(--fj-text);
     font: inherit; font-weight: 600; font-size: 1rem; line-height: 1.35;
     background: var(--fj-surface);
-    box-shadow: var(--fj-glass-shadow,var(--fj-cast));
+    box-shadow: var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
   }
   @supports (backdrop-filter: blur(1px)) {
     .fj-liquid {
@@ -78,7 +78,7 @@
   .fj-liquid-group button:is([aria-pressed=true],[aria-selected=true]), button.fj-liquid[aria-pressed=true] {
     --fj-pick-fill:linear-gradient(155deg,#fffffff0,#ffffffaf);
     background:var(--fj-pick-fill); color: #102039;
-    box-shadow: 0 2px 6px #0002;
+    box-shadow:var(--fj-glass-shadow,var(--fj-edge),0 2px 6px #0002);
   }
   .fj-liquid-icon {
     display: inline-grid; place-items: center; inline-size: var(--fj-control-size);
@@ -121,7 +121,7 @@
   }
   .fj-liquid[role=switch] { background-color: light-dark(#59647199,#09163199); }
   .fj-liquid[role=switch]::before, .fj-liquid[type=range] {
-    --fj-knob-shadow:inset 0 1px 2px #fff9,0 1px 2px #00102233,
+    --fj-knob-shadow:var(--fj-edge),0 1px 2px #00102233,
       0 calc(2px + 4px * var(--rise)) calc(5px + 6px * var(--rise)) -1px #00102263;
   }
   .fj-liquid[role=switch]::before {
@@ -129,8 +129,8 @@
     --fj-travel:var(--fj-drag,0);
     --rise:var(--fj-lift,var(--fj-press));
     transform: translateX(calc(var(--fj-dir,1) * 1.5rem * var(--fj-travel))) scale(calc(1 + .56 * var(--rise) + .24 * var(--fj-stretch,0)),calc(1 + .32 * var(--rise) - .13 * var(--fj-stretch,0)));
-    background: radial-gradient(ellipse at 26% 12%,white,transparent 40%),
-      rgb(255 255 255 / calc(1 - .84 * var(--rise)));
+    background: var(--fj-pearl,none),radial-gradient(ellipse at 26% 12%,white,transparent 40%),
+      rgb(255 255 255 / calc(1 - var(--fj-transmission,0) - (.84 - var(--fj-transmission,0)) * var(--rise)));
     box-shadow: var(--fj-knob-shadow);
   }
   .fj-liquid[role=switch] { touch-action:pan-y pinch-zoom }
@@ -179,10 +179,10 @@
     --rise:var(--fj-lift,var(--fj-held,0));
     /* The thumb enlarges the portion of the rail directly beneath it.
        Native slider tracks are not sampled by every backdrop compositor. */
-    --fj-knob: radial-gradient(ellipse at 23% 8%,#fffe,transparent 39%),
+    --fj-knob:var(--fj-pearl,none),radial-gradient(ellipse at 23% 8%,#fffe,transparent 39%),
       radial-gradient(ellipse 65% calc(18% * var(--rise)) at center,
         color-mix(in srgb,currentColor 34%,transparent) 74%,transparent),
-      rgb(255 255 255 / calc(.94 - .82 * var(--rise)));
+      rgb(255 255 255 / calc(.94 - var(--fj-transmission,0) - (.82 - var(--fj-transmission,0)) * var(--rise)));
     --fj-knob-scale:1.54;
     --fj-shape: scale(calc(1 + (var(--fj-knob-scale) - 1) * var(--rise) + .28 * var(--fj-stretch,0)),calc(1 + .34 * var(--rise) - .15 * var(--fj-stretch,0)));
   }

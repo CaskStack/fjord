@@ -9,7 +9,7 @@
       @media (forced-colors:none) and (prefers-contrast:no-preference) {
         :is(:scope,*):is(.fj-input,textarea.fj-liquid,select.fj-liquid,input.fj-liquid:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset])) {
           --fj-ice:color-mix(in srgb,var(--fj-material-tint) 78%,var(--fj-surface));
-          --fj-well:inset 0 2px 4px light-dark(#14385924,#01071769),0 1px 1px light-dark(#ffffffab,#ffffff26);
+          --fj-well:var(--fj-edge),inset 0 2px 4px light-dark(#14385924,#01071769),0 1px 1px light-dark(#ffffffab,#ffffff26);
           box-shadow:var(--fj-glass-shadow,var(--fj-well));
           &:focus-visible {
             box-shadow:var(--fj-glass-shadow,var(--fj-well),0 0 12px color-mix(in srgb,var(--fj-focus) 22%,transparent));
@@ -35,7 +35,7 @@
           place-items:center;
           background:linear-gradient(145deg,#ffffff4a,transparent 60%),var(--fj-glass-tint,var(--fj-material-tint));
           backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
-          box-shadow:inset 0 1px 3px #06163328,0 1px 2px #fff3;
+          box-shadow:var(--fj-edge),0 1px 2px #fff3;
           border:1px solid var(--fj-border);
           border-radius:.4rem;
           color:var(--fj-on-primary);
@@ -72,8 +72,8 @@
               width:1.15rem;
               height:1.15rem;
               clip-path:none;
-              background:radial-gradient(ellipse at 25% 15%,#fff,transparent 50%),var(--fj-surface);
-              box-shadow:inset 0 1px 1px #fff9,0 2px 4px #06163350;
+              background:var(--fj-pearl,none),var(--fj-surface);
+              box-shadow:var(--fj-edge),0 2px 4px #06163350;
               transform:translateX(0);
             }
             &:checked::before { transform:translateX(calc(1.2rem * var(--fj-slide,1))) }

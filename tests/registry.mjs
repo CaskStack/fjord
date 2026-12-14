@@ -1,3 +1,4 @@
+import {build} from 'esbuild'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -28,4 +29,14 @@ test('registry checks reject release channel and version drift',()=>{
 test('registry checks reject mismatched package and repository paths',()=>{
   assert.throws(()=>check({...pkg,name:'@caskstack/fjord-dom'}))
   assert.throws(()=>check({...pkg,repository:{...pkg.repository,directory:'packages/dom'}}))
+})
+
+test('the React entry shares one external import per peer module', async () => {
+  const {metafile} = await build({
+    entryPoints:['packages/react/dist/index.js'], bundle:true, write:false,
+    format:'esm', external:['react','react/*'], metafile:true,
+  })
+  const imports = Object.values(metafile.inputs).flatMap(input=>input.imports)
+  assert.deepEqual(imports.filter(item=>item.external).map(item=>item.path).sort(),
+    ['react','react/jsx-runtime'])
 })

@@ -1,6 +1,6 @@
-# Moving from 0.17.0-alpha.0 to 1.0.0-rc.0
+# Moving from 0.17.0-alpha.0 to 1.0.0-rc.1
 
-The [release candidate manual](https://caskstack.github.io/fjord/docs/1.0.0-rc.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [release candidate manual](https://caskstack.github.io/fjord/docs/1.0.0-rc.1/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
 
 ## Coming from 0.28.0-beta.0
 

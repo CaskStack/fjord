@@ -48,6 +48,8 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | Documentation | — | 588 | 175 |
 | Lab | — | 182 | 50 |
 
+Sprint 30 prepares 1.0.0-rc.1. Sharing React and JSX runtime imports reduces the minified React entry from 137,203 to 133,249 bytes. React remains a peer. The UTF-8 manual includes the enlarged-text navigation changes and measures 600,931 bytes, down from 601,993. All limits and public declarations remain unchanged. Run the [keyboard and text resizing checks](ACCESSIBILITY.md) alongside the existing audit.
+
 Sprint 29 prepares 1.0.0-rc.0. All size limits remain unchanged. [Build metrics](https://caskstack.github.io/fjord/npm/metrics.json) records bytes and limits for each measured artifact, the API baseline counts and initial grid rendering. The React entry and manual are close to their raw ceilings. Inspect their bundle contents before adding features.
 
 Sprint 28 ships as 0.28.0-beta.0. Package documentation and public beta metadata bring CSS to 28.19 KiB packed and Glass to 21.51 KiB packed. Only those two archive limits increased. The browser entries and their budgets are unchanged.

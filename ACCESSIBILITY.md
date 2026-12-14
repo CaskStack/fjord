@@ -1,6 +1,12 @@
 # Accessibility audit
 
-## Sprint 29 release candidate scope
+## Sprint 30 keyboard and text resizing checks
+
+Run `npm run test:browser -- keyboard30` after building. Chromium emulates forced colors and reduced motion at 320 CSS pixels. The board test moves a card within and between lanes, checking restored focus and live status text. The grid test tracks the active cell, outline and visible bounds to the last of 10,000 records and back. The dialog test doubles the root font size, checks page width at six widths from 320 to 1280 pixels and follows focus through Browse, the Actions menu and the rename dialog.
+
+These checks cannot verify spoken announcements or physical device behavior. For manual review, repeat the board and grid paths with a screen reader, verify the close button and draft field are announced in order, and try the icon controls with voice input. Review contrast over each glass background in both themes.
+
+## Automated audit scope
 
 The audit exercises the built Studio, controls lab and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
 

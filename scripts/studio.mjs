@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 
-const options = { bundle: true, minify: true, jsx: 'automatic', legalComments: 'inline' }
+const options = { charset: 'utf8', bundle: true, minify: true, jsx: 'automatic', legalComments: 'inline' }
 await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js'})
 const {outputFiles} = await build({
   ...options, entryPoints: ['examples/site.js'], write: false

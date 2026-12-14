@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 // Pressure rotates and scales the button around its center, then translates it.
 // Recover the resting layout without interrupting the spring or writing styles.
 export function restingRect(button: HTMLElement) {
@@ -13,7 +14,10 @@ export function restingRect(button: HTMLElement) {
 /** Follow a native top-layer panel's trigger. Inline fallbacks use document flow. */
 export function anchorPanel(button: HTMLElement, panel: HTMLElement, dismiss: () => void,
   align: 'start' | 'end' = 'start', offset?: {x:number; y:number} | null) {
-  if (!panel.hasAttribute('popover')) return
+  if (!panel.hasAttribute('popover')) {
+    morph(panel,button,offset)
+    return
+  }
   const doc = button.ownerDocument
   const view = doc.defaultView!
   const root = doc.documentElement
@@ -40,6 +44,7 @@ export function anchorPanel(button: HTMLElement, panel: HTMLElement, dismiss: ()
     panel.style.setProperty('--fj-origin', Math.max(0, Math.min(width,ox))+'px '+Math.max(0, Math.min(height,oy))+'px')
   }
   place()
+  morph(panel,button,offset)
   view.addEventListener('scroll',place,true)
   view.addEventListener('resize',place)
   const resize = view.ResizeObserver && new view.ResizeObserver(place)

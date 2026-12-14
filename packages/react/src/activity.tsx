@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 import type { MaterialProps } from './material.js';
 import { useId, useRef } from 'react';
 import { Button, ThinkingOrb, type OrbState } from './index.js';
@@ -38,7 +39,11 @@ function Approval({ job, busy, onApprove }: Pick<ActivityPanelProps, 'busy' | 'o
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   return <>
-    <Button disabled={busy} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <Button disabled={busy} aria-haspopup="dialog" onClick={event => {
+      const panel=dialog.current!;
+      panel.showModal();
+      morph(panel,event.currentTarget);
+    }}>
       Approve results
     </Button>
     <dialog className="fj-modal fj-pane" ref={dialog} aria-labelledby={id} aria-describedby={id + '-details'}>

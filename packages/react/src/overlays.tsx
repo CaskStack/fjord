@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 import { anchorPanel, restingRect } from './anchor.js';
 import type { MaterialProps } from './material.js';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -147,6 +148,7 @@ export function GlassDialog({material, open, onClose, title, children}: GlassDia
       box.setAttribute('open', '');
       box.querySelector('button')?.focus();
     }
+    morph(box,previous);
     const glass = mountLiquidGlass(box);
     return () => {
       glass.destroy();

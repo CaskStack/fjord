@@ -53,6 +53,7 @@ The tabs, disclosure, menu and dialog share their browser behavior with the [Go 
 
 ```sh
 cp ../fjord/packages/dom/index.js public/fjord/dom.js
+cp ../fjord/packages/dom/morph.js public/fjord/morph.js
 ```
 
 Load the module once in your layout. A single mount also enhances newly inserted controls. For a temporary subtree, retain the handle returned by `mountFjord(element)` and call its `destroy()` method before removing the subtree.

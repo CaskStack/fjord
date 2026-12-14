@@ -35,7 +35,8 @@
 @layer fjord {
   @media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
     @scope (:root) to ([data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-preset=contrast]) {
-      :is(.fj-glass-menu,.fj-glass-panel,.fj-popover,.fj-menu[open] > div,dialog:is(.fj-modal,.fj-glass-dialog)) {
+      :is(.fj-glass-menu,.fj-glass-panel,.fj-popover,.fj-menu[open] > div,dialog:is(.fj-modal,.fj-glass-dialog,.fj-cal-dialog)) {
+        --fj-can-morph:1;
         --fj-enter:.88 .66;
         --fj-slide:none;
         --fj-leave:.95 .82;
@@ -79,15 +80,40 @@
           }
         }
       }
-      dialog:is(.fj-modal,.fj-glass-dialog)::backdrop {
+      dialog:is(.fj-modal,.fj-glass-dialog,.fj-cal-dialog)::backdrop {
         transition:opacity .18s ease-out;
         @starting-style { opacity:0 }
       }
-      dialog:is(.fj-modal,.fj-glass-dialog):not([open])::backdrop {
+      dialog:is(.fj-modal,.fj-glass-dialog,.fj-cal-dialog):not([open])::backdrop {
         opacity:0;
         pointer-events:none;
         transition:opacity .16s,display .16s allow-discrete,overlay .16s allow-discrete;
       }
     }
+  }
+}
+
+/* The native overlay stays painted through the reverse flight. Focus returns
+   immediately and the departing surface cannot capture a second interaction. */
+@layer fjord-presets {
+  /* A moving surface's displacement field must never filter its children. */
+  [data-fj-morph] > * { --fj-flight:initial }
+  [data-fj-morph] {
+    transition:none;
+    @supports (transition-behavior:allow-discrete) and (interactivity:inert) {
+      &:is(dialog:not([open]),[hidden]) {
+        scale:none; translate:none; opacity:1;
+        transition:display .31s allow-discrete,overlay .31s allow-discrete;
+        interactivity:inert;
+        pointer-events:none;
+      }
+    }
+  }
+  .fj-menu:has(> [data-fj-morph])::details-content {
+    transition:content-visibility .31s allow-discrete;
+  }
+  .fj-menu:not([open]) > [data-fj-morph] {
+    pointer-events:none;
+    interactivity:inert;
   }
 }

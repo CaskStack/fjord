@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 import type { MaterialProps } from './material.js'
 import { type DragEvent, useEffect, useId, useRef, useState } from 'react'
 
@@ -180,7 +181,12 @@ export function Scheduler({material, defaultDate, defaultEvents = [], defaultVie
     setSession(current => current + 1)
   }
   useEffect(() => {
-    if (session) dialog.current?.showModal()
+    if (session && dialog.current) {
+      const panel=dialog.current
+      const button=panel.ownerDocument.activeElement
+      panel.showModal()
+      morph(panel,button)
+    }
   }, [session])
   function commit(next: ScheduleEvent[]) {
     dialog.current?.close()

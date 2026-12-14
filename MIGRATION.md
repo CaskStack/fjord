@@ -1,6 +1,10 @@
-# Moving from 0.17.0-alpha.0 to 1.0.4
+# Moving from 0.17.0-alpha.0 to 1.1.0
 
-The [1.0 manual](https://caskstack.github.io/fjord/docs/1.0.4/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [1.1 manual](https://caskstack.github.io/fjord/docs/1.1.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 1.0.x
+
+Update CSS and React or DOM together. React bundles the motion code. If you copy the DOM package directly, serve `morph.js` beside `index.js`. No component props have changed. Liquid is the default. For the previous opening style, set `data-fjord-motion="spring"` on a container. Reduced and None skip the morph. Test opening Actions, choosing Rename draft, dismissing with Escape and reopening during the return animation.
 
 ## Coming from 0.28.0-beta.0
 

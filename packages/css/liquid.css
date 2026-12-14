@@ -57,7 +57,7 @@
         radial-gradient(ellipse 42% 48% at var(--fj-gleam,18%) clamp(-8%,var(--fj-glint-y,0%),7%), rgb(255 255 255 / var(--fj-light)), transparent 80%),
         radial-gradient(ellipse 34% 32% at calc(100% - var(--fj-gleam,16%)) 100%, rgb(255 255 255 / calc(.55 * var(--fj-light))), transparent),
         linear-gradient(165deg, rgb(255 255 255 / calc(.25 * var(--fj-light))), transparent 46%, rgb(255 255 255 / calc(.10 * var(--fj-light)))), var(--fj-glass-tint, var(--fj-ice));
-      backdrop-filter: var(--fj-lens,)
+      backdrop-filter: var(--fj-flight,) var(--fj-lens,)
         saturate(var(--fj-glass-saturation, var(--fj-material-saturation, 155%)))
         blur(var(--fj-glass-blur, var(--fj-focused-blur,var(--fj-material-blur, var(--fj-optical-blur)))));
     }

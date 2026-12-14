@@ -17,13 +17,13 @@
           box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-depth,0 5px 16px -6px #04092128));
           background:var(--fj-polish,none),var(--fj-flare,none),linear-gradient(165deg,rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent 40%),
             var(--fj-glass-tint,var(--fj-material-tint,var(--fj-surface)));
-          backdrop-filter:saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%))) blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
+          backdrop-filter:var(--fj-flight,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%))) blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
           color:var(--fj-text);
         }
         :is(:scope,*):is(.fj-pagination,.fj-toolbar,.fj-breadcrumb) { padding:.5rem .75rem }
         :is(:scope,*).fj-floating-toolbar > .fj-toolbar { background:none; border:0; box-shadow:none; backdrop-filter:none; padding:0 }
         :is(:scope,*).fj-accordion > details + details { margin-block-start:.45rem }
-        :is(:scope,*).fj-menu[open] > div { margin-block-start:.4rem; background-color:color-mix(in srgb,var(--fj-surface) 89%,transparent) }
+        :is(:scope,*).fj-menu > div { margin-block-start:.4rem; background-color:color-mix(in srgb,var(--fj-surface) 89%,transparent) }
         :is(:scope,*).fj-tabs > [role=tablist] {
           isolation:isolate;
           box-shadow:var(--fj-glass-shadow,var(--fj-edge),inset 0 1px 3px #06244624,0 1px 1px #ffffff63);

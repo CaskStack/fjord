@@ -95,7 +95,7 @@
     border-radius: 0;
   }
   .fj-menu { position: relative; display: inline-block; }
-  .fj-menu[open] > div {
+  .fj-menu[open] > div, .fj-menu > div[data-fj-morph] {
     position: absolute;
     z-index: 10;
     inline-size: max-content;

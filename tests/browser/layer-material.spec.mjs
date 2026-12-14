@@ -98,18 +98,23 @@ test('tooltip and inspector dismiss one layer at a time inside a glass dialog',a
   await expect(launch).toBeFocused()
 })
 
-test('sheet springs from the bottom, releases focus immediately and can reverse before exit', async ({page})=>{
-  const result = await page.evaluate(()=>{
+test('sheet grows from its trigger, releases focus immediately and can reverse before exit', async ({page})=>{
+  const result = await page.evaluate(async ()=>{
     const trigger = document.querySelector('button[aria-haspopup=dialog]')
     const sheet = document.querySelector('.fj-drawer')
     trigger.focus()
     trigger.click()
     const animations = () => sheet.getAnimations().filter(a=>!a.effect.pseudoElement)
     const enter = animations()
-    const from = enter.find(a=>a.transitionProperty==='translate').effect.getKeyframes()[0].translate
+    const flight = enter.find(a=>a.id==='fj-surface')
+    flight.currentTime=0
+    const start=sheet.getBoundingClientRect()
+    const anchor=trigger.getBoundingClientRect()
+    const from=Math.max(...['x','y','width','height'].map(key=>Math.abs(start[key]-anchor[key])))
     enter.forEach(a=>a.finish())
     getComputedStyle(sheet).opacity
     sheet.close()
+    await Promise.resolve()
     const exit = animations()
     const released = document.activeElement===trigger && !sheet.open
     const inert = getComputedStyle(sheet).interactivity
@@ -118,10 +123,10 @@ test('sheet springs from the bottom, releases focus immediately and can reverse 
     exit.forEach(a=>a.currentTime=75)
     trigger.click()
     const reopened = sheet.open && sheet.contains(document.activeElement)
-    return {from,released,inert,passesThrough,reopened,exit:exit.map(a=>a.transitionProperty)}
+    return {from,released,inert,passesThrough,reopened,exit:exit.map(a=>a.id||a.transitionProperty)}
   })
-  expect(result.from).toContain('66%')
-  expect(result.exit).toEqual(expect.arrayContaining(['opacity','scale','translate','overlay','display']))
+  expect(result.from).toBeLessThan(1)
+  expect(result.exit).toEqual(expect.arrayContaining(['fj-surface','overlay','display']))
   expect(result).toMatchObject({released:true,inert:'inert',passesThrough:true,reopened:true})
   await expect(page.locator('.fj-drawer')).toHaveCSS('translate','none')
   await page.keyboard.press('Escape')
@@ -178,4 +183,77 @@ test('side drawers enter from the trailing edge in each writing direction', asyn
   }))
   expect(starts[0]).toBeGreaterThan(0)
   expect(starts[1]).toBe(-starts[0])
+})
+
+test('Liquid menu matches its opener at both ends and bends the backdrop only in flight',async ({page})=>{
+  const trigger=page.getByRole('button',{name:'Options'})
+  await trigger.focus()
+  const result=await trigger.evaluate(async button=>{
+    const menu=document.getElementById(button.getAttribute('aria-controls'))
+    const bounds=()=>['x','y','width','height'].map(k=>menu.getBoundingClientRect()[k])
+    const error=()=>Math.max(...bounds().map((v,i)=>Math.abs(v-button.getBoundingClientRect()[['x','y','width','height'][i]])))
+    const flight=()=>menu.getAnimations().find(a=>a.id==='fj-surface')
+    button.click()
+    await Promise.resolve()
+    const entry=flight()
+    entry.pause()
+    entry.currentTime=0
+    const start=error()
+    const rows=menu.getAnimations({subtree:true}).filter(a=>a.id==='fj-reveal')
+    const delays=rows.map(a=>a.effect.getTiming().delay)
+    const duration=entry.effect.getTiming().duration
+    entry.currentTime=duration*.42
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    const field=document.querySelector('filter[id^="fj-flight-"] feDisplacementMap')
+    const bend=Number(field.getAttribute('scale'))
+    const overshoot=menu.getBoundingClientRect().height/menu.offsetHeight
+    entry.finish()
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const settled=!field.isConnected
+    menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+    await Promise.resolve()  // React commit
+    await Promise.resolve()  // hidden attribute observer
+    const exit=flight()
+    exit.pause()
+    exit.currentTime=exit.effect.getTiming().duration-1
+    const end=error()
+    exit.finish()
+    return {start,end,bend,overshoot,delays,settled}
+  })
+  expect(result.start).toBeLessThan(1)
+  expect(result.end).toBeLessThan(2)
+  expect(result.delays[1]).toBeGreaterThan(result.delays[0])
+  expect(result.overshoot).toBeGreaterThan(1)
+  expect(result.bend).toBeGreaterThan(0)
+  expect(result.settled).toBe(true)
+  await expect(trigger).toBeFocused()
+  await expect(page.locator('filter[id^="fj-flight-"]')).toHaveCount(0)
+})
+
+test('dialog motion responds to an accessibility change mid-flight and stays off in Reduced',async ({page})=>{
+  const launch=page.getByRole('button',{name:'Launch',exact:true})
+  const dialog=page.locator('.fj-glass-dialog')
+  await launch.focus()
+  const distance=await launch.evaluate(async button=>{
+    button.click()
+    await Promise.resolve()
+    const el=document.querySelector('.fj-glass-dialog')
+    const effect=el.getAnimations().find(a=>a.id==='fj-surface')
+    effect.pause()
+    effect.currentTime=0
+    return Math.abs(button.getBoundingClientRect().x-el.getBoundingClientRect().x)
+  })
+  expect(distance).toBeLessThan(1)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(dialog).not.toHaveAttribute('data-fj-morph')
+  await expect(dialog).toBeVisible()
+  await expect(page.locator('filter[id^="fj-flight-"]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(launch).toBeFocused()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.locator('main').evaluate(el=>el.dataset.fjordMotion='reduced')
+  await launch.click()
+  await expect(dialog).toBeVisible()
+  await expect(dialog).not.toHaveAttribute('data-fj-morph')
+  expect(await dialog.evaluate(el=>el.getAnimations().length)).toBe(0)
 })

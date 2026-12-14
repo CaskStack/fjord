@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 import type { MaterialProps } from './material.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
@@ -145,9 +146,14 @@ export function Menu({ material, label, children }: MaterialProps & { label: str
       if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
     }
     const doc = menu.ownerDocument;
+    const opening = new doc.defaultView!.MutationObserver(() => {
+      if (menu.open) morph(menu.lastElementChild as HTMLElement,menu.firstElementChild);
+    });
+    opening.observe(menu,{attributeFilter:['open']});
     doc.addEventListener('pointerdown', dismiss);
     doc.addEventListener('focusin', dismiss);
     return () => {
+      opening.disconnect();
       doc.removeEventListener('pointerdown', dismiss);
       doc.removeEventListener('focusin', dismiss);
     };
@@ -176,7 +182,11 @@ function Modal({ material, trigger, title, children, drawer }: ModalProps & { dr
   const ref = useRef<HTMLDialogElement>(null);
   return <>
     <button data-fjord-material={material} type="button" className="fj-button" data-variant="secondary" aria-haspopup="dialog"
-      onClick={() => ref.current?.showModal()}>{trigger}</button>
+      onClick={event => {
+        const panel=ref.current!;
+        panel.showModal();
+        morph(panel,event.currentTarget);
+      }}>{trigger}</button>
     <dialog data-fjord-material={material} className={drawer ? 'fj-modal fj-pane fj-drawer' : 'fj-modal fj-pane'} data-placement={drawer} ref={ref} aria-labelledby={id}>
       <div className="fj-modal-heading">
         <h2 id={id}>{title}</h2>

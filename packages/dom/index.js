@@ -1,3 +1,4 @@
+import { morph, stopMorph } from './morph.js'
 const mounts = new WeakMap()
 let sequence = 0
 const controls = 'button[data-fj-tab],button[data-fj-disclosure],button[data-fj-open],button[data-fj-close]'
@@ -260,6 +261,7 @@ function create(root) {
       trigger = button
       set(menu,'hidden',null)
       set(trigger,'aria-expanded','true')
+      morph(menu,trigger)
     }
     const index = items.indexOf(item)
     const last = key === 'ArrowUp' || key === 'End'
@@ -304,6 +306,7 @@ function create(root) {
       event.preventDefault()
       if (!target.open && target.isConnected) {
         target.showModal()
+        morph(target,button)
         dialogs.set(target,button)
       }
     } else if (button.hasAttribute('data-fj-close')) {
@@ -342,7 +345,8 @@ function create(root) {
       root.removeEventListener('click',handle)
       root.removeEventListener('keydown',handle)
       root.removeEventListener('close',closed,true)
-      for (const dialog of dialogs.keys()) close(dialog)
+      for (const panel of menus.values()) stopMorph(panel)
+      for (const dialog of dialogs.keys()) { stopMorph(dialog); close(dialog) }
       managed.clear()
       restoreUnused()
     },

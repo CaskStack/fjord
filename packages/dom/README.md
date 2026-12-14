@@ -15,7 +15,7 @@ import { mountFjord } from '@caskstack/fjord-dom'
 const ui = mountFjord(document)
 ```
 
-Without a bundler, serve the package's `index.js` locally, import it by URL in a module script and load the CSS separately.
+Without a bundler, serve `index.js` and `morph.js` from the same directory. Import `index.js` by URL in a module script and load the CSS separately.
 
 ```html
 <div data-fj-tabs class="fj-tabs">

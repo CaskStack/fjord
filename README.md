@@ -9,11 +9,11 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 1.0
+## Install Fjord 1.1
 
-**1.0.4** uses [Liquid motion](https://caskstack.github.io/fjord/docs/#glass-designer) by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
+**1.1.0** expands [menus and dialogs](https://caskstack.github.io/fjord/docs/#GlassDropdown) from their triggers by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
 
-See the [migration guide](MIGRATION.md) and [1.0.4 manual](https://caskstack.github.io/fjord/docs/1.0.4/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [1.1.0 manual](https://caskstack.github.io/fjord/docs/1.1.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `latest` tag is the intended registry channel. Use the Pages downloads below until publication.
 
@@ -153,7 +153,7 @@ Fields sit below the surface, buttons cast a short shadow and cards float higher
 
 Set `data-fjord-motion="spring"` for a livelier return, `data-fjord-motion="none"` to disable the animation, or tune button travel with `--fj-glass-elasticity` from 0 to 1. For plain HTML, the optional `observeHighlights(root)` export from `@caskstack/fjord-glass` attaches the same behavior. Call the returned handle's `destroy()` method when unmounting the region. Solid surfaces and reduced motion skip tracking.
 
-[Menus](https://caskstack.github.io/fjord/docs/#GlassDropdown) expand from the trigger or context click. Choose **Rename draft** to open a dialog, then press Escape. [Drawers](https://caskstack.github.io/fjord/docs/#Drawer) enter from the trailing edge or rise from the bottom with `placement="bottom"`. These transitions use CSS. React supplies the measured origin for floating panels. Reduced motion, solid surfaces and contrast mode skip the animation. Browsers without support for inert top-layer exits dismiss immediately.
+[Menus](https://caskstack.github.io/fjord/docs/#GlassDropdown) expand from the trigger or context click. Choose **Rename draft** to open a dialog, then press Escape. Panels, dialogs and [drawers](https://caskstack.github.io/fjord/docs/#Drawer) grow from the opener and fold back on dismissal. Width and height settle separately, the backdrop bends during travel and content comes into focus in sequence. A dialog without a visible opener rises in place. Soft and Spring retain CSS transitions. Reduced motion, solid surfaces and contrast mode skip the animation. Browsers without support for inert top-layer exits dismiss immediately.
 
 ### Glass fusion
 

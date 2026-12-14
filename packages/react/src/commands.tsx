@@ -1,3 +1,4 @@
+import { morph } from '../../dom/morph.js'
 import type { MaterialProps } from './material.js';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Toolbar } from './navigation.js';
@@ -65,6 +66,7 @@ export function CommandPalette({
     setQuery('');
     setIndex(0);
     dialog.current.showModal();
+    morph(dialog.current,dialog.current.previousElementSibling);
     input.current?.focus();
   }
 

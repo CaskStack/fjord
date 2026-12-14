@@ -89,7 +89,7 @@ test('touch cancellation rolls back while a completed swipe commits once', async
 })
 
 test('cast shadow separates from the contact shadow and closes on press', async ({page})=>{
-  const button = page.locator('.fgd-scene button')
+  const button = page.getByRole('button',{name:'Next scene',exact:true})
   const offset = () => button.evaluate(el=>{
     const shadow = getComputedStyle(el).boxShadow
     const lengths = shadow.match(/-?[\d.]+px/g)
@@ -110,7 +110,7 @@ test('cast shadow separates from the contact shadow and closes on press', async 
 })
 
 test('button follows the pull, changes refraction, rebounds and settles', async ({page})=>{
-  const button = page.locator('.fgd-scene button')
+  const button = page.getByRole('button',{name:'Next scene',exact:true})
   await button.scrollIntoViewIfNeeded()
   const box = await button.boundingBox()
   const x = box.x + box.width/2, y = box.y + box.height/2

@@ -72,7 +72,9 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
         }
         error += Math.abs(pos[i]-target[i])+Math.abs(velocity[i])/25
       }
-      const [x,y,p] = error < .005 ? target : pos
+      const [x,y,force] = error < .005 ? target : pos
+      // Keep pulls and joins responsive while easing mouse compression.
+      const p = e.pointerType==='mouse' && liquid ? force*.48 : force
       frame = error < .005 ? 0 : win.requestAnimationFrame(tick)
       if ((!frame && !target[2]) || !button!.isConnected) return clear()
       // In liquid mode, stretch along the pull and conserve more height
@@ -80,7 +82,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       const strain = (Math.abs(x)-Math.abs(y))*(liquid ? .011 : .006)
       // Cap growth at three pixels per edge so wide actions can pull apart.
       const stretch = 1+Math.min(join ? 6/box.width : Infinity,(liquid ? .1 : .07)*p+strain)
-      join?.draw(x,y,stretch,p)
+      join?.draw(x,y,stretch,force)
       style.setProperty('--fj-pull',x+'px '+y+'px')
       style.setProperty('--fj-tilt',(onRail ? 0 : x*.26)+'deg')
       style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : stretch+' '+(1-.038*p-strain*.7))

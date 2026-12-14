@@ -20,6 +20,14 @@
 @layer fjord-presets {
   @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
     @scope (:root:not([data-fjord-motion]),[data-fjord-motion=liquid]) to ([data-fjord-motion]) {
+      :is(.fj-glass-menu [role=menuitem],.fj-glass-toast>button,.fj-glass-dock>a,.fj-liquid-group>button):not(:disabled,[aria-disabled=true],[inert] *,[data-fjord-material=solid] *,[data-fjord-preset=contrast] *) {
+        transition:transform var(--fj-glass-speed,.34s) cubic-bezier(.2,1.45,.36,1);
+        &:active {
+          transform:scale(.985,.975);
+          @media (pointer:coarse) { transform:scale(.96,.91); }
+          transition-duration:.09s;
+        }
+      }
       :is(:scope,*):is(.fj-liquid,.fj-glass-dock,
         :is([data-fjord-material],[data-fjord-material] *):is(.fj-button,.fj-choice-input,.fj-choice input,.fj-tabs>[role=tablist],.fj-cal-actions)
       ):not(
@@ -40,7 +48,8 @@
             transform var(--fj-glass-speed,var(--fj-tempo)) var(--fj-glass-ease,var(--fj-curve));
           &:active {
             --fj-wave:0;
-            transform:scale(.94,.91);
+            transform:scale(.985,.975);
+            @media (pointer:coarse) { transform:scale(.94,.91); }
             transition-duration:0s,.12s,.1s;
             transition-timing-function:ease-out;
           }
@@ -55,6 +64,35 @@
     @scope ([data-fjord-motion=reduced]) to ([data-fjord-motion],[data-fjord-material=solid],[data-fjord-preset=contrast]) {
       :is(:scope,*):is(.fj-button,.fj-liquid,.fj-choice-input,.fj-choice input):not(:disabled) {
         transition:background-color .12s ease-out,color .12s ease-out;
+      }
+    }
+  }
+}
+
+/* Keep both tones inside clipped rails. Outline survives shadow removal.
+   Follow native focus-visible, including keyboard entry after pointer use. */
+@layer fjord-presets {
+  @scope (.fj-liquid,.fj-liquid-group,.fj-liquid-tabs,.fj-glass-choices,.fj-glass,[data-fjord-material]:not([data-fjord-material=solid])) to ([data-fjord-material=solid]) {
+    /* Two overlaid ranges need independent thumb indicators. */
+    @media (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
+      .fj-interval input:focus-visible:not([data-fjord-preset=contrast] *,[data-fjord-material=solid] *) {
+        &::-webkit-slider-thumb { outline:2px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 4px #071a32 }
+        &::-moz-range-thumb { outline:2px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 4px #071a32 }
+      }
+    }
+    :is(:scope,*):is(
+      :is(button,a[href],summary,input,select,textarea,[role=textbox],[role=tab],[role=button],[role=menuitem],[role=tabpanel],[role=combobox],[role=switch],[role=slider]):focus-visible:not(.fj-segments input,.fj-glass-radios input,.fj-interval input),
+      .fj-segments input:focus-visible + span,.fj-glass-radios .fj-liquid-badge:has(:focus-visible)
+    ) {
+      outline:3px solid var(--fj-focus);
+      outline-offset:-3px;
+      @media (forced-colors:active) { outline-color:Highlight }
+      @media (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
+        &:not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *,[data-fjord-material=solid],[data-fjord-material=solid] *) {
+          outline:2px solid white;
+          outline-offset:-4px;
+          box-shadow:inset 0 0 0 4px #071a32,inset 0 0 10px 3px #a3eaff99,var(--fj-glass-shadow,var(--fj-edge));
+        }
       }
     }
   }

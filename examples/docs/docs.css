@@ -12,7 +12,7 @@
 * {box-sizing:border-box}
 body {margin:0}
 a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
-:focus-visible {outline:3px solid var(--fj-focus);outline-offset:3px}
+@layer fjord { :focus-visible {outline:3px solid var(--fj-focus);outline-offset:3px} }
 .docs-skip {position:fixed;top:-5rem;background:var(--docs-panel);z-index:5;padding:.7rem}
 .docs-skip:focus {top:0}
 .docs-bar {position:sticky;top:0;height:4.25rem;padding:0 max(4vw,calc((100vw - 80rem)/2));display:flex;align-items:center;gap:1.5rem;background:var(--docs-panel);border-bottom:1px solid var(--docs-line);z-index:3}

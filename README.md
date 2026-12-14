@@ -11,9 +11,11 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install Fjord 1.1
 
+**1.1.1** adds an illuminated inset focus rim for glass controls. Keyboard users retain a solid outline in high contrast. Text fields can also show focus when clicked. Mouse presses are lighter than touch presses.
+
 **1.1.0** expands [menus and dialogs](https://caskstack.github.io/fjord/docs/#GlassDropdown) from their triggers by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
 
-See the [migration guide](MIGRATION.md) and [1.1.0 manual](https://caskstack.github.io/fjord/docs/1.1.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [1.1.1 manual](https://caskstack.github.io/fjord/docs/1.1.1/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `latest` tag is the intended registry channel. Use the Pages downloads below until publication.
 

@@ -45,7 +45,7 @@
   color: var(--docs-accent);
 }
 .fj-designer :is(.fjd-fields, .fjd-export) :is(button, a):hover { text-decoration: underline; }
-.fj-designer :is(.fjd-fields, .fjd-export) :focus-visible { outline: 3px solid var(--docs-accent); outline-offset: 2px; }
+@layer fjord { .fj-designer :is(.fjd-fields, .fjd-export) :focus-visible { outline: 3px solid var(--docs-accent); outline-offset: 2px; } }
 .fj-designer .fjd-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .fj-designer .fjd-color { position: relative; }
 .fj-designer .fjd-color label, .fj-designer .fjd-range { display: block; font-size: .84rem; font-weight: 550; }

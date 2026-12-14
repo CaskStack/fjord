@@ -1,6 +1,6 @@
-# Moving from 0.17.0-alpha.0 to 1.1.0
+# Moving from 0.17.0-alpha.0 to 1.1.1
 
-The [1.1 manual](https://caskstack.github.io/fjord/docs/1.1.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [1.1 manual](https://caskstack.github.io/fjord/docs/1.1.1/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
 
 ## Coming from 1.0.x
 

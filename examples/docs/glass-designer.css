@@ -48,7 +48,6 @@
 .fgd-demo button span {font-size:1.25rem;line-height:1}
 .fgd-demo label {padding-inline:.65rem}
 .fgd-demo input[type=range] {width:69%;padding-inline:.65rem}
-.fgd-demo :focus-visible {outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 2px #061124}
 @container (max-width:37rem) {
   .fgd-editor {grid-template-columns:minmax(0,1fr)}
   .fgd-scene {min-height:17rem;gap:2rem}
@@ -62,7 +61,6 @@
 .fgd-preview[data-fjord-mode=light] .fgd-scene>svg:last-of-type {opacity:.36}
 .fgd-preview[data-fjord-mode=light] :is(.fgd-sky,.fgd-demo label,.fgd-demo button) {text-shadow:none}
 @media (forced-colors:active) {
-  .fgd-demo :focus-visible {outline-color:Highlight}
   .fgd-moon,.fgd-scene>svg {display:none}
   .fgd .fgd-presets button[aria-pressed=true] {text-decoration:underline}
 }

@@ -37,7 +37,7 @@ await mkdir('dist/docs/'+version,{recursive:true})
 await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
 
 // Preserve the manual linked from the first stable GitHub release.
-for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4']) {
+for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0']) {
   await mkdir(`dist/docs/${previous}`,{recursive:true})
   await writeFile(`dist/docs/${previous}/index.html`,gunzipSync(await readFile(`examples/docs/archive/${previous}.html.gz`)))
 }

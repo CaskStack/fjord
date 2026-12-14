@@ -6,7 +6,7 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
   const win = input.ownerDocument.defaultView!
   const style = input.style
   let id = -1, start = 0, previous = 0, time = 0, travel = 0, dragged = false
-  let released = 0
+  let released = 0, liquid = false
   let frame = 0, last = 0, lift = 0, velocity = 0, speed = 0, moving = true
   const clear = () => {
     win.cancelAnimationFrame(frame)
@@ -22,10 +22,10 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
     const steps = Math.max(4, Math.ceil(dt * 125))
     last = now
     for (let t = 0; t < steps; t++) {
-      velocity += (900 * (target - lift) - 34 * velocity) * dt / steps
+      velocity += (900 * (target - lift) - (liquid ? 20 : 34) * velocity) * dt / steps
       lift += velocity * dt / steps
     }
-    speed *= Math.exp(-15 * dt)
+    speed *= Math.exp((liquid ? -9 : -15) * dt)
     const settled = Math.abs(target - lift) + Math.abs(velocity)/30 + speed < .006
     frame = settled ? 0 : win.requestAnimationFrame(step)
     if (settled && !target) return clear()
@@ -70,6 +70,7 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
     win.addEventListener('pointercancel', finish, true)
     fill()
     if (quiet.matches) moving = false
+    if (liquid && moving) velocity = 12
     if (moving) style.setProperty('--fj-lift',String(lift))
     previous = start = e.clientX
     time = e.timeStamp
@@ -105,7 +106,15 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
     style.removeProperty('--fj-fill')
     // Touch browsers often suppress click after a swipe. Commit the native
     // checkbox here and consume only the compatibility click for this drag.
-    if (e.type !== 'pointerup') dragged = false
+    if (e.type !== 'pointerup') {
+      dragged = false
+      if (liquid) return clear()
+    }
+    if (liquid && moving) {
+      // Give short taps a lift and let a held lens spring back into its rail.
+      velocity = lift < .35 ? 24 : -12
+      speed = Math.max(speed,.55)
+    }
     released = e.timeStamp
     if (dragged && input.checked !== (travel >= .5)) input.click()
     wake()
@@ -123,7 +132,12 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
   host.addEventListener('lostpointercapture',finish)
   return {
     down,
-    motion(enabled: boolean) { moving = enabled; if (!enabled) clear() },
+    motion(enabled: boolean) {
+      const fluid = input.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion') === 'liquid'
+      if (!enabled || liquid !== fluid) clear()
+      moving = enabled
+      liquid = fluid
+    },
     destroy() {
       if (changes) {
         changes.disconnect()

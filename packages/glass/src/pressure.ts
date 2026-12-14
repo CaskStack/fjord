@@ -51,7 +51,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     const join = fusion(button, el=>enabled(el,!!bend))
     const style = button.style
     button.setAttribute('data-fj-pulling','')
-    const damping = motion==='spring' ? 15 : 22
+    const liquid = motion === 'liquid'
+    const damping = liquid ? 13 : motion==='spring' ? 15 : 22
     const pos = [0,0,0], velocity = [0,0,0], target = [0,0,0]
     let frame = 0, last = 0
     function tick() {
@@ -73,9 +74,11 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       const [x,y,p] = error < .005 ? target : pos
       frame = error < .005 ? 0 : win.requestAnimationFrame(tick)
       if ((!frame && !target[2]) || !button!.isConnected) return clear()
-      const strain = (Math.abs(x)-Math.abs(y))*.006
+      // In liquid mode, stretch along the pull and conserve more height
+      // on the rebound. Keep neighboring targets and anchored rails fixed.
+      const strain = (Math.abs(x)-Math.abs(y))*(liquid ? .011 : .006)
       // Cap growth at three pixels per edge so wide actions can pull apart.
-      const stretch = 1+Math.min(join ? 6/box.width : Infinity,.07*p+strain)
+      const stretch = 1+Math.min(join ? 6/box.width : Infinity,(liquid ? .1 : .07)*p+strain)
       join?.draw(x,y,stretch,p)
       style.setProperty('--fj-pull',x+'px '+y+'px')
       style.setProperty('--fj-tilt',(onRail ? 0 : x*.26)+'deg')
@@ -83,7 +86,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       // A tilted lens shifts its broad shadow away from the raised edge.
       if (!onRail) style.setProperty('--fj-cast-x', (2-.32*x)+'px')
       style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
-      bend?.(1+.25*p)
+      bend?.(1+(liquid ? .45 : .25)*p)
     }
     function wake() {
       if (frame) return
@@ -114,6 +117,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       // A cancelled press may hand off to scrolling with no more animation frames.
       if (point.type === "pointercancel") return clear()
       win.removeEventListener('pointermove',move,true)
+      // Even a tap shorter than one frame should displace the lens.
+      if (liquid) velocity[2] = pos[2] < .4 ? 16*gain : -9*gain
       target.fill(0)
       wake()
     }
@@ -129,7 +134,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       stop=undefined
     }
     const unwatch = watchOptics(button, () => {
-      if (!root.contains(button) || !enabled(button,!!bend)) clear()
+      if (!root.contains(button) || !enabled(button,!!bend) ||
+          motion !== button.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion')) clear()
     })
     stop=clear
     win.addEventListener('pointermove',move,{capture:true,passive:true})

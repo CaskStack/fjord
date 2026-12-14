@@ -4,7 +4,7 @@
   display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pad);padding:var(--pad);
   border-radius:1.65rem;font-size:.94rem;
 }
-.fc-picker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pad)}
+.fc-picker {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--pad)}
 .fc-picker .fj-field {min-inline-size:0}
 .fc-editor {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:var(--pad)}
 .fc-editor .fj-card {padding:clamp(.85rem,2.7cqi,1.5rem);min-width:0}

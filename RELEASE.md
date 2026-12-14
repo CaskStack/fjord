@@ -38,15 +38,17 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 30 | 108 | 21 |
+| CSS | 30 | 109.5 | 21 |
 | React | 108 | 134 | 45.5 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 22 | 30 | 11.25 |
-| CLI | 27 | — | — |
+| Glass | 22.5 | 30.5 | 11.25 |
+| CLI | 27.5 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 592 | 175 |
-| Lab | — | 186 | 50 |
+| Documentation | — | 594 | 175 |
+| Lab | — | 188 | 50 |
+
+Version 1.0.3 adds opt-in Liquid motion and two preview selectors. CSS and Glass measure 108.83 and 30.16 KiB raw. Their compressed limits remain unchanged. The Glass and CLI archives measure 22.23 and 27.15 KiB. The embedded controls bring Docs and Lab to 592.92 and 186.93 KiB raw. The table adjusts these six limits. The 1.0.2 manual is archived unchanged.
 
 Version 1.0.2 adds a moving transparent window, directional reflections and a cached spherical displacement map. CSS measures 107.34 KiB raw and 20.55 KiB compressed. Glass measures 29.83 KiB raw and 11.01 KiB compressed. The table reflects the increased CSS and Glass limits, the CLI archive with embedded CSS, and raw Docs and Lab sizes. The 1.0.1 manual is archived alongside 1.0.0.
 

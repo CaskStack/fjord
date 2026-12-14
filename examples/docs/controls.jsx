@@ -47,6 +47,7 @@ function Invitation({draft}) {
 }
 
 export default function Controls() {
+  const [motion, setMotion] = useState('spring')
   const [finish, setFinish] = useState('glass')
   const [backdrop, setBackdrop] = useState('aurora')
   const [draft, setDraft] = useState(sample)
@@ -62,10 +63,11 @@ export default function Controls() {
     </Select>
   return <section className="fc-gallery" aria-label="Invitation studio">
     <p className="hint">Switch between Event, Guests and Art to follow the lens. In Guests, press the seat buttons or drag either end of Event hours. Choose Solid to compare.</p>
-    <FjordProvider material={finish} background={backdrop} brandColor="#059b83" data-fjord-motion="spring">
+    <FjordProvider material={finish} background={backdrop} brandColor="#059b83" data-fjord-motion={motion}>
       <div className="fc-picker">
         {pick('Material',finishes,finish,setFinish)}
         {pick('Background',skies,backdrop,setBackdrop)}
+        {pick('Motion',['Soft','Spring','Liquid','None'],motion,setMotion)}
       </div>
       <div className="fc-editor">
         <Card>

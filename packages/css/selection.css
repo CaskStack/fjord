@@ -19,7 +19,7 @@
         :is(.fj-cal-actions.fj-pane,.fj-liquid-group,.fj-glass-dock):not([data-fjord-motion=none] *,[data-fjord-motion=none])::after {
           transition-property:left,top,width,height;
           transition-duration:var(--fj-glass-speed,var(--fj-tempo,.28s));
-          transition-timing-function:var(--fj-glass-ease,cubic-bezier(.22,1,.36,1));
+          transition-timing-function:var(--fj-glass-ease,var(--fj-flow,cubic-bezier(.22,1,.36,1)));
         }
         :is(.fj-liquid-group,.fj-glass-dock):not([data-fjord-motion=none] *, [data-fjord-motion=none], [data-fjord-preset=contrast] *, [data-fjord-preset=contrast]) {
           &:is(.fj-glass-dock:has(> a[aria-current]:not([aria-current=false])):not(:has(> a[aria-current]:not([aria-current=false]) ~ a[aria-current]:not([aria-current=false]))),

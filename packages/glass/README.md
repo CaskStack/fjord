@@ -6,6 +6,10 @@ Use <code>&lt;input class="fj-liquid" type="checkbox" role="switch"&gt;</code> o
 
 Mounted switches follow horizontal drags and commit at the midpoint on release. A cancelled swipe leaves the value intact. Native range inputs keep browser keyboard and form behavior. The thumb expands on contact, stretches with horizontal speed and relaxes on a damped spring. Reduced motion disables the spring. No frame loop runs at rest.
 
+## Liquid motion
+
+Add `data-fjord-motion="liquid"` to a glass control or its container. Buttons compress and release a moving reflection. Switches and selection lenses overshoot slightly before settling. Mounted controls also respond to pull direction, drag speed and quick taps. The setting leaves colors and form values alone. Choose `none` to suppress motion in a nested region. Reduced motion takes priority.
+
 ## Material optics
 
 The SVG map and WebGL shader trace light through the same rounded edge profile with Snell’s law. WebGL adds angle-dependent Fresnel highlights. Set `--fj-glass-ior` between 1 and 1.75 (default 1.49). At 1 the model has no index contrast. Try 1.33 for a gentler bend. Use `--fj-glass-depth` from 0 to 1 for thickness and `--fj-glass-dispersion` from 0 to 1 for color separation. On browsers that cannot sample a native slider track the thumb uses a CSS highlight and magnified band.

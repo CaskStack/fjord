@@ -86,7 +86,7 @@ export default function GlassDesigner() {
   const [background, setBackground] = useState('aurora')
   const [brand, setBrand] = useState('#007768')
   const [grid, setGrid] = useState(false)
-  const [changes, setChanges] = useState({})
+  const [changes, setChanges] = useState(()=>new URLSearchParams(location.search).get('motion')==='liquid' ? {motion:'liquid'} : {})
   const [message, setMessage] = useState('')
   const code = useRef(null)
   const material = preset.toLowerCase()
@@ -189,7 +189,7 @@ export default function GlassDesigner() {
           {radius!==undefined && <Adjust name="Corner radius" max={40} unit="px" value={radius} onChange={edit('radius')}/>}
           <label className="fgd-row">Motion
             <select value={motion} onChange={e=>edit('motion')(e.target.value)}>
-              <option value="soft">Soft</option><option value="spring">Spring</option><option value="none">None</option>
+              <option value="soft">Soft</option><option value="spring">Spring</option><option value="liquid">Liquid</option><option value="none">None</option>
             </select>
           </label>
         </>}
@@ -197,7 +197,7 @@ export default function GlassDesigner() {
           onChange={e=>{setClassic(e.target.checked); choose(e.target.checked?'Default':'Glass')}}/> Legacy glass presets</label>
       </div>
     </div>
-    <p className="hint">Hold Next scene and pull toward the left arrow to join the glass. Pull away to separate it. Try the other controls{!classic && ' and rename the scene using a standard card, text field and button'}. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
+    <p className="hint">Choose Liquid under Motion for a traveling reflection and an elastic release. Hold Next scene and pull toward the left arrow to join the glass. Pull away to separate it. Try the other controls{!classic && ' and rename the scene using a standard card, text field and button'}. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
     <div className="fgd-row">
       <strong>Glass CSS</strong>
       <a download="fjord-glass.css" href={'data:text/css;charset=utf-8,'+encodeURIComponent(css)}>Download CSS</a>

@@ -10,14 +10,4 @@
 .schedule-demo .fj-cal-event time { font-size:.9rem }
 @container (max-width:32rem) {
   .schedule-summary strong { width:100% }
-  .schedule-demo .fj-scheduler>.fj-cal-actions {
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;
-  }
-  .schedule-demo .fj-cal-actions [aria-pressed] { padding-inline:0;font-size:.83rem;overflow-wrap:anywhere }
-  .schedule-demo .fj-scheduler>.fj-cal-actions .fj-button { grid-column:1/-1 }
-  .schedule-demo .fj-cal-period strong { font-size:.9rem;overflow-wrap:anywhere }
-  .schedule-demo .fj-cal-event { font-size:.9rem;gap:.375rem }
-  .schedule-demo .fj-cal-slot .fj-cal-event span { flex-basis:100% }
-  .schedule-demo .fj-cal-dialog { padding:1rem }
-  .schedule-demo .fj-cal-dialog label { min-width:0;grid-template-columns:minmax(0,1fr) }
 }

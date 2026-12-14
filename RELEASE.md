@@ -30,15 +30,19 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 28 | 103.5 | 19.5 |
+| CSS | 28 | 104 | 19.75 |
 | React | 108 | 134 | 45.5 |
 | Orbs | 22 | 36 | 15 |
-| Glass | 21.5 | 29 | 10.75 |
-| CLI | 25.5 | — | — |
+| Glass | 21.5 | 29.5 | 11 |
+| CLI | 26 | — | — |
 | DOM | 7 | 8 | 3 |
 | Studio | — | 500 | 155 |
 | Documentation | — | 588 | 175 |
-| Lab | — | 180 | 50 |
+| Lab | — | 182 | 50 |
+
+Sprint 27 ships as 0.27.0-beta.0. In the Chromium mobile fixture, 24 matching controls encode one bevel map instead of 24. A synchronous burst of 30 pointer samples triggers one lighting draw. At 390 × 844 CSS pixels and 3× device scale the WebGL buffer drops from 1,316,640 to 1,048,176 pixels. These are workload counts. Physical device timing and energy use remain unmeasured.
+
+The responsive scheduler and renderer changes bring CSS to 103.81 KiB raw and 19.55 KiB compressed and Glass to 29.40 KiB raw and 10.88 KiB compressed. The CLI archive measures 25.57 KiB and Lab measures 181.16 KiB raw. The table raises those six limits. Reproduce with `npm test`, `npm run test:browser -- mobile27` and `node scripts/distribute.mjs`.
 
 Sprint 26 ships as 0.26.0-beta.0. Shared control dimensions, field typography and secondary shadows bring CSS to 102.90 KiB raw and 19.40 KiB compressed. The embedded stylesheet brings Docs to 587.44 KiB and Lab to 179.82 KiB raw. Cancelled presses now clear immediately when a browser takes over scrolling. Only those three raw limits increased. Archive and compressed limits are unchanged.
 

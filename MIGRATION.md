@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.26.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.27.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.26.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.27.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.26.0-beta.0
+
+Update CSS and either Glass or React together. The [scheduler](https://caskstack.github.io/fjord/docs/#schedule) now responds to its own width. Remove any duplicate mobile overrides copied from the demo. In a shrink-to-fit layout, give the scheduler a track or wrapper with an explicit width so its inline-size container has room to expand.
+
+WebGL pointer lighting uses the last sample before the next animation frame. If taking a snapshot after moving the pointer, wait for that frame. Large canvases on high-density screens can have smaller backing buffers. Read the actual canvas width and height for pixel sampling. Existing CSS sizes, pressure response and highlight defaults are unchanged.
 
 ## Coming from 0.25.0-beta.0
 

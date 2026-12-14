@@ -4,6 +4,10 @@ import { corners, edgeWidth, optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
 let serial = 0;
 
+// Share only the encoded geometry, never live SVG nodes or page pixels.
+// Bound each document to 16 small shapes and let closed documents go.
+const bevels = new WeakMap<Document, Map<string,string>>();
+
 /**
  * Shape a displacement field for the control's bevel. The two channels
  * encode sample offsets only. Page content stays in the browser compositor.
@@ -326,15 +330,22 @@ function attach(element: HTMLElement) {
     else element.style.removeProperty('--fj-focused-blur');
     if (shape === lastShape) return;
     lastShape = shape;
-    let url: string | undefined;
+    let cache = bevels.get(doc);
+    if (!cache) bevels.set(doc, cache = new Map());
+    let url = cache.get(shape);
     try {
-      url = bevel(doc, w, h, radii, material.index, edge);
+      url ??= bevel(doc, w, h, radii, material.index, edge);
     } catch {
       // Canvas reads may be unavailable under stricter browser settings.
     }
     if (!url || url === 'data:,') {
       clearLens();
       return;
+    }
+    if (w*h <= 65536) {
+      cache.delete(shape);
+      cache.set(shape,url);
+      if (cache.size > 16) cache.delete(cache.keys().next().value!);
     }
     field.setAttribute('href', url);
     element.style.setProperty('--fj-optical-blur', '.45px');

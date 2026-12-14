@@ -138,3 +138,26 @@
   .fj-cal-pager button:disabled { opacity: .6; cursor: not-allowed; }
   .fj-cal-slot .fj-cal-event span { min-width: min(100%, 6em); }
 }
+
+@layer fjord {
+  .fj-scheduler { container: fj-schedule / inline-size }
+  .fj-cal-period button { min-inline-size: 2.75rem }
+  .fj-cal-period strong { overflow-wrap: anywhere }
+  .fj-cal-dialog { max-block-size: 90dvh; overscroll-behavior: contain }
+  .fj-cal-dialog label { min-width: 0; grid-template-columns: minmax(0,1fr) }
+  @container fj-schedule (max-width:32rem) {
+    .fj-scheduler > .fj-cal-actions.fj-pane {
+      display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .2rem;
+    }
+    .fj-scheduler > .fj-cal-actions [aria-pressed] { padding-inline: 0; font-size: .875rem; overflow-wrap: anywhere }
+    .fj-scheduler > .fj-cal-actions .fj-button { grid-column: 1/-1 }
+    .fj-cal-period strong { font-size: .9rem }
+    .fj-cal-event { font-size: .9rem; gap: .375rem }
+    .fj-cal-slot .fj-cal-event span { flex-basis: 100% }
+    .fj-cal-dialog { padding: 1rem }
+  }
+  @container fj-schedule (max-width:18rem) {
+    .fj-scheduler > .fj-cal-actions.fj-pane { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .fj-cal-slot { grid-template-columns: 4rem minmax(0,1fr) }
+  }
+}

@@ -234,9 +234,11 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
           }
           gl.uniform4fv(radii,corners(view.getComputedStyle(host),short).map(r=>r/short));
         }
-        const scale = Math.min(view?.devicePixelRatio || 1, 2, 4096 / Math.max(w, h));
-        const width = Math.max(1, Math.round(w * scale));
-        const height = Math.max(1, Math.round(h * scale));
+        // Limit supersampling to one megapixel while retaining native CSS resolution.
+        const scale = Math.min(view?.devicePixelRatio || 1, 2, 4096 / Math.max(w, h),
+          Math.max(1, 1024 / Math.sqrt(w*h)));
+        const width = Math.max(1, Math.floor(w * scale));
+        const height = Math.max(1, Math.floor(h * scale));
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
       }
@@ -245,23 +247,36 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     refresh = () => {
       try { upload(); resize(); } catch { destroy(); }
     };
-    const reset = () => { lightX = -.75; lightY = .85; draw(); };
+    // Pointer samples can arrive faster than the display refreshes.
+    let frame = 0, x = 0, y = 0;
+    const cancel = () => { view.cancelAnimationFrame(frame); frame = 0; };
+    const reset = () => { cancel(); lightX = -.75; lightY = .85; draw(); };
     const pointerTarget = host ?? canvas;
     function point(event: PointerEvent) {
       if (reduced.matches || !track) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = view!.requestAnimationFrame(illuminate);
+    }
+    function illuminate() {
+      frame = 0;
+      if (disposed || reduced.matches || !track) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      lightX = 2 * (event.clientX - rect.left) / rect.width - 1;
-      lightY = 1 - 2 * (event.clientY - rect.top) / rect.height;
+      lightX = 2 * (x - rect.left) / rect.width - 1;
+      lightY = 1 - 2 * (y - rect.top) / rect.height;
       draw();
     }
     if (motion) {
       pointerTarget.addEventListener('pointermove', point);
       pointerTarget.addEventListener('pointerleave', reset);
+      pointerTarget.addEventListener('pointercancel', reset);
       reduced.addEventListener('change', reset);
       cleanup.push(() => {
         pointerTarget.removeEventListener('pointermove', point);
+        cancel();
         pointerTarget.removeEventListener('pointerleave', reset);
+        pointerTarget.removeEventListener('pointercancel', reset);
         reduced.removeEventListener('change', reset);
       });
     }

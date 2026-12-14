@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.26.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.26.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.27.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.27.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -165,6 +165,12 @@ In the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer),
 ```
 
 In plain HTML, use the same group attribute, `button.fj-liquid` elements and `observeHighlights(root)` inside a glass material scope. The bridge uses the row’s `::before` pseudo-element. A nearby enabled button on the same row is required. Disabled actions, solid mode and reduced motion leave the controls separate.
+
+### Mobile rendering
+
+[Scheduler](https://caskstack.github.io/fjord/docs/#schedule) groups view buttons in four columns at container widths up to 32rem and two columns at 18rem or less. Add event spans its own row. Tap an event to edit its time or date without dragging. The editor scrolls within 90% of the dynamic viewport height so its actions stay reachable in landscape.
+
+WebGL batches pointer lighting once per frame and limits supersampling to 1,048,576 pixels. Small controls still render at up to 2×. Large canvases keep at least CSS resolution subject to the existing 4096px axis limit and device pixel ratio. SVG controls reuse up to 16 recent bevel maps per document, each at most 65,536 pixels. Controls with matching geometry and refractive index keep independent light, pressure and filter state.
 
 ### Control sizing and quiet shadows
 

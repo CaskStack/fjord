@@ -8,16 +8,20 @@ Mounted switches follow horizontal drags and commit at the midpoint on release. 
 
 ## Material optics
 
-The SVG map and WebGL shader trace light through the same circular shoulder with Snell’s law. WebGL adds angle-dependent Fresnel highlights. Set `--fj-glass-ior` between 1 and 1.75 (default 1.49). At 1 the model has no index contrast. Try 1.33 for a gentler bend. Use `--fj-glass-depth` from 0 to 1 for thickness and `--fj-glass-dispersion` from 0 to 1 for color separation. On browsers that cannot sample a native slider track the thumb uses a CSS highlight and magnified band.
+The SVG map and WebGL shader trace light through the same rounded edge profile with Snell’s law. WebGL adds angle-dependent Fresnel highlights. Set `--fj-glass-ior` between 1 and 1.75 (default 1.49). At 1 the model has no index contrast. Try 1.33 for a gentler bend. Use `--fj-glass-depth` from 0 to 1 for thickness and `--fj-glass-dispersion` from 0 to 1 for color separation. On browsers that cannot sample a native slider track the thumb uses a CSS highlight and magnified band.
+
+Set `--fj-glass-bevel` to a fraction of the shorter side from 0.08 to 0.45. The default is 0.32. The curved region extends up to 22 CSS pixels inward. The center remains flat. A narrow edge also limits the maximum displacement. Each corner uses its own radius, capped at half the shorter side. Elliptical corners use the first radius as a circular approximation.
+
+Try **Show refraction grid** in the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer). Adjust **Edge width**, then **Lens depth**. The grid is a preview aid and stays out of exported CSS. The broad shadow follows the tilt during lateral pulls while the contact shadow stays attached.
 
 Set `data-fjord-material` on the control or a parent. The nearest material wins. The table gives the relative strength of the SVG and WebGL displacement and the intensity of WebGL highlights.
 
 | Material | Refraction | Highlight |
 | --- | ---: | ---: |
-| Crystal | 1 | 0.6 |
-| Glass or no material | 1 | 0.8 |
-| Frosted | 0.4 | 0.8 |
-| Elevated | 0.75 | 0.9 |
+| Crystal | 1 | 0.10 |
+| Glass or no material | 1 | 0.12 |
+| Frosted | 0.4 | 0.10 |
+| Elevated | 0.75 | 0.09 |
 | Solid | Off | Off |
 
 ```html
@@ -26,7 +30,7 @@ Set `data-fjord-material` on the control or a parent. The nearest material wins.
 </section>
 ```
 
-Use numbers from 0 to 1 for both CSS properties. At zero refraction, SVG displacement stops and WebGL samples the undistorted source. An explicit WebGL `highlight` option overrides the CSS intensity. A material change or a direct edit to these inline properties updates mounted controls automatically. Use `data-fjord-motion="none"` to stop pointer tracking for a subtree.
+Use numbers from 0 to 1 for both CSS properties. The table assumes the matching Fjord stylesheet. Without a material light token WebGL defaults to 0.12. At zero refraction, SVG displacement stops and WebGL samples the undistorted source. An explicit WebGL `highlight` option overrides the CSS intensity. A material change or a direct edit to these inline properties updates mounted controls automatically. Use `data-fjord-motion="none"` to stop pointer tracking for a subtree.
 
 Solid material, the contrast preset, forced colors, increased contrast and reduced transparency suspend the lens and restore it automatically when allowed. A nested glass material inside a solid group can restore optics, subject to contrast and transparency preferences. Reduced motion suspends SVG displacement and keeps WebGL lighting still.
 

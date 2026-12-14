@@ -68,3 +68,11 @@
 }
 .fgd-demo [data-fjord-fusion] button:first-child {padding-inline:0;width:2.875rem;flex:none;justify-content:center}
 .fgd-demo [data-fjord-fusion] button:last-child {flex:1;padding-inline:.8rem;gap:.25rem}
+.fgd-grid {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,currentColor 1px,transparent 1px),
+    linear-gradient(currentColor 1px,transparent 1px);
+  background-size:18px 18px;
+  color:var(--fj-text);opacity:.32;
+  mask-image:linear-gradient(transparent 12%,black 40%);
+}

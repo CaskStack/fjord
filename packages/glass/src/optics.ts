@@ -12,12 +12,25 @@ export function optics(element: HTMLElement) {
   return {
     solid, motion,
     index: Math.min(1.75,Math.max(1,Number.parseFloat(style.getPropertyValue('--fj-glass-ior')) || 1.49)),
+    bevel: Math.max(.08,Math.min(.45,token('bevel',.32))),
     // The midpoint preserves the original optical path length.
     depth: .5 + token('depth', .5),
     dispersion: token('dispersion', -1),
     refraction: token('refraction', material === 'frosted' ? .4 : material === 'elevated' ? .75 : 1),
-    highlight: token('highlight', material === 'crystal' ? .6 : material === 'elevated' ? .9 : .8),
+    highlight: token('highlight', parseFloat(style.getPropertyValue('--fj-material-light')) || .12),
   };
+}
+
+// Use CSS pixels for both renderers, independent of device pixel ratio.
+// Keep large panes clear and reduce the bend on a narrow shoulder.
+export function edgeWidth(short: number, fraction: number) {
+  return Math.min(22, short*fraction)
+}
+
+export function corners(style: CSSStyleDeclaration, short: number) {
+  return [style.borderTopLeftRadius,style.borderTopRightRadius,
+    style.borderBottomLeftRadius,style.borderBottomRightRadius].map(value=>
+      Math.min(short/2,(parseFloat(value)||0)*(value.endsWith('%') ? short/100 : 1)))
 }
 
 // Observe only the path to this control. Moving a subtree changes its scope
@@ -25,7 +38,7 @@ export function optics(element: HTMLElement) {
 export function watchOptics(element: HTMLElement, update: () => void) {
   const filter = ['class', 'style', 'disabled', 'aria-disabled', 'inert', 'draggable', 'data-dragging', 'data-fjord-material', 'data-fjord-motion', 'data-fjord-preset', 'data-fjord-mode'];
   // Ignore renderer writes such as --fj-gleam on pointermove.
-  const overrides = (text: string | null) => text?.match(/--fj-glass-[\w-]+\s*:[^;]*/g)?.join(';');
+  const overrides = (text: string | null) => text?.match(/(?:--fj-glass-[\w-]+|border(?:-[a-z]+)*-radius)\s*:[^;]*/g)?.join(';');
   const path = new Set<Node>();
   const observer = new element.ownerDocument.defaultView!.MutationObserver(records => {
     let dirty = false;

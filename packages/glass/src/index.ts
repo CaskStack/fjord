@@ -1,5 +1,5 @@
 import { pressure } from './pressure.js';
-import { optics, watchOptics } from './optics.js';
+import { corners, edgeWidth, optics, watchOptics } from './optics.js';
 export interface GlassOptions {
   /** Move the highlight with the pointer when reduced motion is off. */
   motion?: boolean;
@@ -27,26 +27,30 @@ uniform float ior;
 uniform float spreadRatio;
 uniform vec4 region;
 uniform bool aligned;
-uniform float radius;
+uniform vec4 radii;
+uniform vec2 shoulder;
 
 void main() {
   // Rounded rectangle bevel, measured in units of the shorter edge.
   vec2 shape = size / min(size.x, size.y);
   vec2 p = (uv - .5) * shape;
 
+  vec2 pair = p.y > 0. ? radii.xy : radii.zw;
+  float radius = p.x > 0. ? pair.y : pair.x;
   vec2 d = abs(p) - .5 * shape + radius;
   vec2 corner = max(d, 0.0);
   float distanceInside = max(radius - length(corner) - min(max(d.x,d.y),0.0), 0.0);
   vec2 outward = sign(p) * (length(corner) > .0001 ? normalize(corner) :
     (d.x > d.y ? vec2(1,0) : vec2(0,1)));
   // Same circular shoulder and optical path as the SVG displacement map.
-  float q = max(0.0, 1.0-distanceInside/.36);
+  float t = min(1.,distanceInside/shoulder.x);
+  float q = (1.-t)*(1.-t*t);
   vec3 normal = vec3(outward*q,sqrt(1.0-q*q));
   vec3 ray = refract(vec3(0,0,-1),normal,1.0/ior);
   vec2 image = vec2(textureSize(scene, 0)) * region.zw;
   vec2 ratio = size / image;
   vec2 fit = aligned ? vec2(1.0) : ratio / max(ratio.x, ratio.y);
-  vec2 bend = strength * .60 * (.43 + .57*normal.z) * ray.xy / max(.001,-ray.z);
+  vec2 bend = strength * shoulder.y * (.43 + .57*normal.z) * ray.xy / max(.001,-ray.z);
   vec2 center = .5 + (p + bend) / shape * fit;
   vec2 coord = region.xy + center * region.zw;
   vec2 spread = spreadRatio * bend * fit * region.zw / shape;
@@ -54,12 +58,12 @@ void main() {
   base.r = texture(scene,coord + spread).r;
   base.b = texture(scene,coord - spread).b;
 
-  vec2 key = normalize(vec2(-.66,.77) + light * .52);
+  vec2 key = normalize(vec2(-.24,.88) + light * .72);
   float facing = dot(outward,key);
-  float rim = 1.0-smoothstep(.0,.018,distanceInside);
+  float rim = 1.0-smoothstep(.0,.06,t);
   float reflection = pow(abs(facing),5.0);
-  float inner = exp(-pow(abs(distanceInside-.085)*21.0,2.0));
-  float caustic = exp(-pow(abs(distanceInside-.16)*15.0,2.0));
+  float inner = exp(-pow(abs(t-.24)*7.5,2.0));
+  float caustic = exp(-pow(abs(t-.45)*5.4,2.0));
   float specular = pow(max(0.0,dot(normal,normalize(vec3(key,.62)))),22.0);
   float r = (ior-1.)/(ior+1.);
   float fresnel = r*r + (1.-r*r)*pow(1.-normal.z,5.);
@@ -169,9 +173,10 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     upload();
     const region = gl.getUniformLocation(program, 'region');
     const aligned = gl.getUniformLocation(program, 'aligned');
-    const radius = gl.getUniformLocation(program, 'radius');
+    const radii = gl.getUniformLocation(program, 'radii');
+    const shoulder = gl.getUniformLocation(program, 'shoulder');
     gl.uniform4f(region, 0, 0, 1, 1);
-    gl.uniform1f(radius, .135);
+    gl.uniform4f(radii,.135,.135,.135,.135);
 
     const size = gl.getUniformLocation(program, 'size');
     const light = gl.getUniformLocation(program, 'light');
@@ -179,7 +184,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     const ior = gl.getUniformLocation(program, 'ior');
     const strength = gl.getUniformLocation(program, 'strength');
     const spreadRatio = gl.getUniformLocation(program, 'spreadRatio');
-    let track = false, resting = 1;
+    let track = false, resting = 1, lightX = -.75, lightY = .85;
     if (motion && host?.matches('button:not(.fj-liquid)')) {
       cleanup.push(pressure(host, 'button', amount => {
         if (disposed) return;
@@ -188,26 +193,31 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
       }));
     }
     const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
-    function draw(x = -.75, y = .85) {
+    function draw() {
       if (disposed || !gl) return;
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform2f(size, gl.drawingBufferWidth, gl.drawingBufferHeight);
-      gl.uniform2f(light, x, y);
+      gl.uniform2f(light, lightX, lightY);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     resize = () => {
       if (disposed) return;
       const material = optics(host ?? canvas);
       track = material.motion;
+      if (!track) { lightX = -.75; lightY = .85; }
       gl.uniform1f(intensity, Math.max(0, Math.min(1, highlight ?? material.highlight)));
       gl.uniform1f(ior, material.index);
       resting = material.refraction * material.depth;
       gl.uniform1f(strength, resting);
       const { clientWidth: w, clientHeight: h } = canvas;
+      // Detached canvases still have a drawable backing store.
+      const short = Math.max(1,Math.min(w || canvas.width,h || canvas.height));
+      const edge = edgeWidth(short,material.bevel);
+      gl.uniform2f(shoulder,edge/short,Math.min(38,1.875*edge)/short);
       // A larger lens needs less angular separation to get the same
       // apparent fringe. Keep the original shader for unconfigured apps.
       gl.uniform1f(spreadRatio, material.dispersion < 0 ? .048 :
-        material.dispersion * Math.min(.16, 5 / Math.max(1, Math.min(w,h))));
+        material.dispersion * Math.min(.16, 5 / short));
       if (w && h && gl) {
         if (host && view) {
           const target = canvas.getBoundingClientRect();
@@ -222,9 +232,7 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
             gl.uniform1i(aligned, 0);
             gl.uniform4f(region, 0, 0, 1, 1);
           }
-          const rounding = view.getComputedStyle(host).borderTopLeftRadius;
-          const ratio = rounding.endsWith('%') ? parseFloat(rounding) / 100 : parseFloat(rounding) / Math.min(w,h);
-          gl.uniform1f(radius, Math.min(.5, Math.max(.135, ratio || 0)));
+          gl.uniform4fv(radii,corners(view.getComputedStyle(host),short).map(r=>r/short));
         }
         const scale = Math.min(view?.devicePixelRatio || 1, 2, 4096 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale));
@@ -237,13 +245,15 @@ function renderGlass(canvas: HTMLCanvasElement, source: HTMLCanvasElement,
     refresh = () => {
       try { upload(); resize(); } catch { destroy(); }
     };
-    const reset = () => draw();
+    const reset = () => { lightX = -.75; lightY = .85; draw(); };
     const pointerTarget = host ?? canvas;
     function point(event: PointerEvent) {
       if (reduced.matches || !track) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      draw(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
+      lightX = 2 * (event.clientX - rect.left) / rect.width - 1;
+      lightY = 1 - 2 * (event.clientY - rect.top) / rect.height;
+      draw();
     }
     if (motion) {
       pointerTarget.addEventListener('pointermove', point);

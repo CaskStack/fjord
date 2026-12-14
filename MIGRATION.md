@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.24.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.25.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.24.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.25.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.24.0-beta.0
+
+Update the stylesheet with React or standalone Glass. No markup changes are required. WebGL now uses the same soft highlight defaults as the stylesheet. Explicit `highlight` options and `--fj-glass-highlight` values still take precedence. Check large canvas controls and uneven corners, where refraction now follows each corner individually and stays within 22 CSS pixels of the edge.
+
+In the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer), enable **Show refraction grid** and compare **Edge width** with **Lens depth**. Set `--fj-glass-bevel: .2` for a narrower bend. The default is .32. Pressure changes the direction of the broad shadow. Custom `--fj-glass-shadow` values are preserved.
 
 ## Coming from 0.23.0-beta.0
 

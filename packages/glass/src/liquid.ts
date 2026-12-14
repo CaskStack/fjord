@@ -1,6 +1,6 @@
 import { pressure, presses } from './pressure.js';
 import { gesture } from './gesture.js';
-import { optics, watchOptics } from './optics.js';
+import { corners, edgeWidth, optics, watchOptics } from './optics.js';
 const svgNS = 'http://www.w3.org/2000/svg';
 let serial = 0;
 
@@ -8,14 +8,14 @@ let serial = 0;
  * Shape a displacement field for the control's bevel. The two channels
  * encode sample offsets only. Page content stays in the browser compositor.
  */
-function bevel(doc: Document, w: number, h: number, radius: number, index: number) {
+function bevel(doc: Document, w: number, h: number, radii: number[], index: number, edge: number) {
   const map = doc.createElement('canvas');
   map.width = w;
   map.height = h;
   const ctx = map.getContext('2d');
   if (!ctx) return;
   const pixels = ctx.createImageData(w, h);
-  const edge = Math.min(22, h * .36, w * .36);
+
   // Circular shoulder. q = sin(incidence), z = cos(incidence).
   // Trace through the curved face into glass, then intersect the flat back.
   // Tabulate the profile once, independent of the length of the perimeter.
@@ -28,12 +28,14 @@ function bevel(doc: Document, w: number, h: number, radius: number, index: numbe
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const dx = x + .5 - w / 2, dy = y + .5 - h / 2;
+      const radius = radii[(dy>0 ? 2 : 0)+(dx>0 ? 1 : 0)];
       const u = Math.abs(dx) - w / 2 + radius;
       const v = Math.abs(dy) - h / 2 + radius;
       const length = Math.hypot(Math.max(u,0), Math.max(v,0));
       const depth = radius - length - Math.min(Math.max(u,v), 0);
       const t = Math.min(1, Math.max(0, depth / edge));
-      const slope = profile[Math.round((1-t)*256)];
+      // Ease to a flat center with zero change of slope at the join.
+      const slope = profile[Math.round((1-t)*(1-t*t)*256)];
       const nx = length ? Math.max(u,0) / length : Number(u > v);
       const ny = length ? Math.max(v,0) / length : Number(u <= v);
       const i = (y * w + x) * 4;
@@ -192,10 +194,10 @@ export function selections(root: HTMLElement | Document, quiet: MediaQueryList) 
     const w = target.offsetWidth, h = target.offsetHeight;
     const m = optics(host);
     if (!w || !h || w*h>65536 || m.solid || !m.motion || !m.refraction) return;
-    const corner = win.getComputedStyle(host,'::after').borderTopLeftRadius;
-    const radius = Math.min(w/2,h/2,parseFloat(corner)||0);
+    const radii = corners(win.getComputedStyle(host,'::after'),Math.min(w,h));
+    const edge = edgeWidth(Math.min(w,h),m.bevel);
     let url;
-    try { url = bevel(doc,w,h,radius,m.index); } catch { return; }
+    try { url = bevel(doc,w,h,radii,m.index,edge); } catch { return; }
     if (!url || url === 'data:,') return;
     const {svg,field,lens,filter} = displacement(doc);
     field.setAttribute('href',url);
@@ -215,7 +217,7 @@ export function selections(root: HTMLElement | Document, quiet: MediaQueryList) 
     };
     const flight = {trip,release,strength:0,start:0};
     active.set(host,flight);
-    const amplitude = m.depth*m.refraction*Math.min(w,h,48);
+    const amplitude = m.depth*m.refraction*Math.min(w,h,48,3.125*edge);
     const tick = () => {
       if (!root.contains(host) || !host.isConnected || quiet.matches) return release();
       // A synchronous layout read can cancel the current transition a frame
@@ -310,9 +312,10 @@ function attach(element: HTMLElement) {
       tune(0, 0);
       return;
     }
-    const corner = win!.getComputedStyle(element).borderTopLeftRadius;
-    const shape = [w,h,corner,material.index].join(':');
-    const scale = material.depth * material.refraction * Math.min(76, h * 1.2, w * 1.2);
+    const radii = corners(win!.getComputedStyle(element),Math.min(w,h));
+    const edge = edgeWidth(Math.min(w,h),material.bevel);
+    const shape = [w,h,...radii,material.index,edge].join(':');
+    const scale = material.depth * material.refraction * Math.min(76,3.75*edge);
     // Cap separation at two CSS pixels per side. Large panels use a
     // single pass, irrespective of the setting inherited from a parent.
     base = scale;
@@ -323,10 +326,9 @@ function attach(element: HTMLElement) {
     else element.style.removeProperty('--fj-focused-blur');
     if (shape === lastShape) return;
     lastShape = shape;
-    const radius = Math.min(w / 2, h / 2, corner.endsWith('%') ? Math.min(w,h) * parseFloat(corner) / 100 : parseFloat(corner) || 0);
     let url: string | undefined;
     try {
-      url = bevel(doc, w, h, radius, material.index);
+      url = bevel(doc, w, h, radii, material.index, edge);
     } catch {
       // Canvas reads may be unavailable under stricter browser settings.
     }

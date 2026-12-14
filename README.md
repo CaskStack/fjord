@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.24.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.24.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.25.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.25.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -108,6 +108,7 @@ Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midn
 | `--fj-glass-tint`, `--fj-glass-rim` | Surface and edge colors with alpha |
 | `--fj-glass-elasticity` | Button pull from 0 to 1. Defaults to 0.78. Choose Spring for more rebound or None to disable motion. |
 | `--fj-glass-elevation` | Cast shadow height from 0 to 2. At 0 only the contact shadow remains. |
+| `--fj-glass-bevel` | Edge width as a fraction of the shorter side, from 0.08 to 0.45. Defaults to 0.32 with a 22 px cap. Try **Show refraction grid** in the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer). |
 | `--fj-glass-ior` | Refractive index from 1 to 1.75. Defaults to 1.49. |
 | `--fj-glass-highlight`, `--fj-glass-refraction` | Numbers from 0 to 1. Refraction needs the [optional optics renderer](packages/glass/README.md#material-optics). |
 | `--fj-glass-radius`, `--fj-glass-shadow` | CSS radius and box shadow |

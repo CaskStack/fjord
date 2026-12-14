@@ -21,7 +21,7 @@ const skies = [
 ]
 const alpha = n => Math.round(n * 255 / 100).toString(16).padStart(2, '0')
 
-function Preview({ scope, tokens, classic }) {
+function Preview({ scope, tokens, classic, grid }) {
   const [sky, setSky] = useState(0)
   const [stars, setStars] = useState(true)
   const [tide, setTide] = useState(45)
@@ -50,6 +50,7 @@ function Preview({ scope, tokens, classic }) {
               fill={i%3 ? night : dusk} fillOpacity=".56" stroke={glow} strokeOpacity=".55"/>)}
         </g>
       </svg>
+      {grid && <div className="fgd-grid" aria-hidden="true"/>}
       <div className="fgd-sky" aria-live="polite"><small>0{sky+1} / 03</small><strong>{names[sky] || name}</strong></div>
       <div className="fgd-demo">
         <div role="group" aria-label="Scene navigation" data-fjord-fusion="">
@@ -84,6 +85,7 @@ export default function GlassDesigner() {
   const [classic, setClassic] = useState(false)
   const [background, setBackground] = useState('aurora')
   const [brand, setBrand] = useState('#007768')
+  const [grid, setGrid] = useState(false)
   const [changes, setChanges] = useState({})
   const [message, setMessage] = useState('')
   const code = useRef(null)
@@ -107,6 +109,7 @@ export default function GlassDesigner() {
     ...(changes.elasticity !== undefined && {'--fj-glass-elasticity':changes.elasticity/100}),
     ...(changes.elevation !== undefined && {'--fj-glass-elevation':changes.elevation/100}),
     ...(changes.index !== undefined && {'--fj-glass-ior':changes.index/100}),
+    ...(changes.bevel !== undefined && {'--fj-glass-bevel':changes.bevel/100}),
     ...(changes.depth !== undefined && {'--fj-glass-depth':changes.depth/100}),
     ...(changes.dispersion !== undefined && {'--fj-glass-dispersion':changes.dispersion/100}),
     ...(radius !== undefined && {'--fj-glass-radius':radius+'px'}),
@@ -138,11 +141,12 @@ export default function GlassDesigner() {
         {Object.keys(choices).map(name=><button key={name} type="button"
           aria-pressed={name===preset} onClick={()=>choose(name)}>{name}</button>)}
       </div>
-      <button type="button" onClick={()=>{choose(classic?'Default':'Glass'); setMode('dark'); setBackground('aurora'); setBrand('#007768')}}>Reset glass</button>
+      <button type="button" onClick={()=>{choose(classic?'Default':'Glass'); setMode('dark'); setBackground('aurora'); setBrand('#007768'); setGrid(false)}}>Reset glass</button>
     </div>
     <div className="fgd-editor">
-      <Preview scope={scope} tokens={tokens} classic={classic}/>
+      <Preview scope={scope} tokens={tokens} classic={classic} grid={grid}/>
       <div className="fgd-options fj-pane" data-fjord-material="frosted" onChange={()=>setMessage('')}>
+        <label><input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)}/> Show refraction grid</label>
         <div className="fgd-selects">
           <label>Preview mode
             <select value={mode} onChange={e=>setMode(e.target.value)}>
@@ -170,9 +174,10 @@ export default function GlassDesigner() {
             <Adjust name="Elasticity" value={changes.elasticity ?? 78} onChange={edit('elasticity')}/>
             <Adjust name="Shadow height" value={changes.elevation ?? ({Crystal:76,Glass:100,Frosted:90,Elevated:155})[preset]} max={200} onChange={edit('elevation')}/>
             <Adjust name="Refractive index" ratio min={100} max={175} value={changes.index ?? 149} onChange={edit('index')}/>
+            <Adjust name="Edge width" min={8} max={45} value={changes.bevel ?? 32} onChange={edit('bevel')}/>
             <Adjust name="Lens depth" value={changes.depth ?? 50} onChange={edit('depth')}/>
             <Adjust name="Dispersion" value={changes.dispersion ?? 0} onChange={edit('dispersion')}/>
-            <small>Pull Next scene sideways and let go. Drag Starlight or Tide. At 1.00 light passes straight through. Higher indices bend the scene around the rim.</small>
+            <small>Edge width controls how far the bend reaches inward. Lens depth controls how far the background shifts. At an index of 1.00, light passes straight through.</small>
           </>}
           <label><input type="checkbox" checked={rim!==undefined}
             onChange={e=>edit('rim')(e.target.checked?12:undefined)}/> Uniform rim</label>

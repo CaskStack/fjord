@@ -80,6 +80,8 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       style.setProperty('--fj-pull',x+'px '+y+'px')
       style.setProperty('--fj-tilt',(onRail ? 0 : x*.26)+'deg')
       style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : stretch+' '+(1-.038*p-strain*.7))
+      // A tilted lens shifts its broad shadow away from the raised edge.
+      if (!onRail) style.setProperty('--fj-cast-x', (2-.32*x)+'px')
       style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
       bend?.(1+.25*p)
     }
@@ -118,7 +120,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       unwatch()
       detach()
       win.cancelAnimationFrame(frame)
-      for(const key of ['pull','tilt','squish','gather']) style.removeProperty('--fj-'+key)
+      for(const key of ['pull','tilt','squish','gather','cast-x']) style.removeProperty('--fj-'+key)
       if (e.pointerType==='touch') style.removeProperty('--fj-pointer-x')
       button!.removeAttribute('data-fj-pulling')
       bend?.(1)

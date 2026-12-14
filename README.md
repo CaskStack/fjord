@@ -9,11 +9,13 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install the beta
+## Install the release candidate
 
-See the [migration guide](MIGRATION.md) and [0.28.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.28.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+**1.0.0-rc.0** is for integration testing before stable 1.0. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-candidate-acceptance-checks) before adopting this build in production.
 
-The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `beta` tag is the intended registry channel. Use the Pages downloads below until publication.
+See the [migration guide](MIGRATION.md) and [1.0.0-rc.0 manual](https://caskstack.github.io/fjord/docs/1.0.0-rc.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+
+The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `rc` tag is the intended registry channel. Use the Pages downloads below until publication.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 

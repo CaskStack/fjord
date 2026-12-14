@@ -34,8 +34,10 @@ const dir = await mkdtemp(join(tmpdir(),'fjord-release-'))
 const modules = join(dir,'node_modules')
 const scope = join(modules,'@caskstack')
 const imports = []
+const sizes = {}
 
 function limit(name, bytes, kib) {
+  sizes[name] = {bytes, limitBytes:kib*1024}
   console.log(name.padEnd(28), (bytes/1024).toFixed(2).padStart(7), '/', kib, 'KiB')
   assert.ok(bytes <= kib * 1024, name+' exceeded its '+kib+' KiB budget')
 }
@@ -109,6 +111,17 @@ try {
       assert.equal(typeof api[name][key],kind,name+' incompatible export '+key)
     }
   }
+  // Freeze the previous beta's declarations for the candidate. Even an additive
+  // change deserves review before replacing any of these fingerprints.
+  const declarations = JSON.parse(await readFile('scripts/declarations-0.28.json','utf8'))
+  for (const [file,digest] of Object.entries(declarations)) {
+    const code = await readFile(join(scope,'fjord-'+file),'utf8')
+    assert.equal(createHash('sha256').update(code.replaceAll('\r\n','\n')).digest('hex'),
+      digest,'Review TypeScript declaration change in '+file)
+  }
+  const runtimeExports = Object.values(baseline).reduce((n,entries)=>n+Object.keys(entries).length,0)
+  const declarationFiles = Object.keys(declarations).length
+  console.log('Verified',runtimeExports,'runtime exports and',declarationFiles,'declaration files')
   const calls = []
   for (const [name, exports] of Object.entries(required)) {
     for (const key of exports) {
@@ -117,8 +130,10 @@ try {
     }
   }
   await writeFile(join(dir,'client.mts'),source+calls.join('\n'))
+  await writeFile(join(dir,'consumer.tsx'),await readFile('scripts/consumer.tsx'))
+  await writeFile(join(dir,'package.json'),JSON.stringify({type:'module'}))
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
-    '--strict','--noEmit','--target','ES2022','--module','NodeNext','client.mts'],{cwd:dir,stdio:'inherit'})
+    '--strict','--noEmit','--target','ES2022','--module','NodeNext','--jsx','react-jsx','client.mts','consumer.tsx'],{cwd:dir,stdio:'inherit'})
 
   const form = renderToStaticMarkup(createElement(api.react.FjordProvider,
     {material:'frosted', background:'aurora'},
@@ -140,6 +155,16 @@ try {
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
   measure('Docs',docs,588,175)
   measure('Lab',await readFile('dist/lab/index.html'),182,50)
+  const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
+  const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
+  assert.equal(manifest.version,version)
+  assert.equal(manifest.tag,'rc')
+  assert.equal(manifest.packages.length,sums.length)
+  for (const pkg of manifest.packages) {
+    assert.equal(sizes[pkg.file.replace('.tgz',' archive')].bytes,pkg.bytes)
+    assert.ok(sums.includes(pkg.sha256+'  '+pkg.file))
+  }
+  await writeFile('dist/npm/metrics.json',JSON.stringify(metrics,null,2)+'\n')
   console.log('Verified Fjord '+version+' release artifacts')
 } finally {
   await rm(dir,{recursive:true,force:true})

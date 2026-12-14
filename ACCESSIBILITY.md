@@ -1,6 +1,6 @@
 # Accessibility audit
 
-## Sprint 20 beta scope
+## Sprint 29 release candidate scope
 
 The audit exercises the built Studio, controls lab and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.
 
@@ -23,6 +23,12 @@ The audit exercises the built Studio, controls lab and documentation in Chromium
 | Campaign calendar | 320 × 840 | Light |
 | Campaign planner | 1280 × 840 | Light |
 | Documentation home | 1280 × 840 | Light |
+| Documentation home | 320 × 840 | Dark |
+| Glass dropdown, menu open | 320 × 840 | Dark |
+| Rename draft dialog | 375 × 840 | Light |
+| Rename draft dialog | 1280 × 840 | Dark |
+| Calendar, Add event dialog | 320 × 840 | Dark |
+| Calendar, Add event dialog | 1280 × 840 | Light |
 | Campaign planner | 375 × 840 | Dark |
 | Theme designer | 1280 × 840 | Dark |
 | Component playground | 375 × 840 | Light |
@@ -37,7 +43,9 @@ The audit exercises the built Studio, controls lab and documentation in Chromium
 
 ## Findings
 
-All twenty-six scenarios passed after these fixes. Chromium showed no page-level horizontal overflow, and axe reported no violations under the selected rules.
+The suite covers 34 scenarios. Each must fit the viewport and have zero violations under the selected axe rules. The following table records earlier fixes. For the results of a specific build, download the **fjord-browser-report** artifact from its Components run and review the axe attachments, including incomplete checks.
+
+The offline Chromium, Firefox and WebKit smoke tests open Actions with the keyboard, check focus on Rename draft, reject whitespace-only input and confirm that Escape returns focus to Actions.
 
 | Finding | Change |
 | --- | --- |

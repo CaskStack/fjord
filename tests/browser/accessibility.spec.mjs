@@ -12,6 +12,12 @@ const scenarios = [
   ['lab', 375, 'light'],
   ['lab', 320, 'contrast'],
   ['start', 1280, 'light'],
+  ['start', 320, 'dark'],
+  ['GlassDropdown', 320, 'dark', 'menu'],
+  ['GlassDialog', 375, 'light', 'rename'],
+  ['GlassDialog', 1280, 'dark', 'rename'],
+  ['schedule', 320, 'dark', 'editor'],
+  ['schedule', 1280, 'light', 'editor'],
   ['schedule', 1280, 'dark'],
   ['schedule', 320, 'light'],
   ['planner', 1280, 'light'],
@@ -58,7 +64,20 @@ for (const [view, width, mode, panel] of scenarios) {
       if (view !== 'start') await expect(page.locator('#index a[aria-current=page]')).toHaveAttribute('href', '#' + view)
       if (mode === 'dark') await page.locator('.docs-bar').getByRole('button',{name:'Dark',exact:true}).click()
     }
-    if (panel) await page.getByRole('radio',{name:panel,exact:true}).check()
+    if (panel === 'Audience') await page.getByRole('radio',{name:panel,exact:true}).check()
+    if (panel === 'editor') {
+      await page.getByRole('button',{name:'Add event',exact:true}).click()
+      await expect(page.getByRole('dialog',{name:'Add event'})).toBeVisible()
+    }
+    if (panel === 'menu' || panel === 'rename') {
+      await page.getByRole('button',{name:'Actions',exact:true}).first().press('Enter')
+      const item = page.getByRole('menuitem',{name:'Rename draft'})
+      await expect(item).toBeVisible()
+      if (panel === 'rename') {
+        await item.press('Enter')
+        await expect(page.getByRole('dialog',{name:'Rename draft'})).toBeVisible()
+      }
+    }
     await expect(page.locator('html')).toHaveAttribute(lab ? 'data-fjord-preset' : 'data-fjord-mode',mode)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.addScriptTag({path:axe})

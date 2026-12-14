@@ -8,7 +8,7 @@ const lock = read('package-lock.json').packages
 const pkg = read('packages/react/package.json')
 const check = (input, entry=lock['packages/react']) => validatePackage(input,'react',pkg.version,entry)
 
-test('the beta release channel covers every locked workspace',()=>{
+test('the rc release channel covers every locked workspace',()=>{
   const workspaces = Object.keys(lock).filter(key=>key.startsWith('packages/'))
   assert.equal(workspaces.length,6)
   for(const path of workspaces){
@@ -18,10 +18,11 @@ test('the beta release channel covers every locked workspace',()=>{
 
 test('registry checks reject release channel and version drift',()=>{
   assert.throws(()=>check({...pkg,publishConfig:{access:'public',tag:'latest'}}))
-  assert.throws(()=>check({...pkg,publishConfig:{access:'restricted',tag:'beta'}}))
+  assert.throws(()=>check({...pkg,publishConfig:{access:'public',tag:'beta'}}))
+  assert.throws(()=>check({...pkg,publishConfig:{access:'restricted',tag:'rc'}}))
   assert.throws(()=>check({...pkg,version:'1.0.0'}))
   assert.throws(()=>check(pkg,{name:pkg.name,version:'0.0.0'}))
-  assert.throws(()=>validatePackage({...pkg,version:'1.0.0'},'react','1.0.0',{...pkg,version:'1.0.0'}),/beta version/)
+  assert.throws(()=>validatePackage({...pkg,version:'1.0.0'},'react','1.0.0',{...pkg,version:'1.0.0'}),/rc version/)
 })
 
 test('registry checks reject mismatched package and repository paths',()=>{

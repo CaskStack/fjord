@@ -1,0 +1,31 @@
+// Compile in an isolated project against the packed release, without workspace aliases.
+import { Button, FjordProvider, GlassButton, Scheduler, TextField, ThinkingOrb,
+  type ScheduleEvent, type FjordMaterial } from '@caskstack/fjord-react'
+import { mountFjord } from '@caskstack/fjord-dom'
+import { mountGlass, observeLiquidGlass } from '@caskstack/fjord-glass'
+import { mountOrb } from '@caskstack/fjord-orbs'
+
+export function Campaign({events, save, material}: {
+  events: ScheduleEvent[]
+  save: (items: ScheduleEvent[]) => void
+  material: FjordMaterial
+}) {
+  return <FjordProvider material={material} theme="dark">
+    <TextField label="Subject" floatingLabel onChange={e=>e.currentTarget.value.trim()} />
+    <Button variant="secondary" type="button">Cancel</Button>
+    <GlassButton onClick={e=>e.currentTarget.focus()}>Save</GlassButton>
+    <ThinkingOrb appearance="glacier" state="thinking" />
+    <Scheduler events={events} defaultView="week" onEventsChange={save} />
+  </FjordProvider>
+}
+
+export function mount(root: HTMLElement, canvas: HTMLCanvasElement, source: HTMLCanvasElement) {
+  const dom = mountFjord(root)
+  const glass = observeLiquidGlass(root)
+  const lens = mountGlass(canvas,source,{motion:false,highlight:0})
+  const orb = mountOrb(root,{appearance:'plasma'})
+  dom.refresh()
+  if (lens.active) lens.refresh()
+  orb.update({state:'listening',amplitude:.5})
+  return () => { orb.destroy(); lens.destroy(); glass.destroy(); dom.destroy() }
+}

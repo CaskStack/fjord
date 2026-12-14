@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.28.0-beta.0
+# Moving from 0.17.0-alpha.0 to 1.0.0-rc.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.28.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [release candidate manual](https://caskstack.github.io/fjord/docs/1.0.0-rc.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.28.0-beta.0
+
+The first 1.0 candidate keeps the previous beta's component imports, declarations and CSS conventions. Update related archives together and retain the 0.28 downloads and lockfile for rollback. The release manifest now identifies the intended channel as `rc`. The archive URLs still track the latest Pages deployment. No npm or Packagist publication is implied.
+
+Test an actual app with your fonts and backgrounds. Exercise the keyboard path from Actions through Rename draft, including validation, Escape and focus return. Check the scheduler on a narrow screen and verify your own server-rendered forms with JavaScript disabled. Report any regression with the archive version, browser and a minimal example.
 
 ## Coming from 0.27.0-beta.0
 
@@ -50,7 +56,7 @@ In the [gallery](https://caskstack.github.io/fjord/docs/#controls), drag **Sun h
 
 ## Upgrade one workspace first
 
-1. Save the current CSS, package archives, checksums and lockfile for rollback. Follow the [install instructions](README.md#install-the-beta) to update CSS and the packages you use together. React consumers need React 19. Rebuild bundled styles and remove any older duplicate stylesheet.
+1. Save the current CSS, package archives, checksums and lockfile for rollback. Follow the [install instructions](README.md#install-the-release-candidate) to update CSS and the packages you use together. React consumers need React 19. Rebuild bundled styles and remove any older duplicate stylesheet.
 2. Keep existing HTML and component names. Applications already using a material scope will see glass applied to more controls, including editors, dialogs, notifications and chat. Check custom rules that set backgrounds, borders and shadows. Unlayered app CSS can override the Fjord layers.
 3. Start with a single group. An opaque child is useful for long passages. Existing applications can keep their default appearance outside the scope.
 

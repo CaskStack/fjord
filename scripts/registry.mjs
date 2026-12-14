@@ -11,12 +11,12 @@ const dest = resolve('dist/npm')
 const names = ['css','dom','orbs','glass','react','cli']
 
 export function validatePackage(pkg, name, version, lock) {
-  assert.match(version,/^\d+\.\d+\.\d+-beta\.\d+$/, 'Expected a beta version')
+  assert.match(version,/^\d+\.\d+\.\d+-rc\.\d+$/, 'Expected an rc version')
   assert.equal(pkg.name,'@caskstack/fjord-'+name)
   assert.equal(pkg.version,version)
   assert.equal(lock.version,version,'Workspace lockfile drift for '+name)
   assert.equal(lock.name,pkg.name)
-  assert.deepEqual(pkg.publishConfig,{access:'public',tag:'beta'})
+  assert.deepEqual(pkg.publishConfig,{access:'public',tag:'rc'})
   assert.equal(pkg.repository.url,'git+https://github.com/CaskStack/fjord.git')
   assert.equal(pkg.repository.directory,'packages/'+name)
   assert.deepEqual(pkg.scripts ?? {},name==='cli'?{prepack:'node prepack.mjs'}:{})
@@ -38,7 +38,7 @@ export async function checkRegistry({write=false}={}) {
       const file = archives[i]
       const pkg = JSON.parse(run('tar',['-xOzf',file,'package/package.json']))
       validatePackage(pkg,name,version,lock.packages['packages/'+name])
-      const report = JSON.parse(npm('publish',file,'--dry-run','--json','--access=public','--tag=beta'))
+      const report = JSON.parse(npm('publish',file,'--dry-run','--json','--access=public','--tag=rc'))
       // npm versions return either a single record or a map keyed by package name.
       const info = report[pkg.name] ?? report
       const bytes = await readFile(file)
@@ -76,7 +76,7 @@ export async function checkRegistry({write=false}={}) {
     const app = await json(join(dir,'dashboard/package.json'))
     assert.equal(app.dependencies['@caskstack/fjord-react'],version)
     await build({absWorkingDir:dir,entryPoints:['dashboard/app.jsx'],bundle:true,jsx:'automatic',write:false})
-    const manifest = {version,tag:'beta',access:'public',packages}
+    const manifest = {version,tag:'rc',access:'public',packages}
     const output = join(dest,'release.json')
     if (write) await writeFile(output,JSON.stringify(manifest,null,2)+'\n')
     else assert.deepEqual(await json(output),manifest,'Release manifest drift')

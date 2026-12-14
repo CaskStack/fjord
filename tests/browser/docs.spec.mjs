@@ -66,3 +66,10 @@ test('mobile designer edits both modes, preserves work while browsing and export
   await expect(code).toContainText('--fj-radius: 12px')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
+
+test('the manual links to the release manifest and build metrics', async ({page})=>{
+  await page.goto('/dist/docs/index.html#start')
+  for (const [label,file] of [['release manifest','release.json'],['Build metrics','metrics.json']]){
+    await expect(page.getByRole('link',{name:label,exact:true})).toHaveAttribute('href','https://caskstack.github.io/fjord/npm/'+file)
+  }
+})

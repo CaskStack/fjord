@@ -19,9 +19,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node scripts/distribute.mjs
-      - run: npm run test:browser
+      - run: npm run test:browser -- --reporter=list,html
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+          PLAYWRIGHT_HTML_OPEN: never
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fjord-browser-report-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: fjord-studio
@@ -38,9 +45,23 @@ jobs:
         with:
           path: dist
           name: ${{ env.PAGES_ARCHIVE }}
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run build
+      - run: npm run test:compat
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [test, laravel-go]
+    needs: [test, laravel-go, compatibility]
     permissions:
       pages: write
       id-token: write

@@ -6,7 +6,7 @@
         .fj-chat-log [data-speaker=assistant] > div,
         .fj-activity > ul,
         .fj-notifications button:not([aria-pressed=true]) {
-          background:color-mix(in srgb,var(--fj-surface) 74%,transparent);
+          background:var(--fj-flare,none),color-mix(in srgb,var(--fj-surface) 74%,transparent);
           border-color:transparent;
           border-radius:var(--fj-radius);
           box-shadow:var(--fj-glass-shadow,var(--fj-raised-shadow));

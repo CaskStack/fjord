@@ -7,7 +7,7 @@
     --fj-selection-lens:initial;
   }
   :is(.fj-tabs > [role=tablist],.fj-liquid-group,.fj-cal-actions,.fj-glass-dock)::after {
-    --fj-pick-reflections:radial-gradient(ellipse 65% 6px at 22% 0%,#fffb,transparent),
+    --fj-pick-reflections:var(--fj-flare,none),radial-gradient(ellipse 65% 6px at 22% 0%,#fffb,transparent),
       radial-gradient(ellipse 54% 5px at 82% 100%,#fff7,transparent);
     --fj-pick-shadow:var(--fj-edge),
       0 1px 2px #03132d33,0 5px 10px -4px #04183047;

@@ -39,7 +39,7 @@ function bevel(doc: Document, w: number, h: number, radii: number[], index: numb
       const depth = radius - length - Math.min(Math.max(u,v), 0);
       const t = Math.min(1, Math.max(0, depth / edge));
       // Ease to a flat center with zero change of slope at the join.
-      const slope = profile[Math.round((1-t)*(1-t*t)*256)];
+      const slope = profile[Math.round((1-t*t)**2*256)];
       const nx = length ? Math.max(u,0) / length : Number(u > v);
       const ny = length ? Math.max(v,0) / length : Number(u <= v);
       const i = (y * w + x) * 4;
@@ -259,6 +259,10 @@ function attach(element: HTMLElement) {
   if (!enhanced && !thumb && !interactive) return () => {};
   const stopSelection = element.matches(rails) ? selections(element,quiet) : undefined;
   const {svg,filter,field,lens} = displacement(doc);
+  // A moving thumb has its own coordinate system. A fixed resolution map
+  // stretches with the pseudo-element, so drags need no map rebuilds.
+  const orb = thumb && enhanced ? displacement(doc) : null;
+  if (orb) svg.append(orb.filter);
   // Split only the backdrop, never the label. Reuse the bevel texture and
   // filter nodes while a designer edits depth or dispersion.
   const channels: SVGElement[] = [];
@@ -300,6 +304,8 @@ function attach(element: HTMLElement) {
     element.style.removeProperty('--fj-lens');
     element.style.removeProperty('--fj-optical-blur');
     element.style.removeProperty('--fj-focused-blur');
+    element.style.removeProperty('--fj-orb-lens');
+    orb?.field.removeAttribute('href');
   }
   function resize() {
     const w = element.offsetWidth, h = element.offsetHeight;
@@ -326,8 +332,9 @@ function attach(element: HTMLElement) {
     separation = w * h > 65536 ? 0 : Math.max(0, material.dispersion) * Math.min(4, scale * .16);
     tune(base,separation);
     const finish = element.closest('[data-fjord-material]')?.getAttribute('data-fjord-material');
-    if (finish === 'glass' || finish === 'crystal') element.style.setProperty('--fj-focused-blur',finish === 'glass' ? '1.2px' : '.45px');
+    if (finish === 'glass' || finish === 'crystal') element.style.setProperty('--fj-focused-blur',finish === 'glass' ? '.55px' : '.45px');
     else element.style.removeProperty('--fj-focused-blur');
+    if (orb) orb.lens.setAttribute('scale', String(Math.min(26,h*.68)*material.refraction*material.depth));
     if (shape === lastShape) return;
     lastShape = shape;
     let cache = bevels.get(doc);
@@ -335,6 +342,16 @@ function attach(element: HTMLElement) {
     let url = cache.get(shape);
     try {
       url ??= bevel(doc, w, h, radii, material.index, edge);
+      if (orb) {
+        const key = 'orb:'+material.index;
+        const sphere = cache.get(key) ?? bevel(doc,64,64,[32,32,32,32],material.index,32);
+        if (sphere && sphere !== 'data:,') {
+          cache.set(key,sphere);
+          if (cache.size > 16) cache.delete(cache.keys().next().value!);
+          orb.field.setAttribute('href',sphere);
+          element.style.setProperty('--fj-orb-lens','url("#'+orb.filter.id+'")');
+        }
+      }
     } catch {
       // Canvas reads may be unavailable under stricter browser settings.
     }

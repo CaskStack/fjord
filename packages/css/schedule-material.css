@@ -12,7 +12,7 @@
         .fj-cal-period button:dir(rtl) { transform:scaleX(-1) }
         .fj-cal-days button { border-radius:var(--fj-glass-radius,1rem); min-inline-size:0 }
         .fj-calendar button:hover:not([aria-pressed=true]),.fj-cal-actions [aria-pressed=false]:hover {
-          background:color-mix(in srgb,var(--fj-surface) 64%,transparent); border-color:transparent;
+          background:var(--fj-flare,none),color-mix(in srgb,var(--fj-surface) 64%,transparent); border-color:transparent;
         }
         .fj-calendar button[aria-pressed=true],.fj-cal-actions button[aria-pressed=true] {
           background-image:radial-gradient(ellipse var(--fj-rim-light),#fff3,transparent);
@@ -54,7 +54,7 @@
         }
         /* Keep the optical filters on containers, not each event or hour. */
         .fj-cal-event,.fj-cal-slot>button,.fj-cal-group>button:first-child {
-          background:color-mix(in srgb,var(--fj-surface) 78%,transparent);
+          background:var(--fj-flare,none),color-mix(in srgb,var(--fj-surface) 78%,transparent);
         }
         .fj-cal-event {
           padding:.5rem .8rem; border-color:transparent;

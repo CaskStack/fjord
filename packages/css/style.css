@@ -76,7 +76,8 @@
 
   @supports (backdrop-filter: blur(1px)) {
     .fj-glass {
-      background: color-mix(in srgb, var(--fj-surface) 88%, transparent);
+      background: var(--fj-polish,none),var(--fj-flare,none),color-mix(in srgb, var(--fj-surface) 88%, transparent);
+      box-shadow:var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
       backdrop-filter: blur(22px) saturate(135%);
     }
   }

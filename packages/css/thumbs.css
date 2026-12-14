@@ -5,12 +5,20 @@
         :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid) {
           touch-action:pan-y pinch-zoom;
           --fj-end:0;
+          --fj-travel:var(--fj-drag,var(--fj-end));
+          --fj-distance:1.2rem;
+          --fj-window:.575rem;
+          --fj-dir:var(--fj-slide,1);
+          inline-size:2.75rem;
+          block-size:1.55rem;
+          @media (prefers-reduced-motion:no-preference) {
+            transition:--fj-travel var(--fj-duration,var(--fj-choice-speed,var(--fj-glass-speed,var(--fj-tempo,.28s)))) var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.22,1.35,.4,1)));
+          }
           &:checked { --fj-end:1 }
           &::before {
-            transform:translateX(calc(1.2rem * var(--fj-slide,1) * var(--fj-drag,var(--fj-end)))) var(--fj-swelling,scale(1));
-            @media (prefers-reduced-motion:no-preference) {
-              transition-duration:var(--fj-duration,var(--fj-choice-speed,var(--fj-glass-speed,var(--fj-tempo,.28s))));
-            }
+            transform:translateX(calc(1.2rem * var(--fj-slide,1) * var(--fj-travel))) var(--fj-swelling,scale(1));
+            transition:none;
+            background:var(--fj-pearl,none),#fff1;
           }
         }
         @media (prefers-reduced-motion:no-preference) {
@@ -18,7 +26,7 @@
             --rise:var(--fj-lift,0);
             --fj-swelling:scale(calc(1 + .35 * var(--rise) + .22 * var(--fj-stretch,0)),calc(1 + .23 * var(--rise) - .12 * var(--fj-stretch,0)));
             --fj-raised:var(--fj-edge),0 1px 3px #06163342,0 calc(2px + 5px * var(--rise)) calc(5px + 6px * var(--rise)) #06163342;
-            --fj-bead:var(--fj-pearl,none),color-mix(in srgb,var(--fj-surface) calc(100% - 100% * var(--fj-transmission,0) - 26% * var(--rise)),transparent);
+            --fj-bead:var(--fj-pearl,none),color-mix(in srgb,var(--fj-surface) calc(100% - 100% * var(--fj-transmission,0) - 5% * var(--rise)),transparent);
           }
           :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid)::before {
             background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);
@@ -28,6 +36,42 @@
           }
           .fj-interval input::-moz-range-thumb {
             transform:var(--fj-swelling);background:var(--fj-bead);box-shadow:var(--fj-raised);backdrop-filter:saturate(1.35) blur(.6px);
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Paint the original track color around a moving window. The thumb can now
+   sample the scene itself, instead of refracting a solid rectangle of paint. */
+@layer fjord {
+  @supports (background-clip:text) and (mask-image:radial-gradient(black,transparent)) and (backdrop-filter:blur(1px)) {
+    @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      @scope (:root,[data-fjord-material]:not([data-fjord-material=solid])) to ([data-fjord-material=solid],[data-fjord-preset=contrast]) {
+        :is(:scope,*).fj-liquid[role=switch]:not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *),
+        :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *):is([data-fjord-material],[data-fjord-material] *) {
+          position:relative;
+          background-image:none;
+          background-clip:text;
+          @supports (background-clip:border-area) {
+            background-image:var(--fj-prism),none;
+            background-clip:border-area,text;
+            background-origin:border-box;
+          }
+          &::before { z-index:1 }
+          &::after {
+            content:'';
+            position:absolute;
+            inset:1.75px;
+            border-radius:inherit;
+            pointer-events:none;
+            background:radial-gradient(ellipse 63% 7% at 42% 97%,#fffd,transparent),
+              radial-gradient(ellipse 80% 35% at 56% 110%,#fff9,transparent),
+              linear-gradient(#00153277,#fff0 18%,#fff0 68%,#fff4),transparent;
+            background-color:inherit;
+            box-shadow:inset 0 0 2px 1px #051e324d,inset 0 -.6px #fff9;
+            mask-image:radial-gradient(circle at calc(50% + (var(--fj-travel) - .5) * var(--fj-dir,1) * var(--fj-distance,1.5rem)) 50%,transparent calc(var(--fj-window,.75rem) - 1px),black var(--fj-window,.75rem));
           }
         }
       }

@@ -5,7 +5,7 @@
         /* Blur once on the frame. Keep text on a denser writing surface. */
         .fj-editor [role=textbox] {
           border-radius:inherit;
-          background:color-mix(in srgb,var(--fj-surface) 80%,transparent);
+          background:var(--fj-flare,none),color-mix(in srgb,var(--fj-surface) 80%,transparent);
         }
         .fj-editor [role=toolbar] { border-color:transparent }
         .fj-editor [role=toolbar] button {

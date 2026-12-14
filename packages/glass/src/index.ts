@@ -44,7 +44,7 @@ void main() {
     (d.x > d.y ? vec2(1,0) : vec2(0,1)));
   // Same circular shoulder and optical path as the SVG displacement map.
   float t = min(1.,distanceInside/shoulder.x);
-  float q = (1.-t)*(1.-t*t);
+  float q = (1.-t*t)*(1.-t*t);
   vec3 normal = vec3(outward*q,sqrt(1.0-q*q));
   vec3 ray = refract(vec3(0,0,-1),normal,1.0/ior);
   vec2 image = vec2(textureSize(scene, 0)) * region.zw;
@@ -62,13 +62,13 @@ void main() {
   float facing = dot(outward,key);
   float rim = 1.0-smoothstep(.0,.06,t);
   float reflection = pow(abs(facing),5.0);
-  float inner = exp(-pow(abs(t-.24)*7.5,2.0));
-  float caustic = exp(-pow(abs(t-.45)*5.4,2.0));
+  float inner = exp(-pow(abs(t-.19)*13.,2.0));
+  float caustic = exp(-pow(abs(t-.32)*11.,2.0));
   float specular = pow(max(0.0,dot(normal,normalize(vec3(key,.62)))),22.0);
   float r = (ior-1.)/(ior+1.);
   float fresnel = r*r + (1.-r*r)*pow(1.-normal.z,5.);
-  float shine = reflection*(.62*fresnel+.18*rim)+specular*.32+caustic*.14*max(-facing,.0);
-  vec3 glass = base.rgb * (1.0-intensity*inner*.09);
+  float shine = reflection*(1.4*fresnel+.6*rim)+specular*.85+caustic*.46*max(-facing,.0);
+  vec3 glass = base.rgb * (1.0-intensity*inner*.48);
   color = vec4(mix(glass,vec3(1.0),clamp(shine*intensity,0.0,1.0)),base.a);
 }`;
 

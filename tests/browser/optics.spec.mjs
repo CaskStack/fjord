@@ -137,3 +137,29 @@ test('WebGL depth shifts rim samples and dispersion separates their colors witho
   expect(split[1]).toBeGreaterThan(split[2])
   expect(new Set(center).size).toBe(1)
 })
+
+test('thumbs share a spherical map but have independent filters and cleanup',async ({page})=>{
+  await page.evaluate(()=>{
+    group.dataset.fjordMaterial = 'glass'
+    group.innerHTML = '<input type="checkbox" role="switch" class="fj-liquid"><input type="range" class="fj-liquid">'
+    window.controls = [...group.children].map(el=>glass.mountLiquidGlass(el))
+  })
+  const fields = () => page.evaluate(()=>[...group.children].map(el=>{
+    const url = el.style.getPropertyValue('--fj-orb-lens')
+    const filter = url && document.getElementById(url.slice(6,-2))
+    return filter ? [url,filter.querySelector('feImage').getAttribute('href'),
+      Number(filter.querySelector('feDisplacementMap').getAttribute('scale'))] : []
+  }))
+  await expect.poll(async ()=>(await fields()).map(f=>f.length)).toEqual([3,3])
+  const [toggle,slider] = await fields()
+  expect(toggle[0]).not.toBe(slider[0])
+  expect(toggle[1]).toContain('data:image/')
+  expect(toggle[1]).toBe(slider[1])
+  expect(toggle[2]).toBeGreaterThan(0)
+  await page.evaluate(()=>group.style.setProperty('--fj-glass-refraction','.5'))
+  await expect.poll(async ()=>(await fields())[0][2]).toBeCloseTo(toggle[2]/2)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(fields).toEqual([[],[]])
+  await page.evaluate(()=>controls.forEach(control=>control.destroy()))
+  await expect(page.locator('feDisplacementMap')).toHaveCount(0)
+})

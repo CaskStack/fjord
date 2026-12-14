@@ -42,18 +42,28 @@
   @supports (backdrop-filter:blur(1px)) {
     @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
       :root,[data-fjord-material]:not([data-fjord-material=solid]) {
-        --fj-edge:inset 0 1px 0 #fffc,inset 0 -1px 0 #fff8,
-          inset 0 0 0 1px #fff4,inset 0 0 1px 2px #00102755,
-          inset 0 0 0 3px #fff3,inset 0 -4px 5px -3px #fffa;
-        --fj-transmission:.56;
-        --fj-pearl:radial-gradient(ellipse 55% 28% at 32% 12%,#ffff,#fff0 85%),
-          radial-gradient(ellipse 70% 28% at 60% 92%,#fffc,#fff0 86%),
-          radial-gradient(closest-side,#fff0 55%,#04172c70 81%,#fffc 94%,#fff0),
-          linear-gradient(154deg,#fff8,#fff0 38%,#020c234d 58%,#fff1 77%);
+        /* A narrow reflected key, a dark internal reflection and a bottom
+           caustic. Fractional offsets keep the rim fine on high-DPI displays. */
+        --fj-edge:inset .25px .5px .3px #fff8,inset -.3px -.5px .3px #fff9,
+          inset 0 0 0 .75px #ffffff21,inset 0 .2px .55px 1.35px #00112d68,
+          inset 0 -.35px .45px 1.8px #fff5,inset 0 -4px 4px -3px #fff9;
+        --fj-transmission:.94;
+        /* Curved softbox and opposing glints leave the center transparent. */
+        --fj-pearl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='white' fill-opacity='.9' d='M14 37Q22 9 51 10Q24 14 19 35ZM71 83Q88 71 89 50Q94 74 71 83Z'/%3E%3Cpath fill='white' fill-opacity='.55' d='M29 83Q52 96 68 85Q49 100 29 83ZM52 10Q71 9 83 28Q69 13 52 10Z'/%3E%3C/svg%3E") center/100% 100% no-repeat,
+          radial-gradient(ellipse closest-side,#fff0 61%,#06152b38 78%,#fff6 88%,#021a2c44 94%,#fff7),
+          linear-gradient(164deg,#fffd,#fff2 29%,#fff0 47%,#00163122 60%,#fff1 72%,#fffb);
+        --fj-flare:radial-gradient(ellipse 30% 2.2px at 23% 0%,#fffd,transparent),
+          radial-gradient(ellipse 27% 2px at 72% 100%,#fffa,transparent);
+        @supports (background-clip:border-area) {
+          --fj-prism:conic-gradient(from 22deg,#fff2,#fff 9%,#ffffff21 14%,#fff0 23%,#fffc 31%,#fff2 39%,#fffd 50%,#fff0 61%,#fff6 68%,#fff0 71%,#ffff 82%,#fff0 92%,#fff2);
+          --fj-polish:var(--fj-prism) border-box border-area;
+        }
       }
       [data-fjord-material=solid],[data-fjord-preset=contrast] {
         --fj-edge:inset 0 0 transparent;
         --fj-pearl:none;
+        --fj-polish:none;
+        --fj-flare:none;
         --fj-transmission:0;
       }
     }
@@ -90,8 +100,8 @@
       color:var(--fj-on-primary);
       box-shadow:none;
     }
-    :is(:scope,*).fj-liquid:enabled:active { --fj-held:0; --fj-thumb-filter:none }
-    :is(:scope,*).fj-liquid[role=switch]:active::before { --rise:0; --fj-thumb-filter:none }
+    :is(:scope,*).fj-liquid[type=range] { --fj-held:0; --fj-thumb-filter:none }
+    :is(:scope,*).fj-liquid[role=switch]::before { --rise:0; --fj-thumb-filter:none }
     :is(:scope,*).fj-liquid[role=switch]:not(:checked) { background: var(--fj-border); }
   }
 
@@ -117,14 +127,14 @@
           border-radius: var(--fj-glass-radius,var(--fj-round));
           border-color: var(--fj-glass-rim,var(--fj-material-rim,#ffffff48 #ffffff0a #ffffff28 #ffffff16));
           box-shadow: var(--fj-glass-shadow,var(--fj-edge),var(--fj-cast));
-          background: radial-gradient(ellipse var(--fj-rim-light,48% 50% at var(--fj-pointer-x,var(--fj-gleam,18%)) min(7%,var(--fj-pointer-y,0%))),
+          background: var(--fj-polish,none),var(--fj-flare,none),radial-gradient(ellipse var(--fj-rim-light,48% 50% at var(--fj-pointer-x,var(--fj-gleam,18%)) min(7%,var(--fj-pointer-y,0%))),
             rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
             var(--fj-wash),var(--fj-glass-tint,var(--fj-ice));
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
             blur(var(--fj-glass-blur,var(--fj-material-blur,var(--fj-optical-blur))));
         }
         :is(:scope,*):is(.fj-alert,.fj-badge) {
-          background:linear-gradient(145deg,#fff1,transparent),color-mix(in srgb,var(--fj-surface) 86%,transparent);
+          background:var(--fj-flare,none),linear-gradient(145deg,#fff1,transparent),color-mix(in srgb,var(--fj-surface) 86%,transparent);
           box-shadow:var(--fj-edge),0 2px 6px #0409210d;
         }
         :is(:scope,*).fj-pane {

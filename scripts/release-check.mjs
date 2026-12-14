@@ -13,11 +13,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
-  css:   {archive:28.5, raw:105, gzip:20},
+  css:   {archive:30, raw:108, gzip:21},
   react: {archive:108, raw:134, gzip:45.5},
   orbs:  {archive:22, raw:36, gzip:15},
-  glass: {archive:21.75, raw:29.5, gzip:11},
-  cli:   {archive:26.25},
+  glass: {archive:22, raw:30, gzip:11.25},
+  cli:   {archive:27},
   dom:   {archive:7, raw:8, gzip:3},
 }
 const required = {
@@ -153,8 +153,8 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,588,175)
-  measure('Lab',await readFile('dist/lab/index.html'),182,50)
+  measure('Docs',docs,592,175)
+  measure('Lab',await readFile('dist/lab/index.html'),186,50)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
   assert.equal(manifest.version,version)

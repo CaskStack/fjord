@@ -31,3 +31,22 @@ for (const mode of ['light','dark']) {
     expect(await thumb()).not.toContain('linear-gradient')
   })
 }
+
+test('the transparent window follows the thumb while the track retains its fill',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setContent(`<!DOCTYPE html><style>${css}</style>
+    <main data-fjord-material="glass"><input class="fj-liquid" type="checkbox" role="switch" checked></main>`)
+  const toggle = page.getByRole('switch')
+  for (const dir of ['ltr','rtl']) {
+    await page.locator('main').evaluate((el,d)=>el.dir=d,dir)
+    const {x,y} = await toggle.boundingBox()
+    const sample = left=>page.screenshot({clip:{x:x+left-2,y:y+14,width:4,height:4}})
+    const thumb = dir==='ltr'?40:16
+    await page.locator('main').evaluate(el=>el.style.background='red')
+    const center = await sample(thumb), track = await sample(56-thumb)
+    await page.locator('main').evaluate(el=>el.style.background='blue')
+    expect(center.equals(await sample(thumb))).toBe(false)
+    expect(track.equals(await sample(56-thumb))).toBe(true)
+    await expect(toggle).toHaveCSS('background-color','rgb(0, 136, 100)')
+  }
+})

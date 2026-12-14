@@ -5,7 +5,7 @@
 }
 @property --fj-travel {
   syntax: '<number>';
-  inherits: false;
+  inherits: true;
   initial-value: 0;
 }
 @layer fjord {
@@ -53,7 +53,7 @@
       --fj-gleam: initial;
       --fj-glint-y: initial;
       --fj-light: var(--fj-glass-highlight,var(--fj-material-light,.12));
-      background:
+      background:var(--fj-polish,none),var(--fj-flare,none),
         radial-gradient(ellipse 42% 48% at var(--fj-gleam,18%) clamp(-8%,var(--fj-glint-y,0%),7%), rgb(255 255 255 / var(--fj-light)), transparent 80%),
         radial-gradient(ellipse 34% 32% at calc(100% - var(--fj-gleam,16%)) 100%, rgb(255 255 255 / calc(.55 * var(--fj-light))), transparent),
         linear-gradient(165deg, rgb(255 255 255 / calc(.25 * var(--fj-light))), transparent 46%, rgb(255 255 255 / calc(.10 * var(--fj-light)))), var(--fj-glass-tint, var(--fj-ice));
@@ -121,27 +121,26 @@
   }
   .fj-liquid[role=switch] { background-color: light-dark(#59647199,#09163199); }
   .fj-liquid[role=switch]::before, .fj-liquid[type=range] {
-    --fj-knob-shadow:var(--fj-edge),0 1px 2px #00102233,
+    --fj-knob-shadow:var(--fj-edge),0 0 0 .6px #071528a1,0 1px 2px #00102233,
       0 calc(2px + 4px * var(--rise)) calc(5px + 6px * var(--rise)) -1px #00102263;
   }
   .fj-liquid[role=switch]::before {
     content: ''; border-radius: 50%; inline-size: 1.5rem; block-size: 1.5rem;
-    --fj-travel:var(--fj-drag,0);
     --rise:var(--fj-lift,var(--fj-press));
     transform: translateX(calc(var(--fj-dir,1) * 1.5rem * var(--fj-travel))) scale(calc(1 + .56 * var(--rise) + .24 * var(--fj-stretch,0)),calc(1 + .32 * var(--rise) - .13 * var(--fj-stretch,0)));
-    background: var(--fj-pearl,none),radial-gradient(ellipse at 26% 12%,white,transparent 40%),
+    background: var(--fj-pearl,none),radial-gradient(ellipse 25% 9% at 37% 14%,#fffd,transparent),
       rgb(255 255 255 / calc(1 - var(--fj-transmission,0) - (.84 - var(--fj-transmission,0)) * var(--rise)));
     box-shadow: var(--fj-knob-shadow);
   }
-  .fj-liquid[role=switch] { touch-action:pan-y pinch-zoom }
+  .fj-liquid[role=switch] { touch-action:pan-y pinch-zoom; --fj-travel:var(--fj-drag,0) }
   .fj-liquid[role=switch]:dir(rtl) { --fj-dir: -1; }
   .fj-liquid[role=switch]:checked { background-color: #008864; }
-  .fj-liquid[role=switch]:checked::before { --fj-travel:var(--fj-drag,1); }
+  .fj-liquid[role=switch]:checked { --fj-travel:var(--fj-drag,1); }
   @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) {
-    .fj-liquid[role=switch] { transition: background-color .26s; }
+    .fj-liquid[role=switch] { transition: background-color .26s, --fj-travel var(--fj-duration,var(--fj-glass-speed,var(--fj-tempo,.4s))) var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.34,1.46,.56,1))); }
     .fj-liquid[role=switch]::before {
       --rise:max(var(--fj-lift,var(--fj-press)), min(var(--fj-travel), 1 - var(--fj-travel)) * 2);
-      transition: --fj-press .19s ease-out, --fj-travel var(--fj-duration,var(--fj-glass-speed,var(--fj-tempo,.4s))) var(--fj-glass-ease,var(--fj-curve,cubic-bezier(.34,1.46,.56,1))); }
+      transition: --fj-press .19s ease-out; }
     .fj-liquid[role=switch]:enabled:active::before { --fj-press: 1; }
   }
   .fj-liquid[type=range] { padding: .5rem 1rem; accent-color: var(--fj-primary); }
@@ -179,7 +178,7 @@
     --rise:var(--fj-lift,var(--fj-held,0));
     /* The thumb enlarges the portion of the rail directly beneath it.
        Native slider tracks are not sampled by every backdrop compositor. */
-    --fj-knob:var(--fj-pearl,none),radial-gradient(ellipse at 23% 8%,#fffe,transparent 39%),
+    --fj-knob:var(--fj-pearl,none),radial-gradient(ellipse 25% 9% at 37% 14%,#fffd,transparent),
       radial-gradient(ellipse 65% calc(18% * var(--rise)) at center,
         color-mix(in srgb,currentColor 34%,transparent) 74%,transparent),
       rgb(255 255 255 / calc(.94 - var(--fj-transmission,0) - (.82 - var(--fj-transmission,0)) * var(--rise)));
@@ -192,8 +191,8 @@
     }
   }
   @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) and (forced-colors:none) {
-    .fj-liquid[type=range]:active, .fj-liquid[role=switch]:active::before {
-      --fj-thumb-filter:var(--fj-lens,) saturate(1.25);
+    .fj-liquid[type=range], .fj-liquid[role=switch]::before {
+      --fj-thumb-filter:var(--fj-orb-lens,) saturate(1.14) contrast(1.06);
     }
     .fj-liquid[role=switch]::before { backdrop-filter:var(--fj-thumb-filter,none) }
   }

@@ -23,8 +23,8 @@ const layouts = {
   1000: { rail: [0,0,241,318], card: [271,30,699,258] },
 }
 const colors = {
-  light: { surface: 'ffffff', line: 'd4dfe9', danger: 'b4233c', primary: '006751', focus: '324cb7' },
-  dark: { surface: '132333', line: '314258', danger: 'ff9da8', primary: '63efc6', focus: '97bfff' },
+  light: { lens: 'f1f2f3', surface: 'ffffff', line: 'd4dfe9', danger: 'b4233c', primary: '006751', focus: '324cb7' },
+  dark: { lens: '182f46', surface: '132333', line: '314258', danger: 'ff9da8', primary: '63efc6', focus: '97bfff' },
 }
 
 for (const mode of ['light', 'dark']) for (const width of [375, 1000]) {
@@ -60,9 +60,9 @@ for (const mode of ['light', 'dark']) for (const width of [375, 1000]) {
       button: [x+40,y+163,'primary'],
       corner: [x+27,y+143,'surface'],
       outline: [x+21,y+163,'focus'],
-      // The checked track remains green beneath a translucent glass thumb.
+      // The track stays green while the lens transmits the card's light or dark surface.
       track: [x+41,y+217,'008864'],
-      thumb: [x+65,y+217,'58968c'],
+      thumb: [x+65,y+217,'lens'],
     }
     const pixels = await page.evaluate(async ({data, samples}) => {
       const img = new Image()

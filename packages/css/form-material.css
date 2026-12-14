@@ -21,7 +21,7 @@
         .fj-choice-popup,.fj-tokens button {
           border-color:var(--fj-glass-rim,#ffffff30);
           border-radius:var(--fj-glass-radius,1rem);
-          background:color-mix(in srgb,var(--fj-surface) 86%,transparent);
+          background:var(--fj-flare,none),color-mix(in srgb,var(--fj-surface) 86%,transparent);
           backdrop-filter:blur(var(--fj-glass-blur,var(--fj-material-blur,6px)));
         }
         .fj-tokens button { box-shadow:var(--fj-glass-shadow,var(--fj-raised-shadow)) }

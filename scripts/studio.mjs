@@ -16,6 +16,7 @@ for (const [path,js] of [['site.js', outputFiles[0].text], ['dist/catalog.js', a
 }
 await mkdir('dist', {recursive:true})
 await writeFile('dist/index.html', html)
+await copyFile('examples/fjord-og.jpg', 'dist/fjord-og.jpg')
 
 // Keep the docs independently downloadable, like the Studio.
 const docs = await build({...options, entryPoints: ['examples/docs/app.jsx'], write:false})

@@ -35,7 +35,7 @@ test('single selection rails share translucent edges, contrast cues and a CSS-on
       }
     }))
     for(const result of results){
-      expect(result.reflection.match(/radial-gradient/g)).toHaveLength(2)
+      expect(result.reflection.match(/radial-gradient/g)).toHaveLength(4)
       expect(result.tint).toMatch(/0\.46/)
       expect(result.shadow).toContain('inset')
       expect(result.filter).toContain('saturate')

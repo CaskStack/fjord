@@ -123,6 +123,8 @@ test('rename dialog keeps reflections local and away from the center of its cont
   const save=dialog.getByRole('button',{name:'Save changes'})
   const input=dialog.getByRole('textbox')
   const value=(el,key)=>el.evaluate((node,k)=>getComputedStyle(node).getPropertyValue(k).trim(),key)
+  // These coordinates target the settled header, which moves during the morph.
+  await dialog.evaluate(el=>Promise.all(el.getAnimations().filter(a=>a.id==="fj-surface").map(a=>a.finished)))
   await dialog.hover({position:{x:110,y:27}})
   await expect.poll(()=>value(dialog,'--fj-gleam')).toContain('%')
   for(const el of [save,input]){

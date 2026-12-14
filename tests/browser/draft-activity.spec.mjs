@@ -23,6 +23,8 @@ test.beforeEach(async ({page}) => {
 })
 
 test('reload resumes a running review, shows incremental checks and requires explicit approval', async ({page}) => {
+  // Allow for server polling, two reloads and both dialog openings on software-rendered CI.
+  test.setTimeout(60_000)
   const starts = []
   const approvals = []
   page.on('request', req => {

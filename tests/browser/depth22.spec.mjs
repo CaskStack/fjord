@@ -32,8 +32,12 @@ test('field, action and card have distinct depths across modes and nested materi
       await expect(input).toHaveCSS('box-shadow',/inset/)
       expect(await outerOffset(input)).toBeLessThanOrEqual(1)
     }
-    await expect(primary).toHaveCSS('background-image',/linear-gradient/)
-    await expect(page.getByText('Undo')).not.toHaveCSS('background-image',/linear-gradient/)
+    // Both actions reflect light on release. Only the primary has a tinted wash.
+    const secondary = page.getByText('Undo')
+    for (const action of [primary,secondary])
+      await expect(action).toHaveCSS('background-image',/linear-gradient\(112deg/)
+    await expect(primary).toHaveCSS('--fj-wash',/linear-gradient\(145deg/)
+    await expect(secondary).toHaveCSS('--fj-wash','none')
     const action = await outerOffset(primary)
     expect(action).toBeGreaterThan(2)
     expect(await outerOffset(more)).toBeCloseTo(action,1)

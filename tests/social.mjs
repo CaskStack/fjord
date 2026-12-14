@@ -9,7 +9,7 @@ test('the static homepage advertises the deployed social preview without JavaScr
   const home = 'https://caskstack.github.io/fjord/'
   assert.equal(meta('og:url'),home)
   assert.equal(document.querySelector('link[rel="canonical"]').href,home)
-  assert.equal(meta('og:image'),home+'fjord-og.jpg')
+  assert.equal(meta('og:image'),home+'fjord-og.jpg?v=1.0.2')
   assert.equal(meta('og:image:type'),'image/jpeg')
   assert.equal(meta('og:image:width'),'1200')
   assert.equal(meta('og:image:height'),'630')

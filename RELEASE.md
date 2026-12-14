@@ -45,8 +45,8 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | CLI | 28 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 603 | 178 |
-| Lab | — | 197 | 53 |
+| Documentation | — | 604 | 178 |
+| Lab | — | 198 | 53 |
 
 Version 1.1.0 shares surface motion between DOM and React. The first measured browser builds were 12.94 KiB and 137.26 KiB raw respectively, with 5.51 KiB and 46.84 KiB compressed. The DOM archive includes the motion module. CSS measures 110.21 KiB raw and 21.09 KiB compressed. Docs and Lab embed the new behavior. The table adjusts these limits. No runtime dependencies were added. The archived 1.0.4 manual keeps its prior defaults.
 

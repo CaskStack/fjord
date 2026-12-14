@@ -153,8 +153,8 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,603,178)
-  measure('Lab',await readFile('dist/lab/index.html'),197,53)
+  measure('Docs',docs,604,178)
+  measure('Lab',await readFile('dist/lab/index.html'),198,53)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
   assert.equal(manifest.version,version)

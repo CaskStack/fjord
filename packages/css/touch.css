@@ -2,7 +2,7 @@
   /* Reserve horizontal pulls before contact. Let the browser pan on rails,
      and keep page scrolling and pinch zoom available on every action. */
   @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
-    @scope (:root) to ([role=tablist],.fj-glass-dock,.fj-virtual-grid,.fj-table-scroll,.fj-cal-timeline,[data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-preset=contrast],[inert],[aria-disabled=true]) {
+    @scope (:root) to ([role=tablist],.fj-glass-dock,.fj-virtual-grid,.fj-table-scroll,.fj-cal-timeline,[data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-preset=contrast],[inert],[aria-disabled=true]) {
       :is(button.fj-liquid,.fj-liquid-group>button,[data-fjord-material] :is(.fj-button,.fj-choice-clear,.fj-split-toggle,.fj-toolbar>button,.fj-cal-period>button,.fj-cal-actions>button,.fj-tokens>button,.fj-menu>summary)):not(:disabled,[draggable=true]) {
         touch-action:pan-y pinch-zoom;
       }
@@ -19,8 +19,10 @@
 }
 @layer fjord-presets {
   @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
-    @scope ([data-fjord-motion=liquid]) to ([data-fjord-motion]) {
-      :is(:scope,*):is(.fj-liquid,.fj-button,.fj-choice-input,.fj-choice input,.fj-tabs>[role=tablist],.fj-glass-dock,.fj-cal-actions):not(
+    @scope (:root:not([data-fjord-motion]),[data-fjord-motion=liquid]) to ([data-fjord-motion]) {
+      :is(:scope,*):is(.fj-liquid,.fj-glass-dock,
+        :is([data-fjord-material],[data-fjord-material] *):is(.fj-button,.fj-choice-input,.fj-choice input,.fj-tabs>[role=tablist],.fj-cal-actions)
+      ):not(
         :disabled,[aria-disabled=true],[inert],[data-fjord-material=solid],[data-fjord-preset=contrast],[draggable=true],
         :is([aria-disabled=true],[inert],[data-fjord-material=solid],[data-fjord-preset=contrast]) *
       ) {
@@ -43,6 +45,16 @@
             transition-timing-function:ease-out;
           }
         }
+      }
+    }
+  }
+}
+
+@layer fjord-presets {
+  @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
+    @scope ([data-fjord-motion=reduced]) to ([data-fjord-motion],[data-fjord-material=solid],[data-fjord-preset=contrast]) {
+      :is(:scope,*):is(.fj-button,.fj-liquid,.fj-choice-input,.fj-choice input):not(:disabled) {
+        transition:background-color .12s ease-out,color .12s ease-out;
       }
     }
   }

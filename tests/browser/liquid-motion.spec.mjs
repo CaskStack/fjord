@@ -1,13 +1,14 @@
 import {test,expect} from '@playwright/test'
 
-test('Liquid is opt-in, exports with glass settings and yields to reduced motion',async ({page})=>{
+test('Liquid is the default, exports with glass settings and yields to reduced motion',async ({page})=>{
   await page.goto('/dist/docs/index.html#glass-designer')
   const designer=page.getByRole('region',{name:'Glass settings'})
   const select=designer.getByRole('combobox',{name:'Motion',exact:true})
   const scene=designer.locator('.fgd-demo')
   const next=scene.getByRole('button',{name:'Next scene'})
   const toggle=scene.getByRole('switch')
-  await expect(select).toHaveValue('spring')
+  await expect(select).toHaveValue('liquid')
+  await select.selectOption('spring')
   await expect(next).not.toHaveCSS('transition-property',/--fj-wave/)
   await select.selectOption('liquid')
   await expect(designer.locator('pre')).toContainText('data-fjord-motion="liquid"')
@@ -22,24 +23,34 @@ test('Liquid is opt-in, exports with glass settings and yields to reduced motion
   await expect(designer).toContainText('Blue hour')
   await toggle.press('Space')
   await expect(toggle).not.toBeChecked()
+  await select.selectOption('reduced')
+  await expect(toggle).toHaveCSS('transition-property','background-color, color')
+  await expect(designer.locator('pre')).toContainText('data-fjord-motion="reduced"')
+  await next.hover()
+  await page.mouse.down()
+  await expect(next).not.toHaveAttribute('data-fj-pulling')
+  await page.mouse.up()
+  await select.selectOption('liquid')
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(next).not.toHaveCSS('transition-property',/--fj-wave/)
   await expect(toggle).toHaveCSS('transition-duration','0s')
   await designer.getByRole('button',{name:'Reset glass'}).click()
-  await expect(select).toHaveValue('spring')
+  await expect(select).toHaveValue('liquid')
 })
 
 test('Liquid thumb lifts on a short tap, cancels cleanly and respects nested motion settings',async ({page})=>{
   await page.clock.install({time:new Date('2026-01-01T12:00:00Z')})
   await page.goto('/packages/css/style.css')
   await page.setContent(`<!doctype html><link rel="stylesheet" href="/packages/css/style.css">
-    <main data-fjord-material="glass" data-fjord-motion="liquid">
+    <main data-fjord-material="glass">
+      <button class="fj-liquid" id="default">Default</button>
       <input type="range" class="fj-liquid" value="37">
       <div data-fjord-motion="none"><button class="fj-liquid">Quiet</button></div>
       <div data-fjord-material="solid"><button class="fj-liquid">Solid</button></div>
       <button class="fj-liquid" disabled>Disabled</button>
     </main>`)
-  for (const button of await page.getByRole('button').all())
+  await expect(page.locator('#default')).toHaveCSS('transition-property',/--fj-wave/)
+  for (const button of await page.locator('button:not(#default)').all())
     await expect(button).not.toHaveCSS('transition-property',/--fj-wave/)
   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000))
   const range=page.getByRole('slider')

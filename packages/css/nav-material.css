@@ -83,7 +83,7 @@
   }
 }
 @layer fjord-presets {
-  @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+  @scope ([data-fjord-motion=none],[data-fjord-motion=reduced]) to ([data-fjord-motion]) {
     :is(:scope,*).fj-tabs > [role=tablist]:has([aria-selected=true])::after { transition:none }
   }
   @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {

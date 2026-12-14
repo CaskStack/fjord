@@ -47,7 +47,7 @@ function Invitation({draft}) {
 }
 
 export default function Controls() {
-  const [motion, setMotion] = useState('spring')
+  const [motion, setMotion] = useState('liquid')
   const [finish, setFinish] = useState('glass')
   const [backdrop, setBackdrop] = useState('aurora')
   const [draft, setDraft] = useState(sample)
@@ -67,7 +67,7 @@ export default function Controls() {
       <div className="fc-picker">
         {pick('Material',finishes,finish,setFinish)}
         {pick('Background',skies,backdrop,setBackdrop)}
-        {pick('Motion',['Soft','Spring','Liquid','None'],motion,setMotion)}
+        {pick('Motion',['Liquid','Spring','Soft','Reduced','None'],motion,setMotion)}
       </div>
       <div className="fc-editor">
         <Card>

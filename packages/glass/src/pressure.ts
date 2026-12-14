@@ -1,4 +1,5 @@
 import { fusion } from './fusion.js'
+import { allowsMotion, motionMode } from './motion.js'
 import { watchOptics } from './optics.js'
 
 // Only individual press targets move. Keep rows, editable surfaces and
@@ -16,7 +17,7 @@ export const presses = [
 export function enabled(control: HTMLElement, mounted = false) {
   const material = control.closest('[data-fjord-material]')?.getAttribute('data-fjord-material')
   return (mounted || !!material) && material !== 'solid' &&
-    control.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion') !== 'none' &&
+    allowsMotion(control) &&
     control.closest('[data-fjord-preset]')?.getAttribute('data-fjord-preset') !== 'contrast' &&
     !control.matches(':disabled,[draggable=true]') &&
     !control.closest('[aria-disabled=true],[inert],[data-dragging=true]') &&
@@ -36,7 +37,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     if (handled.has(e) || !e.isPrimary || e.button || quiet.matches || !(e.target instanceof win.Element)) return
     const button = e.target.closest<HTMLElement>(selector)
     if (!button || !root.contains(button) || !enabled(button,!!bend)) return
-    const motion = button.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion')
+    const motion = motionMode(button)
     const gain = Math.max(0,Math.min(1,Number(win.getComputedStyle(button).getPropertyValue('--fj-glass-elasticity').trim() || .78)))
     if (!gain) return
     handled.add(e)
@@ -135,7 +136,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     }
     const unwatch = watchOptics(button, () => {
       if (!root.contains(button) || !enabled(button,!!bend) ||
-          motion !== button.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion')) clear()
+          motion !== motionMode(button)) clear()
     })
     stop=clear
     win.addEventListener('pointermove',move,{capture:true,passive:true})

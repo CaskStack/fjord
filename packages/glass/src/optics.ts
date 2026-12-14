@@ -1,9 +1,11 @@
+import { allowsMotion } from './motion.js';
+
 // A zero refraction token removes distortion but still permits reflected light.
 export function optics(element: HTMLElement) {
   const material = element.closest('[data-fjord-material]')?.getAttribute('data-fjord-material');
   const solid = material === 'solid' ||
     element.closest('[data-fjord-preset]')?.getAttribute('data-fjord-preset') === 'contrast';
-  const motion = element.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion') !== 'none';
+  const motion = allowsMotion(element);
   const style = element.ownerDocument.defaultView!.getComputedStyle(element);
   function token(name: string, fallback: number) {
     const value = style.getPropertyValue('--fj-glass-' + name).trim();

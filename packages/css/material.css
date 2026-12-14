@@ -108,7 +108,7 @@
 
   [data-fjord-motion=soft] { --fj-tempo: .2s; --fj-curve: ease-out; }
   [data-fjord-motion=spring] { --fj-tempo: .36s; --fj-curve: cubic-bezier(.25,1.55,.45,1); }
-  @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+  @scope ([data-fjord-motion=none],[data-fjord-motion=reduced]) to ([data-fjord-motion]) {
     :is(:scope,*):is(.fj-button,button.fj-liquid,.fj-liquid-group button,.fj-liquid[role=switch]),
     :is(:scope,*).fj-liquid[role=switch]::before { transition: none; }
     :is(:scope,*):is(.fj-button,button.fj-liquid,.fj-liquid-group button):enabled:active { transform: none; }

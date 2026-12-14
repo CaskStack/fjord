@@ -34,7 +34,7 @@
    stays in the top layer during release, and it cannot intercept another tap. */
 @layer fjord {
   @media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
-    @scope (:root) to ([data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-preset=contrast]) {
+    @scope (:root) to ([data-fjord-material=solid],[data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-preset=contrast]) {
       :is(.fj-glass-menu,.fj-glass-panel,.fj-popover,.fj-menu[open] > div,dialog:is(.fj-modal,.fj-glass-dialog)) {
         --fj-enter:.88 .66;
         --fj-slide:none;

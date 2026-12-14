@@ -8,7 +8,7 @@ Mounted switches follow horizontal drags and commit at the midpoint on release. 
 
 ## Liquid motion
 
-Add `data-fjord-motion="liquid"` to a glass control or its container. Buttons compress and release a moving reflection. Switches and selection lenses overshoot slightly before settling. Mounted controls also respond to pull direction, drag speed and quick taps. The setting leaves colors and form values alone. Choose `none` to suppress motion in a nested region. Reduced motion takes priority.
+Liquid is the default. Use `data-fjord-motion="reduced"` on a control or container for brief color fades without elastic movement. Use `spring` or `soft` for the earlier styles. Buttons compress and release a moving reflection. Switches and selection lenses overshoot slightly before settling. Mounted controls also respond to pull direction, drag speed and quick taps. The setting leaves colors and form values alone. Choose `none` to suppress motion in a nested region. Reduced motion takes priority.
 
 ## Material optics
 

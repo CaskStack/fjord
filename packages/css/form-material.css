@@ -1,5 +1,5 @@
 @layer fjord {
-  @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+  @scope ([data-fjord-motion=none],[data-fjord-motion=reduced]) to ([data-fjord-motion]) {
     :is(:scope,*):is(.fj-choice input,.fj-choice-input) { --fj-choice-speed:0s }
   }
 

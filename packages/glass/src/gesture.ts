@@ -1,3 +1,5 @@
+import { motionMode } from './motion.js'
+
 // Preserve the browser's range value, focus, keyboard and form behavior.
 // Only the switch needs a custom drag position. A tap still uses native click.
 export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegatedHost?: HTMLElement) {
@@ -133,7 +135,7 @@ export function gesture(input: HTMLInputElement, quiet: MediaQueryList, delegate
   return {
     down,
     motion(enabled: boolean) {
-      const fluid = input.closest('[data-fjord-motion]')?.getAttribute('data-fjord-motion') === 'liquid'
+      const fluid = motionMode(input) === 'liquid'
       if (!enabled || liquid !== fluid) clear()
       moving = enabled
       liquid = fluid

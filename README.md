@@ -11,9 +11,9 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install Fjord 1.0
 
-**1.0.3** adds optional [Liquid motion](https://caskstack.github.io/fjord/docs/?motion=liquid#glass-designer). Set `data-fjord-motion="liquid"` on a glass container to try it. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
+**1.0.4** uses [Liquid motion](https://caskstack.github.io/fjord/docs/#glass-designer) by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
 
-See the [migration guide](MIGRATION.md) and [1.0.3 manual](https://caskstack.github.io/fjord/docs/1.0.3/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [1.0.4 manual](https://caskstack.github.io/fjord/docs/1.0.4/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `latest` tag is the intended registry channel. Use the Pages downloads below until publication.
 
@@ -118,7 +118,7 @@ Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midn
 | `--fj-glass-radius`, `--fj-glass-shadow` | CSS radius and box shadow |
 | `--fj-glass-speed`, `--fj-glass-ease` | Transition duration and timing function |
 
-Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `soft`, `spring`, `liquid` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
+Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `liquid` (default), `spring`, `soft`, `reduced` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
 
 ### Interactive controls
 

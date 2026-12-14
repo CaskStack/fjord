@@ -16,7 +16,7 @@
   @supports (anchor-scope: --fj-pick) and (width: anchor-size(width)) and (backdrop-filter:blur(1px)) {
     @media (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (not (prefers-reduced-transparency:reduce)) {
       @scope (:root, [data-fjord-material]:not([data-fjord-material=solid])) to ([data-fjord-material=solid]) {
-        :is(.fj-cal-actions.fj-pane,.fj-liquid-group,.fj-glass-dock):not([data-fjord-motion=none] *,[data-fjord-motion=none])::after {
+        :is(.fj-cal-actions.fj-pane,.fj-liquid-group,.fj-glass-dock):not(:is([data-fjord-motion=none],[data-fjord-motion=reduced]) *,[data-fjord-motion=none],[data-fjord-motion=reduced])::after {
           transition-property:left,top,width,height;
           transition-duration:var(--fj-glass-speed,var(--fj-tempo,.28s));
           transition-timing-function:var(--fj-glass-ease,var(--fj-flow,cubic-bezier(.22,1,.36,1)));

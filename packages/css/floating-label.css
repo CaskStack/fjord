@@ -19,7 +19,7 @@
     .fj-floating-label > input:not(:focus)::placeholder { color:transparent; }
     @media (prefers-reduced-motion:no-preference) {
       .fj-floating-label > label { transition:transform var(--fj-glass-speed,var(--fj-tempo,.18s)) var(--fj-glass-ease,var(--fj-curve,ease-out)); }
-      @scope ([data-fjord-motion=none]) to ([data-fjord-motion]) {
+      @scope ([data-fjord-motion=none],[data-fjord-motion=reduced]) to ([data-fjord-motion]) {
         .fj-floating-label > label { transition:none; }
       }
     }

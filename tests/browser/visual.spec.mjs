@@ -60,7 +60,9 @@ for (const mode of ['light', 'dark']) for (const width of [375, 1000]) {
       button: [x+40,y+163,'primary'],
       corner: [x+27,y+143,'surface'],
       outline: [x+21,y+163,'focus'],
-      thumb: [x+65,y+217,'ffffff'],
+      // The checked track remains green beneath a translucent glass thumb.
+      track: [x+41,y+217,'008864'],
+      thumb: [x+65,y+217,'58968c'],
     }
     const pixels = await page.evaluate(async ({data, samples}) => {
       const img = new Image()

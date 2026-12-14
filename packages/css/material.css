@@ -6,7 +6,7 @@
     --fj-material-saturation: 140%;
     --fj-material-tint: light-dark(#ffffff24,#08132e1f);
     --fj-material-rim: #ffffff33 #ffffff06 #ffffff1a #ffffff0f;
-    --fj-material-light: .24;
+    --fj-material-light: .10;
     --fj-height: .76;
   }
   [data-fjord-material=glass] {
@@ -14,7 +14,7 @@
     --fj-material-saturation: 155%;
     --fj-material-tint: light-dark(#ffffff42,#08132e2e);
     --fj-material-rim: initial;
-    --fj-material-light: .31;
+    --fj-material-light: .12;
     --fj-height: 1;
   }
   [data-fjord-material=frosted] {
@@ -22,7 +22,7 @@
     --fj-material-saturation: 120%;
     --fj-material-tint: light-dark(#ffffff99,#08132e85);
     --fj-material-rim: initial;
-    --fj-material-light: .31;
+    --fj-material-light: .10;
     --fj-height: .9;
   }
   [data-fjord-material=elevated] {
@@ -30,7 +30,7 @@
     --fj-material-saturation: 135%;
     --fj-material-tint: light-dark(#ffffffd1,#08132ec2);
     --fj-material-rim: initial;
-    --fj-material-light: .35;
+    --fj-material-light: .09;
     --fj-height: 1.55;
   }
 
@@ -95,7 +95,7 @@
           border-radius: var(--fj-glass-radius,var(--fj-round));
           border-color: var(--fj-glass-rim,var(--fj-material-rim,#ffffff48 #ffffff0a #ffffff28 #ffffff16));
           box-shadow: var(--fj-glass-shadow,var(--fj-cast));
-          background: radial-gradient(ellipse var(--fj-rim-light,50% 100% at var(--fj-pointer-x,var(--fj-gleam,18%)) var(--fj-pointer-y,var(--fj-glint-y,-25%))),
+          background: radial-gradient(ellipse var(--fj-rim-light,48% 50% at var(--fj-pointer-x,var(--fj-gleam,18%)) min(7%,var(--fj-pointer-y,0%))),
             rgb(255 255 255 / var(--fj-glass-highlight,var(--fj-material-light))),transparent),
             var(--fj-wash),var(--fj-glass-tint,var(--fj-ice));
           backdrop-filter: var(--fj-lens,) saturate(var(--fj-glass-saturation,var(--fj-material-saturation,155%)))
@@ -152,8 +152,8 @@
     }
     :is([data-fj-pulling],[data-fj-gleam]):not(.fj-liquid,.fj-button,.fj-input) {
       --fj-load:.72;
-      --fj-light:var(--fj-glass-highlight,var(--fj-material-light,.31));
-      background-image:radial-gradient(ellipse var(--fj-rim-light,62% 98% at var(--fj-pointer-x,30%) var(--fj-pointer-y,0%)),
+      --fj-light:var(--fj-glass-highlight,var(--fj-material-light,.12));
+      background-image:radial-gradient(ellipse var(--fj-rim-light,56% 48% at var(--fj-pointer-x,30%) 0%),
         rgb(255 255 255 / var(--fj-light)),transparent),var(--fj-pick-fill,none);
       box-shadow:inset 0 1px rgb(255 255 255 / var(--fj-light)),var(--fj-glass-shadow,var(--fj-cast));
     }

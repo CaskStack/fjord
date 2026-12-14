@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install the beta
 
-See the [migration guide](MIGRATION.md) and [0.23.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.23.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [0.24.0-beta.0 manual](https://caskstack.github.io/fjord/docs/0.24.0-beta.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 Use Node 24. Start in a new directory for the standalone HTML example.
 
@@ -149,6 +149,21 @@ Fields sit below the surface, buttons cast a short shadow and cards float higher
 Set `data-fjord-motion="spring"` for a livelier return, `data-fjord-motion="none"` to disable the animation, or tune button travel with `--fj-glass-elasticity` from 0 to 1. For plain HTML, the optional `observeHighlights(root)` export from `@caskstack/fjord-glass` attaches the same behavior. Call the returned handle's `destroy()` method when unmounting the region. Solid surfaces and reduced motion skip tracking.
 
 [Menus](https://caskstack.github.io/fjord/docs/#GlassDropdown) expand from the trigger or context click. Choose **Rename draft** to open a dialog, then press Escape. [Drawers](https://caskstack.github.io/fjord/docs/#Drawer) enter from the trailing edge or rise from the bottom with `placement="bottom"`. These transitions use CSS. React supplies the measured origin for floating panels. Reduced motion, solid surfaces and contrast mode skip the animation. Browsers without support for inert top-layer exits dismiss immediately.
+
+### Glass fusion
+
+In the [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer), press **Next scene** and pull toward the arrow. The two edges join. Pull away while holding to see them separate. The connection follows the pressure spring and never receives clicks or focus.
+
+[Toolbars](https://caskstack.github.io/fjord/docs/#Toolbar) support this automatically with adjacent buttons in a glass scope. Pass `fusion={false}` to disable it. For a custom row, use direct sibling buttons and leave a small gap.
+
+```jsx
+<div role="group" aria-label="History" data-fjord-fusion="">
+  <GlassButton onClick={undo}>Undo</GlassButton>
+  <GlassButton onClick={redo}>Redo</GlassButton>
+</div>
+```
+
+In plain HTML, use the same group attribute, `button.fj-liquid` elements and `observeHighlights(root)` inside a glass material scope. The bridge uses the row’s `::before` pseudo-element. A nearby enabled button on the same row is required. Disabled actions, solid mode and reduced motion leave the controls separate.
 
 ## Component catalog
 

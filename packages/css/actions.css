@@ -37,3 +37,35 @@
     .fj-interval>div,.fj-interval span { background:CanvasText }
   }
 }
+
+@layer fjord {
+  :where(.fj-toolbar,[data-fjord-fusion]):where(:not([data-fjord-fusion=none])) {
+    position:relative;
+    isolation:isolate;
+    --fj-join-alpha:0;
+  }
+  :where([data-fjord-fusion]:not([data-fjord-fusion=none])) {
+    display:inline-flex;
+    align-items:center;
+    gap:.75rem;
+  }
+  @supports (clip-path:path("M0 0Z")) and (backdrop-filter:blur(1px)) {
+    @media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) and (not (prefers-reduced-transparency:reduce)) {
+      :is(.fj-toolbar,[data-fjord-fusion]):not([data-fjord-fusion=none]):has(>button[data-fj-pulling])::before {
+        content:"";
+        position:absolute;
+        z-index:-1;
+        pointer-events:none;
+        left:var(--fj-join-x,0);
+        top:var(--fj-join-y,0);
+        width:var(--fj-join-w,0);
+        height:var(--fj-join-h,0);
+        opacity:var(--fj-join-alpha,0);
+        clip-path:var(--fj-neck);
+        background:linear-gradient(175deg,#ffffff60,transparent 42%,#0a254116 65%,#ffffff3d),
+          var(--fj-glass-tint,var(--fj-material-tint,#ffffff38));
+        backdrop-filter:saturate(150%) blur(4px);
+      }
+    }
+  }
+}

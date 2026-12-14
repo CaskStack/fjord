@@ -1,3 +1,4 @@
+import { fusion } from './fusion.js'
 import { watchOptics } from './optics.js'
 
 // Only individual press targets move. Keep rows, editable surfaces and
@@ -47,6 +48,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
     const onRail = button.matches('[role=tablist]>button,.fj-glass-dock>a,.fj-liquid-group>:is(label,button),.fj-cal-actions>button[aria-pressed]')
     const reach = onRail ? 1.5 : Math.min(14,box.width*.16)
     const rise = onRail ? 0 : Math.min(10,box.height*.22)
+    const join = fusion(button, el=>enabled(el,!!bend))
     const style = button.style
     button.setAttribute('data-fj-pulling','')
     const damping = motion==='spring' ? 15 : 22
@@ -72,9 +74,12 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       frame = error < .005 ? 0 : win.requestAnimationFrame(tick)
       if ((!frame && !target[2]) || !button!.isConnected) return clear()
       const strain = (Math.abs(x)-Math.abs(y))*.006
+      // Cap growth at three pixels per edge so wide actions can pull apart.
+      const stretch = 1+Math.min(join ? 6/box.width : Infinity,.07*p+strain)
+      join?.draw(x,y,stretch,p)
       style.setProperty('--fj-pull',x+'px '+y+'px')
       style.setProperty('--fj-tilt',(onRail ? 0 : x*.26)+'deg')
-      style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : (1+.07*p+strain)+' '+(1-.038*p-strain*.7))
+      style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : stretch+' '+(1-.038*p-strain*.7))
       style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
       bend?.(1+.25*p)
     }
@@ -109,6 +114,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       wake()
     }
     function clear() {
+      join?.stop()
       unwatch()
       detach()
       win.cancelAnimationFrame(frame)

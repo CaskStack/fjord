@@ -1,6 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 0.23.0-beta.0
+# Moving from 0.17.0-alpha.0 to 0.24.0-beta.0
 
-The [beta manual](https://caskstack.github.io/fjord/docs/0.23.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [beta manual](https://caskstack.github.io/fjord/docs/0.24.0-beta.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+## Coming from 0.23.0-beta.0
+
+Update CSS, Glass and React together. The default glass highlight is now 12%. Reflections stay near the edges and nested controls track their own highlights. The [Glass Designer](https://caskstack.github.io/fjord/docs/#glass-designer) still exports explicit `--fj-glass-highlight` overrides.
+
+Nearby toolbar buttons now join visually during a press. Toolbars establish a positioning context and reserve `::before` for this effect. If you already use that pseudo-element or depend on a different containing block, set `fusion={false}` on React Toolbar or `data-fjord-fusion="none"` on the native toolbar. Other button rows opt in with `data-fjord-fusion=""`. Use the [toolbar example](https://caskstack.github.io/fjord/docs/#Toolbar) to check pointer and keyboard behavior.
 
 ## Coming from 0.22.0-beta.0
 

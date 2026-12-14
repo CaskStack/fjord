@@ -7,10 +7,10 @@ const legacy = {
   Frosted: { blur: 16, tint: 52, saturation: 120 },
 }
 const materials = {
-  Crystal: {blur:2, saturation:140, dark:12, light:14, highlight:24},
-  Glass: {blur:6, saturation:155, dark:18, light:26, highlight:31},
-  Frosted: {blur:16, saturation:120, dark:52, light:60, highlight:31},
-  Elevated: {blur:24, saturation:135, dark:76, light:82, highlight:35},
+  Crystal: {blur:2, saturation:140, dark:12, light:14, highlight:10},
+  Glass: {blur:6, saturation:155, dark:18, light:26, highlight:12},
+  Frosted: {blur:16, saturation:120, dark:52, light:60, highlight:10},
+  Elevated: {blur:24, saturation:135, dark:76, light:82, highlight:9},
   Solid: {},
 }
 const backgrounds = ['Aurora','Glacier','Midnight','Arctic','Fjord','Sunset','Brand']
@@ -52,7 +52,10 @@ function Preview({ scope, tokens, classic }) {
       </svg>
       <div className="fgd-sky" aria-live="polite"><small>0{sky+1} / 03</small><strong>{names[sky] || name}</strong></div>
       <div className="fgd-demo">
-        <GlassButton onClick={()=>{setSky((sky+1)%skies.length); setDraft('')}}>Next scene <span aria-hidden="true">→</span></GlassButton>
+        <div role="group" aria-label="Scene navigation" data-fjord-fusion="">
+          <GlassButton aria-label="Previous scene" onClick={()=>{setSky((sky+skies.length-1)%skies.length); setDraft('')}}><span aria-hidden="true">←</span></GlassButton>
+          <GlassButton onClick={()=>{setSky((sky+1)%skies.length); setDraft('')}}>Next scene <span aria-hidden="true">→</span></GlassButton>
+        </div>
         <label>Starlight <GlassSwitch checked={stars} onChange={e=>setStars(e.target.checked)}/></label>
         <label>Tide <GlassSlider value={tide} aria-valuetext={tide+'%'} onChange={e=>setTide(e.target.valueAsNumber)}/></label>
       </div>
@@ -189,7 +192,7 @@ export default function GlassDesigner() {
           onChange={e=>{setClassic(e.target.checked); choose(e.target.checked?'Default':'Glass')}}/> Legacy glass presets</label>
       </div>
     </div>
-    <p className="hint">Try the individual controls{!classic && ' and rename the scene using a standard card, text field and button'}. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
+    <p className="hint">Hold Next scene and pull toward the left arrow to join the glass. Pull away to separate it. Try the other controls{!classic && ' and rename the scene using a standard card, text field and button'}. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
     <div className="fgd-row">
       <strong>Glass CSS</strong>
       <a download="fjord-glass.css" href={'data:text/css;charset=utf-8,'+encodeURIComponent(css)}>Download CSS</a>

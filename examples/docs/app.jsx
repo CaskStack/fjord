@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import Playground from './playground.jsx'
 import Composer from './composer.jsx'
 import Planner from './planner.jsx'
-import { Drawer, Popover, CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
+import { Toolbar, Drawer, Popover, CommandPalette, GlassDialog, GlassDock, GlassDropdown, GlassToast, GlassButton, GlassInput } from '@caskstack/fjord-react'
 import Controls from './controls.jsx'
 import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
@@ -113,12 +113,23 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once in your application and render a component.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.23.0-beta.0/"}>Versioned manual</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrading to the beta</a> · <a href={studio+"docs/0.24.0-beta.0/"}>Versioned manual</a></p>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Use observeHighlights for pressure inside a material scope and observeLiquidGlass for refraction on individual lenses.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
     <Code text={"import { observeLiquidGlass, observeHighlights } from '@caskstack/fjord-glass'\nconst glass = observeLiquidGlass(document.body)\nconst pressure = observeHighlights(document.body)\n// On teardown\npressure.destroy()\nglass.destroy()"}/>
     <p><a href={repo+'/tree/main/integrations/laravel'}>Blade and Livewire</a> · <a href={repo+'/tree/main/examples/laravel-go'}>Laravel Go with Inertia</a> · <a href={studio+'npm/SHA256SUMS'}>Package checksums</a></p>
+  </>
+}
+
+function ToolbarDemo() {
+  const [size, setSize] = useState(18)
+  return <>
+    <Toolbar material="glass" label="Text size">
+      <GlassButton disabled={size<=14} onClick={()=>setSize(size-2)}>Smaller</GlassButton>
+      <GlassButton disabled={size>=28} onClick={()=>setSize(size+2)}>Larger</GlassButton>
+    </Toolbar>
+    <p aria-live="polite" style={{fontSize:size}}>Winter release · {size} px</p>
   </>
 }
 
@@ -212,7 +223,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v0.23.0-beta.0</span></div>
+        <div className="crumb">{selected.group} <span>v0.24.0-beta.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
@@ -247,6 +258,7 @@ function App() {
             <p><a href="#dashboard">Try this in the campaign dashboard</a></p>}
           {['Calendar','Scheduler'].includes(item.name) && <p><a href="#schedule">Try day, week, month and agenda views</a></p>}
           {['FjordProvider','Card','TextField','Button'].includes(item.name) && <MaterialPreview/>}
+          {item.name==='Toolbar' && <ToolbarDemo/>}
           {item.name==='Drawer' && <Drawer material="frosted" placement="bottom" trigger="Open bottom sheet" title="Writing tips"><p>Keep your subject short.</p></Drawer>}
           {item.name==='Popover' && <Popover material="glass" tooltip trigger="What is reach?">Reach counts unique recipients.</Popover>}
           {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}

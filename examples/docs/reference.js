@@ -233,7 +233,7 @@ export const reference = [
       `<PageHeader title="Campaigns" description="Upcoming releases"
   actions={<a href="/new">New draft</a>} />`],
     ['Toolbar', 'Let users move between actions with arrow keys, Home and End.',
-      'label names the toolbar. Supply enabled buttons or links as focus targets.',
+      'Hold a button and pull toward its neighbor. Nearby glass buttons join during pressure. Use fusion={false} to keep them separate. Links retain their own behavior.',
       `<Toolbar label="Editing">
   <button type="submit">Save</button>
   <button type="reset">Reset</button>

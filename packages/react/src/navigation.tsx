@@ -116,8 +116,8 @@ export function Pagination({ material, page, totalPages, onPageChange }: Materia
 }
 
 /** A toolbar for action buttons and links. */
-export function Toolbar({ material, label = 'Actions', children }: Region) {
-  return <div role="toolbar" data-fjord-material={material} className="fj-toolbar" aria-label={label} onKeyDown={event => {
+export function Toolbar({ material, label = 'Actions', children, fusion = true }: Region & { fusion?: boolean }) {
+  return <div role="toolbar" data-fjord-fusion={fusion ? undefined : 'none'} data-fjord-material={material} className="fj-toolbar" aria-label={label} onKeyDown={event => {
     const actions = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:enabled, a[href]'))
       .filter(action => !action.closest('[hidden], [inert], dialog:not([open])'));
     const i = actions.indexOf(event.target as HTMLElement);

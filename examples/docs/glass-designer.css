@@ -66,3 +66,5 @@
   .fgd-moon,.fgd-scene>svg {display:none}
   .fgd .fgd-presets button[aria-pressed=true] {text-decoration:underline}
 }
+.fgd-demo [data-fjord-fusion] button:first-child {padding-inline:0;width:2.875rem;flex:none;justify-content:center}
+.fgd-demo [data-fjord-fusion] button:last-child {flex:1;padding-inline:.8rem;gap:.25rem}

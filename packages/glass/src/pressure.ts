@@ -88,7 +88,7 @@ export function pressure(root: HTMLElement | Document, selector: string, bend?: 
       style.setProperty('--fj-squish',onRail ? '1 '+(1-.05*p) : stretch+' '+(1-.038*p-strain*.7))
       // A tilted lens shifts its broad shadow away from the raised edge.
       if (!onRail) style.setProperty('--fj-cast-x', (2-.32*x)+'px')
-      style.setProperty('--fj-gather',String(Math.max(.24,1-.62*p/gain+Math.hypot(x,y)*.05)))
+      style.setProperty('--fj-gather',String(Math.max(.24,1-.62*force/gain+Math.hypot(x,y)*.05)))
       bend?.(1+(liquid ? .45 : .25)*p)
     }
     function wake() {

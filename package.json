@@ -5,7 +5,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "tsc -p packages/orbs && tsc -p packages/glass && tsc -p packages/react && node scripts/bundle.mjs && node scripts/studio.mjs",
+    "build": "tsc -p packages/orbs && tsc -p packages/glass && tsc -p packages/react && node scripts/bundle.mjs && node scripts/studio.mjs && node scripts/mcp.mjs",
     "test": "npm run build && node --test tests/*.mjs",
     "test:browser": "playwright test",
     "studio": "npm run build",
@@ -16,6 +16,7 @@
     "check:registry": "node scripts/check-registry.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@playwright/test": "^1.66.0",
     "@types/react": "^19.0.0",
     "axe-core": "4.14.1",

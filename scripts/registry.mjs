@@ -8,7 +8,7 @@ import {build} from 'esbuild'
 
 const json = async path => JSON.parse(await readFile(path,'utf8'))
 const dest = resolve('dist/npm')
-const names = ['css','dom','orbs','glass','react','cli']
+const names = ['css','dom','orbs','glass','react','cli','mcp']
 
 export function validatePackage(pkg, name, version, lock) {
   assert.match(version,/^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/, 'Expected a stable 1.x version')

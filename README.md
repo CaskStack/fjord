@@ -9,13 +9,15 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 1.1
+## Install Fjord 1.2
+
+**1.2.0** adds [Fjord MCP](packages/mcp/README.md), a [component registry](https://caskstack.github.io/fjord/registry.json) and [llms.txt](https://caskstack.github.io/fjord/llms.txt). Run `fjord mcp` from the packaged CLI or install the [standalone MCP server](https://caskstack.github.io/fjord/npm/mcp.tgz).
 
 **1.1.1** adds an illuminated inset focus rim for glass controls. Keyboard users retain a solid outline in high contrast. Text fields can also show focus when clicked. Mouse presses are lighter than touch presses.
 
 **1.1.0** expands [menus and dialogs](https://caskstack.github.io/fjord/docs/#GlassDropdown) from their triggers by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
 
-See the [migration guide](MIGRATION.md) and [1.1.1 manual](https://caskstack.github.io/fjord/docs/1.1.1/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [1.2.0 manual](https://caskstack.github.io/fjord/docs/1.2.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `latest` tag is the intended registry channel. Use the Pages downloads below until publication.
 

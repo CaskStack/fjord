@@ -1,0 +1,27 @@
+{
+  "name": "@caskstack/fjord-mcp",
+  "version": "1.2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CaskStack/fjord.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://caskstack.github.io/fjord/docs/",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "description": "Read-only Fjord component tools for MCP clients.",
+  "bin": {
+    "fjord-mcp": "fjord-mcp.mjs"
+  },
+  "files": [
+    "fjord-mcp.mjs",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

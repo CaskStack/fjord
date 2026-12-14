@@ -13,7 +13,7 @@ npm run distribute
 npm run test:browser
 ```
 
-The distribution step packs all six workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `npm run check:release`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
+The distribution step packs all seven workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `npm run check:release`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
 
 Use a local Chromium installation through `CHROMIUM_PATH` if Playwright has no managed browser. Review the Laravel Go tests and browser job on the same commit. For Blade, run the following commands with PHP 8.3 or later and Composer in `integrations/laravel`.
 
@@ -26,9 +26,9 @@ That check validates Composer metadata, runs the PHP tests and inspects the gene
 
 ## Rehearse registry distribution
 
-The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `latest` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the six archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
+The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `latest` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the seven archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
 
-GitHub Actions retains the six archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
+GitHub Actions retains the seven archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
 
 Before public distribution, confirm scope ownership, available versions, publisher access and an explicit release decision. Publish the tested archives with the public `latest` channel, keeping the CLI last. Verify the exact versions and integrity values against the manifest before using `fjord init dashboard-react --npm`. An offline rehearsal cannot establish registry availability or permissions. Packagist registration requires a separately versioned Laravel source.
 
@@ -42,11 +42,14 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | React | 108 | 138 | 47.5 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 22.5 | 30.5 | 11.25 |
-| CLI | 28 | — | — |
+| CLI | 48 | — | — |
+| MCP | 42 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 604 | 178 |
+| Documentation | — | 605 | 178 |
 | Lab | — | 198 | 53 |
+
+Version 1.2.0 embeds the MCP registry and server in the CLI for offline use. Rebuild the private Worker from the same commit after the package checks pass. See [MCP-PLAN.md](MCP-PLAN.md).
 
 Version 1.1.0 shares surface motion between DOM and React. The first measured browser builds were 12.94 KiB and 137.26 KiB raw respectively, with 5.51 KiB and 46.84 KiB compressed. The DOM archive includes the motion module. CSS measures 110.21 KiB raw and 21.09 KiB compressed. Docs and Lab embed the new behavior. The table adjusts these limits. No runtime dependencies were added. The archived 1.0.4 manual keeps its prior defaults.
 
@@ -111,7 +114,7 @@ Manual accessibility review, physical device checks and downstream application t
 
 ## Distribution checklist
 
-1. Keep all six workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
+1. Keep all seven workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
 2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the release manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
 3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use `latest` only for stable versions. The React starter defaults to the Pages archive. The optional `--npm` flag pins the exact CLI version.
 4. Before a Composer release, prepare a separately versioned package source rooted at `integrations/laravel`, with its license and service provider. Confirm the tag and package name before registering that source with Packagist.

@@ -13,22 +13,8 @@ import Controls from './controls.jsx'
 import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
-import { reference } from './reference.js'
+import { components, additions } from './reference.js'
 
-const additions = [
-  {name:'GlassDock', description:'Move between destinations using ordinary links in a compact glass navigation bar.',
-    props:'label names the navigation landmark. Give each item a label and href. Set current to the active href. Optional icons are decorative.',
-    code:'<GlassDock label="Sections" current="#drafts" items={[\n  { label: "Drafts", href: "#drafts" },\n  { label: "Reports", href: "#reports" }\n]} />'},
-  {name:'GlassDropdown', description:'Open Actions with a keyboard, pointer or touch. Watch the menu grow from the button, then choose Rename draft. Escape folds the dialog back into Actions.',
-    props:'label names the trigger. Supply items with label, onSelect and optional disabled. Enable contextMenu to support right-click and Shift+F10 on the trigger. Arrow keys move through available actions. Escape closes the menu.',
-    code:'<GlassDropdown contextMenu label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
-  {name:'GlassDialog', description:'Choose Actions, then Rename draft. Press Escape to fold the dialog back into Actions. Focus returns immediately.',
-    props:'Provide open, title, onClose and children. Use onClose to update application state after dismissal.',
-    code:'<GlassDialog open={open} title="Rename draft" onClose={() => setOpen(false)}>\n  <form onSubmit={save}>\n    <label>Name <input name="title" required /></label>\n    <button type="submit">Save</button>\n  </form>\n</GlassDialog>'},
-  {name:'GlassToast', description:'Announce a result without moving focus away from the current task.',
-    props:'message and onDismiss are required. tone accepts info, success or error. Notifications persist until dismissed unless you set duration in milliseconds.',
-    code:'{saved && <GlassToast message="Draft saved" tone="success"\n  onDismiss={() => setSaved(false)} />}'}]
-const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference]
 const groups = [...new Set(components.map(item => item.group))]
 const studio = 'https://caskstack.github.io/fjord/'
 const repo = 'https://github.com/CaskStack/fjord'
@@ -113,7 +99,10 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.1.1/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.2.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <h2>Connect an AI assistant</h2>
+    <p>Use the read-only <a href={repo+'/blob/main/packages/mcp/README.md'}>Fjord MCP server</a> to search components, inspect props and generate examples. See the <a href={studio+'llms.txt'}>AI index</a> or <a href={studio+'registry.json'}>JSON registry</a>.</p>
+    <Code text={'npx --yes --package='+studio+'npm/mcp.tgz fjord-mcp'}/>
     <h2>Other integrations</h2>
     <p>For plain HTML or Go templates, load the stylesheet and add <code>fj-liquid</code> to native controls. Use observeHighlights for pressure and observeLiquidGlass for refraction.</p>
     <Code text={'npm install '+studio+'npm/glass.tgz'}/>
@@ -223,7 +212,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v1.1.1</span></div>
+        <div className="crumb">{selected.group} <span>v1.2.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}

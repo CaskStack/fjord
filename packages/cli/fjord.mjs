@@ -4,7 +4,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-const usage = `Usage: fjord init [css|react|dashboard|dashboard-react] [--dir PATH] [--npm]
+const usage = `Usage: fjord mcp
+       fjord init [css|react|dashboard|dashboard-react] [--dir PATH] [--npm]
 
   css     Create fjord.css and fjord.html (default).
   react   Create fjord.css and FjordDemo.tsx for React 19.
@@ -102,6 +103,10 @@ async function init() {
   })
   if (values.help || !process.argv.slice(2).length) return console.log(usage)
   const [command, ...modes] = positionals
+  if (command === 'mcp' && process.argv.length === 3) {
+    await import('./dist/mcp.mjs')
+    return
+  }
   if (values.react) modes.push('react')
   if (values.css) modes.push('css')
   const [mode = 'css'] = modes

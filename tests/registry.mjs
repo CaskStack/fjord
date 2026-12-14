@@ -11,7 +11,7 @@ const check = (input, entry=lock['packages/react']) => validatePackage(input,'re
 
 test('the stable release channel covers every locked workspace',()=>{
   const workspaces = Object.keys(lock).filter(key=>key.startsWith('packages/'))
-  assert.equal(workspaces.length,6)
+  assert.equal(workspaces.length,7)
   for(const path of workspaces){
     validatePackage(read(path+'/package.json'),path.slice('packages/'.length),pkg.version,lock[path])
   }

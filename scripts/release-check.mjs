@@ -17,7 +17,8 @@ const budgets = {
   react: {archive:108, raw:138, gzip:47.5},
   orbs:  {archive:22, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
-  cli:   {archive:28},
+  cli:   {archive:48},
+  mcp:   {archive:42},
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
@@ -83,6 +84,14 @@ try {
     assert.equal(pkg.type,'module')
     assert.deepEqual(pkg.dependencies ?? {},{},'Unexpected runtime dependency in '+pkg.name)
     assert.deepEqual(pkg.peerDependencies ?? {},name==='react'?{react:'^19.0.0'}:{})
+    if (name==='cli' || name==='mcp') {
+      const rpc = JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})
+      const entry = join(target,pkg.bin[name==='cli'?'fjord':'fjord-mcp'])
+      const response = JSON.parse(execFileSync(process.execPath,[entry,...(name==='cli'?['mcp']:[])],
+        {input:rpc+'\n',encoding:'utf8',cwd:dir,timeout:10000}))
+      assert.equal(response.result.tools.length,9)
+      if (name==='mcp') continue
+    }
     if (name==='cli') {
       const bin = join(target,pkg.bin.fjord)
       for (const mode of ['dashboard','dashboard-react']) {
@@ -153,7 +162,7 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,604,178)
+  measure('Docs',docs,605,178)
   measure('Lab',await readFile('dist/lab/index.html'),198,53)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))

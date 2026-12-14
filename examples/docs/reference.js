@@ -379,3 +379,18 @@ export const reference = [
   ]} />`],
   ]),
 ]
+
+export const additions = [
+  {name:'GlassDock', description:'Move between destinations using ordinary links in a compact glass navigation bar.',
+    props:'label names the navigation landmark. Give each item a label and href. Set current to the active href. Optional icons are decorative.',
+    code:'<GlassDock label="Sections" current="#drafts" items={[\n  { label: "Drafts", href: "#drafts" },\n  { label: "Reports", href: "#reports" }\n]} />'},
+  {name:'GlassDropdown', description:'Open Actions with a keyboard, pointer or touch. Watch the menu grow from the button, then choose Rename draft. Escape folds the dialog back into Actions.',
+    props:'label names the trigger. Supply items with label, onSelect and optional disabled. Enable contextMenu to support right-click and Shift+F10 on the trigger. Arrow keys move through available actions. Escape closes the menu.',
+    code:'<GlassDropdown contextMenu label="Actions" items={[\n  { label: "Rename", onSelect: () => setOpen(true) },\n  { label: "Archive", onSelect: archive }\n]} />'},
+  {name:'GlassDialog', description:'Choose Actions, then Rename draft. Press Escape to fold the dialog back into Actions. Focus returns immediately.',
+    props:'Provide open, title, onClose and children. Use onClose to update application state after dismissal.',
+    code:'<GlassDialog open={open} title="Rename draft" onClose={() => setOpen(false)}>\n  <form onSubmit={save}>\n    <label>Name <input name="title" required /></label>\n    <button type="submit">Save</button>\n  </form>\n</GlassDialog>'},
+  {name:'GlassToast', description:'Announce a result without moving focus away from the current task.',
+    props:'message and onDismiss are required. tone accepts info, success or error. Notifications persist until dismissed unless you set duration in milliseconds.',
+    code:'{saved && <GlassToast message="Draft saved" tone="success"\n  onDismiss={() => setSaved(false)} />}'}]
+export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference]

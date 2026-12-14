@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 const dest = resolve('dist/npm')
 await mkdir(dest, {recursive:true})
 const sums = []
-for (const name of ['css','orbs','react','glass','cli','dom']) {
+for (const name of ['css','orbs','react','glass','cli','dom','mcp']) {
   const cwd = resolve('packages', name)
   await copyFile('LICENSE', cwd + '/LICENSE')
   const [pkg] = JSON.parse(execFileSync('npm', ['pack','--json','--pack-destination',dest],{cwd,encoding:'utf8'}))

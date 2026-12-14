@@ -1,13 +1,15 @@
 # Fjord CLI
 
-Use Node 20 or later with the packaged CLI. From a Fjord checkout, run `npm ci` with Node 24 and then run these commands from the repository root.
+Run `fjord mcp` to connect a local MCP client over standard input and output. [Tool guide](https://github.com/CaskStack/fjord/blob/main/packages/mcp/README.md)
+
+Use Node 20 or later with the packaged CLI. From a Fjord checkout, run `npm ci` and `npm run build` with Node 24 and then run these commands from the repository root.
 
 ```sh
 npm pack --workspace @caskstack/fjord-cli
 node packages/cli/fjord.mjs init css --dir my-demo
 ```
 
-To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-1.1.1.tgz` from an empty project with the tarball present. Then choose one starter.
+To install the tarball offline, run `npm install --offline --no-save ./caskstack-fjord-cli-1.2.0.tgz` from an empty project with the tarball present. Then choose one starter.
 
 ```sh
 ./node_modules/.bin/fjord init css --dir demo

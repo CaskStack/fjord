@@ -17,6 +17,6 @@ For a fresh checkout first run `npm ci`. The build verifies the release and copi
 
 Run `npx wrangler@4.174.0 dev --local` and then `node cloudflare/check.mjs http://localhost:8787`. After deployment run `node cloudflare/check.mjs` to include the public www redirect. Check DNS and TLS for both domains before advertising the new address.
 
-Use Streamable HTTP at `https://fjordui.com/mcp`. This public endpoint accepts JSON-RPC POST requests up to 64 KiB. GET returns 405. Tools use the public catalog and have no access to project files. The existing endpoint at `https://caskstack.com/mcp/fjord` remains independent. Existing CLI archives still refer to Pages. Change the defaults in a future package release.
+Use Streamable HTTP at `https://fjordui.com/mcp`. This public endpoint accepts JSON-RPC POST requests up to 64 KiB. Browser navigation shows setup instructions. Event-stream probes and generic GET requests return 405. Tools use the public catalog and have no access to project files. The existing endpoint at `https://caskstack.com/mcp/fjord` remains independent. Existing CLI archives still refer to Pages. Change the defaults in a future package release.
 
 Roll back to the last working Worker version in Cloudflare if verification fails. Keep the Pages deployment and CaskStack endpoint available during rollback.

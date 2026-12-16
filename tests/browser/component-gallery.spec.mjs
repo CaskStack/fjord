@@ -62,3 +62,10 @@ test('phone gallery has no page overflow and supports Vue interactions',async ({
   await page.locator('.full button').click()
   await expect(page.locator('.full button')).toHaveText('Saved')
 })
+
+test('preview toolbar sizing stays separate from form controls',async ({page})=>{
+  await page.goto(url+'#/SmartForm')
+  const submit=page.locator('.full').getByRole('button',{name:'Submit'})
+  await expect(submit).toBeVisible()
+  expect(await submit.evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true)
+})

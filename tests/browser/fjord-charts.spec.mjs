@@ -28,12 +28,12 @@ test('keyboard inspection synchronizes by month and exposes exact values without
   await expect(orders.locator('tbody tr').last()).toContainText('Jun')
 })
 
-test('all gallery plots fit a narrow screen and respect reduced motion', async ({page}) => {
-  await page.setViewportSize({width:320,height:750})
-  await page.emulateMedia({reducedMotion:'reduce'})
-  const picker = gallery(page).getByRole('combobox', {name:'Chart type'})
-  for (const kind of ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo','heatmap',
+for (const kind of ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo','heatmap',
                       'gauge','scatter','bubble','funnel','waterfall','treemap','sankey']) {
+  test(`${kind} fits a narrow screen and respects reduced motion`, async ({page}) => {
+    await page.setViewportSize({width:320,height:750})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    const picker = gallery(page).getByRole('combobox', {name:'Chart type'})
     await picker.selectOption(kind)
     const figure = chart(page,kind)
     const svg = figure.locator('svg[viewBox="0 0 640 300"]').first()
@@ -47,8 +47,8 @@ test('all gallery plots fit a narrow screen and respect reduced motion', async (
     await expect(figure.getByRole('table')).toBeVisible()
     expect(await figure.evaluate(el => el.scrollWidth - el.clientWidth),kind).toBeLessThanOrEqual(1)
     await figure.locator('summary',{hasText:'View data'}).click()
-  }
-})
+  })
+}
 
 test('downloaded chart files contain data, vector geometry and a decodable PNG', async ({page}) => {
   const orders = chart(page,'grouped-bar')

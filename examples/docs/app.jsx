@@ -99,7 +99,7 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.2.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.3.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
     <h2>Connect an AI assistant</h2>
     <p>Use the read-only <a href={repo+'/blob/main/packages/mcp/README.md'}>Fjord MCP server</a> to search components, inspect props and generate examples. See the <a href={studio+'llms.txt'}>AI index</a> or <a href={studio+'registry.json'}>JSON registry</a>.</p>
     <Code text={'npx --yes --package='+studio+'npm/mcp.tgz fjord-mcp'}/>
@@ -212,7 +212,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v1.2.0</span></div>
+        <div className="crumb">{selected.group} <span>v1.3.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
@@ -243,7 +243,7 @@ function App() {
             <p><a href="#composer">Try this in the campaign composer</a></p>}
           {['KanbanBoard','VirtualGrid','TreeView','SplitPane','NotificationCenter','GlassSegmentedControl','GlassRadioGroup'].includes(item.name) &&
             <p><a href="#workflow">Try this in the campaign workflow</a></p>}
-          {['DashboardBuilder','AssistantChat','CommandCenter','DonutChart','TrendChart','GlassRail','GlassFloatingPanel'].includes(item.name) &&
+          {['Chart','DashboardBuilder','AssistantChat','CommandCenter','DonutChart','TrendChart','GlassRail','GlassFloatingPanel'].includes(item.name) &&
             <p><a href="#dashboard">Try this in the campaign dashboard</a></p>}
           {['Calendar','Scheduler'].includes(item.name) && <p><a href="#schedule">Try day, week, month and agenda views</a></p>}
           {['FjordProvider','Card','TextField','Button'].includes(item.name) && <MaterialPreview/>}
@@ -251,10 +251,11 @@ function App() {
           {item.name==='Drawer' && <Drawer material="frosted" placement="bottom" trigger="Open bottom sheet" title="Writing tips"><p>Keep your subject short.</p></Drawer>}
           {item.name==='Popover' && <Popover material="glass" tooltip trigger="What is reach?">Reach counts unique recipients.</Popover>}
           {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}
-          {['AssistantChat','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart'].includes(item.name) &&
+          {['AssistantChat','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart','Chart'].includes(item.name) &&
             <p>Inherits the nearest <a href="#FjordProvider">FjordProvider</a> finish. Set <code>material="solid"</code> on this component for an opaque surface.</p>}
           <h2>Usage</h2>
-          <Code text={`import { ${item.name} } from '@caskstack/fjord-react'\n\n${item.code}`}/>
+          {item.package && <Code text={`npm install ${studio}npm/charts.tgz`}/>}
+          <Code text={`import { ${item.name} } from '${item.package ?? '@caskstack/fjord-react'}'\n\n${item.code}`}/>
           {item.name === 'FjordProvider' && <>
             <h2>HTML and Go templates</h2>
             <Code text={'<section data-fjord-material="glass" data-fjord-background="aurora">\n  <button type="button" class="fj-button">Preview</button>\n</section>'}/>

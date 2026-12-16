@@ -3,16 +3,20 @@ import assert from 'node:assert/strict'
 import ts from 'typescript'
 import { build } from 'esbuild'
 import { components } from '../examples/docs/reference.js'
+import {Chart} from '../packages/charts/dist/index.js'
 import * as react from '../packages/react/dist/index.js'
 
 const {version} = JSON.parse(await readFile('packages/react/package.json','utf8'))
 const site = 'https://caskstack.github.io/fjord/'
 const docs = site+'docs/'+version+'/'
-assert.deepEqual(components.map(c=>c.name).sort(),Object.keys(react).sort(),'Document each React export exactly once')
+assert.deepEqual(components.filter(c=>!c.package).map(c=>c.name).sort(),Object.keys(react).sort(),'Document each React export exactly once')
+assert.equal(typeof Chart,'function')
+assert.deepEqual(components.filter(c=>c.package).map(c=>[c.package,c.name]),[['@caskstack/fjord-charts','Chart']])
 const entry='packages/react/dist/index.d.ts'
-const program=ts.createProgram([entry],{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,strict:true,skipLibCheck:true})
+const chartsEntry='packages/charts/dist/index.d.ts'
+const program=ts.createProgram([entry,chartsEntry],{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,strict:true,skipLibCheck:true})
 const checker=program.getTypeChecker()
-const symbols=checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(entry)))
+const symbols=[entry,chartsEntry].flatMap(path=>checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path))))
 function describe(component) {
   const symbol=symbols.find(s=>s.name===component.name)
   const signature=checker.getTypeOfSymbol(symbol).getCallSignatures()[0]
@@ -26,7 +30,13 @@ function describe(component) {
     .map(p=>({name:p.name,required:!(p.flags & ts.SymbolFlags.Optional),
       type:checker.typeToString(checker.getTypeOfSymbol(p),signature.declaration,ts.TypeFormatFlags.NoTruncation)
         .replace(/import\("[^"]+"\)\./g,'')}))
-  return {...component,properties,signature:signature.declaration.parameters[0]?.type?.getText() ?? '{}',
+  let variants
+  if (component.name==='Chart') {
+    const config=checker.getTypeOfSymbol(fields.find(p=>p.name==='config'))
+    variants=checker.getTypeOfSymbol(config.getProperty('kind')).types.map(t=>t.value)
+    for (const kind of variants) assert.ok(component.description.includes(kind),'Document Chart kind '+kind)
+  }
+  return {...component,variants,properties,signature:signature.declaration.parameters[0]?.type?.getText() ?? '{}',
     url:docs+'#'+component.name}
 }
 const tokens={}

@@ -42,7 +42,9 @@ Try asking your assistant to find a glass menu, show its required props, then ge
 | check_accessibility | `{"name":"Button","foreground":"#222222","background":"#ffffff","visibleFocus":true}` |
 | get_installation | `{"framework":"react"}` |
 
-The [registry](https://caskstack.github.io/fjord/registry.json) includes the version, manual URLs, excerpts, type signatures and Fjord-specific properties for every React export. Native HTML attributes are inherited through the listed React types. Documentation snippets may depend on application state or callbacks. Layouts are self-contained TSX starters for dashboard, form and settings. Installation guidance covers React, HTML, DOM, Go and Laravel.
+The [registry](https://caskstack.github.io/fjord/registry.json) includes the version, manual URLs, excerpts, type signatures and Fjord-specific properties for every React export. Native HTML attributes are inherited through the listed React types. Documentation snippets may depend on application state or callbacks. Layouts are self-contained TSX starters for dashboard, form and settings. Installation guidance covers React, Charts, HTML, DOM, Go and Laravel.
+
+For the optional charts package, call `get_installation` with `{"framework":"charts"}`. Call `get_component` with `{"name":"Chart"}` for the supported `variants` and `get_example` with the same argument for a stacked area example. For a simple line or bar chart, use `LineChart` or `BarChart` directly from Fjord React.
 
 Accessibility checks use caller-reported behavior and optional opaque colors sampled after compositing. Test glass over each background, keyboard navigation, zoom and assistive technology in the real interface. A clean result does not certify WCAG compliance.
 

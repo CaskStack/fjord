@@ -1,3 +1,4 @@
+import ChartGallery from './charts.jsx'
 import {useState, useRef} from 'react'
 import {
   DashboardBuilder, CommandCenter, GlassRail, GlassFloatingPanel, GlassSegmentedControl,
@@ -125,5 +126,6 @@ export default function Dashboard() {
       <AssistantChat voice={voice==='off' ? undefined : {state:voice,amplitude:voice==='listening' ? .4 : .8}}
         label="Report assistant" suggestions={['Summarize the report','Compare channels']} respond={respond}/>
     </div>
+    <ChartGallery/>
   </div>
 }

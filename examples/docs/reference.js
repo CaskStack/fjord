@@ -393,4 +393,18 @@ export const additions = [
   {name:'GlassToast', description:'Announce a result without moving focus away from the current task.',
     props:'message and onDismiss are required. tone accepts info, success or error. Notifications persist until dismissed unless you set duration in milliseconds.',
     code:'{saved && <GlassToast message="Draft saved" tone="success"\n  onDismiss={() => setSaved(false)} />}'}]
-export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference]
+const charts = {
+  name:'Chart', group:'Data and scheduling', package:'@caskstack/fjord-charts',
+  description:'Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap or sankey.',
+  props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals.',
+  code:`<Chart config={{
+  kind: 'stacked-area',
+  title: 'Visits by channel',
+  labels: ['Mon', 'Tue', 'Wed', 'Thu'],
+  series: [
+    {name: 'Email', values: [23, 34, 29, 44]},
+    {name: 'Social', values: [11, 14, 21, 18]}
+  ]
+}} />`,
+}
+export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference, charts]

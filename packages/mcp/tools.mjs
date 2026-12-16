@@ -57,12 +57,14 @@ register('search_components','Search names, categories, descriptions and props b
 register('get_component','Inspect one export, its Fjord-specific props, required fields and React types.',
   control,['name'],({name})=>{
     const {code,...component}=find(name)
-    return {component,dependencies:['react@19','react-dom@19','@caskstack/fjord-react','@caskstack/fjord-css']}
+    const packages=component.package?[component.package]:['@caskstack/fjord-react','@caskstack/fjord-css']
+    return {component,dependencies:['react@19','react-dom@19',...packages]}
   })
 register('get_example','Get the documented JSX snippet and import. Provide application handlers and data as needed.',
   control,['name'],({name})=>{
     const c=find(name)
-    return {url:c.url,imports:"import '@caskstack/fjord-css'\nimport { "+c.name+" } from '@caskstack/fjord-react'",jsx:c.code,notes:c.props}
+    const css=c.package?'':"import '@caskstack/fjord-css'\n"
+    return {url:c.url,imports:css+"import { "+c.name+" } from '"+(c.package??'@caskstack/fjord-react')+"'",jsx:c.code,notes:c.props}
   })
 register('get_theme','Return Fjord CSS tokens for a preset and material.',
   {preset:choice('light','dark','contrast'),material},[],({preset='light',material='glass'})=>({
@@ -133,13 +135,13 @@ register('check_accessibility','Review reported control behavior and optional re
       scope:'Partial review only. Test real keyboard behavior and sample every glass background in the rendered app.'}
   })
 
-register('get_installation','Get setup commands for React, DOM, HTML, Laravel or Go. No downloads or commands are executed.',
-  {framework:choice('react','dom','html','laravel','go')},['framework'],({framework})=>{
+register('get_installation','Get setup commands for React, Charts, DOM, HTML, Laravel or Go. No downloads or commands are executed.',
+  {framework:choice('react','charts','dom','html','laravel','go')},['framework'],({framework})=>{
     const base=site+'npm/'
     const guide='https://github.com/CaskStack/fjord/tree/main/'
-    const files=framework==='react'?['css','react']:framework==='html'?['css']:['css','dom']
-    return {framework,command:'npm install '+(framework==='react'?'react@19 react-dom@19 ':'')+files.map(f=>base+f+'.tgz').join(' '),
-      entry:"import '@caskstack/fjord-css'"+(files.includes('dom')?"\nimport {mountFjord} from '@caskstack/fjord-dom'\nmountFjord(document)":''),
+    const files=framework==='charts'?['charts']:framework==='react'?['css','react']:framework==='html'?['css']:['css','dom']
+    return {framework,command:'npm install '+(framework==='react'||framework==='charts'?'react@19 react-dom@19 ':'')+files.map(f=>base+f+'.tgz').join(' '),
+      entry:framework==='charts'?"import { Chart } from '@caskstack/fjord-charts'":"import '@caskstack/fjord-css'"+(files.includes('dom')?"\nimport {mountFjord} from '@caskstack/fjord-dom'\nmountFjord(document)":''),
       guide:framework==='laravel'?guide+'integrations/laravel':framework==='go'?guide+'examples/laravel-go':docs,
       manifest:base+'release.json',note:'These URLs track the current release. Verify the manifest version before installation.'}
   })

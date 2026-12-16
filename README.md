@@ -9,7 +9,9 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 1.2
+## Install Fjord 1.3
+
+**1.3.0** adds [Fjord Charts](packages/charts/README.md), an optional React 19 package with 14 chart types, linked inspection and CSV, SVG and PNG downloads. Explore the chart gallery in the [dashboard](https://caskstack.github.io/fjord/docs/#dashboard). The existing chart exports in Fjord React remain available.
 
 **1.2.0** adds [Fjord MCP](packages/mcp/README.md), a [component registry](https://caskstack.github.io/fjord/registry.json) and [llms.txt](https://caskstack.github.io/fjord/llms.txt). Run `fjord mcp` from the packaged CLI or install the [standalone MCP server](https://caskstack.github.io/fjord/npm/mcp.tgz).
 
@@ -17,7 +19,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 **1.1.0** expands [menus and dialogs](https://caskstack.github.io/fjord/docs/#GlassDropdown) from their triggers by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.
 
-See the [migration guide](MIGRATION.md) and [1.2.0 manual](https://caskstack.github.io/fjord/docs/1.2.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
+See the [migration guide](MIGRATION.md) and [1.3.0 manual](https://caskstack.github.io/fjord/docs/1.3.0/). The download URLs track the current deployment. Keep your matching archives and checksums.
 
 The [release manifest](https://caskstack.github.io/fjord/npm/release.json) lists each archive, its byte size, SHA-256 digest and npm integrity value. The `latest` tag is the intended registry channel. Use the Pages downloads below until publication.
 
@@ -33,7 +35,7 @@ For an existing React 19 project, install the packages below. The CLI can scaffo
 npm install https://caskstack.github.io/fjord/npm/react.tgz https://caskstack.github.io/fjord/npm/css.tgz
 ```
 
-Optional packages include [DOM](https://caskstack.github.io/fjord/npm/dom.tgz), [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz) and [glass](https://caskstack.github.io/fjord/npm/glass.tgz). These URLs track the latest deployment. Save the archives and [SHA256SUMS](https://caskstack.github.io/fjord/npm/SHA256SUMS) together for reproducible builds. Run `npm run distribute` to build and verify all six locally. See [release checks and size budgets](RELEASE.md).
+Optional packages include [Charts](https://caskstack.github.io/fjord/npm/charts.tgz), [DOM](https://caskstack.github.io/fjord/npm/dom.tgz), [orbs](https://caskstack.github.io/fjord/npm/orbs.tgz) and [glass](https://caskstack.github.io/fjord/npm/glass.tgz). These URLs track the latest deployment. Save the archives and [SHA256SUMS](https://caskstack.github.io/fjord/npm/SHA256SUMS) together for reproducible builds. Run `npm run distribute` to build and verify all eight locally. See [release checks and size budgets](RELEASE.md).
 
 [Laravel Blade and Livewire setup](integrations/laravel/README.md) · [CLI examples](packages/cli/README.md)
 

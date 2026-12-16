@@ -1,4 +1,5 @@
 // Compile in an isolated project against the packed release, without workspace aliases.
+import { Chart } from "@caskstack/fjord-charts"
 import { Button, FjordProvider, GlassButton, Scheduler, TextField, ThinkingOrb,
   type ScheduleEvent, type FjordMaterial } from '@caskstack/fjord-react'
 import { mountFjord } from '@caskstack/fjord-dom'
@@ -15,6 +16,7 @@ export function Campaign({events, save, material}: {
     <Button variant="secondary" type="button">Cancel</Button>
     <GlassButton onClick={e=>e.currentTarget.focus()}>Save</GlassButton>
     <ThinkingOrb appearance="glacier" state="thinking" />
+    <Chart material={material} config={{kind:"area", title:"Visits", labels:["Monday"], series:[{name:"Readers", values:[12]}]}} />
     <Scheduler events={events} defaultView="week" onEventsChange={save} />
   </FjordProvider>
 }

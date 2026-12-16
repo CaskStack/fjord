@@ -81,3 +81,5 @@ for (const [name,platform] of [['stdio','node'],['worker','browser']]) {
     target:'es2022',outfile:'packages/mcp/dist/'+name+'.mjs',minify:true})
 }
 await copyFile('packages/mcp/dist/stdio.mjs','packages/cli/dist/mcp.mjs')
+
+await import('../examples/gallery/build.mjs')

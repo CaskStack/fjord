@@ -14,12 +14,12 @@ const manifest=await (await get('/npm/release.json')).json()
 const catalog=await (await get('/registry.json')).json()
 assert.equal(catalog.site,'https://fjordui.com/')
 assert.equal(catalog.version,manifest.version)
-for(const path of ['/','/docs/','/docs/'+manifest.version+'/','/lab/']) {
+for(const path of ['/','/studio/','/components/','/docs/','/docs/'+manifest.version+'/','/lab/']) {
   const html=await (await get(path)).text()
   assert.ok(html.includes('https://fjordui.com/fjord-og-'),path)
   assert.ok(!html.includes('https://caskstack.github.io/fjord/'),path)
 }
-for(const path of ['/vue/','/vue/main.js','/vue/main.css','/docs/1.3.0/','/fjord-og.jpg','/llms.txt']) await get(path)
+for(const path of ['/components/gallery.js','/components/gallery.css','/components/aurora.webp','/vue/','/vue/main.js','/vue/main.css','/docs/1.3.0/','/fjord-og.jpg','/llms.txt']) await get(path)
 assert.equal((await fetch(url('/missing.tgz'))).status,404)
 for(const pkg of manifest.packages) {
   const bytes=await (await get('/npm/'+pkg.file)).arrayBuffer()

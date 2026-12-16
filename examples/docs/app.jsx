@@ -210,7 +210,8 @@ function App() {
       <a href="#start" className="brand"><svg viewBox="0 0 40 32" width="32" height="28" aria-hidden="true"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg>Fjord <span>Docs</span></a>
       <button className="docs-toggle" aria-expanded={expanded} aria-controls="index" onClick={()=>{expand(!expanded);if(!expanded)requestAnimationFrame(()=>field.current?.focus())}}>Browse</button>
       <CommandPalette items={commands} rankMatches shortcut trigger="Jump to" title="Navigate Fjord" placeholder="Search pages and components"/>
-      <a href={studio}>Studio</a>
+      <a href={studio+'components/'}>Gallery</a>
+      <a href={studio+'#studio'}>Studio</a>
       <button onClick={()=>setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
     </header>
     <div className="docs-layout">
@@ -227,6 +228,8 @@ function App() {
         <div className="crumb">{selected.group} <span>v2.0.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
+        {page==='start' && <a className="gallery-feature" href={studio+'components/'}>Explore the component gallery ↗</a>}
+        {item && <p><a href={studio+'components/#/'+item.name}>Try {item.name} in the gallery ↗</a></p>}
         {page === 'tokens' && <ThemeBuilder/>}
         {page === 'vue' && <>
           <p><a href={studio+'vue/'}>Open the Vue demo</a> · <a href={repo+'/tree/main/examples/nuxt'}>Nuxt starter</a></p>
@@ -244,7 +247,7 @@ const enabled = ref(false)
 </template>`}/>
           <h2>Vue controls</h2>
           {vueControls.map(({name,description,code})=><details key={name}>
-            <summary>{name}</summary><p>{description}</p><Code text={code}/>
+            <summary>{name}</summary><p>{description}</p><a href={studio+'components/#/Vue.'+name}>Try {name} ↗</a><Code text={code}/>
           </details>)}
           <h2>Nuxt plugin</h2><p>Register the plugin on both the server and the client. Load the stylesheet once.</p>
           <Code text={"import '@caskstack/fjord-css'\nimport {fjordNuxtPlugin} from '@caskstack/fjord-vue'\nexport default defineNuxtPlugin(fjordNuxtPlugin)"}/>

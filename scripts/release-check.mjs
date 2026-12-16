@@ -13,16 +13,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
+  workspace: {archive:36, raw:65, gzip:21},
+  vue: {archive:14, raw:14, gzip:6},
   charts: {archive:24, raw:36, gzip:12},
   css:   {archive:31.25, raw:112.5, gzip:21.5},
   react: {archive:108, raw:138, gzip:47.5},
   orbs:  {archive:22, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
-  cli:   {archive:48},
-  mcp:   {archive:42},
+  cli:   {archive:56},
+  mcp:   {archive:48},
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
+  workspace:['DataGrid','GridActions','WorkspaceShell','SmartForm','AnalyticsDashboard','gridCSV','gridWorkbook'],
+  vue:['useFjord','fjordNuxtPlugin'],
   charts:['Chart','downloadChart','chartCSV'],
   react:['Slider','RangeSlider','Stepper','SplitButton','FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
@@ -53,7 +57,7 @@ function measure(name, content, raw, gzip) {
 async function browserEntry(file) {
   const result = await build({
     entryPoints:[file], bundle:true, write:false, minify:true, format:'esm',
-    platform:'browser', external:['react','react/*'],
+    platform:'browser', external:['react','react/*','vue','@caskstack/*'],
   })
   assert.equal(result.outputFiles.length,1,'Expected a self-contained client entry')
   return result.outputFiles[0].contents
@@ -61,8 +65,8 @@ async function browserEntry(file) {
 
 try {
   await mkdir(scope,{recursive:true})
-  // The only external runtime peer is React. Keep workspace packages out of resolution.
-  for (const peer of ['react','@types']) {
+  // Resolve framework peers from the locked installation. Keep workspace packages out of resolution.
+  for (const peer of ['react','@types','vue']) {
     await symlink(resolve('node_modules',peer),join(modules,peer),'dir')
   }
   for (const [name, budget] of Object.entries(budgets)) {
@@ -85,7 +89,12 @@ try {
     assert.notEqual(pkg.private,true)
     assert.equal(pkg.type,'module')
     assert.deepEqual(pkg.dependencies ?? {},{},'Unexpected runtime dependency in '+pkg.name)
-    assert.deepEqual(pkg.peerDependencies ?? {},(name==='react'||name==='charts')?{react:'^19.0.0'}:{})
+    const expectedPeers = {
+      workspace:{react:'^19.0.0','@caskstack/fjord-react':version,'@caskstack/fjord-charts':version},
+      vue:{vue:'^3.5.0','@caskstack/fjord-dom':version},
+      react:{react:'^19.0.0'},charts:{react:'^19.0.0'}
+    }
+    assert.deepEqual(pkg.peerDependencies ?? {},expectedPeers[name] ?? {})
     if (name==='cli' || name==='mcp') {
       const rpc = JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})
       const entry = join(target,pkg.bin[name==='cli'?'fjord':'fjord-mcp'])
@@ -105,9 +114,10 @@ try {
         Buffer.from(await browserEntry(join(scope,'fjord-css/style.css'))),'CLI CSS differs from published styles')
       continue
     }
-    const entry = name==='css' ? pkg.exports : pkg.exports.default
+    const main = pkg.exports['.'] ?? pkg.exports
+    const entry = name==='css' ? main : main.default
     if (name!=='css') {
-      assert.ok((await readFile(join(target,pkg.exports.types))).length)
+      assert.ok((await readFile(join(target,main.types))).length)
       imports.push('import * as '+name+' from '+JSON.stringify(pkg.name))
     }
     measure(name,await browserEntry(join(target,entry)),budget.raw,budget.gzip)
@@ -133,6 +143,9 @@ try {
   const runtimeExports = Object.values(baseline).reduce((n,entries)=>n+Object.keys(entries).length,0)
   const declarationFiles = Object.keys(declarations).length
   console.log('Verified',runtimeExports,'runtime exports and',declarationFiles,'declaration files')
+  for (const key of ['FjordProvider','FjordButton','FjordSwitch','FjordField','FjordSelect','FjordTabs','FjordDialog','FjordPlugin']) {
+    assert.equal(typeof api.vue[key],'object','Missing Vue export '+key)
+  }
   const calls = []
   for (const [name, exports] of Object.entries(required)) {
     for (const key of exports) {
@@ -164,7 +177,7 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,640,190)
+  measure('Docs',docs,720,215)
   measure('Lab',await readFile('dist/lab/index.html'),198,53)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))

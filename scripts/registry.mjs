@@ -8,10 +8,10 @@ import {build} from 'esbuild'
 
 const json = async path => JSON.parse(await readFile(path,'utf8'))
 const dest = resolve('dist/npm')
-const names = ['css','dom','orbs','glass','react','charts','cli','mcp']
+const names = ['css','dom','orbs','glass','react','charts','cli','mcp','workspace','vue']
 
 export function validatePackage(pkg, name, version, lock) {
-  assert.match(version,/^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/, 'Expected a stable 1.x version')
+  assert.match(version,/^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/, 'Expected a stable 2.x version')
   assert.equal(pkg.name,'@caskstack/fjord-'+name)
   assert.equal(pkg.version,version)
   assert.equal(lock.version,version,'Workspace lockfile drift for '+name)
@@ -56,11 +56,19 @@ export async function checkRegistry({write=false}={}) {
       console.log('Offline npm dry run',info.id)
     }
 
-    // Use the checkout's locked React peer without resolving anything from the network.
+    // Pack the locked peer graphs locally. The temporary consumer starts with an empty cache.
     await writeFile(join(dir,'package.json'),'{"private":true}')
-    const peers = ['react','react-dom','scheduler'].map(name=>{
-      const [peer] = JSON.parse(npm('pack',resolve('node_modules',name),'--json'))
-      assert.equal(peer.version,lock.packages['node_modules/'+name].version)
+    const paths = new Set(['node_modules/react','node_modules/react-dom','node_modules/vue'])
+    for (const path of paths) {
+      const entry = lock.packages[path]
+      for (const dep of Object.keys(entry.dependencies ?? {})) {
+        const nested = path+'/node_modules/'+dep
+        paths.add(lock.packages[nested] ? nested : 'node_modules/'+dep)
+      }
+    }
+    const peers = [...paths].map(path=>{
+      const [peer] = JSON.parse(npm('pack',resolve(path),'--json'))
+      assert.equal(peer.version,lock.packages[path].version)
       return './'+peer.filename
     })
     npm('install','--save-exact','--strict-peer-deps',...peers,...archives)
@@ -76,6 +84,7 @@ export async function checkRegistry({write=false}={}) {
     const app = await json(join(dir,'dashboard/package.json'))
     assert.equal(app.dependencies['@caskstack/fjord-react'],version)
     await build({absWorkingDir:dir,entryPoints:['dashboard/app.jsx'],bundle:true,jsx:'automatic',write:false})
+    await build({absWorkingDir:dir,stdin:{contents:"import {DataGrid} from '@caskstack/fjord-workspace';import {FjordPlugin} from '@caskstack/fjord-vue';import {createTheme} from '@caskstack/fjord-workspace/theme';console.log(DataGrid,FjordPlugin,createTheme())",resolveDir:dir},bundle:true,write:false})
     const manifest = {version,tag:'latest',access:'public',packages}
     const output = join(dest,'release.json')
     if (write) await writeFile(output,JSON.stringify(manifest,null,2)+'\n')

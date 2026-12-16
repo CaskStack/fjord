@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import ts from 'typescript'
 import { build } from 'esbuild'
 import { components } from '../examples/docs/reference.js'
+import * as vue from '../packages/vue/dist/index.js'
+import {vueControls} from '../examples/docs/vue-reference.js'
+import * as workspace from '../packages/workspace/dist/index.js'
 import {Chart} from '../packages/charts/dist/index.js'
 import * as react from '../packages/react/dist/index.js'
 
@@ -11,12 +14,15 @@ const site = 'https://caskstack.github.io/fjord/'
 const docs = site+'docs/'+version+'/'
 assert.deepEqual(components.filter(c=>!c.package).map(c=>c.name).sort(),Object.keys(react).sort(),'Document each React export exactly once')
 assert.equal(typeof Chart,'function')
-assert.deepEqual(components.filter(c=>c.package).map(c=>[c.package,c.name]),[['@caskstack/fjord-charts','Chart']])
+assert.deepEqual(components.filter(c=>c.package==='@caskstack/fjord-workspace').map(c=>c.name).sort(),
+  Object.keys(workspace).filter(k=>/^[A-Z]/.test(k)).sort())
+assert.equal(components.find(c=>c.name==='Chart').package,'@caskstack/fjord-charts')
 const entry='packages/react/dist/index.d.ts'
 const chartsEntry='packages/charts/dist/index.d.ts'
-const program=ts.createProgram([entry,chartsEntry],{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,strict:true,skipLibCheck:true})
+const entries=[entry,chartsEntry,'packages/workspace/dist/index.d.ts']
+const program=ts.createProgram(entries,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,strict:true,skipLibCheck:true})
 const checker=program.getTypeChecker()
-const symbols=[entry,chartsEntry].flatMap(path=>checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path))))
+const symbols=entries.flatMap(path=>checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path))))
 function describe(component) {
   const symbol=symbols.find(s=>s.name===component.name)
   const signature=checker.getTypeOfSymbol(symbol).getCallSignatures()[0]
@@ -50,13 +56,22 @@ for (const file of ['style','material','presets']) {
     }
   }
 }
-const registry={version,site,docs,tokens,components:components.map(describe)}
+// Namespace Vue exports to avoid collisions with React's FjordProvider.
+const vueEntries=vueControls.map(({name,code,description})=>{
+  const signature='Vue.'+name
+  const properties=Object.entries(vue[name].props).map(([name,field])=>({
+    name,required:!!field.required,type:(field.type??field).name
+  }))
+  return {name:signature,exportName:name,group:'Vue',description,code,signature,properties,
+    package:'@caskstack/fjord-vue',props:'Vue 3.5 or Nuxt. Bind v-model to a writable ref.',url:docs+'#vue'}
+})
+const registry={version,site,docs,tokens,components:[...components.map(describe),...vueEntries]}
 await mkdir('packages/mcp/dist',{recursive:true})
 await mkdir('packages/cli/dist',{recursive:true})
 await writeFile('dist/registry.json',JSON.stringify(registry,null,2)+'\n')
 await writeFile('dist/llms.txt',[
   '# Fjord UI '+version,'','> React 19, native DOM and CSS controls by CaskStack. Liquid is the default motion. Respect reduced motion and preserve keyboard focus.','',
-  '## Guides','- [Manual]('+docs+')','- [Structured component registry]('+site+'registry.json)',
+  '## Guides','- [Vue and Nuxt]('+docs+'#vue)','- [Token builder]('+docs+'#tokens)','- [Manual]('+docs+')','- [Structured component registry]('+site+'registry.json)',
   '- [MCP tools and setup](https://github.com/CaskStack/fjord/blob/main/packages/mcp/README.md)',
   '- [Package versions and checksums]('+site+'npm/release.json)','',
   '## Components',...registry.components.map(c=>'- ['+c.name+']('+c.url+') '+c.description),''

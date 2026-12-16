@@ -4,7 +4,7 @@ import * as ui from '@caskstack/fjord-react'
 test('the standalone docs cover every export with a direct link and searchable code', async ({page}) => {
   await page.goto('/dist/docs/index.html')
   const links = page.locator('#index section a')
-  expect((await links.allTextContents()).sort()).toEqual([...Object.keys(ui), "Chart"].sort())
+  expect((await links.allTextContents()).sort()).toEqual([...Object.keys(ui), "Chart", "DataGrid", "GridActions", "SmartForm", "WorkspaceShell", "AnalyticsDashboard"].sort())
   await page.getByRole('searchbox').fill('ThinkingOrb')
   await expect(links).toHaveCount(1)
   await links.first().click()

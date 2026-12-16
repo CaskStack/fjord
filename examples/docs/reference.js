@@ -407,4 +407,21 @@ const charts = {
   ]
 }} />`,
 }
-export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference, charts]
+const workspace = [
+  {name:'DataGrid',description:'Edit, group, sort and filter large tables with pinned columns, saved views and virtual rows and columns.',
+    props:'Supply rows with distinct IDs and stable column keys. Use onEdit to commit changes. For remote data, supply server.page, pageSize, total and onQuery. The actions callback receives the filtered, sorted selection and ordered columns.',
+    code:'<DataGrid label="Orders" columns={[{key:"name",label:"Channel",frozen:true},{key:"orders",label:"Orders",aggregate:"sum"}]} rows={[{id:1,name:"Online",orders:64}]} />'},
+  {name:'GridActions',description:'Export a grid selection to Excel or CSV and chart a numeric column.',
+    props:'Pass rows and columns from DataGrid actions. Remote exports cover the loaded page. Chart previews use the first 100 rows and measures with finite values throughout the selection.',
+    code:'<GridActions title="Sales" columns={[{key:"count",label:"Orders"}]} rows={[{id:1,count:64}]} />'},
+  {name:'WorkspaceShell',description:'Navigate an application with a collapsible sidebar, mobile drawer, breadcrumbs and nested links.',
+    props:'Set current to the active href. Provide onNavigate for client-side routing and mainAs="div" inside an existing main landmark.',
+    code:'<WorkspaceShell label="Cellar" items={[{label:"Orders",href:"/orders"}]} current="/orders"><h1>Orders</h1></WorkspaceShell>'},
+  {name:'AnalyticsDashboard',description:'Build and edit a dashboard of metrics, linked charts and saved widget layouts.',
+    props:'Pass distinct labels and named series of matching length. A unique storageKey remembers widget configuration on this device.',
+    code:'<AnalyticsDashboard label="Sales" labels={["Jan","Feb"]} series={[{name:"Orders",values:[20,30]}]} />'},
+  {name:'SmartForm',description:'Validate a multi-step form with conditional fields, asynchronous rules and accessible error recovery.',
+    props:'Use when to conditionally include fields. Validators receive a value, all values and an AbortSignal. Return field errors or a general _form error on submission.',
+    code:'<SmartForm label="Contact" steps={[{title:"Sign up",fields:[{name:"email",type:"email",label:"Email",required:true}]}]} onSubmit={() => {}} />'},
+].map(item=>({...item,group:'Application workspace',package:'@caskstack/fjord-workspace'}))
+export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference, charts, ...workspace]

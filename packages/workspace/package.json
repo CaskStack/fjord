@@ -1,0 +1,46 @@
+{
+  "name": "@caskstack/fjord-workspace",
+  "version": "2.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CaskStack/fjord.git",
+    "directory": "packages/workspace"
+  },
+  "homepage": "https://caskstack.github.io/fjord/docs/",
+  "description": "Accessible application shells, grids, reports, forms and theme tokens",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "@caskstack/fjord-react": "2.0.0",
+    "@caskstack/fjord-charts": "2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "@caskstack/fjord-react": {
+      "optional": true
+    },
+    "@caskstack/fjord-charts": {
+      "optional": true
+    }
+  }
+}

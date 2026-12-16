@@ -70,7 +70,7 @@ await mkdir('dist/docs/'+version,{recursive:true})
 await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
 
 // Preserve the manual linked from the first stable GitHub release.
-for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0']) {
+for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0','1.3.0']) {
   await mkdir(`dist/docs/${previous}`,{recursive:true})
   const archived = gunzipSync(await readFile(`examples/docs/archive/${previous}.html.gz`)).toString()
   await writeFile(`dist/docs/${previous}/index.html`,manual(archived,`docs/${previous}/`))
@@ -85,3 +85,9 @@ await mkdir('dist/lab',{recursive:true})
 await writeFile('dist/lab/index.html',shell
   .replace('<link rel="stylesheet" href="lab.css">',()=>'<style>'+labStyles.outputFiles[0].text+'</style>')
   .replace('<script type="module" src="main.js"></script>',()=>'<script type="module">'+lab.outputFiles[0].text+'</script>'))
+
+// The Vue example has its own entry so React users never download both runtimes.
+await mkdir('dist/vue',{recursive:true})
+await build({...options, entryPoints:['examples/vue/main.js'], outfile:'dist/vue/main.js',
+  format:'esm', define:{__VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'}})
+await copyFile('examples/vue/index.html','dist/vue/index.html')

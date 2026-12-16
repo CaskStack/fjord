@@ -1,3 +1,9 @@
+import {vueControls} from './vue-reference.js'
+import ThemeBuilder from './theme-builder.jsx'
+import LayoutDemo from './layout-demo.jsx'
+import GridDemo from './grid-demo.jsx'
+import AnalyticsDemo from './analytics-demo.jsx'
+import FormsDemo from './forms-demo.jsx'
 import OrbDesigner from './orb-designer.jsx'
 import Workspace, {workspaces} from './workspace.jsx'
 import Schedule from './schedule.jsx'
@@ -94,12 +100,14 @@ function Intro() {
   return <>
     <p>Use <strong>Jump to</strong> or press Ctrl+K or Command+K to navigate. Visit the <a href="https://caskstack.github.io/fjord/lab/">standalone controls lab</a> or try the <a href="#playground">component playground</a>, <a href="#dashboard">dashboard</a>, <a href="#schedule">calendar</a>, <a href="#workflow">workflow</a>, <a href="#composer">composer</a> or <a href="#planner">campaign planner</a>.</p>
     <p><a href="#controls">Explore the glass control gallery</a>, <a href="#FjordProvider">try a material on a whole form</a> or <a href="#glass-designer">customize glass and export CSS</a>.</p>
+    <h2>Build an application</h2>
+    <p>Try the <a href="#WorkspaceShell">application shell</a>, edit a <a href="#DataGrid">data grid</a>, assemble an <a href="#AnalyticsDashboard">analytics dashboard</a> or validate a <a href="#SmartForm">multi-step form</a>. Explore <a href="#vue">Vue and Nuxt</a> and share a theme with the <a href="#tokens">token builder</a>.</p>
     <h2>Install Fjord</h2>
     <p>React 19 · Save the archives and <a href={studio+"npm/release.json"}>release manifest</a> together.</p>
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/1.3.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/2.0.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
     <h2>Connect an AI assistant</h2>
     <p>Use the read-only <a href={repo+'/blob/main/packages/mcp/README.md'}>Fjord MCP server</a> to search components, inspect props and generate examples. See the <a href={studio+'llms.txt'}>AI index</a> or <a href={studio+'registry.json'}>JSON registry</a>.</p>
     <Code text={'npx --yes --package='+studio+'npm/mcp.tgz fjord-mcp'}/>
@@ -137,6 +145,8 @@ function App() {
   const field = useRef(null)
   const item = components.find(x => x.name === page)
   const tools = {
+    tokens:{name:'Token builder',group:'Design',description:'Edit a scoped theme, check contrast and transfer tokens between apps.'},
+    vue:{name:'Vue and Nuxt',group:'Getting started',description:'Use Vue 3 components with native form bindings, server rendering and Nuxt registration.'},
     controls: {name:'Control gallery', group:'Design', description:'Edit an invitation with glass controls. Change the finish and backdrop without losing your draft.'},
     'orb-designer': {name:'Orb designer',group:'Design',description:'Choose an appearance, size and state for your assistant. Copy the configuration into your app.'},
     'glass-designer': {name:'Glass designer', group:'Design', description:'Try individual controls against different backgrounds, adjust the glass and take the CSS into your app.'},
@@ -148,7 +158,7 @@ function App() {
     planner: {name:'Campaign planner', group:'Examples', description:'Filter campaigns and reschedule a selection in local time. Changes stay in this preview until you reload.'},
   }
   const selected = item || tools[page] || (page === 'theme' ? {name:'Theme designer',group:'Design',description:'Adjust tokens, check contrast and export your theme.'} :
-    {name:'Fjord UI',group:'Getting started',description:'Build with React, Blade or native HTML. Browse '+components.length+' React components and design a theme for your app.'})
+    {name:'Fjord UI',group:'Getting started',description:'Build with React, Vue, Nuxt, Blade or native HTML. Browse '+components.length+' React components and design a theme for your app.'})
   const matches = components.filter(x => (x.name+' '+x.group+' '+x.description).toLowerCase().includes(query.trim().toLowerCase()))
   useEffect(() => {
     function change() {
@@ -177,6 +187,8 @@ function App() {
     else location.hash = id
   }
   const commands = [
+    {id:'tokens',label:'Token builder',keywords:['design','theme','css','json']},
+    {id:'vue',label:'Vue and Nuxt',keywords:['vue','nuxt','ssr']},
     {id:'start', label:'Getting started', keywords:['home','install']},
     {id:'playground', label:'Component playground', keywords:['preview','jsx','props']},
     {id:'schedule',label:'Campaign calendar',keywords:['scheduler','agenda','dates','events']},
@@ -204,7 +216,7 @@ function App() {
     <div className="docs-layout">
       <nav id="index" className="fj-pane" data-fjord-material="glass" aria-label="Documentation" data-expanded={expanded} onKeyDown={event=>{if(event.key==='Escape'){expand(false);document.querySelector('.docs-toggle').focus()}}}>
         <input className="fj-input" type="search" ref={field} aria-label="Find a component" placeholder="Find a component…" value={query} onChange={e=>search(e.target.value)}/>
-        {link('start','Getting started')}{link('controls','Control gallery')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('schedule','Campaign calendar')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}{link('orb-designer','Orb designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
+        {link('start','Getting started')}{link('vue','Vue and Nuxt')}{link('tokens','Token builder')}{link('controls','Control gallery')}{link('playground','Playground')}{link('dashboard','Campaign dashboard')}{link('schedule','Campaign calendar')}{link('workflow','Campaign workflow')}{link('composer','Campaign composer')}{link('planner','Campaign planner')}{link('theme','Theme designer')}{link('glass-designer','Glass designer')}{link('orb-designer','Orb designer')}<a href="https://caskstack.github.io/fjord/lab/">Controls lab ↗</a>
         {!matches.length && <p>No components found.</p>}
         {groups.map(group => {
           const results = matches.filter(x => x.group === group)
@@ -212,9 +224,31 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v1.3.0</span></div>
+        <div className="crumb">{selected.group} <span>v2.0.0</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
+        {page === 'tokens' && <ThemeBuilder/>}
+        {page === 'vue' && <>
+          <p><a href={studio+'vue/'}>Open the Vue demo</a> · <a href={repo+'/tree/main/examples/nuxt'}>Nuxt starter</a></p>
+          <Code text={'npm install vue@3 '+['css','dom','vue'].map(n=>studio+'npm/'+n+'.tgz').join(' ')}/>
+          <Code text={`<script setup>
+import {ref} from 'vue'
+import '@caskstack/fjord-css'
+import {FjordProvider, FjordSwitch} from '@caskstack/fjord-vue'
+const enabled = ref(false)
+</script>
+<template>
+  <FjordProvider material="glass">
+    <FjordSwitch v-model="enabled" label="Weekly report" />
+  </FjordProvider>
+</template>`}/>
+          <h2>Vue controls</h2>
+          {vueControls.map(({name,description,code})=><details key={name}>
+            <summary>{name}</summary><p>{description}</p><Code text={code}/>
+          </details>)}
+          <h2>Nuxt plugin</h2><p>Register the plugin on both the server and the client. Load the stylesheet once.</p>
+          <Code text={"import '@caskstack/fjord-css'\nimport {fjordNuxtPlugin} from '@caskstack/fjord-vue'\nexport default defineNuxtPlugin(fjordNuxtPlugin)"}/>
+        </>}
         {demo && <><Water page={page}/><p className="hint">Open Actions to rename the draft. The dock links to each control’s reference.</p></>}
         {['theme','glass-designer','orb-designer'].includes(page) && <nav className="design-links fj-pane" data-fjord-material="frosted" aria-label="Designers">
           {link('theme','Theme')}{link('glass-designer','Glass')}{link('orb-designer','Orb')}
@@ -253,8 +287,13 @@ function App() {
           {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}
           {['AssistantChat','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart','Chart'].includes(item.name) &&
             <p>Inherits the nearest <a href="#FjordProvider">FjordProvider</a> finish. Set <code>material="solid"</code> on this component for an opaque surface.</p>}
+          {item.name==='DataGrid' && <GridDemo/>}
+          {item.name==='GridActions' && <p><a href="#DataGrid">Try chart creation and downloads in the grid</a></p>}
+          {item.name==='SmartForm' && <FormsDemo/>}
+          {item.name==='WorkspaceShell' && <LayoutDemo/>}
+          {item.name==='AnalyticsDashboard' && <AnalyticsDemo/>}
           <h2>Usage</h2>
-          {item.package && <Code text={`npm install ${studio}npm/charts.tgz`}/>}
+          {item.package && <Code text={'npm install '+(item.name==='Chart'?['charts']:['css','react','charts','workspace']).map(n=>studio+'npm/'+n+'.tgz').join(' ')}/>}
           <Code text={`import { ${item.name} } from '${item.package ?? '@caskstack/fjord-react'}'\n\n${item.code}`}/>
           {item.name === 'FjordProvider' && <>
             <h2>HTML and Go templates</h2>

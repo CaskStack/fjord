@@ -1,0 +1,36 @@
+import {test,expect} from '@playwright/test'
+import {readFile} from 'node:fs/promises'
+
+test('scoped design tokens survive preset changes, download, reset and import',async({page})=>{
+  await page.setViewportSize({width:320,height:800})
+  await page.goto('/dist/docs/index.html#tokens')
+  const editor=page.getByRole('region',{name:'Token builder'})
+  const preview=editor.locator('[data-fjord-theme]')
+  const preset=editor.getByRole('combobox',{name:'Preset'})
+  const radius=editor.getByRole('slider',{name:'Radius',exact:true})
+  await radius.press('End')
+  await editor.getByRole('combobox',{name:'Motion'}).selectOption('reduced')
+  await expect(preview).toHaveAttribute('data-fjord-motion','reduced')
+  await expect(preview.locator('.fj-card')).toHaveCSS('border-top-left-radius','32px')
+  await preset.selectOption('contrast')
+  await expect(preview).toHaveAttribute('data-fjord-material','solid')
+  await preset.selectOption('dark')
+  await expect(preview).toHaveCSS('color-scheme','dark')
+  await preset.selectOption('light')
+  await expect(radius).toHaveValue('32')
+  const input=editor.getByRole('textbox',{name:'Paste theme JSON or CSS'})
+  for(const format of ['CSS','JSON']){
+    const [file]=await Promise.all([page.waitForEvent('download'),editor.getByText('Download '+format).click()])
+    const data=await readFile(await file.path(),'utf8')
+    await editor.getByText('Reset preset').click()
+    await expect(radius).toHaveValue('12')
+    await input.fill(data)
+    await editor.getByText('Apply theme').click()
+    await expect(radius).toHaveValue('32')
+  }
+  await input.fill('body{display:none}')
+  await editor.getByText('Apply theme').click()
+  await expect(editor.getByRole('status')).toContainText('Import failed')
+  await expect(radius).toHaveValue('32')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})

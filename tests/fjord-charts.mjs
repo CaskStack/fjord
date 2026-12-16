@@ -40,3 +40,53 @@ test('dense sparklines use a canvas and retain keyboard inspection without rende
   assert.match(html, /max="9999"/)
   assert.doesNotMatch(html, /<rect|<tr>/)
 })
+
+test('bad chart kinds and malformed data do not fall through to a different renderer', () => {
+  for (const [kind,rows,labels] of [['area',[[4]],[' ']],['unsupported',[[1]]],['sankey',[[1]],[42]],
+    [null,[[1]]],['area',[[1]],null],['area',[null],['A']]]) {
+    const html = render(kind,rows,labels)
+    assert.match(html, /<p>.+<\/p>/)
+    assert.doesNotMatch(html, /<svg/)
+  }
+})
+
+test('inspection tracks labels across reorder, filtering and unmounts, and legend state recovers', async () => {
+  const {JSDOM} = await import('jsdom')
+  const {act} = await import('react')
+  const {window} = new JSDOM('<main></main>')
+  const saved = {window:global.window,document:global.document,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT}
+  Object.assign(global,{window,document:window.document,IS_REACT_ACT_ENVIRONMENT:true})
+  const {createRoot} = await import('react-dom/client')
+  const root = createRoot(document.querySelector('main'))
+  const months = ['Jan','Feb','Mar']
+  const make = (title,labels,names) => createElement(Chart,{key:title,syncGroup:'sales',
+    config:{kind:'area',title,labels,series:names.map(name=>({name,values:labels.map(label=>months.indexOf(label)+1)}))}})
+  const update = (labels,names=['A','B'])=>act(()=>root.render([
+    labels && make('Orders',labels,names),make('Revenue',months,['Total'])]))
+  const find = selector => document.querySelector(selector)
+  const inspect = () => act(()=>find('[aria-label="Inspect Orders"]').focus())
+  const linked = () => find('figure:last-child .fj-chart-readout').textContent
+  try {
+    await update(['Mar','Jan'])
+    await inspect()
+    assert.equal(linked(),'Mar · Total 3')
+    await update(['Jan','Mar'])
+    assert.equal(find('[aria-label="Inspect Orders"]').value,'1')
+    assert.equal(linked(),'Mar · Total 3')
+    await update(['Jan','Feb'])
+    assert.match(linked(),/Select a point/)
+    await act(()=>find('[aria-pressed]').click())
+    await update(months,['A'])
+    await update(months,['A','B'])
+    assert.equal(find('[aria-pressed]').getAttribute('aria-pressed'),'true')
+    await act(()=>find('[aria-label="Inspect Orders"]').blur())
+    await inspect()
+    assert.equal(linked(),'Jan · Total 1')
+    await update(null)
+    assert.match(linked(),/Select a point/)
+  } finally {
+    await act(()=>root.unmount())
+    Object.assign(global,saved)
+    window.close()
+  }
+})

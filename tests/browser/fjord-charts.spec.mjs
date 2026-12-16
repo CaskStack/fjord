@@ -53,10 +53,13 @@ test('all gallery plots fit a narrow screen and respect reduced motion', async (
 test('downloaded chart files contain data, vector geometry and a decodable PNG', async ({page}) => {
   const orders = chart(page,'grouped-bar')
   for (const format of ['CSV','SVG','PNG']) {
+    const trigger = orders.getByRole('button',{name:new RegExp(format)})
+    await trigger.focus()
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      orders.getByRole('button',{name:new RegExp(format)}).click(),
+      trigger.press('Enter'),
     ])
+    await expect(trigger).toBeFocused()
     expect(download.suggestedFilename()).toMatch(new RegExp('\\.' + format + '$','i'))
     const bytes = await readFile(await download.path())
     if (format === 'CSV') {

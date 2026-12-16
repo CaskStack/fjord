@@ -2,16 +2,21 @@
 import { lstatSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { project } from './starters/project.mjs'
 import { parseArgs } from 'node:util'
 
 const usage = `Usage: fjord mcp
-       fjord init [css|react|dashboard|dashboard-react] [--dir PATH] [--npm]
+       fjord init [css|react|dashboard|dashboard-react|vue|nuxt|workspace] [--dir PATH] [--npm|--local PATH]
 
   css     Create fjord.css and fjord.html (default).
   react   Create fjord.css and FjordDemo.tsx for React 19.
   dashboard        Create an offline HTML dashboard.
   dashboard-react  Create a React 19 dashboard project.
-  --npm   Pin dashboard-react to this CLI version on npm (after publication).
+  vue              Create a Vue 3 application with Vite.
+  nuxt             Create a server-rendered Nuxt 4 application.
+  workspace        Create a React 19 workspace with charts and settings.
+  --npm   Pin application packages to this CLI version after npm publication.
+  --local PATH  Use local Fjord archives from a distribution directory.
   --dir   Choose a destination. Defaults to the current directory.
 
 No existing file will be overwritten. Dependencies are left unchanged.`
@@ -68,7 +73,8 @@ export default function FjordDemo() {
 `
 
 // Both dashboards use the same document, styles and local sample records.
-function starter(mode, npm) {
+function starter(mode, dependency) {
+  if (['vue','nuxt','workspace'].includes(mode)) return project(mode, dependency)
   if (mode === 'css') return {'fjord.html': html}
   if (mode === 'react') return {'FjordDemo.tsx': react}
   const asset = name => readFile(new URL('./starters/' + name, import.meta.url))
@@ -78,11 +84,9 @@ function starter(mode, npm) {
     'reports.js': asset('reports.js'),
     ...(mode === 'dashboard' ? { 'app.js': asset('app.js') } : {
       'app.jsx': asset('app.jsx'),
-      'package.json': asset('manifest.json').then(async data => {
-        if (!npm) return data
+      'package.json': asset('manifest.json').then(data => {
         const manifest = JSON.parse(data)
-        const {version} = JSON.parse(await readFile(new URL('./package.json', import.meta.url)))
-        manifest.dependencies['@caskstack/fjord-react'] = version
+        manifest.dependencies['@caskstack/fjord-react'] = dependency('react')
         return JSON.stringify(manifest, null, 2) + '\n'
       }),
       'build.mjs': asset('build.mjs'),
@@ -96,6 +100,7 @@ async function init() {
     options: {
       help: { type: 'boolean', short: 'h' },
       npm: { type: 'boolean' },
+      local: { type: 'string' },
       css: { type: 'boolean' },
       react: { type: 'boolean' },
       dir: { type: 'string', short: 'd' },
@@ -110,7 +115,9 @@ async function init() {
   if (values.react) modes.push('react')
   if (values.css) modes.push('css')
   const [mode = 'css'] = modes
-  if ((values.npm && mode !== 'dashboard-react') || command !== 'init' || modes.length > 1 || !['css', 'react', 'dashboard', 'dashboard-react'].includes(mode) || values.dir === '') {
+  const app = ['dashboard-react','vue','nuxt','workspace'].includes(mode)
+  if (command !== 'init' || modes.length > 1 || values.dir === '' || values.local === '' ||
+      (values.local && values.npm) || (!app && (values.local || values.npm || !['css','react','dashboard'].includes(mode)))) {
     throw new Error(usage)
   }
 
@@ -119,7 +126,15 @@ async function init() {
   if (lstatSync(new URL('./prepack.mjs', import.meta.url), { throwIfNoEntry: false })) {
     await import('./prepack.mjs')
   }
-  const files = { 'fjord.css': readFile(bundle), ...starter(mode, values.npm) }
+  const {version} = JSON.parse(await readFile(new URL('./package.json',import.meta.url)))
+  function dependency(name) {
+    if (values.npm) return version
+    if (!values.local) return 'https://caskstack.github.io/fjord/npm/'+name+'.tgz'
+    const archive = resolve(values.local, name+'.tgz')
+    if (!lstatSync(archive,{throwIfNoEntry:false})?.isFile()) throw new Error('Missing local archive: '+archive)
+    return 'file:'+archive
+  }
+  const files = {...starter(mode, dependency), 'fjord.css': readFile(bundle)}
   const entries = await Promise.all(Object.entries(files).map(async ([name, data]) =>
     [join(dir, name), await data]))
   // Check every destination before writing anything, then use exclusive writes.
@@ -135,8 +150,7 @@ async function init() {
     css: 'Open fjord.html in your browser.',
     react: 'Render FjordDemo in a React 19 app with @caskstack/fjord-react installed.',
     dashboard: 'Open index.html in your browser.',
-    'dashboard-react': 'From the project directory, run npm install and then npm run dev.',
-  }[mode])
+  }[mode] ?? 'From the project directory, run npm install and then npm run dev.')
 }
 
 init().catch(error => {

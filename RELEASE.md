@@ -4,7 +4,7 @@ The GitHub Pages distributions and registry releases have separate lifecycles. T
 
 ## Verify a release
 
-Use a clean checkout, Node 24, npm and tar. Run these commands at the repository root.
+Use a clean checkout, Node 24, npm, Python 3 and tar. Run these commands at the repository root.
 
 ```sh
 npm ci
@@ -13,7 +13,7 @@ npm run distribute
 npm run test:browser
 ```
 
-The distribution step packs all eight workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `npm run check:release`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
+The distribution step packs all ten workspaces into `dist/npm` and writes `SHA256SUMS`. To repeat verification against the existing build, run `npm run check:release`. The check fails on missing artifacts, checksum or version mismatches, unexpected dependencies, broken public imports and budget overruns. It unpacks the archives into a temporary consumer project with the React peer and TypeScript types. It also scaffolds both dashboard starters and compares the CLI stylesheet against the bundled CSS package.
 
 Use a local Chromium installation through `CHROMIUM_PATH` if Playwright has no managed browser. Review the Laravel Go tests and browser job on the same commit. For Blade, run the following commands with PHP 8.3 or later and Composer in `integrations/laravel`.
 
@@ -26,9 +26,9 @@ That check validates Composer metadata, runs the PHP tests and inspects the gene
 
 ## Rehearse registry distribution
 
-The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `latest` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the eight archives with the locked React, React DOM and scheduler packages, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
+The distribution command runs an offline npm publish dry run on each packed tarball. It checks the public `latest` channel, package and lockfile identity, repository directory, README, license and integrity. In a fresh directory it installs the ten archives with the locked React and Vue dependency trees, repeats the install from the generated lockfile with `npm ci`, then bundles the React dashboard. It writes `dist/npm/release.json` with SHA-256 and npm SHA-512 integrity values. Run `npm run check:registry` to repeat the rehearsal and compare the manifest without replacing it.
 
-GitHub Actions retains the eight archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
+GitHub Actions retains the ten archives, checksums and manifest in the **fjord-npm** artifact for the run attempt. The Blade workflow runs Composer's archive checks and retains **fjord-blade** separately. Download these artifacts before they expire. The Pages URLs always serve the current deployment.
 
 Before public distribution, confirm scope ownership, available versions, publisher access and an explicit release decision. Publish the tested archives with the public `latest` channel, keeping the CLI last. Verify the exact versions and integrity values against the manifest before using `fjord init dashboard-react --npm`. An offline rehearsal cannot establish registry availability or permissions. Packagist registration requires a separately versioned Laravel source.
 
@@ -43,12 +43,16 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | Charts | 24 | 36 | 12 |
 | Orbs | 22 | 36 | 15 |
 | Glass | 22.5 | 30.5 | 11.25 |
-| CLI | 48 | — | — |
-| MCP | 42 | — | — |
+| Workspace | 36 | 65 | 21 |
+| Vue | 14 | 14 | 6 |
+| CLI | 56 | — | — |
+| MCP | 48 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
 | Studio | — | 500 | 155 |
-| Documentation | — | 640 | 190 |
+| Documentation | — | 720 | 215 |
 | Lab | — | 198 | 53 |
+
+Version 2.0.0 budgets Workspace and Vue separately with framework and Fjord peers external. The manual embeds application demos and a token editor. The CLI contains three new starters and MCP includes the expanded catalog. The React entry retains its existing limits.
 
 Version 1.3.0 includes the optional Charts archive and embeds the interactive gallery in the standalone manual. The manual budget includes the gallery and all fourteen renderers. The core React budget stays unchanged.
 
@@ -117,7 +121,7 @@ Manual accessibility review, physical device checks and downstream application t
 
 ## Distribution checklist
 
-1. Keep all eight workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
+1. Keep all ten workspace versions aligned with the lockfile and the displayed docs version. Start with a clean build so removed modules cannot remain in a package.
 2. Check the workflow results for the release commit. Download the Pages archives and compare their SHA-256 digests with the release manifest. These URLs follow the latest deployment, so retain a copy of the release files for reproducibility.
 3. Before an npm release, confirm ownership of the package scope, review the package contents and choose the intended distribution tag. Use `latest` only for stable versions. The React starter defaults to the Pages archive. The optional `--npm` flag pins the exact CLI version.
 4. Before a Composer release, prepare a separately versioned package source rooted at `integrations/laravel`, with its license and service provider. Confirm the tag and package name before registering that source with Packagist.

@@ -13,6 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // KiB, measured independently for each tarball and minified browser entry.
 const budgets = {
+  charts: {archive:24, raw:36, gzip:12},
   css:   {archive:31.25, raw:112.5, gzip:21.5},
   react: {archive:108, raw:138, gzip:47.5},
   orbs:  {archive:22, raw:36, gzip:15},
@@ -22,6 +23,7 @@ const budgets = {
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
+  charts:['Chart','downloadChart','chartCSV'],
   react:['Slider','RangeSlider','Stepper','SplitButton','FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
   glass:['observeHighlights','mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
@@ -83,7 +85,7 @@ try {
     assert.notEqual(pkg.private,true)
     assert.equal(pkg.type,'module')
     assert.deepEqual(pkg.dependencies ?? {},{},'Unexpected runtime dependency in '+pkg.name)
-    assert.deepEqual(pkg.peerDependencies ?? {},name==='react'?{react:'^19.0.0'}:{})
+    assert.deepEqual(pkg.peerDependencies ?? {},(name==='react'||name==='charts')?{react:'^19.0.0'}:{})
     if (name==='cli' || name==='mcp') {
       const rpc = JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})
       const entry = join(target,pkg.bin[name==='cli'?'fjord':'fjord-mcp'])
@@ -162,7 +164,7 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,605,178)
+  measure('Docs',docs,640,190)
   measure('Lab',await readFile('dist/lab/index.html'),198,53)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))

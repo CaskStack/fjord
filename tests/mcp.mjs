@@ -23,7 +23,7 @@ const run=async(c,name,args={})=>{
 }
 
 test('registry and index track the public React surface without build paths',()=>{
-  assert.deepEqual(registry.components.map(c=>c.name).sort(),Object.keys(react).sort())
+  assert.deepEqual(registry.components.filter(c=>!c.package).map(c=>c.name).sort(),Object.keys(react).sort())
   assert.ok(!JSON.stringify(registry).includes(process.cwd()))
   const index=readFileSync('dist/llms.txt','utf8')
   for(const c of registry.components) assert.ok(c.code && c.signature && index.includes(c.url))
@@ -42,6 +42,19 @@ for(const args of [['packages/mcp/fjord-mcp.mjs'],['packages/cli/fjord.mjs','mcp
     assert.equal(list.total,registry.components.length)
     assert.equal(list.nextOffset,4)
     assert.equal((await run(c,'search_components',{query:'glass dialog'})).items[0].name,'GlassDialog')
+    const data=await run(c,'list_components',{group:'Data and scheduling',limit:50})
+    for(const name of ['MetricCard','LineChart','BarChart','TrendChart','DonutChart','Chart']) {
+      assert.ok(data.items.some(item=>item.name===name),name)
+    }
+    for(const query of ['heatmap','sparkline','sankey']) {
+      assert.ok((await run(c,'search_components',{query})).items.some(item=>item.name==='Chart'))
+    }
+    const chart=await run(c,'get_component',{name:'Chart'})
+    assert.ok(chart.component.properties.some(p=>p.required && p.name==='config'))
+    assert.equal(chart.component.variants.length,14)
+    assert.ok(chart.component.variants.includes('stacked-area'))
+    assert.ok(chart.dependencies.includes('@caskstack/fjord-charts'))
+    assert.match((await run(c,'get_installation',{framework:'charts'})).command,/charts\.tgz/)
     const {component}=await run(c,'get_component',{name:'glassdialog'})
     assert.ok(component.properties.some(p=>p.name==='open' && p.required && p.type==='boolean'))
     assert.match((await run(c,'get_example',{name:'GlassSwitch'})).jsx,/GlassSwitch/)
@@ -72,7 +85,10 @@ test('stateless discovery, notifications, validation and HTTP boundaries',async(
 test('generated starter layouts type-check against the actual React package',async t=>{
   const dir=mkdtempSync('tests/.mcp-')
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const files=[]
+  const example=await post(rpc('tools/call',{name:'get_example',arguments:{name:'Chart'}}))
+  const {imports,jsx}=(await example.json()).result.structuredContent
+  const files=[dir+'/charts.tsx']
+  writeFileSync(files[0],imports+'\nexport default () => '+jsx)
   for(const layout of ['dashboard','settings','form']){
     const res=await post(rpc('tools/call',{name:'generate_layout',arguments:{layout}}))
     const file=dir+'/'+layout+'.tsx'

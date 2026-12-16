@@ -1,10 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 1.2.0
+# Moving from 0.17.0-alpha.0 to 1.3.0
 
-The [1.2 manual](https://caskstack.github.io/fjord/docs/1.2.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+The [1.3 manual](https://caskstack.github.io/fjord/docs/1.3.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
+
+The optional [Charts package](packages/charts/README.md) uses a separate import. Existing LineChart, BarChart, TrendChart, DonutChart and MetricCard imports need no changes.
 
 ## Coming from 1.1.x
 
-No UI changes are required. The new [MCP tools](packages/mcp/README.md) are optional. Install the new CLI for `fjord mcp` or use the standalone server. Package downloads now include seven archives.
+No UI changes are required. The new [MCP tools](packages/mcp/README.md) are optional. Install the new CLI for `fjord mcp` or use the standalone server. Package downloads now include eight archives.
 
 ## Coming from 1.0.x
 

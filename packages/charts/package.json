@@ -1,0 +1,24 @@
+{
+  "name": "@caskstack/fjord-charts",
+  "version": "1.3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CaskStack/fjord.git",
+    "directory": "packages/charts"
+  },
+  "homepage": "https://caskstack.github.io/fjord/docs/",
+  "description": "Accessible interactive charts for React 19 with data tables and exports",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": { "access": "public", "tag": "latest" },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "default": "./dist/index.js"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

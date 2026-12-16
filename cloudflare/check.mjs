@@ -31,7 +31,17 @@ if(base.hostname==='fjordui.com') {
   assert.equal(www.headers.get('location'),'https://fjordui.com/docs/?test=1')
 }
 const endpoint=url('/mcp')
-assert.equal((await fetch(endpoint)).status,405)
+for(const path of ['/mcp','/mcp/']) {
+  const headers={Accept:'text/html,application/xhtml+xml,*/*;q=0.8'}
+  const page=await fetch(url(path),{headers})
+  assert.equal(page.status,200)
+  assert.match(page.headers.get('content-type'),/^text\/html/)
+  assert.ok((await page.text()).includes('<code>https://fjordui.com/mcp</code>'))
+  assert.equal((await fetch(url(path),{method:'HEAD',headers})).status,200)
+}
+for(const accept of ['*/*','text/event-stream','text/html, text/event-stream']) {
+  assert.equal((await fetch(endpoint,{headers:{accept}})).status,405)
+}
 assert.equal((await fetch(endpoint,{method:'POST',headers:{Origin:'https://unrelated.example'}})).status,403)
 const client=new Client({name:'fjord-check',version:'1.0.0'})
 try {

@@ -71,3 +71,15 @@ test('resize, reorder and pin with keyboard controls without overflowing narrow 
   await expect(grid.locator('[data-active=true]')).toBeInViewport()
   expect(await app.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test('Ctrl+End uses the live grid width before ResizeObserver runs',async ({page})=>{
+  const grid=demo(page).getByRole('treegrid')
+  await grid.focus()
+  await grid.evaluate(el=>{
+    el.style.width='260px'
+    el.dispatchEvent(new KeyboardEvent('keydown',{key:'End',ctrlKey:true,bubbles:true,cancelable:true}))
+  })
+  const last=grid.locator('[data-active=true]')
+  await expect(last).toHaveAttribute('aria-colindex','7')
+  await expect(last).toBeInViewport()
+})

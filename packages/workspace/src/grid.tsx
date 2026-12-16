@@ -92,7 +92,8 @@ export function DataGrid({label,rows,columns,height=380,rowHeight=44,parentKey,o
   },[server?.page])
   if (!cols.length) return <p role="status">No columns</p>
   // Leave enough room for an unfrozen column on a narrow display.
-  const pinned = cols.filter(c=>c.frozen && c.start+c.width<=position.width-96)
+  const pinsFor = (space:number)=>cols.filter(c=>c.frozen && c.start+c.width<=space-96)
+  const pinned = pinsFor(position.width)
   const pinWidth = pinned.reduce((w,c)=>w+c.width,0)
   const width = cols.at(-1)!.start+cols.at(-1)!.width
   const left = Math.min(position.left,Math.max(0,width-position.width))
@@ -127,10 +128,15 @@ export function DataGrid({label,rows,columns,height=380,rowHeight=44,parentKey,o
     const available=(el.clientHeight||size)-line
     if (!next || (next-1)*line<el.scrollTop) el.scrollTop=Math.max(0,(next-1)*line)
     else if (next*line>el.scrollTop+available) el.scrollTop=next*line-available
-    if (x>=pinned.length) {
+    // A keyboard event can precede the resize observer and scroll callbacks.
+    const space=el.clientWidth || position.width
+    const offset=Math.abs(el.scrollLeft)
+    const pins=pinsFor(space)
+    const inset=pins.reduce((sum,c)=>sum+c.width,0)
+    if (x>=pins.length) {
       const dir=window.getComputedStyle(el).direction==='rtl' ? -1 : 1
-      if (target.start<left+pinWidth || target.width>position.width-pinWidth) el.scrollLeft=dir*(target.start-pinWidth)
-      else if (target.start+target.width>left+position.width) el.scrollLeft=dir*(target.start+target.width-position.width)
+      if (target.start<offset+inset || target.width>space-inset) el.scrollLeft=dir*(target.start-inset)
+      else if (target.start+target.width>offset+space) el.scrollLeft=dir*(target.start+target.width-space)
     } else if (!x) el.scrollLeft=0
     measure(el)
     setCursor({r:next,c:x})

@@ -1,6 +1,6 @@
 // Run after the normal distribution checks. Do not change the release archives
 // or the original Pages build used by existing apps and CLI versions.
-import {cp, readFile, readdir, rm, writeFile} from 'node:fs/promises'
+import {mkdir,cp, readFile, readdir, rm, writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -16,6 +16,20 @@ assert.equal(catalog.site,original)
 assert.equal(manifest.packages.length,10)
 await rm('cloudflare/dist',{recursive:true,force:true})
 await cp('dist',output,{recursive:true})
+// Keep the original Studio and legacy fragment links available on the custom domain.
+await mkdir(output+'/studio',{recursive:true})
+const studio=(await readFile(output+'/index.html','utf8'))
+  .replace('rel="canonical" href="'+original+'"','rel="canonical" href="'+original+'studio/"')
+  .replace('property="og:url" content="'+original+'"','property="og:url" content="'+original+'studio/"')
+await writeFile(output+'/studio/index.html',studio)
+const gallery=(await readFile(output+'/components/index.html','utf8'))
+  .replaceAll(original+'components/',original)
+  .replace(/(href|src)="(gallery.css|gallery.js|aurora.webp)"/g,'$1="components/$2"')
+  .replace('<head>',`<head><script>
+if(location.hash && location.hash!=='#gallery' && !location.hash.startsWith('#/'))
+  location.replace('/studio/'+location.search+location.hash)
+</script>`)
+await writeFile(output+'/index.html',gallery)
 for(const pkg of manifest.packages) {
   const file=await readFile(output+'/npm/'+pkg.file)
   assert.equal(createHash('sha256').update(file).digest('hex'),pkg.sha256)

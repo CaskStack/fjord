@@ -196,3 +196,10 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
   .water-top,.crumb {flex-wrap:wrap}
   .water-top>div:first-child {width:100%;overflow-wrap:anywhere}
 }
+
+#content .gallery-feature {
+  display:block;padding:2rem 1.5rem;margin:1rem 0;border-radius:1.25rem;
+  font-size:1.25rem;font-weight:700;color:white;text-decoration:none;
+  background:linear-gradient(90deg,#061531fa,#061531bb 58%,transparent),url(https://caskstack.github.io/fjord/components/aurora.webp) center 54%/cover;
+}
+#content .gallery-feature:hover {text-decoration:underline}

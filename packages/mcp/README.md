@@ -53,3 +53,7 @@ Accessibility checks use caller-reported behavior and optional opaque colors sam
 From a clean checkout, run `npm ci` and `npm test` with Node 24. The build generates the [AI index](https://caskstack.github.io/fjord/llms.txt), registry, two bundled standard I/O entry points and a Worker-compatible module in `packages/mcp/dist/worker.mjs`. The HTTP entry accepts stateless JSON-RPC POST requests at `/mcp` and supports discovery and legacy initialization. Deploy it behind a gateway that handles authentication, access control and rate limiting. The public Pages site only serves static downloads and documentation.
 
 Run `node scripts/distribute.mjs` to check the release archives. Redeploy the Worker with each release and compare its reported version to the release manifest. Never send private project contents to the hosted endpoint.
+
+## Application components in 2.0
+
+Use `get_installation` with framework `workspace`, `vue` or `nuxt`. Request `DataGrid` or `AnalyticsDashboard` by name for React examples. Native Vue names use a prefix, such as `Vue.FjordButton`. The hosted service has a separate catalog snapshot. Check its version before using generated installation commands against Pages.

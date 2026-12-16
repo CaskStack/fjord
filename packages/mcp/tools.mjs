@@ -43,7 +43,7 @@ function page(items,{offset=0,limit=20}) {
   return {total:items.length,nextOffset:offset+limit<items.length?offset+limit:null,
     items:items.slice(offset,offset+limit).map(({name,group,description,url})=>({name,group,description,url}))}
 }
-register('list_components','List Fjord React controls by group with pagination.',
+register('list_components','List Fjord React and Vue controls by group with pagination.',
   {...paging,group:choice(...new Set(components.map(c=>c.group)))},[],a=>page(components.filter(c=>!a.group||c.group===a.group),a))
 
 register('search_components','Search names, categories, descriptions and props by keyword.',
@@ -57,13 +57,16 @@ register('search_components','Search names, categories, descriptions and props b
 register('get_component','Inspect one export, its Fjord-specific props, required fields and React types.',
   control,['name'],({name})=>{
     const {code,...component}=find(name)
+    if(component.group==='Vue') return {component,dependencies:['vue@^3.5','@caskstack/fjord-css','@caskstack/fjord-dom',component.package]}
+    if(component.package==='@caskstack/fjord-workspace') return {component,dependencies:['react@19','react-dom@19','@caskstack/fjord-css','@caskstack/fjord-react','@caskstack/fjord-charts',component.package]}
     const packages=component.package?[component.package]:['@caskstack/fjord-react','@caskstack/fjord-css']
     return {component,dependencies:['react@19','react-dom@19',...packages]}
   })
-register('get_example','Get the documented JSX snippet and import. Provide application handlers and data as needed.',
+register('get_example','Get the documented JSX or Vue snippet and import. Provide application handlers and data as needed.',
   control,['name'],({name})=>{
     const c=find(name)
-    const css=c.package?'':"import '@caskstack/fjord-css'\n"
+    if(c.group==='Vue') return {url:c.url,imports:"import '@caskstack/fjord-css'\nimport { "+c.exportName+" } from '@caskstack/fjord-vue'",template:c.code,notes:c.props}
+    const css=c.name==='Chart'?'':"import '@caskstack/fjord-css'\n"
     return {url:c.url,imports:css+"import { "+c.name+" } from '"+(c.package??'@caskstack/fjord-react')+"'",jsx:c.code,notes:c.props}
   })
 register('get_theme','Return Fjord CSS tokens for a preset and material.',
@@ -135,13 +138,22 @@ register('check_accessibility','Review reported control behavior and optional re
       scope:'Partial review only. Test real keyboard behavior and sample every glass background in the rendered app.'}
   })
 
-register('get_installation','Get setup commands for React, Charts, DOM, HTML, Laravel or Go. No downloads or commands are executed.',
-  {framework:choice('react','charts','dom','html','laravel','go')},['framework'],({framework})=>{
+register('get_installation','Get setup commands for the React, Charts, workspace, Vue, Nuxt, DOM, HTML, Laravel or Go packages.',
+  {framework:choice('react','charts','workspace','vue','nuxt','dom','html','laravel','go')},['framework'],({framework})=>{
     const base=site+'npm/'
-    const guide='https://github.com/CaskStack/fjord/tree/main/'
-    const files=framework==='charts'?['charts']:framework==='react'?['css','react']:framework==='html'?['css']:['css','dom']
-    return {framework,command:'npm install '+(framework==='react'||framework==='charts'?'react@19 react-dom@19 ':'')+files.map(f=>base+f+'.tgz').join(' '),
-      entry:framework==='charts'?"import { Chart } from '@caskstack/fjord-charts'":"import '@caskstack/fjord-css'"+(files.includes('dom')?"\nimport {mountFjord} from '@caskstack/fjord-dom'\nmountFjord(document)":''),
-      guide:framework==='laravel'?guide+'integrations/laravel':framework==='go'?guide+'examples/laravel-go':docs,
+    const repo='https://github.com/CaskStack/fjord/tree/main/'
+    const vue=framework==='vue'||framework==='nuxt'
+    const react=['react','charts','workspace'].includes(framework)
+    const files=vue?['css','dom','vue']:({
+      workspace:['css','react','charts','workspace'],charts:['charts'],react:['css','react'],html:['css']
+    })[framework]??['css','dom']
+    const entry={
+      charts:"import { Chart } from '@caskstack/fjord-charts'",
+      workspace:"import '@caskstack/fjord-css'\nimport { DataGrid } from '@caskstack/fjord-workspace'",
+      vue:"import '@caskstack/fjord-css'\nimport { FjordPlugin } from '@caskstack/fjord-vue'\napp.use(FjordPlugin)",
+      nuxt:"import '@caskstack/fjord-css'\nimport { fjordNuxtPlugin } from '@caskstack/fjord-vue'\nexport default defineNuxtPlugin(fjordNuxtPlugin)"
+    }[framework]??("import '@caskstack/fjord-css'"+(files.includes('dom')?"\nimport {mountFjord} from '@caskstack/fjord-dom'\nmountFjord(document)":''))
+    return {framework,command:'npm install '+(react?'react@19 react-dom@19 ':vue?'vue@^3.5 ':'')+files.map(f=>base+f+'.tgz').join(' '),
+      entry,guide:vue?docs+'#vue':framework==='laravel'?repo+'integrations/laravel':framework==='go'?repo+'examples/laravel-go':docs,
       manifest:base+'release.json',note:'These URLs track the current release. Verify the manifest version before installation.'}
   })

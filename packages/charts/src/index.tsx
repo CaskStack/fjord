@@ -18,7 +18,15 @@ export interface ChartProps {
 const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
+const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap']
+const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
+
 function validate({ kind, labels, series }: ChartConfig) {
+  if (!kinds.has(kind)) return 'Unsupported chart type.'
+  if (![labels, series].every(Array.isArray)) return 'Supply labels and series.'
+  if (labels.some(label => typeof label !== 'string' || !label.trim())) return 'Supply a label for every point.'
+  if (series.some(s => !s || typeof s.name !== 'string' || !s.name.trim() || !Array.isArray(s.values)))
+    return 'Supply a name and values for each series.'
   if (!labels.length || !series.length) return 'No data available.'
   if (series.some(s => s.values.length !== labels.length || !s.values.every(Number.isFinite)))
     return 'Supply one finite number per label for every series.'
@@ -60,14 +68,14 @@ const style = `
 @keyframes fj-chart-in{from{opacity:.45;transform:translateY(3px)}}
 @media(prefers-reduced-motion:no-preference){
 [data-fjord-chart] .fj-chart-stage{animation:fj-chart-in .22s ease-out}
-[data-fjord-motion=reduced] [data-fjord-chart] .fj-chart-stage{animation:none}
+:is([data-fjord-motion=reduced],[data-fjord-motion=none]) [data-fjord-chart] .fj-chart-stage{animation:none}
 [data-fjord-chart] :is(rect,circle,path){transition:fill-opacity .14s,stroke-width .14s}
-[data-fjord-motion=reduced] [data-fjord-chart] *{transition:none}
+:is([data-fjord-motion=reduced],[data-fjord-motion=none]) [data-fjord-chart] *{transition:none}
 }`
 
 export function Chart({config, syncGroup, material}: ChartProps) {
   const error = useMemo(() => validate(config), [config])
-  return <figure className="fj-card" data-fjord-chart={config.kind} data-fjord-material={material}>
+  return <figure className="fj-card" data-fjord-chart={error ? 'invalid' : config.kind} data-fjord-material={material}>
     <figcaption>{config.title}</figcaption>
     {error ? <p>{error}</p> : <ChartBody key={config.kind} config={config} syncGroup={syncGroup}/>}
   </figure>
@@ -77,38 +85,63 @@ function ChartBody({config, syncGroup}: ChartProps) {
   const {kind, labels, title, series} = config
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<{label:string; index:number} | null>(null)
+  const ownsSelection = useRef(false)
   const [hidden, setHidden] = useState<string[]>([])
   const [expanded, setExpanded] = useState(false)
   const [pending, setPending] = useState<ChartFormat | null>(null)
   const [error, setError] = useState(false)
-  const active = selected !== null && selected < labels.length ? selected : null
+  // Preserve the category through filtering and reordering, never the old position.
+  const position = selected === null ? -1 : labels[selected.index] === selected.label
+    ? selected.index : labels.indexOf(selected.label)
+  const active = position < 0 ? null : position
   const dense = kind === 'sparkline' && labels.length >= 1000
-  const toggle = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap'].includes(kind) && series.length > 1
+  const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
     color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color : palette[i % palette.length]
   })), [series])
+  useEffect(() => {
+    // Removed series must not silently hide all entries in a replacement dataset.
+    setHidden(previous => {
+      if (!previous.length) return previous
+      const next = previous.filter(name => series.some(s => s.name === name))
+      return next.length === series.length ? [] : next.length === previous.length ? previous : next
+    })
+  }, [series])
   const visible = useMemo(() => {
     const items = colored.filter(s => !hidden.includes(s.name))
     return items.length ? items : colored
   }, [colored, hidden])
+  const event = syncGroup && 'fjord:inspect:' + syncGroup
   useEffect(() => {
-    if (!syncGroup) return
-    const event = 'fjord:inspect:' + syncGroup
+    setSelected(null)
+    ownsSelection.current = false
+    if (!event) return
     const listen = (e: Event) => {
-      const {source,label} = (e as CustomEvent).detail
-      if (source === id) return
-      const i = labels.indexOf(label)
-      setSelected(i < 0 ? null : i)
+      const detail = (e as CustomEvent).detail
+      if (!detail || detail.source === id) return
+      ownsSelection.current = false
+      setSelected(typeof detail.label === 'string' ? {label:detail.label,index:-1} : null)
     }
     document.addEventListener(event,listen)
-    return () => document.removeEventListener(event,listen)
-  }, [id,labels,syncGroup])
+    return () => {
+      document.removeEventListener(event,listen)
+      if (ownsSelection.current)
+        document.dispatchEvent(new window.CustomEvent(event,{detail:{source:id,label:null}}))
+    }
+  }, [id,event])
   function select(i: number | null) {
-    setSelected(i)
-    if (syncGroup) document.dispatchEvent(new CustomEvent('fjord:inspect:' + syncGroup,
-      {detail:{source:id,label:i === null ? null : labels[i]}}))
+    const label = i === null ? null : labels[i]
+    ownsSelection.current = i !== null
+    setSelected(i === null ? null : {label:labels[i],index:i})
+    if (event) document.dispatchEvent(new window.CustomEvent(event,{detail:{source:id,label}}))
   }
+  useEffect(() => {
+    if (selected && active === null) {
+      if (ownsSelection.current) select(null)
+      else setSelected(null)
+    }
+  }, [selected,active])
   useEffect(() => {
     if (!pending || !svg.current) return
     setError(false)
@@ -124,7 +157,7 @@ function ChartBody({config, syncGroup}: ChartProps) {
       {colored.map((s,i) => {
         const shown = visible.includes(s)
         const label = <><span aria-hidden="true" style={{color:s.color}}>● </span>{s.name}</>
-        return toggle ? <button type="button" key={i} aria-pressed={shown}
+        return toggle ? <button type="button" key={s.name} aria-pressed={shown}
           disabled={shown && visible.length === 1}
           onClick={() => setHidden(shown ? [...hidden,s.name] : hidden.filter(name => name !== s.name))}>{label}</button>
           : <span key={i}>{label}</span>
@@ -148,7 +181,7 @@ function ChartBody({config, syncGroup}: ChartProps) {
       </div>}
     </details>
     <div className="fj-chart-row">{(['csv','svg','png'] as const).map(format =>
-      <button key={format} type="button" disabled={!!pending} onClick={() => setPending(format)}
+      <button key={format} type="button" aria-disabled={!!pending} onClick={() => { if (!pending) setPending(format) }}
         aria-label={'Download '+format.toUpperCase()+' for '+title}>{format.toUpperCase()}</button>)}</div>
     {error && <p role="alert">Download failed. Try another format.</p>}
   </div>

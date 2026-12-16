@@ -6,6 +6,9 @@ const checks = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pr
 
 // Audit the actual release artifacts, including their styles and browser behavior.
 const scenarios = [
+  ...['WorkspaceShell','DataGrid','AnalyticsDashboard','SmartForm','tokens','vue'].flatMap(view=>[
+    [view,320,'dark'],[view,1280,'light']
+  ]),
   ['studio', 1280, 'dark'],
   ['studio', 375, 'light'],
   ['lab', 1280, 'dark'],

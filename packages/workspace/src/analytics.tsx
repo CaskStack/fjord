@@ -1,0 +1,216 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { DashboardBuilder, MetricCard, type DashboardLayoutItem, type FjordMaterial } from '@caskstack/fjord-react'
+import { Chart, type ChartSeries } from '@caskstack/fjord-charts'
+
+const types = {
+  total: 'Total', average: 'Average', latest: 'Latest value', area: 'Area',
+  'grouped-bar': 'Grouped bars', 'stacked-bar': 'Stacked bars',
+  'stacked-area': 'Stacked area', sparkline: 'Sparkline', heatmap: 'Heatmap',
+} as const
+type Kind = keyof typeof types
+const metric = (kind: Kind) => kind === 'total' || kind === 'average' || kind === 'latest'
+
+export interface AnalyticsWidget extends DashboardLayoutItem {
+  title: string
+  kind: Kind
+  /** Name of an input series. Omit to plot all series. A metric needs one series. */
+  series?: string
+}
+
+export interface AnalyticsDashboardProps {
+  label: string
+  /** Ordered, distinct category labels shared by all series. */
+  labels: readonly string[]
+  series: readonly ChartSeries[]
+  material?: FjordMaterial
+  defaultWidgets?: readonly AnalyticsWidget[]
+  /** Opt into device storage with a unique key per account and report. Values are never saved. */
+  storageKey?: string
+  onWidgetsChange?: (widgets: readonly AnalyticsWidget[]) => void
+}
+
+function valid(input: unknown, names: Set<string>): input is AnalyticsWidget[] {
+  if (!Array.isArray(input)) return false
+  const ids = new Set<string>()
+  const titles = new Set<string>()
+  for (const item of input) {
+    if (typeof item?.id !== 'string' || !item.id || ids.has(item.id) ||
+        typeof item.title !== 'string' || !item.title.trim() || titles.has(item.title) ||
+        typeof item.kind !== 'string' || !Object.hasOwn(types, item.kind) ||
+        (item.wide !== undefined && typeof item.wide !== 'boolean') ||
+        (item.hidden !== undefined && typeof item.hidden !== 'boolean') ||
+        ((item.series !== undefined || metric(item.kind)) && !names.has(item.series))) return false
+    ids.add(item.id)
+    titles.add(item.title)
+  }
+  return true
+}
+
+export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
+  const {labels, series, defaultWidgets} = props
+  const names = new Set(series.map(s => s.name))
+  if (!labels.length || !series.length) return <p>No data available.</p>
+  if (new Set(labels).size !== labels.length || names.size !== series.length ||
+      series.some(s => !s.name.trim() || s.values.length !== labels.length || !s.values.every(Number.isFinite))) {
+    return <p>Use distinct labels and series names with one finite value per label.</p>
+  }
+  if (defaultWidgets && !valid(defaultWidgets, names)) return <p>Check widget IDs, titles, types and series names.</p>
+  const defaults: readonly AnalyticsWidget[] = defaultWidgets ?? [
+    {id:'total',title:'Total',kind:'total',series:series[0].name},
+    {id:'trend',title:'Trend',kind:'area'},
+  ]
+  return <Report key={JSON.stringify([props.storageKey,[...names].sort()])} {...props} defaults={defaults}/>
+}
+
+const row = {display:'flex',flexWrap:'wrap',alignItems:'end',gap:'.65rem',marginBlock:'.75rem'} as const
+const field = {display:'grid',minWidth:0,gap:'.25rem',flex:'1 1 9rem'}
+const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2})
+
+function Report({label, labels, series, defaults, material, storageKey, onWidgetsChange}:
+    AnalyticsDashboardProps & {defaults: readonly AnalyticsWidget[]}) {
+  const group = useId()
+  const [widgets, setWidgets] = useState(defaults)
+  const [range, setRange] = useState<[number,number?]>([0])
+  const [draft, setDraft] = useState<AnalyticsWidget | null>(null)
+  const [error, setError] = useState('')
+  const [status, announce] = useState('')
+  const add = useRef<HTMLButtonElement>(null)
+  const title = useRef<HTMLInputElement>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const names = series.map(s=>s.name)
+  const start = Math.min(range[0],labels.length-1)
+  const end = Math.min(range[1] ?? labels.length-1,labels.length-1)
+  const categories = labels.slice(start,end+1)
+  const filtered = series.map(s=>({...s,values:s.values.slice(start,end+1)}))
+
+  // Read after hydration. Remount on a different storage key or series catalog.
+  useEffect(() => {
+    if (!storageKey) return
+    try {
+      const raw = localStorage.getItem(storageKey)
+      if (raw === null) return
+      const saved = JSON.parse(raw)
+      if (saved?.version === 1 && valid(saved.widgets,new Set(names))) setWidgets(saved.widgets)
+      else announce('The saved layout no longer matches this report.')
+    } catch { announce('Could not load the saved layout.') }
+  }, [storageKey])
+
+  function save(next: readonly AnalyticsWidget[], message: string) {
+    setWidgets(next)
+    if (storageKey) {
+      try {
+        const layout = next.map(({id,title,kind,series,wide,hidden})=>({id,title,kind,series,wide,hidden}))
+        localStorage.setItem(storageKey, JSON.stringify({version:1,widgets:layout}))
+      } catch { message += ' Device storage unavailable. Changes last until reload.' }
+    }
+    announce(message)
+    onWidgetsChange?.(next)
+  }
+
+  function edit(button: HTMLButtonElement, item?: AnalyticsWidget) {
+    trigger.current = button
+    setError('')
+    setDraft(item ?? {id:'',title:'',series:names[0],kind:'total'})
+  }
+  useEffect(() => { if (draft) title.current?.focus() }, [draft?.id])
+  function close(removed = false) {
+    setDraft(null)
+    const target = removed ? add.current : trigger.current
+    if (target?.isConnected) target.focus()
+    else add.current?.focus()
+  }
+  function commit(item: AnalyticsWidget) {
+    const name = item.title.trim()
+    if (!name || widgets.some(w => w.id !== item.id && w.title === name)) {
+      setError('Enter a unique widget title.')
+      title.current?.focus()
+      return
+    }
+    const next = {...item,title:name}
+    if (item.id) {
+      save(widgets.map(w=>w.id === item.id ? {...w,title:name,kind:item.kind,series:item.series} : w),name+' updated.')
+    } else {
+      let n = widgets.length + 1
+      while (widgets.some(w=>w.id === 'widget-'+n)) n++
+      save([...widgets,{...next,id:'widget-'+n}],name+' added.')
+    }
+    close()
+  }
+
+  function content(item: AnalyticsWidget) {
+    const selected = item.series ? filtered.filter(s=>s.name === item.series) : filtered
+    const {kind} = item
+    if (metric(kind)) {
+      const {values,name} = selected[0]
+      const amount = kind === 'latest' ? values.at(-1)! :
+        values.reduce((total,n)=>total + (kind === 'average' ? n/values.length : n),0)
+      return <MetricCard label={types[kind]+' · '+name} value={Number.isFinite(amount) ? format.format(amount) : 'Out of range'}/>
+    }
+    return <Chart key={JSON.stringify([start,end,item.series])} syncGroup={group}
+      config={{title:item.title,kind,labels:categories,series:selected}}/>
+  }
+
+  return <div data-fjord-material={material} data-fjord-analytics="">
+    <style>{`
+      [data-fjord-analytics] .fj-dashboard-widget:has([data-fjord-chart]) > .fj-dashboard-title { display:none }
+      [data-fjord-analytics] .fj-input { min-inline-size:0; width:100%; box-sizing:border-box }
+      [data-fjord-analytics] .fj-dashboard-body > .fj-button { margin-block-start:.75rem }
+    `}</style>
+    <div style={row} role="group" aria-label={label+' filters'}>
+      <label style={field}>From
+        <select className="fj-input" value={start} onChange={e=>{
+          const next=Number(e.target.value)
+          setRange([next,next>end ? next : range[1]])
+        }}>{labels.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
+      </label>
+      <label style={field}>Through
+        <select className="fj-input" value={end} onChange={e=>{
+          const next=Number(e.target.value)
+          setRange([Math.min(start,next),next])
+        }}>{labels.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
+      </label>
+      <button type="button" className="fj-button" data-variant="secondary" onClick={()=>setRange([0])}>All periods</button>
+      <button type="button" className="fj-button" ref={add} onClick={e=>edit(e.currentTarget)}>Add widget</button>
+    </div>
+    {draft && <form className="fj-card" aria-label={draft.id?'Edit widget':'New widget'}
+      onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();close()}}}
+      onSubmit={e=>{e.preventDefault();commit(draft)}}>
+      <div style={row}>
+        <label style={field}>Widget title
+          <input ref={title} className="fj-input" value={draft.title} aria-invalid={!!error}
+            aria-describedby={error ? group+'-error' : undefined}
+            onChange={e=>{setDraft({...draft,title:e.target.value});setError('')}}/>
+        </label>
+        <label style={field}>Display
+          <select className="fj-input" value={draft.kind} onChange={e=>{
+            const kind=e.target.value as Kind
+            setDraft({...draft,kind,series:metric(kind) ? draft.series ?? names[0] : draft.series})
+          }}>{Object.entries(types).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select>
+        </label>
+        <label style={field}>Series
+          <select className="fj-input" value={draft.series ?? ''} onChange={e=>setDraft({...draft,series:e.target.value || undefined})}>
+            {!metric(draft.kind) && <option value="">All series</option>}
+            {names.map(n=><option key={n}>{n}</option>)}
+          </select>
+        </label>
+      </div>
+      {error && <p id={group+'-error'} role="alert">{error}</p>}
+      <div style={row}>
+        <button className="fj-button" type="submit">Save widget</button>
+        <button className="fj-button" data-variant="secondary" type="button" onClick={()=>close()}>Cancel</button>
+        {draft.id && <button className="fj-button" data-variant="secondary" type="button"
+          onClick={()=>{save(widgets.filter(w=>w.id!==draft.id),'Widget removed.');close(true)}}>Remove widget</button>}
+      </div>
+    </form>}
+    <span role="status">{status}</span>
+    <DashboardBuilder label={label} layout={widgets.map(({id,hidden,wide})=>({id,hidden,wide}))}
+      onLayoutChange={layout=>save(layout.map(item=>({...widgets.find(w=>w.id===item.id)!,...item})),'Layout updated.')}
+      widgets={widgets.map(item=>({
+        id:item.id,title:item.title,content:<>
+          {content(item)}
+          <button type="button" className="fj-button" data-variant="secondary"
+            aria-label={'Edit '+item.title} onClick={e=>edit(e.currentTarget,item)}>Edit</button>
+        </>,
+      }))}/>
+  </div>
+}

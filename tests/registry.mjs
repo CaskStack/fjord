@@ -11,7 +11,7 @@ const check = (input, entry=lock['packages/react']) => validatePackage(input,'re
 
 test('the stable release channel covers every locked workspace',()=>{
   const workspaces = Object.keys(lock).filter(key=>key.startsWith('packages/'))
-  assert.equal(workspaces.length,8)
+  assert.equal(workspaces.length,10)
   for(const path of workspaces){
     validatePackage(read(path+'/package.json'),path.slice('packages/'.length),pkg.version,lock[path])
   }
@@ -23,7 +23,7 @@ test('registry checks reject release channel and version drift',()=>{
   assert.throws(()=>check({...pkg,publishConfig:{access:'restricted',tag:'latest'}}))
   assert.throws(()=>check({...pkg,version:'1.0.0-rc.1'}))
   assert.throws(()=>check(pkg,{name:pkg.name,version:'0.0.0'}))
-  assert.throws(()=>validatePackage({...pkg,version:'1.0.0-rc.1'},'react','1.0.0-rc.1',{...pkg,version:'1.0.0-rc.1'}),/stable 1/)
+  assert.throws(()=>validatePackage({...pkg,version:'1.0.0-rc.1'},'react','1.0.0-rc.1',{...pkg,version:'1.0.0-rc.1'}),/stable 2/)
 })
 
 test('registry checks reject mismatched package and repository paths',()=>{

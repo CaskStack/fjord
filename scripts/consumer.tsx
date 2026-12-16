@@ -31,3 +31,11 @@ export function mount(root: HTMLElement, canvas: HTMLCanvasElement, source: HTML
   orb.update({state:'listening',amplitude:.5})
   return () => { orb.destroy(); lens.destroy(); glass.destroy(); dom.destroy() }
 }
+
+import {DataGrid, GridActions} from '@caskstack/fjord-workspace'
+import {createTheme, themeCSS} from '@caskstack/fjord-workspace/theme'
+import {FjordPlugin} from '@caskstack/fjord-vue'
+export const plugin = FjordPlugin
+export const theme = themeCSS(createTheme('dark'))
+export const grid = <DataGrid label="Orders" columns={[{key:'count',label:'Count'}]} rows={[{id:1,count:4}]}
+  actions={(rows, columns)=><GridActions rows={rows} columns={columns} title="Orders"/>}/>

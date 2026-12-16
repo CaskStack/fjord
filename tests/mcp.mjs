@@ -49,6 +49,17 @@ for(const args of [['packages/mcp/fjord-mcp.mjs'],['packages/cli/fjord.mjs','mcp
     for(const query of ['heatmap','sparkline','sankey']) {
       assert.ok((await run(c,'search_components',{query})).items.some(item=>item.name==='Chart'))
     }
+    const grid=await run(c,'get_component',{name:'DataGrid'})
+    assert.ok(grid.component.properties.some(p=>p.name==='columns' && p.required))
+    assert.ok(grid.dependencies.includes('@caskstack/fjord-charts'))
+    assert.equal((await run(c,'list_components',{group:'Vue'})).total,7)
+    const vue=await run(c,'get_example',{name:'Vue.FjordSwitch'})
+    assert.match(vue.imports,/fjord-vue/)
+    assert.match(vue.template,/v-model/)
+    for(const framework of ['vue','nuxt','workspace']){
+      const setup=await run(c,'get_installation',{framework})
+      assert.ok(setup.command.includes(framework==='workspace'?'workspace.tgz':'vue.tgz'))
+    }
     const chart=await run(c,'get_component',{name:'Chart'})
     assert.ok(chart.component.properties.some(p=>p.required && p.name==='config'))
     assert.equal(chart.component.variants.length,14)
@@ -89,6 +100,12 @@ test('generated starter layouts type-check against the actual React package',asy
   const {imports,jsx}=(await example.json()).result.structuredContent
   const files=[dir+'/charts.tsx']
   writeFileSync(files[0],imports+'\nexport default () => '+jsx)
+  for(const name of ['SmartForm','DataGrid','GridActions','WorkspaceShell','AnalyticsDashboard']){
+    const response=await post(rpc('tools/call',{name:'get_example',arguments:{name}}))
+    const {imports,jsx}=(await response.json()).result.structuredContent
+    files.push(dir+'/'+name+'.tsx')
+    writeFileSync(files.at(-1),imports+'\nexport default () => '+jsx)
+  }
   for(const layout of ['dashboard','settings','form']){
     const res=await post(rpc('tools/call',{name:'generate_layout',arguments:{layout}}))
     const file=dir+'/'+layout+'.tsx'

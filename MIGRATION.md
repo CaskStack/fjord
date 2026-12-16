@@ -1,4 +1,10 @@
-# Moving from 0.17.0-alpha.0 to 1.3.0
+# Moving from 0.17.0-alpha.0 to 2.0.0
+
+## Coming from 1.3.x
+
+Update the Fjord archives you already use together. Existing React, DOM, Blade and Go entry points remain available. Charts now reject missing or blank series names and point labels. Give each series and point a readable name. Check custom legends with the keyboard and with motion disabled.
+
+Workspace and Vue are optional. Use the [local starter instructions](README.md#install-fjord-20) while Pages still serves 1.x. For Workspace install React 19, React DOM, Fjord React, Charts and CSS. For Vue install Vue 3.5, Fjord DOM and CSS alongside Fjord Vue. Import the shared stylesheet once. See the [2.0 guide](ROADMAP-2.0.md) for framework coverage.
 
 The [1.3 manual](https://caskstack.github.io/fjord/docs/1.3.0/) is a standalone HTML file. Save a copy with your matching archives. Pages serves the current release, and later deployments may replace its files.
 
@@ -6,7 +12,7 @@ The optional [Charts package](packages/charts/README.md) uses a separate import.
 
 ## Coming from 1.1.x
 
-No UI changes are required. The new [MCP tools](packages/mcp/README.md) are optional. Install the new CLI for `fjord mcp` or use the standalone server. Package downloads now include eight archives.
+No UI changes are required. The new [MCP tools](packages/mcp/README.md) are optional. Install the new CLI for `fjord mcp` or use the standalone server. Package downloads include ten archives in 2.0.
 
 ## Coming from 1.0.x
 

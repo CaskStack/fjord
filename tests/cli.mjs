@@ -44,6 +44,6 @@ test('packed CLI installs CSS offline and preserves existing project files', t =
   rmSync(join(cwd, 'fjord.css'))
   assert.throws(() => cli('init', 'css'), /Already exists/)
   assert.equal(existsSync(join(cwd, 'fjord.css')), false)
-  assert.throws(() => cli('init', 'vue', '--dir', 'unknown'), /Usage/)
+  assert.throws(() => cli('init', 'unknown', '--dir', 'unknown'), /Usage/)
   assert.equal(existsSync(join(cwd, 'unknown')), false)
 })

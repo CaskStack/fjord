@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ChartConfig, PlotProps } from './types.js'
 import { pattern, plot } from './plots.js'
 import { advanced } from './advanced.js'
@@ -143,13 +143,22 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const last = labels.length - 1
   const brushable = !!brush && brushed.includes(kind) && last > 1
   // Legend changes keep the series that leaves as a fading copy, and mark the one that returns.
-  const [leaving, setLeaving] = useState<{series:PlotProps['series']; domain?:readonly [number,number]; name:string} | null>(null)
+  // Each hide keeps its own copy and timer, so quick toggles never cut an earlier fade short.
+  type Leaving = {key:number; series:PlotProps['series']; domain?:readonly [number,number]; name:string}
+  const [leaving, setLeaving] = useState<Leaving[]>([])
   const [returning, setReturning] = useState<string[]>([])
-  useEffect(() => {
-    if (!leaving) return
-    const timer = setTimeout(() => setLeaving(null), 300)
-    return () => clearTimeout(timer)
-  }, [leaving])
+  const leaveKey = useRef(0)
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current.clear() }, [])
+  function leave(entry: Omit<Leaving,'key'>) {
+    const key = ++leaveKey.current
+    setLeaving(list => [...list,{...entry,key}])
+    const timer = setTimeout(() => {
+      timers.current.delete(timer)
+      setLeaving(list => list.filter(item => item.key !== key))
+    }, 300)
+    timers.current.add(timer)
+  }
   const [span, setSpan] = useState([0, Infinity])
   const from = brushable ? Math.min(span[0], last - 1) : 0
   const to = brushable ? Math.min(Math.max(span[1], from + 1), last) : last
@@ -230,11 +239,13 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   function flip(name: string, shown: boolean) {
     if (shown) {
       setHidden([...hidden,name])
-      setLeaving(!dense && moving(svg.current) ? {series:view.series,domain,name} : null)
+      // A series leaving is no longer returning, so its fading copy must not fade in as well.
+      setReturning(list => list.includes(name) ? list.filter(n => n !== name) : list)
+      if (!dense && moving(svg.current)) leave({series:view.series,domain,name})
     } else {
       setHidden(hidden.filter(n => n !== name))
       setReturning([name])
-      if (leaving?.name === name) setLeaving(null)
+      setLeaving(list => list.some(item => item.name === name) ? list.filter(item => item.name !== name) : list)
     }
   }
   const index = active ?? from
@@ -263,7 +274,9 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>}
         {drawn && (advanced(props) ?? plot(props))}
-        {drawn && leaving && plot({...props,series:leaving.series,domain:leaving.domain,active:null,ghost:[leaving.name]})}
+        {drawn && leaving.map(item => <Fragment key={item.key}>
+          {plot({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
+        </Fragment>)}
       </svg>
     </div>
     <div className="fj-chart-readout">{active === null && labels.length > 1 ? 'Select a point or use the slider.' : readout}</div>

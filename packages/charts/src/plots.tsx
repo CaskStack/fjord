@@ -38,8 +38,9 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
   const shown = (i: number) => i >= from && i <= to
   const step = (right - left) / count
   const x = (i: number) => left + (i - from + .5) * step
-  // Ghost copies use their own ids so their fills never replace the live ones.
-  const key = ghost ? id + '-ghost' : id
+  // Ghost copies use their own ids, one set per leaving series, so their fills never replace the live
+  // ones or each other while two copies fade at once.
+  const key = ghost ? id + '-ghost-' + ghost.map(name => Array.from(name, c => c.codePointAt(0)!.toString(36)).join('.')).join('-') : id
 
   // Normalize before summing to avoid overflowing the range for mixed extremes.
   const magnitude = series.reduce((max, s) =>

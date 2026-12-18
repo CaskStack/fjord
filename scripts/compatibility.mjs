@@ -41,12 +41,21 @@ for (const engine of [chromium,firefox,webkit]) {
     await expect(actions).toBeFocused()
     await open('Drawer','Drawer')
     await page.evaluate(()=>{ window.__probe=[]; const P=window.__probe
-      document.addEventListener('click',e=>P.push('click '+(e.target.outerHTML||'').slice(0,80)+' at '+e.clientX+','+e.clientY),true)
+      for (const t of ['pointerdown','mousedown','pointerup','mouseup','click']) document.addEventListener(t,e=>P.push(t+' '+(e.target.outerHTML||e.target.nodeName||'').slice(0,80)+' at '+e.clientX+','+e.clientY),true)
       new MutationObserver(ms=>ms.forEach(m=>P.push('open '+m.target.open+' '+(m.target.querySelector('h2')?.textContent)+' '+new Error().stack.split('\n').slice(1,4).join('|')))).observe(document.body,{subtree:true,attributeFilter:['open']})
       new MutationObserver(ms=>ms.forEach(m=>m.removedNodes.forEach(n=>n.querySelectorAll&&n.querySelectorAll('dialog').length&&P.push('removed dialog subtree '+n.localName+'.'+n.className)))).observe(document.body,{subtree:true,childList:true})
     })
     const sheetButton=page.getByRole('button',{name:'Open bottom sheet'})
-    console.error('probe button box',JSON.stringify(await sheetButton.boundingBox()),engine.name())
+    const sheetBox=await sheetButton.boundingBox()
+    console.error("probe button box",JSON.stringify(sheetBox),engine.name())
+    console.error('probe state',engine.name(),JSON.stringify(await page.evaluate(({x,y})=>{
+      const hit=document.elementFromPoint(x,y), all=document.elementsFromPoint(x,y).slice(0,6).map(e=>e.localName+'.'+e.className+(e.id?'#'+e.id:''))
+      const cs=el=>{const c=getComputedStyle(el);return [c.pointerEvents,c.visibility,c.display].join('/')}
+      return {hit:hit&&hit.outerHTML.slice(0,120),all,html:cs(document.documentElement),body:cs(document.body),htmlAttrs:[...document.documentElement.attributes].map(a=>a.name+'='+a.value).join(' '),
+        popovers:[...document.querySelectorAll('[popover]')].filter(e=>e.matches(':popover-open')).map(e=>e.outerHTML.slice(0,100)),
+        vt:!!document.activeViewTransition, inert:[...document.querySelectorAll('[inert]')].map(e=>e.localName+'.'+e.className).slice(0,5),
+        anims:document.getAnimations().length}
+    },{x:sheetBox.x+sheetBox.width/2,y:sheetBox.y+sheetBox.height/2})))
     await sheetButton.click()
     await page.waitForTimeout(500)
     console.error('probe',engine.name(),JSON.stringify(await page.evaluate(()=>window.__probe)))

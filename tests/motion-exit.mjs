@@ -6,14 +6,15 @@ import { createRoot } from 'react-dom/client'
 import { KanbanBoard, DashboardBuilder, GlassToast, NotificationCenter } from '@caskstack/fjord-react'
 
 // A page that allows motion: no reduced motion preference and, optionally, the View Transitions API.
-async function page(run, {transitions = true, reduce = false} = {}) {
+async function page(run, {transitions = true, reduce = false, manual = false} = {}) {
   const {window} = new JSDOM('<main></main>', {pretendToBeVisual:true})
   window.matchMedia = query => ({matches:reduce && query.includes('reduce'), media:query, addEventListener() {}, removeEventListener() {}})
-  const started = []
+  const started = [], captures = []
   if (transitions) window.document.startViewTransition = function (update) {
     const names = [...this.querySelectorAll('[data-fj-reorder]')].map(node => node.style.getPropertyValue('view-transition-name'))
     // The browser captures the old state at the next frame, then runs the update.
-    const updateCallbackDone = new Promise(frame => setTimeout(frame, 10)).then(update)
+    // With manual, the test decides when the capture happens instead of a timer a slow machine can outrun.
+    const updateCallbackDone = new Promise(frame => manual ? captures.push(frame) : setTimeout(frame, 10)).then(update)
     const finished = updateCallbackDone.then(() => new Promise(done => setTimeout(done, 5)))
     started.push({names, html:this.documentElement.hasAttribute('data-fj-reordering')})
     return {updateCallbackDone, ready:updateCallbackDone, finished, skipTransition() {}}
@@ -21,7 +22,8 @@ async function page(run, {transitions = true, reduce = false} = {}) {
   Object.assign(globalThis, {window, document:window.document, IS_REACT_ACT_ENVIRONMENT:true})
   const root = createRoot(window.document.querySelector('main'))
   try {
-    await run({window, root, started, render:element => act(() => root.render(element))})
+    await run({window, root, started, capture:() => captures.splice(0).forEach(frame => frame()),
+      render:element => act(() => root.render(element))})
   } finally {
     await act(() => root.unmount())
     window.close()
@@ -36,7 +38,7 @@ const cards = ['A','B','C'].map(id => ({id,columnId:'plan',title:id}))
 const order = () => [...document.querySelectorAll('li[data-card]')].map(node => node.dataset.card).join('')
 const settle = (ms = 60) => act(() => new Promise(done => setTimeout(done, ms)))
 
-test('a kanban move runs inside a view transition with unique per-card names, then clears them', () => page(async ({render, started}) => {
+test('a kanban move runs inside a view transition with unique per-card names, then clears them', () => page(async ({render, started, capture}) => {
   let changes = 0
   await render(h(KanbanBoard, {label:'Board', columns, defaultCards:cards, onChange() { changes++ }}))
   document.querySelector('[aria-label="Move B up"]').click()
@@ -49,6 +51,7 @@ test('a kanban move runs inside a view transition with unique per-card names, th
   assert.equal(new Set(names).size, 3)
   for (const name of names) assert.match(name, /^fj-reorder-[a-z0-9]+-\d+$/)
   assert.equal(started[0].html, true)
+  capture()
   await settle()
   assert.equal(order(), 'BAC')
   assert.equal(changes, 1)
@@ -57,7 +60,7 @@ test('a kanban move runs inside a view transition with unique per-card names, th
   await settle(120)
   assert.deepEqual([...document.querySelectorAll('li[data-card]')].map(node => node.getAttribute('style') ?? ''), ['', '', ''])
   assert.equal(document.documentElement.hasAttribute('data-fj-reordering'), false)
-}))
+}, {manual:true}))
 
 test('a dashboard move runs inside a view transition', () => page(async ({render, started}) => {
   const widgets = ['One','Two'].map(title => ({id:title, title, content:title}))

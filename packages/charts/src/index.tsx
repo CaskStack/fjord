@@ -7,6 +7,7 @@ import { downloadChart, type ChartFormat } from './exports.js'
 
 export type { ChartConfig, ChartKind, ChartPattern, ChartSeries } from './types.js'
 export { chartCSV, downloadChart, type ChartFormat } from './exports.js'
+export { PeriodSwitcher, type ChartPeriod, type ChartPeriodStat, type PeriodSwitcherProps } from './periods.js'
 
 export interface ChartProps {
   config: ChartConfig
@@ -22,7 +23,7 @@ export interface ChartProps {
 const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
-const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap']
+const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap','radar']
 const brushed = ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo']
 const patterns = ['solid','hatch','dots'] as const
 // Patterns fill bars and areas only, so lines, points and cells keep a plain swatch.
@@ -37,6 +38,7 @@ function moving(node: Element | null) {
   if (!node || !view?.matchMedia || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   return !node.closest('[data-fjord-motion=none],[data-fjord-motion=reduced]')
 }
+const draw = (p: PlotProps) => advanced(p) ?? plot(p)
 const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
 
 function validate({ kind, labels, series }: ChartConfig) {
@@ -59,6 +61,9 @@ function validate({ kind, labels, series }: ChartConfig) {
     return 'Supply one percentage from 0 to 100.'
   if (['funnel','treemap','sankey'].includes(kind) && (values.some(n => n < 0) || !values.some(n => n > 0)))
     return 'Supply nonnegative weights with a positive total.'
+  if (kind === 'radar' && labels.length < 3) return 'Supply at least three labels, one for each axis.'
+  if (kind === 'radar' && (series.some(s => s.values.some(n => n < 0)) || !series.some(s => s.values.some(n => n > 0))))
+    return 'Supply nonnegative values with at least one above zero.'
   if (kind === 'sankey' && labels.some(l => l.split('→').length !== 2 || l.split('→').some(s => !s.trim())))
     return 'Label each flow as Source → Destination.'
 }
@@ -273,9 +278,9 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
           <feGaussianBlur stdDeviation="5" result="blur"/>
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>}
-        {drawn && (advanced(props) ?? plot(props))}
+        {drawn && draw(props)}
         {drawn && leaving.map(item => <Fragment key={item.key}>
-          {plot({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
+          {draw({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
         </Fragment>)}
       </svg>
     </div>

@@ -29,7 +29,7 @@ test('keyboard inspection synchronizes by month and exposes exact values without
 })
 
 for (const kind of ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo','heatmap',
-                      'gauge','scatter','bubble','funnel','waterfall','treemap','sankey']) {
+                      'gauge','scatter','bubble','funnel','waterfall','treemap','sankey','radar']) {
   test(`${kind} fits a narrow screen and respects reduced motion`, async ({page}) => {
     await page.setViewportSize({width:320,height:750})
     await page.emulateMedia({reducedMotion:'reduce'})

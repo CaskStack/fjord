@@ -22,7 +22,7 @@ export function Report() {
 
 Each named series needs one finite number per label. Use distinct series names and category labels. Colors accept three or six hexadecimal digits with a leading #. The default palette repeats after six series.
 
-Patterns help when a chart is printed in black and white or read by someone who cannot tell the series colours apart. Give a series `pattern: 'hatch'` for diagonal stripes, `pattern: 'dots'` for a dot grid or `pattern: 'solid'` for a flat fill. Set `patterns: true` on the config to give every series without its own pattern the next of solid, hatch and dots. Patterns fill grouped, stacked and combo bars, area and stacked-area fills, waterfall steps and funnel stages, and the legend swatch shows the same tile. Lines, points, the heatmap, the treemap, the sankey, the gauge and the dense canvas sparkline keep their flat colour. An unknown pattern name is ignored. A pattern replaces the glow gradient on that series. Under forced colors the tile draws its marks in CanvasText on Canvas, so the pattern stays visible when the series colours give way. The contrast preset keeps patterns as they are. Patterns are SVG `<pattern>` elements, so SVG and PNG downloads include them.
+Patterns help when a chart is printed in black and white or read by someone who cannot tell the series colours apart. Give a series `pattern: 'hatch'` for diagonal stripes, `pattern: 'dots'` for a dot grid or `pattern: 'solid'` for a flat fill. Set `patterns: true` on the config to give every series without its own pattern the next of solid, hatch and dots. Patterns fill grouped, stacked and combo bars, area and stacked-area fills, waterfall steps and funnel stages, and the legend swatch shows the same tile. Lines, points, the heatmap, the treemap, the sankey, the radar, the gauge and the dense canvas sparkline keep their flat colour. An unknown pattern name is ignored. A pattern replaces the glow gradient on that series. Under forced colors the tile draws its marks in CanvasText on Canvas, so the pattern stays visible when the series colours give way. The contrast preset keeps patterns as they are. Patterns are SVG `<pattern>` elements, so SVG and PNG downloads include them.
 
 | Kind | Data |
 | --- | --- |
@@ -34,6 +34,7 @@ Patterns help when a chart is printed in black and white or read by someone who 
 | funnel, treemap | One nonnegative series with a positive total. Supply funnel stages in order. |
 | waterfall | One series of signed changes from zero |
 | sankey | One nonnegative series of two-stage flows with positive total. Label each flow as Email → Pickup, for example. |
+| radar | Three or more labels, one per axis, and one or more nonnegative series on a shared scale with at least one value above zero. Each series draws one outline. |
 
 Hover or tap a mark, or focus the range control and use arrow keys, Home or End. Escape clears inspection. Charts sharing a syncGroup in one document follow matching labels. Use a different group per dashboard. Legend buttons toggle independent series. The table and CSV always include all data. SVG and double-resolution PNG capture the visible plot. Text beginning with spreadsheet formula characters gets a protective apostrophe in CSV.
 
@@ -52,5 +53,32 @@ The brush controls are two labelled sliders in a named group. Each reports the l
 SVG and PNG downloads finish any running entry first, so a file saved while the chart is still drawing shows the complete chart. A glow finish is included in the file when it is shown on screen.
 
 Sparklines switch to Canvas at 1,000 samples. Other charts and image exports use SVG. Opening the table renders all rows. Aggregate dense data before displaying it on a small screen. Charts render the final state at once, without entries or transitions, under the reduced motion system setting or with data-fjord-motion="reduced" or data-fjord-motion="none" on an ancestor. Hiding or showing a series and moving the brush are instant there too.
+
+## Period switcher
+
+`PeriodSwitcher` shows one chart at a time from a set of periods, such as the last 7, 30 and 90 days. The choices are native radio buttons in a fieldset named by `label`, styled as segments, so Tab reaches the group and the arrow keys move between periods. Each period has an `id`, a `label`, a chart `config` and optional `stats`, the headline figures shown above the chart. A status region announces the new period and its figures when someone changes it, never on first render. Periods whose configs share a kind keep the same chart, so lines, bars and outlines ease to the new values and the inspected label stays selected when the new period has it. A change of kind redraws the chart.
+
+```tsx
+import { PeriodSwitcher, type ChartPeriod } from '@caskstack/fjord-charts'
+
+const periods: ChartPeriod[] = [
+  { id: 'week', label: '7 days', stats: [{ label: 'Orders', value: '412', change: '+8%' }],
+    config: { kind: 'area', title: 'Orders', labels: days, series: [{ name: 'Orders', values: week }] } },
+  { id: 'month', label: '30 days', stats: [{ label: 'Orders', value: '1,730' }],
+    config: { kind: 'area', title: 'Orders', labels: weeks, series: [{ name: 'Orders', values: month }] } },
+]
+
+<PeriodSwitcher label="Period" periods={periods} defaultValue="week" finish="glow" />
+```
+
+| Prop | Default | Effect |
+| --- | --- | --- |
+| label | required | Names the group of period choices |
+| periods | required | The periods to choose from, in order |
+| value | none | The selected period id when the parent keeps the state |
+| defaultValue | first period | The period shown first when the switcher keeps its own state |
+| onChange | none | Called with the id of the period someone chooses |
+
+`syncGroup`, `material`, `finish` and `brush` pass through to the chart. An unknown `value` shows the first period. The segment change follows `--fj-motion-time` and stops under reduced motion and `data-fjord-motion`. Under forced colors the selected period uses Highlight.
 
 The public API also exports chartCSV(config) and downloadChart(svg, config, format) for custom controls. Image downloads need a browser with object URL support and PNG additionally needs Canvas. The chart renders without network requests.

@@ -195,8 +195,61 @@ function sankey(p: PlotProps) {
   </g>
 }
 
+// Each label is a spoke and each series a closed outline. Every outline keeps
+// one point per spoke, so a change of values eases the same path. The scale
+// comes from the series passed in, so a fading copy keeps the scale it left with.
+function radar(p: PlotProps) {
+  const { labels, series, active, ghost, returning, select } = p
+  const n = labels.length
+  const max = series.reduce((m, s) => Math.max(m, magnitude(s.values)), 0) || 1
+  const cx = 320, cy = 152, radius = 112
+  const angle = (i: number) => -Math.PI / 2 + 2 * Math.PI * i / n
+  const at = (i: number, r: number) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))]
+  const outline = (values: readonly number[]) => values.map((v, i) => {
+    const [x, y] = at(i, radius * Math.max(0, Math.min(1, v / max)))
+    return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)
+  }).join('') + 'Z'
+  const rings = [.25, .5, .75, 1]
+  const shapes = series.map(({ name, color, values }) => (!ghost || ghost.includes(name)) &&
+    <g key={name} className="fj-chart-seq" data-fj-return={returning?.includes(name) || undefined}>
+      <path d={outline(values)} fill={color} fillOpacity={p.glow ? .22 : .14} stroke={color} strokeWidth={2.5}
+        strokeLinejoin="round" filter={halo(p)} />
+    </g>)
+  if (ghost) return <g className="fj-chart-ghost" pointerEvents="none">{shapes}</g>
+  // Thin the labels on crowded charts, keeping the inspected spoke labelled.
+  const stride = Math.ceil(n / 12)
+  const half = Math.PI / n
+  const edge = (a: number) => [cx + (radius + 44) * Math.cos(a), cy + (radius + 44) * Math.sin(a)].map(v => v.toFixed(2)).join(' ')
+  return <g fill="currentColor" fontSize={13}>
+    <g fill="none" stroke="currentColor">
+      {rings.map(k => <path key={k} opacity={k === 1 ? .32 : .16}
+        d={labels.map((_, i) => (i ? 'L' : 'M') + at(i, radius * k).map(v => v.toFixed(2)).join(' ')).join('') + 'Z'} />)}
+      {labels.map((_, i) => { const [x, y] = at(i, radius)
+        return <path key={i} d={`M${cx} ${cy}L${x.toFixed(2)} ${y.toFixed(2)}`} opacity={active === i ? .75 : .16}
+          strokeWidth={active === i ? 1.5 : 1} strokeDasharray={active === i ? '4 4' : undefined} /> })}
+    </g>
+    {[.5, 1].map(k => <text key={k} x={cx + 5} y={cy - radius * k + 12} fontSize={11}
+      stroke="Canvas" strokeWidth={3} strokeOpacity={.7} paintOrder="stroke">{format(max * k)}</text>)}
+    {shapes}
+    {labels.map((label, i) => {
+      if (i % stride && active !== i) return null
+      const [x, y] = at(i, radius + 14)
+      const c = Math.cos(angle(i)), s = Math.sin(angle(i))
+      return <text key={i} x={x} y={y + (s < -.5 ? -2 : s > .5 ? 12 : 5)} fontWeight={active === i ? 700 : 400}
+        textAnchor={c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}>{short(label, 16)}</text>
+    })}
+    {active !== null && series.map(({ name, color, values }) => {
+      const [x, y] = at(active, radius * Math.max(0, Math.min(1, values[active] / max)))
+      return <circle key={name} cx={x} cy={y} r={5} fill={color} stroke="Canvas" strokeWidth={1.5} filter={halo(p)} />
+    })}
+    {labels.map((_, i) => <path key={i} fill="transparent" onPointerEnter={() => select(i)} onClick={() => select(i)}
+      d={`M${cx} ${cy}L${edge(angle(i) - half)}L${edge(angle(i))}L${edge(angle(i) + half)}Z`} />)}
+  </g>
+}
+
 export function advanced(p: PlotProps): ReactNode {
   switch (p.kind) {
+    case 'radar': return radar(p)
     case 'scatter':
     case 'bubble': return dots(p)
     case 'waterfall': return waterfall(p)

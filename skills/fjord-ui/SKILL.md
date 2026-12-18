@@ -163,7 +163,8 @@ Materials: crystal, glass, frosted, elevated, solid. Set `data-fjord-material="s
 - [MetricCard](https://caskstack.github.io/fjord/docs/2.1.0/#MetricCard) Highlight a single measure with an optional comparison.
 - [LineChart](https://caskstack.github.io/fjord/docs/2.1.0/#LineChart) Plot an ordered series with keyboard-readable points and a data table.
 - [BarChart](https://caskstack.github.io/fjord/docs/2.1.0/#BarChart) Compare categories on a shared zero baseline with a matching data table.
-- [Chart](https://caskstack.github.io/fjord/docs/2.1.0/#Chart) Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap or sankey.
+- [Chart](https://caskstack.github.io/fjord/docs/2.1.0/#Chart) Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap, sankey or radar.
+- [PeriodSwitcher](https://caskstack.github.io/fjord/docs/2.1.0/#PeriodSwitcher) Switch one chart between periods such as 7, 30 and 90 days. Charts of the same kind ease to the new values, and the headline figures update with an announcement.
 
 ### Application workspace
 

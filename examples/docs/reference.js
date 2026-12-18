@@ -12,6 +12,12 @@ export const reference = [
     <button className="fj-button" type="button" data-fjord-material="solid">Save draft</button>
   </section>
 </FjordProvider>`],
+    ['AmbientBackground', 'Fill a section with a slow mesh gradient, film grain or fluted glass behind the content.',
+      'shader accepts mesh, grain or fluted. colors takes three to five CSS colors, deepest first. speed scales the drift and 0 holds a still frame. maxPixelRatio caps canvas resolution and defaults to 1.5. Place it first inside a positioned parent that sets isolation: isolate. It is hidden from assistive technology and ignores the pointer. It draws one still frame under reduced motion, data-fjord-motion none or reduced and solid material, pauses offscreen or in a hidden tab, and shows a CSS gradient without WebGL2. Forced colors and the contrast preset remove it.',
+      `<section style={{ position: 'relative', isolation: 'isolate' }}>
+  <AmbientBackground shader="mesh" colors={['#0a1339', '#304694', '#2ce0ce', '#8456ff']} />
+  <h2>Quarterly review</h2>
+</section>`],
   ]),
   ...section('Forms', [
     ['Slider', 'Adjust a value on a native range input.',

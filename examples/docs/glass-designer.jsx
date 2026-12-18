@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { FjordProvider, Button, Card, TextField, GlassButton, GlassSlider, GlassSwitch } from '@caskstack/fjord-react'
+import { FjordProvider, Button, Card, TextField, GlassButton, GlassSlider, GlassSwitch, AmbientBackground } from '@caskstack/fjord-react'
 
 const legacy = {
   Default: { blur: 6, tint: 18, saturation: 155 },
@@ -19,9 +19,11 @@ const skies = [
   ['Blue hour', '#190d48', '#582391', '#ff82ad', '#ffd3ba'],
   ['Afterglow', '#2b1436', '#912b52', '#ffaa56', '#ffe6ac'],
 ]
+// Ambient shaders that can paint the scene's sky with its own colors.
+const shaders = [['none','Painted'],['mesh','Mesh gradient'],['grain','Film grain'],['fluted','Fluted glass']]
 const alpha = n => Math.round(n * 255 / 100).toString(16).padStart(2, '0')
 
-function Preview({ scope, tokens, classic, grid }) {
+function Preview({ scope, tokens, classic, grid, shader }) {
   const [sky, setSky] = useState(0)
   const [stars, setStars] = useState(true)
   const [tide, setTide] = useState(45)
@@ -37,6 +39,8 @@ function Preview({ scope, tokens, classic, grid }) {
   }
   return <FjordProvider className="fgd-preview" {...scope} style={tokens}>
     <div className="fgd-scene" style={{ '--night':night, '--dusk':dusk, '--glow':glow, '--moon':moon}}>
+      {shader !== 'none' && <AmbientBackground shader={shader}
+        colors={scope['data-fjord-mode'] === 'light' ? ['#e4fbff', moon, '#ffffff', glow] : [night, dusk, glow, moon]}/>}
       {stars && <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none">
         {Array.from({length:110}, (_, i) =>
           <circle key={i} cx={(i*123)%400} cy={(i*i*7+31*i)%300} r={i%7===0?1:.6} fill="white" opacity=".7"/>)}
@@ -86,6 +90,7 @@ export default function GlassDesigner() {
   const [background, setBackground] = useState('aurora')
   const [brand, setBrand] = useState('#007768')
   const [grid, setGrid] = useState(false)
+  const [shader, setShader] = useState('none')
   const [changes, setChanges] = useState({})
   const [message, setMessage] = useState('')
   const code = useRef(null)
@@ -141,10 +146,10 @@ export default function GlassDesigner() {
         {Object.keys(choices).map(name=><button key={name} type="button"
           aria-pressed={name===preset} onClick={()=>choose(name)}>{name}</button>)}
       </div>
-      <button type="button" onClick={()=>{choose(classic?'Default':'Glass'); setMode('dark'); setBackground('aurora'); setBrand('#007768'); setGrid(false)}}>Reset glass</button>
+      <button type="button" onClick={()=>{choose(classic?'Default':'Glass'); setMode('dark'); setBackground('aurora'); setBrand('#007768'); setGrid(false); setShader('none')}}>Reset glass</button>
     </div>
     <div className="fgd-editor">
-      <Preview scope={scope} tokens={tokens} classic={classic} grid={grid}/>
+      <Preview scope={scope} tokens={tokens} classic={classic} grid={grid} shader={shader}/>
       <div className="fgd-options fj-pane" data-fjord-material="frosted" onChange={()=>setMessage('')}>
         <label><input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)}/> Show refraction grid</label>
         <div className="fgd-selects">
@@ -158,6 +163,11 @@ export default function GlassDesigner() {
               {backgrounds.map(name=><option key={name} value={name.toLowerCase()}>{name}</option>)}
             </select>
           </label>}
+          <label>Sky shader
+            <select value={shader} onChange={e=>setShader(e.target.value)}>
+              {shaders.map(([value,name])=><option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
         </div>
         {!classic && background==='brand' && <label className="fgd-row">Brand color
           <input type="color" value={brand} onChange={e=>setBrand(e.target.value)}/>{brand}
@@ -198,7 +208,7 @@ export default function GlassDesigner() {
           onChange={e=>{setClassic(e.target.checked); choose(e.target.checked?'Default':'Glass')}}/> Legacy glass presets</label>
       </div>
     </div>
-    <p className="hint">Liquid is the default. Choose Reduced for short color fades or None for instant changes. Hold Next scene and pull toward the left arrow to join the glass. Pull away to separate it. Try the other controls{!classic && ' and rename the scene using a standard card, text field and button'}. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
+    <p className="hint">Liquid is the default. Choose Reduced for short color fades or None for instant changes. Hold Next scene and pull toward the left arrow to join the glass. Pull away to separate it. Try the other controls{!classic && ' and rename the scene using a standard card, text field and button'}. Sky shader paints the scene with AmbientBackground in the current scene colors. It holds a still frame under reduced motion, Motion set to Reduced or None and the Solid preset. Selecting a preset clears edits. Enhanced controls may use a sharper lens until you adjust blur.</p>
     <div className="fgd-row">
       <strong>Glass CSS</strong>
       <a download="fjord-glass.css" href={'data:text/css;charset=utf-8,'+encodeURIComponent(css)}>Download CSS</a>

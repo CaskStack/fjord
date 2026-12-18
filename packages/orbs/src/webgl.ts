@@ -1,4 +1,5 @@
-const vertex = `#version 300 es
+/** A full-screen triangle shared by every Fjord fragment shader. */
+export const vertex = `#version 300 es
 out vec2 p;
 void main() {
   p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
@@ -116,6 +117,26 @@ void main() {
   color = vec4(rgb, 1.);
 }`;
 
+/** Compile the shared vertex stage with a fragment shader and make it current.
+ * Returns null without a program. Throws when the shaders fail to link. */
+export function linkProgram(gl: WebGL2RenderingContext, fragmentSource: string, cleanups: (() => void)[]) {
+  const program = gl.createProgram();
+  if (!program) return null;
+  cleanups.push(() => gl.deleteProgram(program));
+  for (const [kind, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragmentSource]] as const) {
+    const shader = gl.createShader(kind);
+    if (!shader) throw new Error('Shader unavailable');
+    gl.shaderSource(shader, code);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
+  gl.useProgram(program);
+  return program;
+}
+
 /** Enhance an existing Fjord orb. Its CSS and accessible label remain available without WebGL. */
 export function mountWebGLOrb(element: HTMLElement) {
   const doc = element.ownerDocument;
@@ -138,20 +159,8 @@ export function mountWebGLOrb(element: HTMLElement) {
   try {
     const gl = canvas.getContext('webgl2', { depth: false, antialias: false });
     if (!gl) return handle;
-    const program = gl.createProgram();
+    const program = linkProgram(gl, fragment, cleanups);
     if (!program) return handle;
-    cleanups.push(() => gl.deleteProgram(program));
-    for (const [kind, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-      const shader = gl.createShader(kind);
-      if (!shader) throw new Error('Shader unavailable');
-      gl.shaderSource(shader, code);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
-    gl.useProgram(program);
     const time = gl.getUniformLocation(program, 'time');
     const material = gl.getUniformLocation(program, 'material');
     const activity = gl.getUniformLocation(program, 'activity');

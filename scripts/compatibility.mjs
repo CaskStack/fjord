@@ -43,9 +43,16 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.evaluate(()=>{ window.__p=[]; for (const t of ['mousemove','pointerdown','mousedown','pointerup','mouseup','click','pointercancel','dragstart','selectstart','contextmenu']) addEventListener(t,e=>{ if (window.__p.length<40) window.__p.push(t+':'+(e.target.localName||e.target.nodeName)+'.'+(e.target.className||'')+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+' btn'+e.buttons) },{capture:true}) })
       const b=await page.getByRole('button',{name:'Open bottom sheet'}).boundingBox()
       const say=async l=>console.error('probe',engine.name(),l,JSON.stringify(await page.evaluate(()=>window.__p.splice(0))))
-      await page.mouse.move(b.x+b.width/2,b.y+b.height/2); await say('move to button')
-      await page.mouse.move(340,120); await page.mouse.down(); await page.mouse.up(); await say('press blank 340,120')
-      await page.mouse.move(b.x+10,b.y+10); await page.mouse.down(); await say('down on button'); await page.mouse.up(); await page.waitForTimeout(300); await say('up on button')
+      const cx=b.x+b.width/2, cy=b.y+b.height/2
+      const press=async (x,y,l)=>{ await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(200); await say(l+' '+Math.round(x)+','+Math.round(y)) }
+      await page.mouse.move(cx-30,cy-5); await say('move near centre')
+      await press(cx,cy,'centre 1')
+      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
+      await press(b.x+10,b.y+10,'corner 1')
+      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
+      await press(340,120,'blank')
+      await press(cx,cy,'centre 2')
+      console.error('probe',engine.name(),'stack at centre',JSON.stringify(await page.evaluate(({cx,cy})=>document.elementsFromPoint(cx,cy).map(e=>e.localName+'.'+e.className),{cx,cy})))
       console.error('probe',engine.name(),'open dialogs',await page.evaluate(()=>document.querySelectorAll('dialog[open]').length))
       await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
     }

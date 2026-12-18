@@ -1,5 +1,6 @@
 import type { MaterialProps } from './material.js'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useReorder } from './motion.js'
 
 export interface DashboardLayoutItem {
   id: string
@@ -28,11 +29,13 @@ export function DashboardBuilder({
   const [pending, request] = useState<{id:string, index:number, action:string} | null>(null)
   const moved = useRef<HTMLDivElement>(null)
   const key = useId()
+  const reorder = useReorder<HTMLDivElement>()
 
   const catalog = new Map(widgets.map(widget => [widget.id, widget]))
   if (catalog.size !== widgets.length) throw new RangeError('Expected unique widget IDs')
   const placed = new Map<string, DashboardLayoutItem>()
-  for (const item of layout ?? local) {
+  // During an animated move the old order stays on screen for one frame while the transition captures it.
+  for (const item of reorder.hold(layout ?? local)) {
     if (catalog.has(item.id) && !placed.has(item.id)) placed.set(item.id, item)
   }
   for (const {id} of widgets) if (!placed.has(id)) placed.set(id, {id})
@@ -40,7 +43,7 @@ export function DashboardBuilder({
   const visible = items.filter(item => !item.hidden)
 
   useLayoutEffect(() => {
-    if (!pending) return
+    if (!pending || reorder.holding()) return
     request(null)
     if (visible[pending.index]?.id !== pending.id) return
     const panel = moved.current
@@ -63,8 +66,11 @@ export function DashboardBuilder({
     const order = visible.slice()
     order.splice(index, 0, ...order.splice(from, 1))
     let slot = 0
-    request({id, index, action})
-    update(items.map(item => item.hidden ? item : order[slot++]))
+    const next = items.map(item => item.hidden ? item : order[slot++])
+    reorder.run(() => {
+      request({id, index, action})
+      update(next)
+    })
   }
   function clearDrag() {
     setDrag(null)
@@ -88,12 +94,12 @@ export function DashboardBuilder({
       <p>Drag a handle onto another widget or use the arrows. Full width spans both columns on wide screens.</p>
     </div>
     {!visible.length && <p>No widgets shown. Choose visible widgets in Customize.</p>}
-    <div className="fj-dashboard-grid">
+    <div className="fj-dashboard-grid" ref={reorder.root}>
       {items.map(item => {
         const {id, wide, hidden} = item
         const {title, content} = catalog.get(id)!
         const index = visible.indexOf(item)
-        return <div key={id} className="fj-dashboard-widget fj-pane" data-widget={id} data-wide={!!wide}
+        return <div key={id} className="fj-dashboard-widget fj-pane" data-widget={id} data-fj-reorder={id} data-wide={!!wide}
           role="group" aria-label={title} hidden={hidden}
           ref={pending?.id === id ? moved : null}
           data-dragging={drag === id || undefined} data-target={over === id || undefined}

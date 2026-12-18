@@ -195,3 +195,21 @@ While the agent works, add a Stop button to the header (`<button class="fj-butto
   <button class="fj-button" type="button" data-variant="secondary">Retry</button>
 </div>
 ```
+
+## Motion
+
+`motion.css` holds every entrance, exit and state change outside the glass morph. All of it uses one ease-out curve, `--fj-motion-ease` (`cubic-bezier(.23,1,.32,1)`), and `--fj-motion-time`, which follows the motion setting and is capped at 0.28s. Motion is off under `prefers-reduced-motion: reduce` and inside any element with `data-fjord-motion="none"` or `"reduced"`, `<html>` included. With motion off, elements appear, leave and reorder at once, and the resting layout is the same.
+
+### Enter and exit
+
+Alerts, field errors, Glass toasts, notification rows, kanban cards and any element with `data-fj-enter` fade and rise into place. Each has a matching way out:
+
+- **Toasts and notification rows.** The React `GlassToast` and `NotificationCenter` fade and slide out, then remove the element. `onDismiss` and `onChange` fire when the fade ends, or in the same task as the click when motion is off. The toast keeps its live region and focus until it is removed. A notification row stops taking clicks as it leaves, and focus moves to the toolbar at once, as before.
+- **Alerts and field errors hidden in place.** Setting the `hidden` attribute fades the element out before `display: none` applies.
+- **Your own markup.** Set `data-fj-leaving` on any of the elements above. Wait for its `opacity` transition to finish (`element.getAnimations()`), then remove it. With motion off no transition runs, so remove it straight away when `getAnimations()` is empty.
+
+Tab panels only fade in. The old panel goes at once, so two panels never show together. Dialogs, drawers, popovers and menus keep the glass flight in `layer-material.css`. On solid and contrast surfaces they stay still.
+
+### Reorder
+
+`KanbanBoard` and `DashboardBuilder` animate moves with the View Transitions API (`document.startViewTransition`). While a move runs, each card or widget gets its own `view-transition-name` and the `fj-reorder` view-transition class, and `<html>` gets `data-fj-reordering`. Cards slide from the old place to the new one, the rest of the page does not cross-fade, and pointer events pass through to the page. Without the API, or with motion off, the list updates at once. Drag and drop, the arrow buttons and the column menu work the same either way. Focus returns to the moved card's control and the position is announced in the board's status region.

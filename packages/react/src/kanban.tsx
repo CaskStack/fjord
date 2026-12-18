@@ -1,5 +1,6 @@
 import type { MaterialProps } from './material.js'
 import { type DragEvent, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useReorder } from './motion.js'
 
 export interface KanbanCard {
   id: string
@@ -54,7 +55,9 @@ export function KanbanBoard({
   const [pending, setPending] = useState<{id:string, columnId:string, action:string, index:number} | null>(null)
   const moved = useRef<HTMLLIElement>(null)
   const key = useId()
-  const items = cards ?? local
+  const reorder = useReorder<HTMLDivElement>()
+  // During an animated move the old order stays on screen for one frame while the transition captures it.
+  const items = reorder.hold(cards ?? local)
   const lanes = new Map(columns.map(column => [column.id, [] as KanbanCard[]]))
   if (lanes.size !== columns.length) throw new RangeError('Expected unique column IDs')
   const ids = new Set<string>()
@@ -69,7 +72,7 @@ export function KanbanBoard({
   // Reparenting a card removes its focused control. Restore it after a committed move.
   useLayoutEffect(() => {
     const request = pending
-    if (!request) return
+    if (!request || reorder.holding()) return
     setPending(null)
     if (!moved.current) return
     const lane = lanes.get(request.columnId)
@@ -83,17 +86,20 @@ export function KanbanBoard({
   })
 
   function move(id: string, {columnId, before}: Target, action = 'select') {
-    const card = items.find(item => item.id === id)
-    const lane = lanes.get(columnId)
-    if (!card || !lane || id === before) return
+    const all = cards ?? local
+    const card = all.find(item => item.id === id)
+    if (!card || !lanes.has(columnId) || id === before) return
+    const lane = all.filter(item => item.columnId === columnId)
     const remaining = lane.filter(item => item.id !== id)
     const index = before === undefined ? remaining.length : remaining.findIndex(item => item.id === before)
     if (index < 0 || lane[index] === card) return
-    const next = items.filter(item => item.id !== id)
+    const next = all.filter(item => item.id !== id)
     next.splice(index === remaining.length ? next.length : next.indexOf(remaining[index]), 0, {...card, columnId})
-    setPending({id, columnId, action, index})
-    if (cards === undefined) setLocal(next)
-    onChange?.(next)
+    reorder.run(() => {
+      setPending({id, columnId, action, index})
+      if (cards === undefined) setLocal(next)
+      onChange?.(next)
+    })
   }
 
   function endDrag() {
@@ -101,7 +107,7 @@ export function KanbanBoard({
     setTarget(null)
   }
 
-  return <div data-fjord-material={material} className={['fj-kanban', className].filter(Boolean).join(' ')} role="group"
+  return <div ref={reorder.root} data-fjord-material={material} className={['fj-kanban', className].filter(Boolean).join(' ')} role="group"
     aria-label={label} aria-describedby={key}>
     <span id={key} className="fj-kanban-hint">Drag cards or use the column menu and arrows to move them.</span>
     <div className="fj-kanban-columns">
@@ -132,7 +138,7 @@ export function KanbanBoard({
           </div>
           {lane.length === 0 && <div className="fj-kanban-empty">No cards</div>}
           <ol role="list" data-append={active && target?.before === undefined || undefined}>
-            {lane.map((card, j) => <li key={card.id} data-card={card.id} draggable
+            {lane.map((card, j) => <li key={card.id} data-card={card.id} data-fj-reorder={card.id} draggable
               ref={pending?.id === card.id ? moved : null}
               data-before={active && target?.before === card.id || undefined}
               data-dragging={drag === card.id || undefined}

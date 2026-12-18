@@ -38,19 +38,21 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 31.25 | 112.5 | 21.5 |
-| React | 108 | 138 | 47.5 |
+| CSS | 43.25 | 134 | 25.75 |
+| React | 134.25 | 164.5 | 56.5 |
 | Charts | 24 | 36 | 12 |
-| Orbs | 22 | 36 | 15 |
+| Orbs | 25.25 | 36 | 15 |
 | Glass | 22.5 | 30.5 | 11.25 |
 | Workspace | 36 | 65 | 21 |
 | Vue | 14 | 14 | 6 |
-| CLI | 56 | — | — |
-| MCP | 48 | — | — |
+| CLI | 59.75 | — | — |
+| MCP | 59 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
-| Studio | — | 500 | 155 |
-| Documentation | — | 720 | 215 |
-| Lab | — | 198 | 53 |
+| Studio | — | 505 | 155 |
+| Documentation | — | 746 | 224.5 |
+| Lab | — | 224.75 | 58.5 |
+
+Version 2.1.0 adds agent run components, the CSS motion layer, micro-interactions, chart motion and patterns, ambient shaders and the generated Claude skill. CSS measures 42.84 KiB packed, 133.64 KiB raw and 25.60 KiB compressed. React bundles the shader renderer and measures 133.77 KiB packed, 164.22 KiB raw and 56.30 KiB compressed. The orbs archive measures 24.86 KiB, the CLI 59.40 KiB and MCP 58.64 KiB, which includes the skill. Docs, Studio and Lab embed the new demos and copy prompts. The table raises those limits. No runtime dependencies were added. Three declaration fingerprints changed, all additive: the React and orbs indexes and the shared orbs WebGL helpers. The 2.0.0 manual is archived, rebuilt from tag v2.0.0.
 
 Version 2.0.0 budgets Workspace and Vue separately with framework and Fjord peers external. The manual embeds application demos and a token editor. The CLI contains three new starters and MCP includes the expanded catalog. The React entry retains its existing limits.
 
@@ -118,7 +120,7 @@ If a limit fails, inspect the changed entry, duplicated dependencies, bundled as
 Run these on a physical phone and a desktop browser before production use. Record the device, browser and results with the manual review.
 
 - Open Accordion, Collapsible, Tabs and Switch. Panels must grow and shrink smoothly and tabs must show one moving underline. In a browser without `interpolate-size` or anchor positioning the end state must appear at once.
-- Load a page with charts of each kind. Entries must finish within 600 milliseconds and the chart must be complete without script. Scrub the range control and toggle legend buttons while a chart is entering.
+- Load a page with charts of each kind. Entries must finish within 300 milliseconds and the chart must be complete without script. Scrub the range control and toggle legend buttons while a chart is entering.
 - Turn on the glow finish and the brush. Check frame rate while dragging a range slider on a mid-range phone.
 - Save SVG and PNG while a chart is still entering. The file must show the complete chart.
 - With the device set to reduced motion, check that nothing animates. Set `data-fjord-motion="none"` on `<html>` and check the same.

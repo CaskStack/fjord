@@ -1,10 +1,12 @@
-# Moving from 0.17.0-alpha.0 to 2.0.0
+# Moving from 0.17.0-alpha.0 to 2.1.0
 
-## Motion and charts after upgrading
+## Coming from 2.0.0
+
+Update all ten archives together. No exports were removed and no props were renamed. The changes below are about motion and timing.
 
 The CSS now animates some elements that used to change at once. Accordion and Collapsible panels grow and shrink, one underline moves between tabs, switch thumbs slide, buttons scale to 0.97 while pressed, and alerts, field errors, toasts, notifications and board cards fade in. Progress bars with a `value` ease to new values and are restyled with a custom appearance. Charts now animate on mount, on inspection and when data or series change. To opt out, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` already turns all of it off. Dialogs, drawers, popovers and menus are unchanged.
 
-Later changes on the same branch:
+More in 2.1.0:
 
 - **Exit fades change callback timing.** With motion on, toasts and notification rows fade out before they are removed. `GlassToast` `onDismiss` and `NotificationCenter` `onChange` for a dismissal now fire after the fade, up to about 280ms later. With motion off they still fire in the same task. If code reads state right after a dismiss click, wait for the callback instead.
 - **List and kanban reorders animate.** They use a view transition, so for under 300ms a card in flight does not take pointer clicks. Keyboard use is never blocked. If your app starts its own view transition at the same moment, one of the two is skipped. The reorder itself still applies.

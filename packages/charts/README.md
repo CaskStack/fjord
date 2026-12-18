@@ -20,7 +20,7 @@ export function Report() {
 }
 ```
 
-Each named series needs one finite number per label. Use distinct series names and category labels. Colors accept three or six hexadecimal digits with a leading #. The default palette repeats after six series.
+Each named series needs one finite number per label. Use distinct series names and category labels. Colors accept three or six hexadecimal digits with a leading #. The default palette repeats after six series. Each default colour keeps at least 3:1 against light surfaces, as WCAG 2.2 asks of graphical objects, and switches to a lighter partner under a dark colour scheme that keeps at least 4.5:1 against Fjord's dark surfaces, solid or glass. Colours you supply are drawn as given, so check their contrast against the surfaces you use.
 
 Patterns help when a chart is printed in black and white or read by someone who cannot tell the series colours apart. Give a series `pattern: 'hatch'` for diagonal stripes, `pattern: 'dots'` for a dot grid or `pattern: 'solid'` for a flat fill. Set `patterns: true` on the config to give every series without its own pattern the next of solid, hatch and dots. Patterns fill grouped, stacked and combo bars, area and stacked-area fills, waterfall steps and funnel stages, and the legend swatch shows the same tile. Lines, points, the heatmap, the treemap, the sankey, the radar, the gauge and the dense canvas sparkline keep their flat colour. An unknown pattern name is ignored. A pattern replaces the glow gradient on that series. Under forced colors the tile draws its marks in CanvasText on Canvas, so the pattern stays visible when the series colours give way. The contrast preset keeps patterns as they are. Patterns are SVG `<pattern>` elements, so SVG and PNG downloads include them.
 
@@ -61,11 +61,13 @@ Sparklines switch to Canvas at 1,000 samples. Other charts and image exports use
 ```tsx
 import { PeriodSwitcher, type ChartPeriod } from '@caskstack/fjord-charts'
 
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4']
 const periods: ChartPeriod[] = [
-  { id: 'week', label: '7 days', stats: [{ label: 'Orders', value: '412', change: '+8%' }],
-    config: { kind: 'area', title: 'Orders', labels: days, series: [{ name: 'Orders', values: week }] } },
-  { id: 'month', label: '30 days', stats: [{ label: 'Orders', value: '1,730' }],
-    config: { kind: 'area', title: 'Orders', labels: weeks, series: [{ name: 'Orders', values: month }] } },
+  { id: 'week', label: '7 days', stats: [{ label: 'Orders', value: '174', change: '+6%' }],
+    config: { kind: 'area', title: 'Orders', labels: days, series: [{ name: 'Orders', values: [18, 14, 21, 20, 31, 39, 31] }] } },
+  { id: 'month', label: '30 days', stats: [{ label: 'Orders', value: '742' }],
+    config: { kind: 'area', title: 'Orders', labels: weeks, series: [{ name: 'Orders', values: [174, 186, 183, 199] }] } },
 ]
 
 <PeriodSwitcher label="Period" periods={periods} defaultValue="week" finish="glow" />
@@ -79,6 +81,6 @@ const periods: ChartPeriod[] = [
 | defaultValue | first period | The period shown first when the switcher keeps its own state |
 | onChange | none | Called with the id of the period someone chooses |
 
-`syncGroup`, `material`, `finish` and `brush` pass through to the chart. An unknown `value` shows the first period. The segment change follows `--fj-motion-time` and stops under reduced motion and `data-fjord-motion`. Under forced colors the selected period uses Highlight.
+`syncGroup`, `material`, `finish` and `brush` pass through to the chart. An unknown `value` shows the first period. The segment change follows `--fj-motion-time` and stops under reduced motion and `data-fjord-motion`. Under forced colors the selected period uses Highlight. The segments share the markup and classes of `GlassSegmentedControl`, so with Fjord CSS loaded they take the same glass finish; without it the switcher keeps a plain fallback style.
 
 The public API also exports chartCSV(config) and downloadChart(svg, config, format) for custom controls. Image downloads need a browser with object URL support and PNG additionally needs Canvas. The chart renders without network requests.

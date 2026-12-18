@@ -9,8 +9,9 @@ test('every catalog entry opens a rendered example and matching source',async ({
   test.setTimeout(90000)
   const errors=[]
   page.on('pageerror',error=>errors.push(error.message))
-  // Vue reports an example that throws while rendering to the console.
-  page.on('console',message=>{ if(/^(error|warning)$/.test(message.type()) && !/Failed to load resource/.test(message.text())) errors.push(message.text()) })
+  // Vue reports an example that throws while rendering to the console. Software GL performance
+  // notices from the ambient shader come from the driver, not the page, so they are not errors.
+  page.on('console',message=>{ if(/^(error|warning)$/.test(message.type()) && !/Failed to load resource|GL Driver Message \(OpenGL, Performance/.test(message.text())) errors.push(message.text()) })
   await page.goto(url)
   await expect(page.locator('.tile')).toHaveCount(components.length)
   for(const {name,group} of components){

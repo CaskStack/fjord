@@ -46,17 +46,17 @@ test('the period switcher moves with arrow keys, announces the period and eases 
   await expect(switcher(page).locator('dd').first()).toContainText('742')
   // Same kind, so the chart and its marks stay mounted and ease to the new data.
   await expect(figure.locator('svg')).toHaveAttribute('data-kept','yes')
-  const focus = await group.getByRole('radio',{name:'30 days'}).evaluate(el => getComputedStyle(el.parentElement).outlineStyle)
+  const focus = await group.getByRole('radio',{name:'30 days'}).evaluate(el => getComputedStyle(el.nextElementSibling).outlineStyle)
   expect(focus).toBe('solid')
 })
 
 test('the period switcher stops motion under reduced motion and fits a narrow screen', async ({page}) => {
   await page.setViewportSize({width:320,height:750})
   await page.emulateMedia({reducedMotion:'reduce'})
-  const label = switcher(page).locator('.fj-periods-track label').first()
+  const label = switcher(page).locator('.fj-segments span').first()
   expect(await label.evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s')
   expect(await switcher(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
-  const box = await switcher(page).locator('.fj-periods-track').boundingBox()
+  const box = await switcher(page).locator('.fj-segments').boundingBox()
   expect(box.x + box.width).toBeLessThanOrEqual(320)
 })
 

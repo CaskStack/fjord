@@ -14,7 +14,7 @@ const site=new URL(home.pathname.endsWith('/components/')?'../':'./',home).href
 const cloud=home.hostname==='fjordui.com'
 const groups={All:'all','Liquid glass':'glass',Forms:'form',Navigation:'nav',Surfaces:'layers',Feedback:'bell','Data and scheduling':'chart','Application workspace':'pane',Materials:'tune',Vue:'vue'}
 const labels={All:'All components','Data and scheduling':'Data & scheduling','Application workspace':'Workspace'}
-const first=['GlassSwitch','ThinkingOrb','LineChart','GlassSegmentedControl','Calendar','GlassDock','MetricCard','RangeSlider','GlassButtonGroup','DataGrid','GlassDialog','DonutChart','Vue.FjordTabs','GlassSlider','KanbanBoard','GlassDropdown','Avatar','SmartForm']
+const first=['GlassSwitch','ThinkingOrb','LineChart','PeriodSwitcher','GlassSegmentedControl','Calendar','GlassDock','MetricCard','RangeSlider','GlassButtonGroup','DataGrid','GlassDialog','DonutChart','Vue.FjordTabs','GlassSlider','KanbanBoard','GlassDropdown','Avatar','SmartForm']
 const rank=item=>first.includes(item.name)?first.indexOf(item.name):100
 const items=[...catalog].sort((a,b)=>rank(a)-rank(b))
 const all=new Map(items.map(item=>[item.name,item]))
@@ -52,7 +52,7 @@ function VueExample({demo}){
   return <div ref={el}/>
 }
 
-const sizes={AnalyticsDashboard:750,WorkspaceShell:680,DashboardBuilder:550,AppShell:550,DataGrid:650,DataTable:520,VirtualGrid:430,Calendar:460,Scheduler:620,KanbanBoard:530,AssistantChat:430,AgentRun:640,ToolApproval:330,AgentSteps:300,SmartForm:450,Chart:540,BarChart:395,TrendChart:410,LineChart:385,DonutChart:400,RichTextEditor:440,ActivityPanel:420,SplitPane:430,PageHeader:480}
+const sizes={AnalyticsDashboard:750,WorkspaceShell:680,DashboardBuilder:550,AppShell:550,DataGrid:650,DataTable:520,VirtualGrid:430,Calendar:460,Scheduler:620,KanbanBoard:530,AssistantChat:430,AgentRun:640,ToolApproval:330,AgentSteps:300,SmartForm:450,Chart:540,PeriodSwitcher:640,BarChart:395,TrendChart:410,LineChart:385,DonutChart:400,RichTextEditor:440,ActivityPanel:420,SplitPane:430,PageHeader:480}
 function Example({item,mini=false}){
   const {Demo,name}=item
   const wrap=useRef(null)
@@ -160,7 +160,7 @@ function PromptCopy({item}){
 function Detail({item,saved,toggle,back,mode}){
   const [finish,change]=useState('glass'),[key,restart]=useState(0),[theme,setTheme]=useState(mode)
   const vue=item.group==='Vue', workspace=item.group==='Application workspace'
-  const packages=vue?['css','dom','vue']:workspace?['css','react','charts','workspace']:item.name==='Chart'?['css','charts']:['css','react']
+  const packages=vue?['css','dom','vue']:workspace?['css','react','charts','workspace']:item.package==='@caskstack/fjord-charts'?['css','charts']:['css','react']
   const code=item.code.replace(vue?/(<template>\n)([\s\S]*)(\n<\/template>)/:/(return <>\n)([\s\S]*)(\n  <\/>)/,
     (_,start,body,end)=>{
       const pad=vue?'  ':'    '
@@ -168,7 +168,7 @@ function Detail({item,saved,toggle,back,mode}){
         body.replace(/^/gm,'  ')+'\n'+pad+'</div>'+end
     })
   const install='npm install '+(vue?'vue@^3.5 ':'react@19 react-dom@19 ')+packages.map(p=>site+'npm/'+p+'.tgz').join(' ')
-  const tools={ThinkingOrb:'orb-designer',Calendar:'schedule',Scheduler:'schedule',Chart:'dashboard',DataGrid:'DataGrid',SmartForm:'SmartForm'}
+  const tools={ThinkingOrb:'orb-designer',Calendar:'schedule',Scheduler:'schedule',Chart:'dashboard',PeriodSwitcher:'dashboard',DataGrid:'DataGrid',SmartForm:'SmartForm'}
   const tool=tools[item.name]||(item.group==='Liquid glass'?'glass-designer':null)
   const more=items.filter(i=>i.group===item.group&&i!==item).slice(0,4)
   return <main className="wrap detail">

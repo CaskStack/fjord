@@ -28,27 +28,35 @@ export interface PeriodSwitcherProps extends Omit<ChartProps, 'config'> {
 }
 
 const ease = 'var(--fj-motion-ease,cubic-bezier(.23,1,.32,1))'
-const style = `
+// The segments use the markup of the Fjord glass segmented control, so with
+// Fjord CSS loaded they match it exactly. These rules sit in a sublayer of
+// fjord, which the Fjord stylesheet always outranks, and only show without it.
+const style = `@layer fjord{@layer periods{
 [data-fjord-periods]{display:grid;gap:.75rem;min-width:0}
-[data-fjord-periods] fieldset{border:0;margin:0;padding:0;min-width:0}
-[data-fjord-periods] legend{padding:0;margin-bottom:.4rem;font-size:.875rem;font-weight:650}
-[data-fjord-periods] .fj-periods-track{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:100%;box-sizing:border-box;padding:3px;border-radius:1.15rem;background:color-mix(in srgb,currentColor 8%,transparent)}
-[data-fjord-periods] .fj-periods-track label{position:relative;display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;padding:.25rem .85rem;border-radius:1rem;font-size:.875rem;cursor:pointer;white-space:nowrap}
-[data-fjord-periods] .fj-periods-track label:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
-[data-fjord-periods] .fj-periods-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-[data-fjord-periods] .fj-periods-track label:has(:checked){background:var(--fj-surface,Canvas);color:var(--fj-text,CanvasText);font-weight:650;box-shadow:0 1px 3px #0002,0 0 0 1px color-mix(in srgb,currentColor 12%,transparent)}
-[data-fjord-periods] .fj-periods-track label:has(:focus-visible){outline:2px solid currentColor;outline-offset:2px}
-[data-fjord-periods] .fj-periods-track label:active{transform:scale(.97)}
-[data-fjord-periods] dl{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0}
+[data-fjord-periods] .fj-glass-choices{min-inline-size:0;padding:0;border:0;margin:0}
+[data-fjord-periods] .fj-glass-choices>legend{padding:0;margin-block-end:.5rem;font-weight:600}
+[data-fjord-periods] .fj-segments{display:inline-flex;flex-wrap:wrap;max-inline-size:100%;box-sizing:border-box;padding:.25rem;border-radius:1.75rem;background:color-mix(in srgb,currentColor 8%,transparent)}
+[data-fjord-periods] .fj-segments label{position:relative;flex:1 1 auto;min-inline-size:0;cursor:pointer}
+[data-fjord-periods] .fj-segments input{position:absolute;inset:0;margin:0;inline-size:100%;block-size:100%;opacity:0;cursor:inherit}
+[data-fjord-periods] .fj-segments span{display:grid;place-items:center;box-sizing:border-box;min-block-size:36px;padding:.45rem .95rem;border-radius:1.5rem;white-space:nowrap}
+[data-fjord-periods] .fj-segments input:enabled:hover+span{background:color-mix(in srgb,currentColor 7%,transparent)}
+[data-fjord-periods] .fj-segments input:checked+span{background:Canvas;color:CanvasText;font-weight:750;box-shadow:0 2px 7px #0003;text-decoration:underline;text-underline-offset:.23em}
+[data-fjord-periods] .fj-segments input:focus-visible+span{outline:3px solid currentColor;outline-offset:2px}
+@media(forced-colors:active),(prefers-contrast:more){[data-fjord-periods] .fj-segments input:checked+span{color:HighlightText;background:Highlight;box-shadow:none}}
+}}
+@layer fjord{@layer periods{
+[data-fjord-periods] dl{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;margin:0}
 [data-fjord-periods] dl div{min-width:0}
 [data-fjord-periods] dt{font-size:.8rem;opacity:.8}
-[data-fjord-periods] dd{margin:0;font-size:1.35rem;font-weight:650;font-variant-numeric:tabular-nums}
-[data-fjord-periods] dd small{margin-inline-start:.4rem;font-size:.8rem;font-weight:400}
+[data-fjord-periods] dd{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+[data-fjord-periods] dd small{margin-inline-start:.45rem;font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--fj-primary,inherit)}
 [data-fjord-periods] .fj-periods-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
-[data-fjord-periods] .fj-periods-track label{transition:background-color var(--fj-motion-time,.2s) ${ease},box-shadow var(--fj-motion-time,.2s) ${ease},transform 120ms ${ease}}
+[data-fjord-periods] .fj-segments span{transition:background-color var(--fj-motion-time,.2s) ${ease},box-shadow var(--fj-motion-time,.2s) ${ease},color var(--fj-motion-time,.2s) ${ease}}
+[data-fjord-periods] dd{animation:fj-periods-in var(--fj-motion-time,.2s) ${ease}}
 }}
-@media(forced-colors:active){[data-fjord-periods] .fj-periods-track label:has(:checked){forced-color-adjust:none;background:Highlight;color:HighlightText}}`
+}}
+@keyframes fj-periods-in{from{opacity:.4;transform:translateY(2px)}}`
 
 const say = (period: ChartPeriod) =>
   [period.label + ' selected.', ...(period.stats ?? []).map(s => s.label + ' ' + s.value + (s.change ? ', ' + s.change : '') + '.')].join(' ')
@@ -69,18 +77,18 @@ export function PeriodSwitcher({label, periods, value, defaultValue, onChange, .
   }
   return <div data-fjord-periods="" data-fjord-period={current.id}>
     <style>{style}</style>
-    <fieldset>
+    <fieldset className="fj-glass-choices" data-fjord-material={chart.material}>
       <legend>{label}</legend>
-      <div className="fj-periods-track">
+      <div role="presentation" className="fj-liquid fj-liquid-group fj-segments">
         {periods.map(period => <label key={period.id}>
           <input type="radio" name={name} value={period.id} checked={period === current}
             onChange={() => choose(period)} />
-          {period.label}
+          <span>{period.label}</span>
         </label>)}
       </div>
     </fieldset>
     {current.stats && current.stats.length > 0 && <dl>
-      {current.stats.map(stat => <div key={stat.label}>
+      {current.stats.map(stat => <div key={current.id + stat.label}>
         <dt>{stat.label}</dt>
         <dd>{stat.value}{stat.change && <small>{stat.change}</small>}</dd>
       </div>)}

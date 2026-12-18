@@ -40,17 +40,19 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | --- | ---: | ---: | ---: |
 | CSS | 43.25 | 134 | 25.75 |
 | React | 134.25 | 164.5 | 56.5 |
-| Charts | 24 | 36 | 12 |
+| Charts | 24.75 | 36 | 13 |
 | Orbs | 25.25 | 36 | 15 |
 | Glass | 22.5 | 30.5 | 11.25 |
 | Workspace | 36 | 65 | 21 |
 | Vue | 14 | 14 | 6 |
-| CLI | 59.75 | — | — |
-| MCP | 59 | — | — |
+| CLI | 60.5 | — | — |
+| MCP | 60.25 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
 | Studio | — | 505 | 155 |
-| Documentation | — | 746 | 224.5 |
+| Documentation | — | 757 | 227 |
 | Lab | — | 224.75 | 58.5 |
+
+The radar chart and `PeriodSwitcher` bring Charts to 23.60 KiB packed, 33.88 KiB raw and 12.71 KiB compressed, which includes a dark-scheme partner for each default series colour. Their registry entries bring the CLI to 59.84 KiB and MCP to 59.57 KiB, and the gallery and reference bring Docs to 754.11 KiB raw and 226.69 KiB compressed. The table raises those limits. No runtime dependencies were added.
 
 Version 2.1.0 adds agent run components, the CSS motion layer, micro-interactions, chart motion and patterns, ambient shaders and the generated Claude skill. CSS measures 42.84 KiB packed, 133.64 KiB raw and 25.60 KiB compressed. React bundles the shader renderer and measures 133.77 KiB packed, 164.22 KiB raw and 56.30 KiB compressed. The orbs archive measures 24.86 KiB, the CLI 59.40 KiB and MCP 58.64 KiB, which includes the skill. Docs, Studio and Lab embed the new demos and copy prompts. The table raises those limits. No runtime dependencies were added. Three declaration fingerprints changed, all additive: the React and orbs indexes and the shared orbs WebGL helpers. The 2.0.0 manual is archived, rebuilt from tag v2.0.0.
 

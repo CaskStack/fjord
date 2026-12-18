@@ -480,10 +480,12 @@ const periods = {
   description:'Switch one chart between periods such as 7, 30 and 90 days. Charts of the same kind ease to the new values, and the headline figures update with an announcement.',
   props:'label names the radio group. Supply periods with an id, label, chart config and optional stats of label, value and change. Use value and onChange to control the selection, or defaultValue to let the switcher keep it. finish, material, brush and syncGroup pass through to the chart. Arrow keys move between periods. Motion stops under reduced motion.',
   code:`<PeriodSwitcher label="Period" defaultValue="week" periods={[
-  {id: 'week', label: '7 days', stats: [{label: 'Orders', value: '412', change: '+8%'}],
-    config: {kind: 'area', title: 'Orders', labels: days, series: [{name: 'Orders', values: week}]}},
-  {id: 'month', label: '30 days', stats: [{label: 'Orders', value: '1,730'}],
-    config: {kind: 'area', title: 'Orders', labels: weeks, series: [{name: 'Orders', values: month}]}}
+  {id: 'week', label: '7 days', stats: [{label: 'Orders', value: '174', change: '+6%'}],
+    config: {kind: 'area', title: 'Orders this week', labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      series: [{name: 'Orders', values: [18, 14, 21, 20, 31, 39, 31]}]}},
+  {id: 'month', label: '30 days', stats: [{label: 'Orders', value: '742', change: '+11%'}],
+    config: {kind: 'area', title: 'Orders this month', labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      series: [{name: 'Orders', values: [174, 186, 183, 199]}]}}
 ]} />`,
 }
 const workspace = [

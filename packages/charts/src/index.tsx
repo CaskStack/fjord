@@ -21,6 +21,12 @@ export interface ChartProps {
 }
 
 const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
+// Each default colour keeps 3:1 against light surfaces as it is and has a
+// lighter partner that keeps at least 5:1 against Fjord's dark surfaces.
+const night = ['#4db3ea','#f08a52','#2fc4a6','#b993f0','#ee7fb0','#d4c445']
+const shade = (color: string) => palette.includes(color) ? `light-dark(${color},${night[palette.indexOf(color)]})` : color
+// Presentation attributes lose to CSS, so the dark partner follows the colour scheme without new markup.
+const scheme = palette.map((c,i) => `[data-fjord-chart] [fill="${c}"]{fill:light-dark(${c},${night[i]})}[data-fjord-chart] [stroke="${c}"]{stroke:light-dark(${c},${night[i]})}[data-fjord-chart] [stop-color="${c}"]{stop-color:light-dark(${c},${night[i]})}`).join('\n')
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
 const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap','radar']
@@ -79,6 +85,7 @@ const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}
 ${scope}[data-fjord-finish] .fj-chart-g{fill:inherit}${scope}[data-fjord-finish] path.fj-chart-g{fill-opacity:.3}`
 
 const style = `
+${scheme}
 [data-fjord-chart]{margin:0;min-width:0;box-sizing:border-box;padding:1rem;overflow-wrap:anywhere}
 [data-fjord-chart] figcaption{font-weight:650}
 [data-fjord-chart] .fj-chart-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-block:.5rem;min-height:32px}
@@ -264,7 +271,7 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
         const swatch = pattern(id + '-key-' + i,s.pattern,s.color,.4)
         const label = <>{swatch ? <svg className="fj-chart-key" viewBox="0 0 12 12" aria-hidden="true">
           <defs>{swatch}</defs><rect width="12" height="12" fill={'url(#' + id + '-key-' + i + ')'} stroke={s.color}/>
-        </svg> : <span aria-hidden="true" style={{color:s.color}}>● </span>}{s.name}</>
+        </svg> : <span aria-hidden="true" style={{color:shade(s.color)}}>● </span>}{s.name}</>
         return toggle ? <button type="button" key={s.name} aria-pressed={shown}
           disabled={shown && visible.length === 1}
           onClick={() => flip(s.name,shown)}>{label}</button>

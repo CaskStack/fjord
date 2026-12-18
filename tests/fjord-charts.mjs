@@ -216,7 +216,7 @@ test('radar draws one closed outline per series with a point on every spoke', ()
   assert.equal(outlines.length, 2)
   for (const d of outlines) assert.equal(d.match(/[ML]/g).length, labels.length)
   // A zero sits on the centre, not off the chart.
-  assert.match(outlines[1], /L320\.00 152\.00Z$/)
+  assert.match(outlines[1], /L320\.00 150\.00Z$/)
   // Every axis is labelled and offers a pointer target, and the legend toggles series.
   for (const label of labels) assert.match(html, new RegExp('>' + label + '</text>'))
   assert.equal(html.match(/<path fill="transparent"/g).length, labels.length)
@@ -243,7 +243,10 @@ const periods = [
 
 test('the period switcher renders native radios in a named group and the chosen period', () => {
   const html = renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods, defaultValue:'month', finish:'glow'}))
-  assert.match(html, /<fieldset><legend>Period<\/legend>/)
+  assert.match(html, /<fieldset class="fj-glass-choices"><legend>Period<\/legend><div role="presentation" class="fj-liquid fj-liquid-group fj-segments">/)
+  assert.match(html, /value="week"\/><span>7 days<\/span>/)
+  // Fallback styles sit in a sublayer of fjord, so the Fjord stylesheet always wins.
+  assert.match(html, /<style>@layer fjord\{@layer periods\{/)
   assert.equal(html.match(/type="radio"/g).length, 3)
   assert.match(html, /<input type="radio" name="[^"]+" checked="" value="month"/)
   assert.match(html, /<figure[^>]+data-fjord-chart="area"[^>]+data-fjord-finish="glow"/)

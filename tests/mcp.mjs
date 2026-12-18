@@ -46,7 +46,7 @@ for(const args of [['packages/mcp/fjord-mcp.mjs'],['packages/cli/fjord.mjs','mcp
     for(const name of ['MetricCard','LineChart','BarChart','TrendChart','DonutChart','Chart']) {
       assert.ok(data.items.some(item=>item.name===name),name)
     }
-    for(const query of ['heatmap','sparkline','sankey']) {
+    for(const query of ['heatmap','sparkline','sankey','radar']) {
       assert.ok((await run(c,'search_components',{query})).items.some(item=>item.name==='Chart'))
     }
     const grid=await run(c,'get_component',{name:'DataGrid'})
@@ -62,7 +62,7 @@ for(const args of [['packages/mcp/fjord-mcp.mjs'],['packages/cli/fjord.mjs','mcp
     }
     const chart=await run(c,'get_component',{name:'Chart'})
     assert.ok(chart.component.properties.some(p=>p.required && p.name==='config'))
-    assert.equal(chart.component.variants.length,14)
+    assert.equal(chart.component.variants.length,15)
     assert.ok(chart.component.variants.includes('stacked-area'))
     assert.ok(chart.dependencies.includes('@caskstack/fjord-charts'))
     assert.match((await run(c,'get_installation',{framework:'charts'})).command,/charts\.tgz/)

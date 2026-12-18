@@ -289,14 +289,41 @@ test('the period switcher keeps the chart across periods of one kind and announc
     assert.equal(find('figure').dataset.fjordChart, 'radar')
     assert.equal(find('[role=status]').textContent, 'Mix selected.')
     // A controlled switcher follows its value and still reports choices.
-    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, value:'week', onChange:id => changes.push(id)})))
+    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, value:'week', onChange:id => changes.push(id), key:'controlled'})))
     await act(() => find('input[value=month]').click())
     assert.equal(changes.at(-1), 'month')
     assert.equal(find('figcaption').textContent, 'Week')
+    // The parent kept 7 days, so nothing is announced.
+    assert.equal(find('[role=status]').textContent, '')
     assert.equal(find('input[value=week]').checked, true)
+    // When the parent accepts, the period it shows is announced.
+    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, value:'month', onChange:id => changes.push(id), key:'controlled'})))
+    assert.equal(find('[role=status]').textContent, '30 days selected. Orders 742.')
+    assert.equal(find('input[value=month]').checked, true)
   } finally {
     await act(() => root.unmount())
     Object.assign(global,saved)
     window.close()
   }
+})
+
+test('an all-zero radar series does not set the scale', () => {
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Rates', labels:['A','B','C'],
+    series:[{name:'Empty',values:[0,0,0]},{name:'Rate',values:[.1,.2,.3]}]}}))
+  assert.match(html, />0\.3<\/text>/)
+  assert.doesNotMatch(html, />1<\/text>/)
+})
+
+test('supplied colours stay as given while defaults follow the colour scheme, except under forced colours', () => {
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Mix', labels:['A','B','C'],
+    series:[{name:'Mine',values:[1,2,3],color:'#087dba'},{name:'Default',values:[3,2,1]}]}}))
+  assert.match(html, /stroke="#087DBA"/)
+  assert.match(html, /stroke="#cb571b"/)
+  const style = html.match(/<style>([^]*?)<\/style>/)[1]
+  assert.match(style, /@media\(forced-colors:none\)\{\n\[data-fjord-chart\] \[fill="#087dba"\]\{fill:light-dark\(#087dba,#4db3ea\)\}/)
+})
+
+test('duplicate period ids offer the first period once', () => {
+  const html = renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods:[periods[0], {...periods[1], id:'week'}]}))
+  assert.equal(html.match(/type="radio"/g).length, 1)
 })

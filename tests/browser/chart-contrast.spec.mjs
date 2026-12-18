@@ -11,7 +11,7 @@ const periods = [
   {id:'month',label:'30 days',config:{kind:'area',title:'Month',labels:['W1','W2','W3'],series:[{name:'Orders',values:[4,3,5]}]}},
 ]
 
-async function mount(page,mode,material) {
+async function mount(page,mode,material,forced = false) {
   const {outputFiles} = await build({bundle:true,write:false,jsx:'automatic',minify:true,stdin:{loader:'jsx',resolveDir:process.cwd(),contents:`
     import {createRoot} from 'react-dom/client'
     import {Chart,PeriodSwitcher} from './packages/charts/src/index.tsx'
@@ -20,7 +20,7 @@ async function mount(page,mode,material) {
       <PeriodSwitcher label="Period" material="${material}" periods={${JSON.stringify(periods)}}/>
     </>)`}})
   await page.setViewportSize({width:900,height:1400})
-  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:forced ? 'active' : 'none'})
   await page.goto('/packages/css/style.css')
   await page.setContent(`<!doctype html><html lang="en" data-fjord-mode="${mode}"><title>Chart contrast</title><link rel="stylesheet" href="/packages/css/style.css"><body style="margin:0;background:Canvas"><main style="padding:1rem"></main></body>`)
   await page.addScriptTag({content:outputFiles[0].text})
@@ -70,3 +70,9 @@ for (const mode of ['light','dark']) for (const material of ['solid','glass']) {
     expect(violations).toEqual([])
   })
 }
+
+test('forced colours on a dark theme keep the series at 3:1 against the forced background', async ({page}) => {
+  await mount(page,'dark','glass',true)
+  const seen = await page.evaluate(measure)
+  for (const r of [...seen.outlines,...seen.rects]) expect(r,JSON.stringify(seen)).toBeGreaterThanOrEqual(3)
+})

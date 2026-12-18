@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import type { PlotProps } from './types.js'
+import { resolve } from './colors.js'
 
 /** The shell provides the keyboard control, live readout and table for this plot. */
 export function DenseSparkline({ series, labels, active, select }: PlotProps) {
@@ -31,6 +32,7 @@ export function DenseSparkline({ series, labels, active, select }: PlotProps) {
     const high = max / magnitude || (min === 0 ? 1 : 0)
     const low = min / magnitude
     const x = (i: number) => 8 + (i + .5) * 624 / count
+    let inks = series.map(s => s.color)
     const y = (n: number) => 16 + 268 * ((high - n / magnitude) / (high - low))
 
     // Keep the lines in a separate bitmap so moving the cursor is independent
@@ -49,8 +51,8 @@ export function DenseSparkline({ series, labels, active, select }: PlotProps) {
       ctx.moveTo(x(i), 16)
       ctx.lineTo(x(i), 284)
       ctx.stroke()
-      for (const { color, values } of series) {
-        ctx.fillStyle = color
+      for (const [j, { values }] of series.entries()) {
+        ctx.fillStyle = inks[j]
         ctx.beginPath()
         ctx.arc(x(i), y(values[i]), 6, 0, 2 * Math.PI)
         ctx.fill()
@@ -63,8 +65,10 @@ export function DenseSparkline({ series, labels, active, select }: PlotProps) {
       lines.setTransform(node.width / 640, 0, 0, node.height / 300, 0, 0)
       lines.lineWidth = 4
       lines.lineJoin = lines.lineCap = 'round'
-      for (const { color, values } of series) {
-        lines.strokeStyle = color
+      // Canvas cannot read light-dark(), so resolve each default colour for the current scheme.
+      inks = series.map(s => resolve(node, s.color))
+      for (const [j, { values }] of series.entries()) {
+        lines.strokeStyle = inks[j]
         lines.beginPath()
         lines.moveTo(x(0), y(values[0]))
         for (let i = 1; i < count; i++) lines.lineTo(x(i), y(values[i]))

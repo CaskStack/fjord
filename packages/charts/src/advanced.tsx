@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { PlotProps } from './types.js'
 import { pattern } from './plots.js'
+import { glowColor } from './colors.js'
 
 const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 3, notation: 'compact' })
 const format = (v: number) => Math.abs(v) >= 1e15 || (v && Math.abs(v) < .001) ? v.toExponential(1) : compact.format(v)
@@ -201,7 +202,8 @@ function sankey(p: PlotProps) {
 function radar(p: PlotProps) {
   const { labels, series, active, ghost, returning, select } = p
   const n = labels.length
-  const max = series.reduce((m, s) => Math.max(m, magnitude(s.values)), 0) || 1
+  // Take the largest value across series before the fallback, so an all-zero series cannot set the scale.
+  const max = series.reduce((m, s) => s.values.reduce((n, v) => Math.max(n, Math.abs(v)), m), 0) || 1
   const cx = 320, cy = 150, radius = 118
   const angle = (i: number) => -Math.PI / 2 + 2 * Math.PI * i / n
   const at = (i: number, r: number) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))]
@@ -214,6 +216,8 @@ function radar(p: PlotProps) {
     <g key={name} className="fj-chart-seq" data-fj-return={returning?.includes(name) || undefined}>
       <path d={outline(values)} fill={color} fillOpacity={p.glow ? .18 : .12} stroke={color} strokeWidth={2.5}
         strokeLinejoin="round" filter={halo(p)} />
+      {p.glow && <path className="fj-chart-core" d={outline(values)} fill="none" stroke="#fff" strokeWidth={1} strokeLinejoin="bevel"
+        style={{'--fj-core': glowColor(color)} as CSSProperties} />}
     </g>)
   if (ghost) return <g className="fj-chart-ghost" pointerEvents="none">{shapes}</g>
   // Thin the labels on crowded charts, keeping the inspected spoke labelled.

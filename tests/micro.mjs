@@ -44,12 +44,13 @@ test('hold button renders a typed button, linked instructions and a mounted stat
   assert.equal(button.dataset.tone, 'danger')
   assert.match(button.className, /fj-button fj-hold/)
   assert.equal(button.style.getPropertyValue('--fj-hold-time'), '1000ms')
-  assert.equal(root.querySelector('#'+CSS_escape(button.getAttribute('aria-describedby'))).textContent, 'Press and hold to confirm')
+  // Look the hint up by id directly, so React's generated id needs no selector escaping.
+  const hint = [...root.querySelectorAll('[id]')].find(node => node.id === button.getAttribute('aria-describedby'))
+  assert.equal(hint?.textContent, 'Press and hold to confirm')
   assert.equal(root.querySelector('[role=status]').textContent, '')
   assert.equal(button.textContent, 'Delete')
   assert.equal(button.querySelector('.fj-hold-fill').getAttribute('aria-hidden'), 'true')
 })
-function CSS_escape(id) { return id.replace(/:/g, '\\:') }
 
 test('holding Enter confirms once after holdMs, releasing early cancels and repeats are ignored', async () => {
   await mount(async ({show, find, key}) => {

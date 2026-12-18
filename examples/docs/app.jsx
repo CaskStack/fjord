@@ -20,6 +20,7 @@ import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
 import { components, additions } from './reference.js'
+import { agentPrompt, copyText } from './agent-prompt.js'
 
 const groups = [...new Set(components.map(item => item.group))]
 const studio = 'https://caskstack.github.io/fjord/'
@@ -43,6 +44,19 @@ function Code({text}) {
     <button onClick={copy} aria-live="polite">{status}</button>
     <pre tabIndex={0}><code ref={ref}>{text}</code></pre>
   </div>
+}
+
+function CopyPrompt({item}) {
+  const [status, setStatus] = useState('')
+  async function copy() {
+    // Clear first so a repeat copy changes the live region and is announced again.
+    setStatus('')
+    setStatus(await copyText(agentPrompt(item)))
+  }
+  return <p className="copy-prompt">
+    <button type="button" onClick={copy}>Copy prompt for AI agent</button>
+    <span role="status" aria-live="polite">{status}</span>
+  </p>
 }
 
 function Water({page}) {
@@ -229,6 +243,7 @@ function App() {
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {page==='start' && <a className="gallery-feature" href={studio+'components/'}>Explore the component gallery ↗</a>}
+        {item && <CopyPrompt key={item.name} item={item}/>}
         {item && <p><a href={studio+'components/#/'+item.name}>Try {item.name} in the gallery ↗</a></p>}
         {page === 'tokens' && <ThemeBuilder/>}
         {page === 'vue' && <>
@@ -288,6 +303,7 @@ const enabled = ref(false)
           {item.name==='Drawer' && <Drawer material="frosted" placement="bottom" trigger="Open bottom sheet" title="Writing tips"><p>Keep your subject short.</p></Drawer>}
           {item.name==='Popover' && <Popover material="glass" tooltip trigger="What is reach?">Reach counts unique recipients.</Popover>}
           {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}
+          {item.name==='AmbientBackground' && <p><a href="#glass-designer">Try ambient skies in the glass designer</a></p>}
           {['AssistantChat','AgentRun','ToolApproval','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart','Chart'].includes(item.name) &&
             <p>Inherits the nearest <a href="#FjordProvider">FjordProvider</a> finish. Set <code>material="solid"</code> on this component for an opaque surface.</p>}
           {item.name==='DataGrid' && <GridDemo/>}

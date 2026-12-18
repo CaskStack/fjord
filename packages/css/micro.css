@@ -1,0 +1,246 @@
+/* Micro-interactions: hold to confirm, slide to confirm, rolling numbers,
+   and small finishing touches on existing controls. Every resting state is
+   defined outside the motion gate. Only the movement between states sits
+   inside it, so reduced motion swaps states at once with the same layout. */
+@property --fj-draw { syntax:'<percentage>'; inherits:false; initial-value:0% }
+
+@layer fjord {
+  .fj-micro-sr { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+  /* HoldButton. The fill shows how long is left; a timer, not the fill, confirms. */
+  .fj-hold {
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:manipulation;
+  }
+  .fj-hold[data-tone=danger]:not([data-variant=secondary]) { background:var(--fj-danger); color:var(--fj-on-primary) }
+  .fj-hold[data-tone=danger][data-variant=secondary] { color:var(--fj-danger); border-color:currentColor }
+  .fj-hold-fill {
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    /* Move away from the label color so the label keeps its contrast. */
+    background:color-mix(in srgb,currentColor 16%,transparent);
+    background:color-mix(in srgb,rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b)) 30%,transparent);
+    clip-path:inset(0 100% 0 0);
+  }
+  .fj-hold-fill:dir(rtl) { clip-path:inset(0 0 0 100%) }
+  /* On a light secondary surface, tint toward the label color instead. */
+  .fj-hold[data-variant=secondary] > .fj-hold-fill { background:color-mix(in srgb,currentColor 14%,transparent) }
+  /* Without motion a hold shows its progress in quarters (--fj-hold-progress,
+     set by HoldButton), so holding never looks the same as done. */
+  .fj-hold[data-state=holding] > .fj-hold-fill { clip-path:inset(0 calc(100% - var(--fj-hold-progress,0%)) 0 0) }
+  .fj-hold[data-state=holding] > .fj-hold-fill:dir(rtl) { clip-path:inset(0 0 0 calc(100% - var(--fj-hold-progress,0%))) }
+  .fj-hold[data-state=done] > .fj-hold-fill { clip-path:inset(0) }
+  .fj-hold[data-state=armed] { outline:2px dashed currentColor; outline-offset:3px }
+  .fj-hold-label { position:relative }
+
+  /* SlideToConfirm. --fj-slide-progress runs from 0 to 1. */
+  .fj-slide {
+    --fj-slide-thumb:calc(var(--fj-control-size) - 8px);
+    --fj-slide-progress:0;
+    position:relative;
+    box-sizing:border-box;
+    display:grid;
+    place-items:center;
+    inline-size:100%;
+    max-inline-size:22rem;
+    min-block-size:var(--fj-control-size);
+    padding:4px;
+    border:1px solid var(--fj-line);
+    border-radius:999px;
+    background:color-mix(in srgb,var(--fj-text) 7%,var(--fj-surface));
+    color:var(--fj-text);
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:pan-y pinch-zoom;
+  }
+  .fj-slide-text {
+    padding-inline:calc(var(--fj-slide-thumb) + .75rem);
+    color:var(--fj-muted);
+    font-weight:600;
+    opacity:calc(1 - var(--fj-slide-progress) * 1.6);
+  }
+  .fj-slide[data-state=done] .fj-slide-text { color:var(--fj-on-primary); opacity:1; position:relative }
+  .fj-slide-fill {
+    position:absolute;
+    inset-block:3px;
+    inset-inline-start:3px;
+    inline-size:calc(var(--fj-slide-thumb) + 2px + (100% - 8px - var(--fj-slide-thumb)) * var(--fj-slide-progress));
+    border-radius:inherit;
+    background:color-mix(in srgb,var(--fj-primary) 24%,transparent);
+  }
+  .fj-slide[data-state=done] .fj-slide-fill { background:var(--fj-primary) }
+  .fj-slide-thumb {
+    position:absolute;
+    inset-block-start:3px;
+    inset-inline-start:calc(3px + (100% - 8px - var(--fj-slide-thumb)) * var(--fj-slide-progress));
+    box-sizing:border-box;
+    display:grid;
+    place-items:center;
+    inline-size:calc(var(--fj-slide-thumb) + 2px);
+    block-size:calc(var(--fj-slide-thumb) + 2px);
+    border-radius:50%;
+    background:var(--fj-primary);
+    color:var(--fj-on-primary);
+    box-shadow:0 1px 4px #0010224d;
+    cursor:grab;
+    touch-action:none;
+  }
+  .fj-slide-thumb svg:dir(rtl) { scale:-1 1 }
+  .fj-slide[data-state=done] .fj-slide-thumb { background:var(--fj-on-primary); color:var(--fj-primary); cursor:default }
+  .fj-slide[data-state=dragging] .fj-slide-thumb { cursor:grabbing }
+  .fj-slide-thumb:focus-visible { outline:3px solid var(--fj-focus); outline-offset:3px }
+  .fj-slide[data-disabled] { opacity:.6 }
+  .fj-slide[data-disabled] .fj-slide-thumb { cursor:not-allowed }
+
+  /* RollingNumber. Each column shows the digit in --fj-digit. */
+  .fj-rolling { position:relative; display:inline-block; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .fj-rolling-digits { display:inline-flex; line-height:1.2em; user-select:none; -webkit-user-select:none }
+  .fj-roll { display:inline-block; block-size:1.2em; overflow:clip }
+  .fj-roll > span { display:flex; flex-direction:column; translate:0 calc(var(--fj-digit,0) * -1.2em) }
+  .fj-roll > span > span { block-size:1.2em; text-align:center }
+
+  /* A skeleton that gives way to its content. Both share one grid cell, so
+     the cell keeps the larger of the two and nothing below moves when
+     aria-busy flips. The skeleton fades out as the content fades in. */
+  .fj-skeleton-morph { position:relative; display:grid }
+  .fj-skeleton-morph > * { grid-area:1/1; min-inline-size:0 }
+  .fj-skeleton-morph[aria-busy=true] > :not(.fj-skeleton) { visibility:hidden; opacity:0 }
+  .fj-skeleton-morph:not([aria-busy=true]) > .fj-skeleton {
+    visibility:hidden;
+    opacity:0;
+    animation:none;
+    pointer-events:none;
+  }
+
+  /* Opt in with class="fj-check" for a checkbox whose check is drawn. Plain
+     checkboxes stay native. Glass materials, the contrast preset and forced
+     colors keep their own boxes. */
+  @media (forced-colors:none) and (prefers-contrast:no-preference) {
+    /* A limit never excludes the scope root, so glass on <html> is excluded here too. */
+    @scope (:root:not([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) to (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) {
+      input.fj-check[type=checkbox]:not([role=switch],.fj-liquid) {
+        appearance:none;
+        inline-size:1.2rem;
+        block-size:1.2rem;
+        margin:0;
+        box-sizing:border-box;
+        display:inline-grid;
+        place-items:center;
+        border:2px solid var(--fj-border);
+        border-radius:.3rem;
+        background:var(--fj-surface);
+        color:var(--fj-on-primary);
+        &:is(:checked,:indeterminate) { background:var(--fj-primary); border-color:var(--fj-primary) }
+        &::before {
+          content:"";
+          inline-size:.8rem;
+          block-size:.8rem;
+          background:currentColor;
+          clip-path:polygon(0 52%,15% 37%,38% 60%,85% 12%,100% 27%,38% 90%);
+          mask-image:linear-gradient(90deg,#000 var(--fj-draw),transparent calc(var(--fj-draw) + 1%));
+        }
+        &:is(:checked,:indeterminate)::before { --fj-draw:100% }
+        &:indeterminate::before { clip-path:inset(38% 6%) }
+        &:disabled { opacity:.6 }
+        &:focus-visible { outline:3px solid var(--fj-focus); outline-offset:3px }
+      }
+    }
+  }
+
+  @media (forced-colors:active) {
+    .fj-hold-fill { background:Highlight; forced-color-adjust:none; opacity:.5 }
+    .fj-slide { border-color:CanvasText }
+    .fj-slide-fill { background:none }
+    .fj-slide-thumb { background:ButtonText; color:ButtonFace; forced-color-adjust:none }
+  }
+}
+
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    :is(:scope,*) .fj-slide { border-color:var(--fj-border); background:var(--fj-surface) }
+    :is(:scope,*) .fj-hold-fill { background:color-mix(in srgb,currentColor 40%,transparent) }
+  }
+}
+
+@layer fjord {
+  @media (prefers-reduced-motion:no-preference) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+      /* The fill runs for the hold time and retreats quickly on release. A
+         time-bound fill is linear so it tells the truth about what is left. */
+      .fj-hold-fill { transition:clip-path var(--fj-motion-time) var(--fj-motion-ease) }
+      .fj-hold[data-state=holding] > :is(.fj-hold-fill,.fj-hold-fill:dir(rtl)) { clip-path:inset(0); transition:clip-path var(--fj-hold-time,1s) linear }
+
+      /* Keyboard steps ease out. Letting go of a drag springs back: the one
+         settle allowed to overshoot. */
+      :is(.fj-slide-thumb,.fj-slide-fill) {
+        transition:var(--fj-motion-time) var(--fj-motion-ease);
+        transition-property:inset-inline-start,inline-size;
+      }
+      .fj-slide[data-state=dragging] :is(.fj-slide-thumb,.fj-slide-fill) { transition:none }
+      .fj-slide[data-state=settling] :is(.fj-slide-thumb,.fj-slide-fill) { transition-duration:.28s; transition-timing-function:cubic-bezier(.3,1.45,.55,1) }
+      .fj-slide-text { transition:opacity var(--fj-motion-time) var(--fj-motion-ease) }
+      .fj-slide[data-state=dragging] .fj-slide-text { transition:none }
+
+      .fj-roll > span { transition:translate var(--fj-motion-time) var(--fj-motion-ease) }
+
+      /* Elastic overdrag on Slider and RangeSlider, settled after release. */
+      :is(.fj-field > input[type=range],.fj-interval > div) {
+        transition:translate .28s cubic-bezier(.3,1.5,.55,1),scale .28s cubic-bezier(.3,1.5,.55,1);
+      }
+      :is(.fj-field > input[type=range],.fj-interval > div)[data-fj-overdrag] {
+        translate:calc(var(--fj-overdrag,0) * 1px) 0;
+        scale:1 calc(1 - var(--fj-overdrag-size,0) * .012);
+        transition:none;
+      }
+
+      /* The content replacing a skeleton fades in where the skeleton was. */
+      .fj-skeleton-morph > * {
+        transition:opacity var(--fj-motion-time) var(--fj-motion-ease),visibility var(--fj-motion-time) var(--fj-motion-ease) allow-discrete;
+      }
+      .fj-skeleton-morph:not([aria-busy=true]) > :not(.fj-skeleton) { @starting-style { opacity:0 } }
+
+      input.fj-check[type=checkbox]:not([role=switch],.fj-liquid)::before { transition:--fj-draw var(--fj-motion-time) var(--fj-motion-ease) }
+    }
+  }
+}
+
+/* Pressed switches and tab changes, for the default and solid surfaces. Glass
+   materials and the contrast preset have their own, so they are limits here. */
+@layer fjord {
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) to ([data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast]) {
+      /* A default switch thumb stretches toward its travel while pressed.
+         It stays a transform so it shares the thumb's one transition. */
+      .fj-choice input[role=switch]:not(.fj-liquid)::before { transform-origin:0 50% }
+      .fj-choice input[role=switch]:not(.fj-liquid):dir(rtl)::before { transform-origin:100% 50% }
+      .fj-choice input[role=switch]:not(.fj-liquid):enabled:active::before { transform:scale(1.3,.9) }
+      .fj-choice input[role=switch]:not(.fj-liquid):checked:enabled:active::before { transform:translateX(.92rem) scale(1.3,.9) }
+      .fj-choice input[role=switch]:not(.fj-liquid):checked:enabled:active:dir(rtl)::before { transform:translateX(-.92rem) scale(1.3,.9) }
+
+      /* A second, slower layer trails the tab underline. While they travel
+         the pair reads as one stretched bar, then it contracts. */
+      @supports (anchor-scope:--fj-tab) and (width:anchor-size(width)) {
+        .fj-tabs > [role=tablist]:has(> [aria-selected=true])::after {
+          content:"";
+          position:absolute;
+          position-anchor:--fj-tab;
+          inset-inline-start:anchor(start);
+          bottom:anchor(bottom);
+          width:anchor-size(width);
+          height:3px;
+          background:var(--fj-primary);
+          pointer-events:none;
+          transition:.28s var(--fj-motion-ease);
+          transition-property:inset-inline-start,width;
+        }
+      }
+    }
+  }
+}

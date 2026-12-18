@@ -16,12 +16,12 @@ const budgets = {
   workspace: {archive:36, raw:65, gzip:21},
   vue: {archive:14, raw:14, gzip:6},
   charts: {archive:24, raw:36, gzip:12},
-  css:   {archive:36.75, raw:123, gzip:23.75},
-  react: {archive:114.75, raw:145, gzip:49.5},
-  orbs:  {archive:22, raw:36, gzip:15},
+  css:   {archive:43.25, raw:134, gzip:25.75},
+  react: {archive:134.25, raw:164.5, gzip:56.5},
+  orbs:  {archive:25.25, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
-  cli:   {archive:56},
-  mcp:   {archive:51},
+  cli:   {archive:59.75},
+  mcp:   {archive:59},
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
@@ -173,12 +173,12 @@ try {
   assert.match(grid,/aria-rowcount="10001"/)
   assert.ok(count >= 10 && count <= 16,'Expected one viewport plus overscan, got '+count+' rows')
   console.log('10,000 records, '+count+' initial rows including header')
-  measure('Studio',await readFile('dist/index.html'),500,155)
+  measure('Studio',await readFile('dist/index.html'),505,155)
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,720,215)
-  measure('Lab',await readFile('dist/lab/index.html'),213.5,56.5)
+  measure('Docs',docs,746,224.5)
+  measure('Lab',await readFile('dist/lab/index.html'),224.75,58.5)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
   assert.equal(manifest.version,version)

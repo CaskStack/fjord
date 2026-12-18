@@ -1,6 +1,7 @@
 import type { MaterialProps } from './material.js';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { mountLiquidGlass } from '../../glass/dist/liquid.js';
+import { leave } from './motion.js';
 
 export type GlassDockProps = MaterialProps & {
   label: string;
@@ -41,17 +42,25 @@ export function GlassToast({material, message, onDismiss, tone = 'info', duratio
   const latest = useRef(onDismiss);
   const dismissed = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const exit = useRef<(() => void) | undefined>(undefined);
+  // The toast fades out before onDismiss removes it. With motion off it goes at once.
   function dismiss() {
     clearTimeout(timer.current);
     if (dismissed.current) return;
     dismissed.current = true;
-    latest.current();
+    const node = container.current;
+    exit.current = node ? leave([node], () => latest.current()) : (latest.current(), undefined);
   }
   useEffect(() => { latest.current = onDismiss; }, [onDismiss]);
+  useEffect(() => () => exit.current?.(), []);
   useEffect(() => {
     if (container.current) return mountLiquidGlass(container.current).destroy;
   }, []);
   useEffect(() => {
+    // New content brings back a toast that was on its way out.
+    exit.current?.();
+    exit.current = undefined;
+    container.current?.removeAttribute('data-fj-leaving');
     dismissed.current = false;
     if (!container.current || !Number.isFinite(duration) || duration <= 0) return;
     const node = container.current;

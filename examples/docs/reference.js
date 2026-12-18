@@ -12,6 +12,12 @@ export const reference = [
     <button className="fj-button" type="button" data-fjord-material="solid">Save draft</button>
   </section>
 </FjordProvider>`],
+    ['AmbientBackground', 'Fill a section with a slow mesh gradient, film grain or fluted glass behind the content.',
+      'shader accepts mesh, grain or fluted. colors takes three to five CSS colors, deepest first. speed scales the drift and 0 holds a still frame. maxPixelRatio caps canvas resolution and defaults to 1.5. Place it first inside a positioned parent that sets isolation: isolate. It is hidden from assistive technology and ignores the pointer. It draws one still frame under reduced motion, data-fjord-motion none or reduced and solid material, pauses offscreen or in a hidden tab, and shows a CSS gradient without WebGL2. Forced colors and the contrast preset remove it.',
+      `<section style={{ position: 'relative', isolation: 'isolate' }}>
+  <AmbientBackground shader="mesh" colors={['#0a1339', '#304694', '#2ce0ce', '#8456ff']} />
+  <h2>Quarterly review</h2>
+</section>`],
   ]),
   ...section('Forms', [
     ['Slider', 'Adjust a value on a native range input.',
@@ -424,6 +430,22 @@ export const reference = [
     { label: 'SMS', value: 14 }
   ]} />`],
   ]),
+  ...section('Forms', [
+    ['HoldButton', 'Confirm a destructive action by pressing and holding, with a fill that shows the time left.',
+      'onConfirm runs after holdMs (default 1000). Releasing early cancels. Enter and Space hold too. A click without a press, as assistive technology sends, arms the button and a second activation confirms. Set holdMs to 0 for an ordinary button. tone="danger" uses the danger color. Without motion the fill appears at once.',
+      '<HoldButton tone="danger" onConfirm={() => console.log("Deleted")}>Hold to delete</HoldButton>'],
+    ['SlideToConfirm', 'Confirm by dragging a thumb to the end of a track.',
+      'label names the slider. onConfirm runs once at the end. Arrow keys and Page Up or Page Down move the thumb, End or Enter confirm at once and Escape resets. Completion is announced with confirmedLabel. A short drag springs back.',
+      '<SlideToConfirm label="Slide to send" onConfirm={() => console.log("Sent")} />'],
+  ]),
+  ...section('Feedback', [
+    ['RollingNumber', 'Roll each digit to a new value in tabular numerals.',
+      'Pass value and optional Intl.NumberFormat format and locales. Screen readers hear the plain value through a polite live region; set live="off" for values that change constantly. Under reduced motion the digits swap at once.',
+      '<RollingNumber value={1280} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />'],
+    ['playFjordSound', 'Play a short synthesized tick for a user action, only where sound is switched on.',
+      'Call it from an event handler with the event target and a kind: tick, on, off, confirm or cancel. It stays silent unless the target or an ancestor has data-fjord-sound="on", never autoplays and needs no audio files. Switch, HoldButton and SlideToConfirm already call it.',
+      '<div data-fjord-sound="on"><button className="fj-button" type="button" onClick={event => playFjordSound(event.currentTarget, "confirm")}>Play confirm sound</button></div>'],
+  ]),
 ]
 
 export const additions = [
@@ -442,7 +464,7 @@ export const additions = [
 const charts = {
   name:'Chart', group:'Data and scheduling', package:'@caskstack/fjord-charts',
   description:'Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap or sankey.',
-  props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals. Set finish to glow for shaded bars and a soft halo, which forced colors and the contrast preset omit. brush adds From and To range sliders to area, stacked-area and sparkline charts. Motion stops under reduced motion.',
+  props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals. Set finish to glow for shaded bars and a soft halo, which forced colors and the contrast preset omit. brush adds From and To range sliders to area, stacked-area, sparkline, bar and combo charts. A series pattern of hatch or dots fills without relying on colour. Motion stops under reduced motion.',
   code:`<Chart config={{
   kind: 'stacked-area',
   title: 'Visits by channel',

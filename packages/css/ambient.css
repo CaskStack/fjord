@@ -25,3 +25,42 @@
     :scope[data-fjord-background], [data-fjord-background] { background-image:none }
   }
 }
+
+/* Shader backgrounds from AmbientBackground and mountAmbient. The gradient
+   below is the fallback without WebGL2 and the first paint before a frame. */
+@layer fjord {
+  .fj-ambient {
+    position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit;
+    --fj-ambient-image:
+      radial-gradient(ellipse 70% 80% at 18% 22%,var(--fj-ambient-2),transparent 70%),
+      radial-gradient(ellipse 60% 70% at 84% 30%,var(--fj-ambient-3),transparent 68%),
+      radial-gradient(ellipse 75% 65% at 62% 92%,var(--fj-ambient-4),transparent 72%),
+      radial-gradient(ellipse 45% 45% at 30% 85%,var(--fj-ambient-5),transparent 70%);
+    background:var(--fj-ambient-image) var(--fj-ambient-1);
+  }
+  /* Ridges stand in for the fluted shader until it draws. */
+  @media (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference) {
+    .fj-ambient[data-shader=fluted]:not([data-ambient=running],[data-ambient=static],[data-ambient=paused]) {
+      background-image:repeating-linear-gradient(90deg,#ffffff1a,transparent 1rem,#0000001f 1.6rem),var(--fj-ambient-image);
+    }
+  }
+  .fj-ambient > canvas { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+  @media (prefers-reduced-motion:no-preference) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+      .fj-ambient > canvas {
+        transition:opacity var(--fj-motion-time) var(--fj-motion-ease);
+        @starting-style { opacity:0 }
+      }
+    }
+  }
+  @media (forced-colors:active),(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+    .fj-ambient { background:none }
+    .fj-ambient > canvas { display:none }
+  }
+}
+@layer fjord-presets {
+  @scope ([data-fjord-preset=contrast]) to ([data-fjord-preset],[data-fjord-mode]) {
+    .fj-ambient { background:none }
+    .fj-ambient > canvas { display:none }
+  }
+}

@@ -1,5 +1,6 @@
 import type { MaterialProps } from './material.js'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useReorder } from './motion.js'
 
 export interface DashboardLayoutItem {
   id: string
@@ -28,19 +29,27 @@ export function DashboardBuilder({
   const [pending, request] = useState<{id:string, index:number, action:string} | null>(null)
   const moved = useRef<HTMLDivElement>(null)
   const key = useId()
+  const reorder = useReorder<HTMLDivElement>()
 
   const catalog = new Map(widgets.map(widget => [widget.id, widget]))
   if (catalog.size !== widgets.length) throw new RangeError('Expected unique widget IDs')
-  const placed = new Map<string, DashboardLayoutItem>()
-  for (const item of layout ?? local) {
-    if (catalog.has(item.id) && !placed.has(item.id)) placed.set(item.id, item)
+  function arrange(list: readonly DashboardLayoutItem[]) {
+    const placed = new Map<string, DashboardLayoutItem>()
+    for (const item of list) if (catalog.has(item.id) && !placed.has(item.id)) placed.set(item.id, item)
+    for (const {id} of widgets) if (!placed.has(id)) placed.set(id, {id})
+    return Array.from(placed.values())
   }
-  for (const {id} of widgets) if (!placed.has(id)) placed.set(id, {id})
-  const items = Array.from(placed.values())
+  // During an animated move the old order stays on screen for one frame while the transition captures it.
+  // Changes are always computed from the newest layout, so a second move in that frame still lands.
+  const latest = layout ?? local
+  const shown = reorder.hold(latest)
+  const current = arrange(latest)
+  const items = shown === latest ? current : arrange(shown)
   const visible = items.filter(item => !item.hidden)
+  const placed = new Map(items.map(item => [item.id, item]))
 
   useLayoutEffect(() => {
-    if (!pending) return
+    if (!pending || reorder.holding()) return
     request(null)
     if (visible[pending.index]?.id !== pending.id) return
     const panel = moved.current
@@ -55,16 +64,21 @@ export function DashboardBuilder({
     onLayoutChange?.(next)
   }
   function change(id:string, patch:Partial<DashboardLayoutItem>) {
-    update(items.map(item => item.id === id ? {...item, ...patch} : item))
+    update(current.map(item => item.id === id ? {...item, ...patch} : item))
   }
-  function move(id:string, index:number, action = 'drag') {
-    const from = visible.findIndex(item => item.id === id)
-    if (from < 0 || !visible[index] || from === index) return
-    const order = visible.slice()
+  // Moves a widget by a number of visible places, or onto another widget's place.
+  function move(id:string, place:{step:number} | {onto:string}, action = 'drag') {
+    const order = current.filter(item => !item.hidden)
+    const from = order.findIndex(item => item.id === id)
+    const index = 'step' in place ? from + place.step : order.findIndex(item => item.id === place.onto)
+    if (from < 0 || !order[index] || from === index) return
     order.splice(index, 0, ...order.splice(from, 1))
     let slot = 0
-    request({id, index, action})
-    update(items.map(item => item.hidden ? item : order[slot++]))
+    const next = current.map(item => item.hidden ? item : order[slot++])
+    reorder.run(() => {
+      request({id, index, action})
+      update(next)
+    })
   }
   function clearDrag() {
     setDrag(null)
@@ -88,12 +102,12 @@ export function DashboardBuilder({
       <p>Drag a handle onto another widget or use the arrows. Full width spans both columns on wide screens.</p>
     </div>
     {!visible.length && <p>No widgets shown. Choose visible widgets in Customize.</p>}
-    <div className="fj-dashboard-grid">
+    <div className="fj-dashboard-grid" ref={reorder.root}>
       {items.map(item => {
         const {id, wide, hidden} = item
         const {title, content} = catalog.get(id)!
         const index = visible.indexOf(item)
-        return <div key={id} className="fj-dashboard-widget fj-pane" data-widget={id} data-wide={!!wide}
+        return <div key={id} className="fj-dashboard-widget fj-pane" data-widget={id} data-fj-reorder={id} data-wide={!!wide}
           role="group" aria-label={title} hidden={hidden}
           ref={pending?.id === id ? moved : null}
           data-dragging={drag === id || undefined} data-target={over === id || undefined}
@@ -109,7 +123,7 @@ export function DashboardBuilder({
           onDrop={event => {
             if (drag === null) return
             event.preventDefault()
-            move(drag,index)
+            move(drag,{onto:id})
             clearDrag()
           }}>
           <strong className="fj-dashboard-title">{title}</strong>
@@ -129,7 +143,7 @@ export function DashboardBuilder({
             {[-1,1].map(step => {
               const name = 'Move '+title+(step < 0 ? ' earlier' : ' later')
               return <button key={step} type="button" data-step={step} disabled={!visible[index+step]}
-                title={name} aria-label={name} onClick={() => move(id,index+step,String(step))}>
+                title={name} aria-label={name} onClick={() => move(id,{step},String(step))}>
                 <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>
               </button>
             })}

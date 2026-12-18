@@ -5,10 +5,12 @@ import {pathToFileURL} from 'node:url'
 const docs = pathToFileURL('dist/docs/index.html')
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch(engine===chromium ? {executablePath:process.env.CHROMIUM_PATH} : {})
+  const errors = [], logs = []
+  let page
   try {
-    const page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
-    const errors = []
+    page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
     page.on('pageerror',error=>errors.push(error.message))
+    page.on('console',message=>{ if (['error','warning'].includes(message.type())) logs.push(message.type()+': '+message.text()) })
     const open = async (hash,title) => {
       await page.goto(docs.href+'#'+hash)
       await expect(page.locator('h1')).toHaveText(title)
@@ -21,6 +23,13 @@ for (const engine of [chromium,firefox,webkit]) {
     await expect(page.locator('h1')).toHaveText('Campaign composer')
     await expect(finish).toHaveValue('solid')
     await finish.selectOption('glass')
+    // Check the bottom sheet before the form validation step below. Firefox keeps
+    // its native validation bubble on screen, and the bubble swallows pointer input.
+    await open('Drawer','Drawer')
+    await page.getByRole('button',{name:'Open bottom sheet'}).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await open('GlassDialog','GlassDialog')
     const actions = page.getByRole('button',{name:'Actions',exact:true}).first()
     await actions.press('Enter')
@@ -34,14 +43,11 @@ for (const engine of [chromium,firefox,webkit]) {
     await field.press('Enter')
     await expect(field).toBeFocused()
     expect(await field.evaluate(input=>input.validity.patternMismatch)).toBe(true)
+    // A valid entry dismisses Firefox's validation bubble, as typing would for a person.
+    await field.fill('Launch notes')
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(actions).toBeFocused()
-    await open('Drawer','Drawer')
-    await page.getByRole('button',{name:'Open bottom sheet'}).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
     await open('glass-designer','Glass designer')
     const toggle = page.locator('.fgd-scene [role=switch]')
     await toggle.scrollIntoViewIfNeeded()
@@ -113,5 +119,14 @@ for (const engine of [chromium,firefox,webkit]) {
     await open('WorkspaceShell','WorkspaceShell')
     expect(errors).toEqual([])
     console.log(engine.name(),browser.version(),'offline smoke check passed')
+  } catch (error) {
+    // Say which engine failed and what the page reported, since CI is the only place some engines run.
+    console.error(engine.name(),'failed. Page errors:',JSON.stringify(errors),'Console:',JSON.stringify(logs))
+    const dialogs = await page?.evaluate(()=>[...document.querySelectorAll('dialog')].map(d=>{
+      const {display,visibility,opacity}=getComputedStyle(d), {width,height}=d.getBoundingClientRect()
+      return {label:d.getAttribute('aria-label') || d.querySelector('h2')?.textContent, open:d.open, display, visibility, opacity, width, height}
+    })).catch(()=>null)
+    console.error('Dialogs:',JSON.stringify(dialogs),'URL:',page?.url())
+    throw error
   } finally { await browser.close() }
 }

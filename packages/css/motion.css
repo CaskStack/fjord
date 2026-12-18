@@ -34,6 +34,32 @@
       :is(.fj-tabs > [role=tabpanel],[data-fj-enter]) { --fj-rise:0 }
       :is(.fj-alert,.fj-field > [role=alert]) { --fj-rise:-.25rem }
 
+      /* The way out mirrors the way in. Scripts set data-fj-leaving, wait for the
+         opacity transition and then remove the element. Alerts and field errors
+         hidden in place with the hidden attribute fade out before they go. */
+      :is(.fj-alert,.fj-field > [role=alert],.fj-glass-toast,.fj-notifications li,.fj-kanban li[data-card],[data-fj-enter])[data-fj-leaving],
+      :is(.fj-alert,.fj-field > [role=alert])[hidden] {
+        opacity:0;
+        translate:0 var(--fj-rise,.5rem);
+        pointer-events:none;
+      }
+      /* :not(.fj-kanban *) only lifts this above the entrance rule's specificity. */
+      :is(.fj-alert,.fj-field > [role=alert]):not(.fj-kanban *) {
+        transition-property:opacity,translate,display;
+        transition-behavior:allow-discrete;
+      }
+
+      /* A reorder slides each card from its old place to its new one. Only the
+         moved items take part; the rest of the page stays live and is not captured. */
+      :scope:is([data-fj-reordering])::view-transition-group(*.fj-reorder) {
+        animation-duration:var(--fj-motion-time);
+        animation-timing-function:var(--fj-motion-ease);
+      }
+      :scope:is([data-fj-reordering]) { view-transition-name:none }
+      :scope:is([data-fj-reordering])::view-transition { pointer-events:none }
+      /* A card that changes column is a new node. It slides rather than rising in again. */
+      :scope:is([data-fj-reordering]) .fj-kanban li[data-card] { transition-property:none }
+
       /* Panels open to their own height. Closing content leaves the tab order
          at once and stays searchable once closed. */
       @supports (interpolate-size:allow-keywords) and (interactivity:inert) {

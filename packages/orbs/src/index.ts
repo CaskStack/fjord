@@ -94,3 +94,4 @@ export function mountOrb(host: HTMLElement, options: OrbOptions = {}) {
 }
 
 export { mountWebGLOrb } from './webgl.js'
+export { mountAmbient, type AmbientShader, type AmbientStatus, type AmbientOptions, type AmbientHandle } from './ambient.js'

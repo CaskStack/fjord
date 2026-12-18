@@ -4,6 +4,14 @@
 
 The CSS now animates some elements that used to change at once. Accordion and Collapsible panels grow and shrink, one underline moves between tabs, switch thumbs slide, buttons scale to 0.97 while pressed, and alerts, field errors, toasts, notifications and board cards fade in. Progress bars with a `value` ease to new values and are restyled with a custom appearance. Charts now animate on mount, on inspection and when data or series change. To opt out, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` already turns all of it off. Dialogs, drawers, popovers and menus are unchanged.
 
+Later changes on the same branch:
+
+- **Exit fades change callback timing.** With motion on, toasts and notification rows fade out before they are removed. `GlassToast` `onDismiss` and `NotificationCenter` `onChange` for a dismissal now fire after the fade, up to about 280ms later. With motion off they still fire in the same task. If code reads state right after a dismiss click, wait for the callback instead.
+- **List and kanban reorders animate.** They use a view transition, so for under 300ms a card in flight does not take pointer clicks. Keyboard use is never blocked. If your app starts its own view transition at the same moment, one of the two is skipped. The reorder itself still applies.
+- **Chart entries are shorter.** They now settle within 300ms, down from up to 600ms, with a shorter stagger. Hidden series fade out, and brushing changes the span with a morph. `brush` now also works on bar and combo charts. The new `patterns` config option and per-series `pattern` are opt-in, and apply to bars and areas.
+- **Existing controls move a little more.** `Slider` and `RangeSlider` stretch up to 10px past their ends while dragged and settle back. The default switch thumb stretches while pressed, and a trailing layer follows the tab underline. These skip glass materials and the contrast preset, and all of them stop with the opt-outs above.
+- **Opt-in pieces.** The drawn checkbox check (`.fj-check`), the skeleton morph (`.fj-skeleton-morph`) and UI sounds (`data-fjord-sound="on"`) are all opt-in. The new `HoldButton`, `SlideToConfirm`, `RollingNumber` and `AmbientBackground` components are additive.
+
 Chart props `finish` (default `flat`) and `brush` (default `false`) are optional, so existing charts keep their look. Image downloads finish any running chart entry before capture. Fjord Vue adds eight agent run components, and `FjordPlugin` now registers 15 components instead of seven.
 
 ## Coming from 1.3.x

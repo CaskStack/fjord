@@ -203,3 +203,5 @@ a:not(.fj-glass-dock a) {color:var(--docs-accent);text-underline-offset:.2em}
   background:linear-gradient(90deg,#061531fa,#061531bb 58%,transparent),url(https://caskstack.github.io/fjord/components/aurora.webp) center 54%/cover;
 }
 #content .gallery-feature:hover {text-decoration:underline}
+.copy-prompt {display:flex;align-items:center;gap:.8rem}
+.copy-prompt button {background:transparent;color:inherit;border:1px solid var(--docs-line);padding:.55rem .85rem;border-radius:.65rem;font:600 .87rem system-ui;cursor:pointer}

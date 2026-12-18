@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { GlassDropdown, type GlassDropdownProps } from './overlays.js'
 import { GlassButton, GlassSlider } from './liquid.js'
 import type { MaterialProps } from './material.js'
+import { useOverdrag } from './feel.js'
 
 type Bounds = MaterialProps & {
   label: string
@@ -67,6 +68,7 @@ export function Slider(props: SliderProps) {
   const {min, max, step, snap} = scale(props)
   const field = useNumberField(value, defaultValue ?? (min + max) / 2, onChange)
   const number = snap(field.current)
+  useOverdrag(field.ref)
   return <label className="fj-field" data-fjord-material={material}>
     <span>{label} <span aria-hidden="true">{number}</span></span>
     <GlassSlider ref={field.ref} name={name} min={min} max={max} step={step}
@@ -84,6 +86,7 @@ export function RangeSlider(props: RangeSliderProps) {
   const track = useRef<HTMLDivElement>(null)
   const upper = useRef<HTMLInputElement>(null)
   const drag = useRef<'low' | 'high' | null>(null)
+  useOverdrag(track, true)
   function seek(x: number) {
     const el = track.current!
     const box = el.getBoundingClientRect()

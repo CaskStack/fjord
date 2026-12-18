@@ -25,6 +25,7 @@ async function mount(page,{attrs='',root='',reducedMotion=false}={}) {
         window.log=log
         return <>
           <HoldButton holdMs={600} tone="danger" onConfirm={()=>note('held')}>Hold to delete</HoldButton>
+          <HoldButton variant="secondary" tone="danger" onConfirm={()=>{}}>Hold to archive</HoldButton>
           <div style={{width:300}}><SlideToConfirm label="Slide to send" onConfirm={()=>note('slid')} /></div>
           <p>Total <RollingNumber value={count} locales="en-US" /></p>
           <div style={{width:300}}><Slider label="Volume" defaultValue={50} /></div>

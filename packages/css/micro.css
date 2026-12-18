@@ -30,6 +30,8 @@
     clip-path:inset(0 100% 0 0);
   }
   .fj-hold-fill:dir(rtl) { clip-path:inset(0 0 0 100%) }
+  /* On a light secondary surface, tint toward the label color instead. */
+  .fj-hold[data-variant=secondary] > .fj-hold-fill { background:color-mix(in srgb,currentColor 14%,transparent) }
   .fj-hold:is([data-state=holding],[data-state=done]) > .fj-hold-fill { clip-path:inset(0) }
   .fj-hold[data-state=armed] { outline:2px dashed currentColor; outline-offset:3px }
   .fj-hold-label { position:relative }

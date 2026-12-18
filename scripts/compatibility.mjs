@@ -52,6 +52,8 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
       await press(340,120,'blank')
       await press(cx,cy,'centre 2')
+      console.error('probe',engine.name(),'covering centre',JSON.stringify(await page.evaluate(({cx,cy})=>[...document.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.left<=cx&&r.right>=cx&&r.top<=cy&&r.bottom>=cy}).map(e=>{const c=getComputedStyle(e);return e.localName+'.'+e.className+' pe='+c.pointerEvents+' pos='+c.position+' z='+c.zIndex+' op='+c.opacity+' vis='+c.visibility}),{cx,cy})))
+      console.error('probe',engine.name(),'demo html',JSON.stringify(await page.evaluate(()=>document.querySelector('[aria-haspopup=dialog]').parentElement.outerHTML.slice(0,1500))))
       console.error('probe',engine.name(),'stack at centre',JSON.stringify(await page.evaluate(({cx,cy})=>document.elementsFromPoint(cx,cy).map(e=>e.localName+'.'+e.className),{cx,cy})))
       console.error('probe',engine.name(),'open dialogs',await page.evaluate(()=>document.querySelectorAll('dialog[open]').length))
       await page.evaluate(()=>document.querySelector('dialog[open]')?.close())

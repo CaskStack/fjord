@@ -6,7 +6,7 @@ const months = ['Jan','Feb','Mar','Apr','May','Jun']
 const pair = [{name:'Tasting room',values:[58,76,65,112,107,139]},{name:'Online',values:[82,70,103,86,118,96]}]
 const config = (kind,extra) => ({kind,title:'Orders',labels:months,series:pair,...extra})
 
-async function mount(page,props,{attrs='',reducedMotion,forcedColors}={}) {
+async function mount(page,props,{attrs='',root='',reducedMotion,forcedColors}={}) {
   const {outputFiles} = await build({
     bundle:true,write:false,jsx:'automatic',minify:true,
     stdin:{loader:'jsx',resolveDir:process.cwd(),contents:`
@@ -31,7 +31,7 @@ async function mount(page,props,{attrs='',reducedMotion,forcedColors}={}) {
   await page.setViewportSize({width:720,height:900})
   await page.emulateMedia({reducedMotion:reducedMotion ? 'reduce' : 'no-preference',forcedColors:forcedColors ? 'active' : 'none'})
   await page.goto('/packages/css/style.css')
-  await page.setContent('<!doctype html><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
+  await page.setContent('<!doctype html><html '+root+'><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
   await page.evaluate(props=>{ window.chartProps = props },props)
   await page.addScriptTag({content:outputFiles[0].text})
   await page.locator('main figure').first().waitFor()
@@ -99,7 +99,8 @@ test('bars grow from the zero line and lines draw on from a full path',async ({p
 })
 
 for (const [name,options] of [['the system preference',{reducedMotion:true}],
-  ['data-fjord-motion=reduced',{attrs:'data-fjord-motion="reduced"'}],['data-fjord-motion=none',{attrs:'data-fjord-motion="none"'}]]) {
+  ['data-fjord-motion=reduced',{attrs:'data-fjord-motion="reduced"'}],['data-fjord-motion=none',{attrs:'data-fjord-motion="none"'}],
+  ['data-fjord-motion=reduced on html',{root:'data-fjord-motion="reduced"'}],['data-fjord-motion=none on html',{root:'data-fjord-motion="none"'}]]) {
   test(`charts render the final state at once under ${name}`,async ({page})=>{
     await mount(page,{config:config('grouped-bar'),finish:'glow'},options)
     expect(await motion(page)).toEqual({entry:[],longest:0,transitions:[]})
@@ -238,6 +239,35 @@ test('the glow finish stays off text and is absent for forced colors and the con
   await page.getByRole('slider',{name:'Inspect Orders'}).press('End')
   expect(await finish()).toEqual({filtered:[],bar:'rgb(8, 125, 186)'})
   await expect(page.locator('figure')).not.toHaveAttribute('data-fjord-finish')
+})
+
+test('narrowing the range past the inspected label clears the inspection everywhere',async ({page})=>{
+  await mount(page,{config:config('area'),brush:true})
+  const inspect = page.getByRole('slider',{name:'Inspect Orders'})
+  const readout = page.locator('.fj-chart-readout')
+  await inspect.focus()
+  await inspect.press('Home')
+  await expect(readout).toHaveText('Jan · Tasting room 58 · Online 82')
+  await expect(page.locator('svg line[stroke-dasharray="4 4"]')).toHaveCount(1)
+  const start = page.getByRole('slider',{name:'Start of range shown in Orders'})
+  await start.press('ArrowRight')
+  await start.press('ArrowRight')
+  await expect(readout).toHaveText('Select a point or use the slider.')
+  await expect(page.locator('svg line[stroke-dasharray="4 4"]')).toHaveCount(0)
+  // The slider rests on the first label in range and announces that label.
+  expect(await inspect.evaluate(el=>[el.min,el.max,el.value,el.getAttribute('aria-valuetext')]))
+    .toEqual(['2','5','2','Mar · Tasting room 65 · Online 103'])
+  await inspect.press('End')
+  await expect(readout).toHaveText('Jun · Tasting room 139 · Online 96')
+  const end = page.getByRole('slider',{name:'End of range shown in Orders'})
+  await end.press('ArrowLeft')
+  await expect(readout).toHaveText('Select a point or use the slider.')
+  expect(await inspect.evaluate(el=>[el.value,el.getAttribute('aria-valuetext')])).toEqual(['2','Mar · Tasting room 65 · Online 103'])
+  // A label still in range stays inspected while the range moves.
+  await inspect.press('End')
+  await start.press('ArrowLeft')
+  await expect(readout).toHaveText('May · Tasting room 107 · Online 118')
+  expect(await inspect.evaluate(el=>el.value)).toBe('4')
 })
 
 test('the range brush works from the keyboard and reports the labels at both ends',async ({page})=>{

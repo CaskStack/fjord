@@ -16,7 +16,7 @@ const budgets = {
   workspace: {archive:36, raw:65, gzip:21},
   vue: {archive:14, raw:14, gzip:6},
   charts: {archive:24, raw:36, gzip:12},
-  css:   {archive:36.75, raw:122.5, gzip:23.75},
+  css:   {archive:36.75, raw:123, gzip:23.75},
   react: {archive:114.75, raw:145, gzip:49.5},
   orbs:  {archive:22, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
@@ -178,7 +178,7 @@ try {
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
   measure('Docs',docs,720,215)
-  measure('Lab',await readFile('dist/lab/index.html'),213.25,56.25)
+  measure('Lab',await readFile('dist/lab/index.html'),213.5,56.5)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))
   assert.equal(manifest.version,version)

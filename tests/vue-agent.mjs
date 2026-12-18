@@ -158,6 +158,33 @@ test('a run shows Stop and Retry only when something listens', async t => {
   assert.equal(root.querySelector('.fj-agent-retry'), null)
 })
 
+test('Stop, Retry and Always allow follow a listener that is added or removed after mount', async t => {
+  const on = ref(false)
+  const state = ref('calling')
+  const calls = []
+  // The key stays and only its value changes, as it does for a template listener bound to state.
+  const listen = name => ({ ['on' + name]: on.value ? () => calls.push(name) : undefined })
+  mount(t, () => [
+    h(V.FjordAgentRun, { label: 'Helper', state: state.value, parts: [], ...listen('Stop'), ...listen('Retry') }),
+    h(V.FjordToolApproval, { title: 'Run?', ...listen('Always') }),
+  ])
+  const texts = () => [...root.querySelectorAll('button')].map(b => b.textContent)
+  const escape = () => root.querySelector('section').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  assert.deepEqual(texts(), ['Deny', 'Approve'])
+  escape()
+  on.value = true
+  await nextTick()
+  assert.deepEqual(texts(), ['Stop', 'Deny', 'Always allow', 'Approve'])
+  click('Stop'); escape(); click('Always allow')
+  state.value = 'error'
+  await nextTick()
+  click('Retry')
+  assert.deepEqual(calls, ['Stop', 'Stop', 'Always', 'Retry'])
+  on.value = false
+  await nextTick()
+  assert.deepEqual(texts(), ['Deny', 'Approve'])
+})
+
 test('a run follows new output until the reader scrolls up, then again at the end', async t => {
   const list = ref(parts.slice(0, 1))
   mount(t, () => h(V.FjordAgentRun, { label: 'Helper', state: 'writing', parts: list.value }))

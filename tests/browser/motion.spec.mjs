@@ -2,9 +2,10 @@ import {test,expect} from '@playwright/test'
 import {build} from 'esbuild'
 
 const ease='cubic-bezier(0.23, 1, 0.32, 1)'
-const quiet=[['system',{reducedMotion:true}],['none',{attrs:'data-fjord-motion="none"'}],['reduced',{attrs:'data-fjord-motion="reduced"'}]]
+const quiet=[['system',{reducedMotion:true}],['none',{attrs:'data-fjord-motion="none"'}],['reduced',{attrs:'data-fjord-motion="reduced"'}],
+  ['none on html',{root:'data-fjord-motion="none"'}],['reduced on html',{root:'data-fjord-motion="reduced"'}]]
 
-async function mount(page,{attrs='',reducedMotion=false}={}) {
+async function mount(page,{attrs='',root='',reducedMotion=false}={}) {
   const {outputFiles} = await build({
     bundle:true,write:false,jsx:'automatic',minify:true,
     stdin:{loader:'jsx',resolveDir:process.cwd(),contents:`
@@ -52,7 +53,7 @@ async function mount(page,{attrs='',reducedMotion=false}={}) {
   await page.setViewportSize({width:360,height:800})
   await page.emulateMedia({reducedMotion:reducedMotion?'reduce':'no-preference'})
   await page.goto('/packages/css/style.css')
-  await page.setContent('<!doctype html><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
+  await page.setContent('<!doctype html><html '+root+'><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
   await page.addScriptTag({content:outputFiles[0].text})
   await expect(page.locator('.fj-kanban')).toBeVisible()
   // Let the first render's own entrances finish before a test observes a change.
@@ -135,6 +136,35 @@ test('accordion and collapsible panels grow to their height and close without a 
   const content = shipping.locator('..').locator('> div')
   await expect.poll(()=>shipping.evaluate(el=>getComputedStyle(el.parentElement,'::details-content').contentVisibility)).toBe('hidden')
   await expect(content).toHaveCSS('interactivity','auto')
+})
+
+test('an open panel clips only while it grows, so a menu inside it can be reached',async ({page})=>{
+  await mount(page)
+  await page.locator('main').evaluate(el=>el.insertAdjacentHTML('afterbegin',`<div class="fj-accordion" id="nest"><details><summary>Section</summary>
+    <div><details class="fj-menu" open><summary>Actions</summary><div><a href="#a">Alpha</a><a href="#b">Beta</a><a href="#c">Gamma</a></div></details></div>
+  </details></div>`))
+  const section = page.locator('#nest > details')
+  const overflow = ()=>section.evaluate(el=>getComputedStyle(el,'::details-content').overflow)
+  expect(await overflow()).toBe('clip')
+  const restore = await slow(page)
+  await section.locator('> summary').click()
+  expect(await overflow()).toBe('clip')
+  await restore()
+  await expect.poll(overflow).toBe('visible')
+  const hits = await section.evaluate(el=>{
+    const bottom=el.getBoundingClientRect().bottom
+    return [...el.querySelectorAll('a')].map(a=>{
+      const {x,y,width,height}=a.getBoundingClientRect()
+      return [document.elementFromPoint(x+width/2,y+height/2)===a,y+height>bottom]
+    })
+  })
+  expect(hits.map(hit=>hit[0])).toEqual([true,true,true])
+  // The last link lies below the panel, where it used to be cut off.
+  expect(hits[2][1]).toBe(true)
+  await slow(page)
+  await section.locator('> summary').click()
+  expect(await overflow()).toBe('clip')
+  await restore()
 })
 
 test('one underline follows the selected tab and the new panel fades in',async ({page})=>{

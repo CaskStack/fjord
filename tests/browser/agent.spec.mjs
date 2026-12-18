@@ -27,7 +27,7 @@ async function mountAgent(page,{attrs='',...options}={}) {
   await page.setViewportSize({width:320,height:720})
   if (options.reducedMotion) await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/packages/css/style.css')
-  await page.setContent('<!doctype html><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
+  await page.setContent('<!doctype html><html '+(options.root||'')+'><link rel="stylesheet" href="/packages/css/style.css"><main '+attrs+'></main>')
   await page.addScriptTag({content:outputFiles[0].text})
 }
 const tool={type:'tool',id:'t',name:'search_orders',state:'running',summary:'June 2026',input:{month:'2026-06'}}
@@ -101,7 +101,8 @@ test('the log follows new output until the reader scrolls up, and Escape stops t
   await expect(run.getByRole('button',{name:'Stop'})).toBeVisible()
 })
 
-for (const [name,options] of [['the system preference',{reducedMotion:true}],['data-fjord-motion',{attrs:'data-fjord-motion="reduced"'}]]) {
+for (const [name,options] of [['the system preference',{reducedMotion:true}],['data-fjord-motion',{attrs:'data-fjord-motion="reduced"'}],
+  ['data-fjord-motion on html',{root:'data-fjord-motion="none"'}]]) {
   test('reduced motion through '+name+' removes shimmer, spin and entrances',async ({page})=>{
     await mountAgent(page,options)
     const run = page.getByRole('region',{name:'Research agent'})

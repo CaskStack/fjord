@@ -149,7 +149,7 @@
 
   /* One short ease-out for every entrance. Nothing scales from zero or bounces. */
   @media (prefers-reduced-motion: no-preference) {
-    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
       .fj-shimmer {
         background:linear-gradient(100deg,currentColor 35%,color-mix(in srgb,currentColor 35%,transparent) 50%,currentColor 65%) 0 0 / 250% 100%;
         -webkit-background-clip:text;

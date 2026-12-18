@@ -65,7 +65,7 @@ test('bar charts name their zero line and chart entrances sit behind both reduce
   assert.equal(svg(BarChart).getAttribute('style'),'--fj-chart-base:50%')
   assert.equal(svg(BarChart).querySelector('rect').getAttribute('style'),null)
   const css = (await readFile('packages/css/charts.css','utf8')).replace(/\/\*[^]*?\*\//g,'')
-  const [before, after] = css.split('@media (prefers-reduced-motion: no-preference) {\n    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {')
+  const [before, after] = css.split('@media (prefers-reduced-motion: no-preference) {\n    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {')
   assert.ok(after,'expected the shared gate')
   assert.doesNotMatch(before,/\b(transition|animation)\s*:/)
   const [gated, rest] = after.split('\n    }\n  }\n')

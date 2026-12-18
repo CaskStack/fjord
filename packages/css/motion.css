@@ -18,7 +18,7 @@
   @keyframes fj-leaving { from, to { interactivity:inert } }
 
   @media (prefers-reduced-motion:no-preference) {
-    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
       .fj-button, .fj-choice input[role=switch]::before { transition:transform var(--fj-motion-time) var(--fj-motion-ease) }
       .fj-button:enabled:active:not([data-fj-pulling]) { transform:scale(.97) }
       .fj-choice input[role=switch] { transition:background-color var(--fj-motion-time) var(--fj-motion-ease) }
@@ -42,9 +42,10 @@
           &::details-content {
             block-size:0;
             overflow:clip;
-            transition:block-size var(--fj-motion-time) var(--fj-motion-ease),content-visibility var(--fj-motion-time) allow-discrete;
+            transition:block-size var(--fj-motion-time) var(--fj-motion-ease),content-visibility var(--fj-motion-time) allow-discrete,overflow var(--fj-motion-time) step-start allow-discrete;
           }
-          &[open]::details-content { block-size:auto }
+          /* An open panel stops clipping once it has grown, so a menu inside can overlap what follows. */
+          &[open]::details-content { block-size:auto; overflow:visible; transition-timing-function:var(--fj-motion-ease),ease,step-end }
           &:not([open]) > div { animation:fj-leaving var(--fj-motion-time) }
         }
       }

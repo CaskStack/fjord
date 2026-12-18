@@ -1,5 +1,5 @@
 import {
-  defineComponent, getCurrentInstance, h, inject, mergeProps, onBeforeUnmount, onMounted, onUpdated, provide,
+  defineComponent, h, inject, mergeProps, onBeforeUnmount, onMounted, onUpdated, provide,
   ref, useId, watch, withDirectives, vModelText, type App, type PropType, type Ref, type VNode,
 } from 'vue'
 import { mountFjord } from '@caskstack/fjord-dom'
@@ -227,8 +227,8 @@ const glyph = (state: string) => h('svg', {
   class: 'fj-agent-glyph', 'data-state': state, viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', fill: 'none',
   stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
 }, paths[state] ? h('path', { d: paths[state], pathLength: 1 }) : h('circle', { cx: 8, cy: 8, r: 5.5, pathLength: 1 }))
-/** Reports whether the parent listens for an event, so optional buttons appear only when they can act. */
-const listens = (name: string) => { const node = getCurrentInstance()!; return () => !!node.vnode.props?.[name] }
+/** An optional listener declared as a prop, so adding or removing it renders the button it controls. */
+const listener = Function as PropType<() => void>
 const shimmer = (on: boolean) => on ? { class: 'fj-shimmer' } : null
 const unknown = { type: null as unknown as PropType<unknown> }
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
@@ -331,12 +331,11 @@ export const FjordToolApproval = defineComponent({
   props: {
     material, title: label, description: String, tool: String, input: unknown,
     state: { type: String as PropType<'pending' | 'approved' | 'denied'>, default: 'pending' }, busy: Boolean,
-    approveLabel: { type: String, default: 'Approve' }, denyLabel: { type: String, default: 'Deny' },
+    approveLabel: { type: String, default: 'Approve' }, denyLabel: { type: String, default: 'Deny' }, onAlways: listener,
   },
-  emits: { approve: () => true, deny: () => true, always: () => true },
+  emits: { approve: () => true, deny: () => true },
   setup(p, { slots, emit }) {
     const id = useId()
-    const always = listens('onAlways')
     const button = (text: string, onClick: () => void, secondary = true) => h('button', {
       class: 'fj-button', type: 'button', 'data-variant': secondary ? 'secondary' : 'primary', disabled: p.busy,
       onClick,
@@ -352,7 +351,7 @@ export const FjordToolApproval = defineComponent({
         p.input !== undefined && h('pre', { tabindex: 0 }, asCode(p.input)),
         p.state === 'pending'
           ? h('div', { class: 'fj-approval-actions' }, [
-            button(p.denyLabel, () => emit('deny')), always() && button('Always allow', () => emit('always')),
+            button(p.denyLabel, () => emit('deny')), p.onAlways && button('Always allow', () => p.onAlways!()),
             button(p.approveLabel, () => emit('approve'), false),
           ])
           : h('p', { role: 'status' }, [glyph(p.state === 'approved' ? 'done' : 'denied'), p.state === 'approved' ? 'Approved' : 'Denied']),
@@ -404,15 +403,13 @@ export const FjordAgentRun = defineComponent({
   name: 'FjordAgentRun',
   props: {
     material, label, state: agentState, status: String, usage: Object as PropType<{ used: number; limit: number }>,
-    parts: { type: Array as PropType<readonly FjordAgentPart[]>, required: true },
+    parts: { type: Array as PropType<readonly FjordAgentPart[]>, required: true }, onStop: listener, onRetry: listener,
   },
-  emits: { approve: (id: string) => typeof id === 'string', deny: (id: string) => typeof id === 'string', stop: () => true, retry: () => true },
+  emits: { approve: (id: string) => typeof id === 'string', deny: (id: string) => typeof id === 'string' },
   setup(p, { emit }) {
     const id = useId()
     const log = ref<HTMLElement | null>(null)
     const list = ref<HTMLElement | null>(null)
-    const stoppable = listens('onStop')
-    const retryable = listens('onRetry')
     let pinned = true
     let last = 0
     let touched = -Infinity
@@ -441,13 +438,13 @@ export const FjordAgentRun = defineComponent({
       return h('section', {
         'data-fjord-material': p.material, 'aria-labelledby': id, class: 'fj-agent fj-pane', 'data-state': p.state,
         onKeydown: (e: KeyboardEvent) => {
-          if (working && stoppable() && e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); emit('stop') }
+          if (working && p.onStop && e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); p.onStop() }
         },
       }, [
         h('header', [
           h('div', [h('strong', { id }, p.label), h(FjordAgentStatus, { state: p.state, label: p.status })]),
           p.usage && h(FjordContextMeter, { used: p.usage.used, limit: p.usage.limit }),
-          working && stoppable() && h('button', { class: 'fj-button', type: 'button', 'data-variant': 'secondary', onClick: () => emit('stop') }, 'Stop'),
+          working && p.onStop && h('button', { class: 'fj-button', type: 'button', 'data-variant': 'secondary', onClick: () => p.onStop!() }, 'Stop'),
         ]),
         h('div', {
           ref: log, class: 'fj-agent-log', role: 'log', 'aria-label': 'Agent activity', tabindex: 0, 'aria-busy': working || undefined,
@@ -461,9 +458,9 @@ export const FjordAgentRun = defineComponent({
             last = node.scrollTop
           },
         }, h('div', { ref: list }, p.parts.map(x => h('div', { key: x.id, 'data-part': x.type }, part(x))))),
-        (p.state === 'error' || p.state === 'stopped') && retryable() && h('div', { class: 'fj-agent-retry' }, [
+        (p.state === 'error' || p.state === 'stopped') && p.onRetry && h('div', { class: 'fj-agent-retry' }, [
           h('span', p.state === 'error' ? 'The agent could not finish.' : 'You stopped this run.'),
-          h('button', { class: 'fj-button', type: 'button', 'data-variant': 'secondary', onClick: () => emit('retry') }, 'Retry'),
+          h('button', { class: 'fj-button', type: 'button', 'data-variant': 'secondary', onClick: () => p.onRetry!() }, 'Retry'),
         ]),
       ])
     }

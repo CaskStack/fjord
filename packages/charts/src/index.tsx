@@ -87,7 +87,7 @@ const style = `
 @keyframes fj-chart-grow{from{transform:scaleY(.04)}}
 @keyframes fj-chart-wide{from{transform:scaleX(.04)}}
 @keyframes fj-chart-sweep{from{stroke-dasharray:0 100}}
-@media(prefers-reduced-motion:no-preference){@scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
+@media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
 [data-fjord-chart] svg *{transition:${time} ${ease};transition-property:opacity,fill-opacity,stroke-width,stroke-dasharray,transform,x,y,width,height,cx,cy,r,d}
 [data-fjord-chart] canvas{animation:fj-chart-in ${time} ${ease}}
 [data-fjord-chart] :is(.fj-chart-draw,.fj-chart-fill,.fj-chart-sweep,.fj-chart-seq>:not(text),.fj-chart-grow>rect,.fj-chart-wide rect){animation:fj-chart-fade calc(${time}*1.5) ${ease} backwards}
@@ -119,16 +119,17 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const [expanded, setExpanded] = useState(false)
   const [pending, setPending] = useState<ChartFormat | null>(null)
   const [error, setError] = useState(false)
-  // Preserve the category through filtering and reordering, never the old position.
-  const position = selected === null ? -1 : labels[selected.index] === selected.label
-    ? selected.index : labels.indexOf(selected.label)
-  const active = position < 0 ? null : position
   // The brush narrows the plot only. The table and CSV keep every label.
   const last = labels.length - 1
   const brushable = !!brush && brushed.includes(kind) && last > 1
   const [span, setSpan] = useState([0, Infinity])
   const from = brushable ? Math.min(span[0], last - 1) : 0
   const to = brushable ? Math.min(Math.max(span[1], from + 1), last) : last
+  // Preserve the category through filtering and reordering, never the old position.
+  const position = selected === null ? -1 : labels[selected.index] === selected.label
+    ? selected.index : labels.indexOf(selected.label)
+  // A label the brush has moved past is no longer inspected, so the readout and slider agree with the plot.
+  const active = position < from || position > to ? null : position
   const dense = kind === 'sparkline' && to - from >= 999
   const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
@@ -188,7 +189,7 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   }, [labels,visible,from,to,last])
   const glow = finish === 'glow'
   const props: PlotProps = {...config,...view,id,glow,select:i => select(i + from),
-    active:active === null || active < from || active > to ? null : active - from}
+    active:active === null ? null : active - from}
   const index = active ?? from
   const readout = [labels[index],...visible.map(s => s.name + ' ' + s.values[index])].join(' · ')
   const drawn = !dense || (pending && pending !== 'csv')
@@ -216,7 +217,7 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
     </div>
     <div className="fj-chart-readout">{active === null && labels.length > 1 ? 'Select a point or use the slider.' : readout}</div>
     {labels.length > 1 && <input type="range" aria-label={'Inspect '+title} aria-valuetext={readout}
-      style={{width:'100%',margin:'4px 0',height:28}} min={from} max={to} value={Math.min(Math.max(index,from),to)}
+      style={{width:'100%',margin:'4px 0',height:28}} min={from} max={to} value={index}
       onFocus={() => select(index)} onChange={e => select(e.currentTarget.valueAsNumber)}/>}
     {brushable && <div className="fj-chart-row" role="group" aria-label={'Range shown in '+title}>
       {[from,to].map((value,end) => <label key={end}>{end ? 'To' : 'From'}

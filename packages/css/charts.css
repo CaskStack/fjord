@@ -69,7 +69,7 @@
   @keyframes fj-plot-show { from { opacity:0 } }
   @keyframes fj-plot-sweep { from { stroke-dasharray:0 100 } }
   @media (prefers-reduced-motion: no-preference) {
-    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
       :is(.fj-chart-plot,.fj-donut-wheel) :is(rect,circle,polyline,polygon) {
         transition:var(--fj-motion-time) var(--fj-motion-ease);
         transition-property:opacity,r,stroke-width;

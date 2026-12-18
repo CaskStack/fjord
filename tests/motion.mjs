@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
 const css = (await readFile('packages/css/motion.css','utf8')).replace(/\/\*[^]*?\*\//g,'')
-const gate = '@media (prefers-reduced-motion:no-preference) {\n    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {'
+const gate = '@media (prefers-reduced-motion:no-preference) {\n    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {'
 
 test('the motion layer ships in the stylesheet inside the fjord layer', async () => {
   assert.match(await readFile('packages/css/style.css','utf8'),/^@import "\.\/motion\.css";$/m)

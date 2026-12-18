@@ -37,7 +37,7 @@ test('server markup holds the final geometry and leaves motion to gated CSS', ()
   assert.match(bars, /<g fill="#087dba" class="fj-chart-grow" style="--fj-chart-base:[\d.]+px">/)
   for (const html of [area, bars]) assert.doesNotMatch(html, /stroke-dashoffset|scale\(|opacity="0"|opacity:0/)
   {
-    const [before, gated] = css(full('area')).split('@media(prefers-reduced-motion:no-preference){@scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){')
+    const [before, gated] = css(full('area')).split('@media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){')
     assert.ok(gated, 'expected the shared reduced motion gate')
     assert.doesNotMatch(before, /\b(transition|animation)\s*:/)
     assert.match(gated, /var\(--fj-motion-time,\.2s\) var\(--fj-motion-ease,cubic-bezier\(\.23,1,\.32,1\)\)/)

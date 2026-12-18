@@ -155,6 +155,9 @@ test('the glass designer paints its sky with each ambient shader', async ({ page
   await designer.getByRole('button', { name: 'Next scene' }).click()
   await expect(sky).toHaveCSS('--fj-ambient-1', '#190d48')
   await scene.getByRole('button', { name: 'Previous scene' }).click()
+  await designer.getByLabel('Preview mode').selectOption('light')
+  await expect(sky).toHaveCSS('--fj-ambient-1', '#e4fbff')
+  await designer.getByLabel('Preview mode').selectOption('dark')
   await designer.getByLabel('Motion').selectOption('none')
   await expect(sky).toHaveAttribute('data-ambient', 'static')
   await designer.getByLabel('Motion').selectOption('liquid')
@@ -179,4 +182,31 @@ test('forced colors and the contrast preset stop drawing and hide the canvas', a
   await expect.poll(() => status(page)).toBe('fallback')
   await page.evaluate(() => document.body.removeAttribute('data-fjord-preset'))
   await expect.poll(() => status(page)).toBe('running')
+})
+
+test('the CSS fallback, fluted ridges included, gives way to forced colors and contrast', async ({ page }) => {
+  await page.goto('/dist/docs/index.html#AmbientBackground')
+  await expect(page.getByRole('heading', { name: 'AmbientBackground', exact: true })).toBeVisible()
+  const image = () => page.evaluate(() => {
+    let host = document.querySelector('#fluted-probe')
+    if (!host) {
+      host = document.createElement('div')
+      host.id = 'fluted-probe'
+      host.className = 'fj-ambient'
+      host.dataset.shader = 'fluted'
+      host.dataset.ambient = 'fallback'
+      for (let i = 1; i <= 5; i++) host.style.setProperty('--fj-ambient-' + i, '#123')
+      document.querySelector('main').append(host)
+    }
+    return getComputedStyle(host).backgroundImage
+  })
+  expect(await image()).toContain('repeating-linear-gradient')
+  await page.emulateMedia({ forcedColors: 'active' })
+  expect(await image()).toBe('none')
+  await page.emulateMedia({ forcedColors: 'none', contrast: 'more' })
+  expect(await image()).toBe('none')
+  await page.emulateMedia({ contrast: 'no-preference' })
+  expect(await image()).toContain('repeating-linear-gradient')
+  await page.evaluate(() => document.querySelector('main').setAttribute('data-fjord-preset', 'contrast'))
+  expect(await image()).toBe('none')
 })

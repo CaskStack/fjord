@@ -39,7 +39,8 @@ function Preview({ scope, tokens, classic, grid, shader }) {
   }
   return <FjordProvider className="fgd-preview" {...scope} style={tokens}>
     <div className="fgd-scene" style={{ '--night':night, '--dusk':dusk, '--glow':glow, '--moon':moon}}>
-      {shader !== 'none' && <AmbientBackground shader={shader} colors={[night, dusk, glow, moon]}/>}
+      {shader !== 'none' && <AmbientBackground shader={shader}
+        colors={scope['data-fjord-mode'] === 'light' ? ['#e4fbff', moon, '#ffffff', glow] : [night, dusk, glow, moon]}/>}
       {stars && <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none">
         {Array.from({length:110}, (_, i) =>
           <circle key={i} cx={(i*123)%400} cy={(i*i*7+31*i)%300} r={i%7===0?1:.6} fill="white" opacity=".7"/>)}

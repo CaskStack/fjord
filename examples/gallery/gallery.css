@@ -118,3 +118,4 @@ body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Inter,-apple
   .links a+a{background:#081c35a6}
 }
 @media(forced-colors:active){[aria-pressed=true]{outline:2px solid Highlight}}
+.prompt{display:flex;align-items:center;gap:10px;margin:14px 0}.prompt button{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;color:var(--mint);background:none;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}

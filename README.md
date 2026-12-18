@@ -145,6 +145,28 @@ Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midn
 
 Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `liquid` (default), `spring`, `soft`, `reduced` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
 
+### Motion
+
+`motion.css` is part of the stylesheet. It adds short CSS transitions to components that the glass morph does not move. It needs no JavaScript.
+
+| Component | What animates |
+| --- | --- |
+| `Accordion`, `Collapsible` | The panel grows to its height and shrinks back. Closing content leaves the tab order at once. |
+| `Tabs` | One underline moves to the selected tab. The new panel fades in. Glass tabs keep their own thumb. |
+| `Switch` | The thumb slides and the track changes color. |
+| `Button` | A press scales the button to 0.97. |
+| `Alert`, field errors, `GlassToast` | The element fades in and settles into place when it appears. |
+| `NotificationCenter`, `KanbanBoard` | A new item or card rises in. A card moved to another column counts as new. |
+| `Progress` | The bar eases to a new `value`. A bar without a value stays native. |
+
+Add `data-fj-enter` to any element to fade it in when it appears, for example the content that replaces a `Skeleton`.
+
+Every transition uses `--fj-motion-time` (0.2s by default) and `--fj-motion-ease`. The time follows `data-fjord-motion="soft"` and `"spring"` up to 0.28s. An element with `data-fjord-motion` resets both tokens, so override them on that element or below it.
+
+`Dialog`, `Drawer`, `Popover`, `Menu` and `CommandPalette` already expand from their trigger. They stay still on the solid material and the contrast preset. `motion.css` does not change them.
+
+To turn the transitions off, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` turns them off for the whole page. The end state then appears at once and the tabs use their original border. Browsers without `@starting-style`, `interpolate-size` or anchor positioning also show the end state at once.
+
 ### Interactive controls
 
 [Edit an invitation](https://caskstack.github.io/fjord/docs/#controls) to try the five finishes with a live preview. The example keeps the draft in memory. It sends nothing and stores no data after a reload.

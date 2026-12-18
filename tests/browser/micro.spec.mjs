@@ -356,10 +356,11 @@ for (const [name,options] of quiet) {
     expect(await all()).toEqual([])
 
     await page.evaluate(()=>window.app.setCount(1417))
-    expect(await all()).toEqual([])
+    // React renders the new value asynchronously; wait for it, then check nothing moved.
     const columns=page.locator('.fj-roll > span')
     const height=await columns.first().evaluate(el=>el.firstElementChild.getBoundingClientRect().height)
-    expect((await columns.evaluateAll((list,height)=>list.map(el=>Math.round(-parseFloat(getComputedStyle(el).translate.split(' ')[1]||0)/height)),height)).join('')).toBe('1417')
+    await expect.poll(()=>columns.evaluateAll((list,height)=>list.map(el=>Math.round(-parseFloat(getComputedStyle(el).translate.split(' ')[1]||0)/height)).join(''),height)).toBe('1417')
+    expect(await all()).toEqual([])
 
     const input=page.getByRole('slider',{name:'Volume'})
     const box=await input.boundingBox()

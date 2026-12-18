@@ -5,10 +5,11 @@ import {pathToFileURL} from 'node:url'
 const docs = pathToFileURL('dist/docs/index.html')
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch(engine===chromium ? {executablePath:process.env.CHROMIUM_PATH} : {})
+  const errors = [], logs = []
   try {
     const page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
-    const errors = []
     page.on('pageerror',error=>errors.push(error.message))
+    page.on('console',message=>{ if (['error','warning'].includes(message.type())) logs.push(message.type()+': '+message.text()) })
     const open = async (hash,title) => {
       await page.goto(docs.href+'#'+hash)
       await expect(page.locator('h1')).toHaveText(title)
@@ -113,5 +114,9 @@ for (const engine of [chromium,firefox,webkit]) {
     await open('WorkspaceShell','WorkspaceShell')
     expect(errors).toEqual([])
     console.log(engine.name(),browser.version(),'offline smoke check passed')
+  } catch (error) {
+    // Say which engine failed and what the page reported, since CI is the only place some engines run.
+    console.error(engine.name(),'failed. Page errors:',JSON.stringify(errors),'Console:',JSON.stringify(logs))
+    throw error
   } finally { await browser.close() }
 }

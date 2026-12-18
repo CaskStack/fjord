@@ -18,7 +18,7 @@ const fallback = ['#0a1339', '#304694', '#2ce0ce', '#8456ff', '#caeffa']
 
 /** A decorative shader that fills its positioned parent behind the content.
  * It is hidden from assistive technology and ignores the pointer. */
-export function AmbientBackground({ shader = 'mesh', colors, speed, maxPixelRatio, className, style, ...props }: AmbientBackgroundProps) {
+export function AmbientBackground({ shader = 'mesh', colors, speed = 1, maxPixelRatio = 1.5, className, style, ...props }: AmbientBackgroundProps) {
   const element = useRef<HTMLDivElement>(null)
   const handle = useRef<AmbientHandle | null>(null)
   const palette = (colors?.length ? colors : fallback).slice(0, 5)

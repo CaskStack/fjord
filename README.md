@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install Fjord 2.0
 
-**2.0.0** adds two optional packages. [Workspace](packages/workspace/README.md) supplies a React application shell, a virtualized data grid with spreadsheet exports, a dashboard editor and multistep forms. Its theme utilities also work without React. [Vue](packages/vue/README.md) supplies seven native components and a Nuxt plugin.
+**2.0.0** adds two optional packages. [Workspace](packages/workspace/README.md) supplies a React application shell, a virtualized data grid with spreadsheet exports, a dashboard editor and multistep forms. Its theme utilities also work without React. [Vue](packages/vue/README.md) supplies 15 native components, including the agent run components, and a Nuxt plugin.
 
 To try this checkout before the Pages archives update, run the following with Node 24 and Python 3. Replace `workspace` with `vue` or `nuxt` to try the other starters.
 
@@ -166,6 +166,14 @@ Every transition uses `--fj-motion-time` (0.2s by default) and `--fj-motion-ease
 `Dialog`, `Drawer`, `Popover`, `Menu` and `CommandPalette` already expand from their trigger. They stay still on the solid material and the contrast preset. `motion.css` does not change them.
 
 To turn the transitions off, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` turns them off for the whole page. The end state then appears at once and the tabs use their original border. Browsers without `@starting-style`, `interpolate-size` or anchor positioning also show the end state at once.
+
+### Chart motion
+
+Charts from `@caskstack/fjord-charts` animate with their own styles, which need no stylesheet. Lines draw on, areas and points fade in, bars grow from the zero line and the gauge sweeps to its value, once when the chart mounts. Inspecting a label keeps that mark at full strength and softens the others. Hiding a series in the legend, new data and range changes ease the shared geometry. Chart timing reads `--fj-motion-time` and `--fj-motion-ease`, with the same values as a fallback.
+
+Two props are new on `Chart`. `finish="glow"` shades bars, deepens area fills and adds a soft halo to lines, the gauge arc and the inspected mark. `brush` adds From and To range controls to area, stacked-area and sparkline charts with three or more labels. See the [Charts package](packages/charts/README.md) for the full list.
+
+To turn chart motion off, set `data-fjord-motion="none"` or `"reduced"` on an ancestor or on `<html>`. `prefers-reduced-motion: reduce` has the same effect. The complete chart then appears at once. Forced colors, `prefers-contrast: more` and `data-fjord-preset="contrast"` show flat series colors without the glow halo. Entry uses `@scope`. A browser without it skips the entry animation and shows the finished chart.
 
 ### Interactive controls
 
@@ -425,7 +433,21 @@ export function Run({ state, parts, stop, decide }: {
 - Each piece is also exported for use in your own layout: `AgentStatus`, `StreamingText`, `Reasoning`, `ToolCall`, `ToolApproval`, `AgentSteps` and `ContextMeter`.
 - Text, reasoning, arguments and results render as plain text. Objects appear as indented JSON.
 - An approval is a prompt, not a control. Enforce the decision on the server before the tool runs.
-- Entrances use one short ease-out. The shimmer, spinner and entrances stop under `prefers-reduced-motion` and `data-fjord-motion="reduced"`.
+- Entrances use one short ease-out. The shimmer, spinner and entrances stop under `prefers-reduced-motion` and `data-fjord-motion="reduced"` or `"none"` on the container or on `<html>`.
+
+### Agent runs in Vue
+
+`@caskstack/fjord-vue` exports the same pieces as `FjordAgentRun`, `FjordAgentStatus`, `FjordStreamingText`, `FjordReasoning`, `FjordToolCall`, `FjordToolApproval`, `FjordAgentSteps` and `FjordContextMeter`. `app.use(FjordPlugin)` registers them with the other Vue components. Pass `parts` in the same shape as React. `FjordAgentRun` emits `approve` and `deny` with the part `id`. Pass `onStop` and `onRetry` as props to show the Stop and Retry buttons, as `onAlways` on `FjordToolApproval` shows Always allow.
+
+```vue
+<FjordAgentRun label="Research agent" :state="state" :parts="parts"
+  :usage="{ used: 48200, limit: 200000 }" :onStop="stop"
+  @approve="id => decide(id, true)" @deny="id => decide(id, false)" />
+```
+
+### Agent runs in plain HTML
+
+`agent.css` styles hand-written markup with the same class names, `data-*` attributes and roles as the components. No script is needed except to append text, change a `data-state` value or handle clicks. See [Agent run in plain HTML](packages/css/README.md#agent-run-in-plain-html) for copyable markup for each piece and for a whole run, and the Agent run panel in the [controls lab](examples/lab/index.html) for a working page.
 
 ## Orb appearances
 

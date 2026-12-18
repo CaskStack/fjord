@@ -113,6 +113,17 @@ If a limit fails, inspect the changed entry, duplicated dependencies, bundled as
 - Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
 - Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages build does not authorize registry uploads.
 
+### Motion and agent checks on devices
+
+Run these on a physical phone and a desktop browser before production use. Record the device, browser and results with the manual review.
+
+- Open Accordion, Collapsible, Tabs and Switch. Panels must grow and shrink smoothly and tabs must show one moving underline. In a browser without `interpolate-size` or anchor positioning the end state must appear at once.
+- Load a page with charts of each kind. Entries must finish within 600 milliseconds and the chart must be complete without script. Scrub the range control and toggle legend buttons while a chart is entering.
+- Turn on the glow finish and the brush. Check frame rate while dragging a range slider on a mid-range phone.
+- Save SVG and PNG while a chart is still entering. The file must show the complete chart.
+- With the device set to reduced motion, check that nothing animates. Set `data-fjord-motion="none"` on `<html>` and check the same.
+- Run the plain HTML agent run in the controls lab and the Vue agent run in a Nuxt build. Approve, deny, stop and retry on a touch screen, with the Escape key on a keyboard and with a screen reader.
+
 ### 1.0.0 release review
 
 The project owner requested stable 1.0.0 after Sprint 30. This release keeps the rc.1 component implementation. The registry rehearsal accepts stable 1.x versions with the public `latest` channel and rejects prereleases. GitHub distribution and registry uploads are separate decisions.

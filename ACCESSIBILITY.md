@@ -6,6 +6,19 @@ Run `npm run test:browser -- keyboard30` after building. Chromium emulates force
 
 These checks cannot verify spoken announcements or physical device behavior. For manual review, repeat the board and grid paths with a screen reader, verify the close button and draft field are announced in order, and try the icon controls with voice input. Review contrast over each glass background in both themes.
 
+## Motion, chart and agent checks
+
+Check these by hand. Automated tests cover the markup but not what a person perceives.
+
+- With a screen reader, open and close an Accordion panel. Content in a closed panel must leave the reading order and the tab order immediately.
+- Switch tabs with the arrow keys. The selected tab must still be announced as selected and the underline must not hide the tab label.
+- Turn on the system reduced motion setting, then repeat with `data-fjord-motion="none"` on `<html>`. Panels, tabs, alerts and charts must appear in their final state without movement.
+- Turn on forced colors and a high contrast setting. Chart series must show flat colors with no halo, and the progress bar must remain visible.
+- With a glow finish chart, check that text is not blurred and that the contrast of lines and bars is sufficient on the page background.
+- Use the From and To range controls of a brushed chart with a keyboard and a screen reader. Each slider must announce its label and the label at its position. They must stop one label apart. Narrowing the range must clear an inspected label that is out of view. The data table must still list every label.
+- Inspect a chart mark with arrow keys, Home, End and Escape and listen for the same readout as with the pointer.
+- In an agent run, check that the log (`role="log"`) announces new messages, the status line (`role="status"`) announces each state, the approval group is announced with its title and Escape stops a running agent. Repeat in Vue and in the plain HTML markup.
+
 ## Automated audit scope
 
 The audit exercises the built Studio, controls lab and documentation in Chromium. Each scenario runs axe-core 4.14.1 against the visible document with reduced motion enabled. The checks include applicable WCAG 2.0 and 2.1 Level A and AA rules, WCAG 2.2 AA rules and axe best practices. Each scenario also checks for horizontal overflow of the page. Individual tables and code samples may scroll within their own containers.

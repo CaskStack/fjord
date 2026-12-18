@@ -1,5 +1,11 @@
 # Moving from 0.17.0-alpha.0 to 2.0.0
 
+## Motion and charts after upgrading
+
+The CSS now animates some elements that used to change at once. Accordion and Collapsible panels grow and shrink, one underline moves between tabs, switch thumbs slide, buttons scale to 0.97 while pressed, and alerts, field errors, toasts, notifications and board cards fade in. Progress bars with a `value` ease to new values and are restyled with a custom appearance. Charts now animate on mount, on inspection and when data or series change. To opt out, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` already turns all of it off. Dialogs, drawers, popovers and menus are unchanged.
+
+Chart props `finish` (default `flat`) and `brush` (default `false`) are optional, so existing charts keep their look. Image downloads finish any running chart entry before capture. Fjord Vue adds eight agent run components, and `FjordPlugin` now registers 15 components instead of seven.
+
 ## Coming from 1.3.x
 
 Update the Fjord archives you already use together. Existing React, DOM, Blade and Go entry points remain available. Charts now reject missing or blank series names and point labels. Give each series and point a readable name. Check custom legends with the keyboard and with motion disabled.

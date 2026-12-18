@@ -9,7 +9,9 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 2.0
+## Install Fjord 2.1
+
+**2.1.0** adds agent run components for React and Vue, a native CSS motion layer with exit fades and animated reorders, and micro-interactions: `HoldButton`, `SlideToConfirm` and `RollingNumber`. Charts gain a glow finish, a range brush, patterns and shorter entries. `AmbientBackground` draws in-house mesh gradient, grain and fluted glass shaders. Each docs page has a copy prompt for AI coding agents, and a generated [Claude skill](skills/fjord-ui/SKILL.md) ships with MCP. All motion stops under reduced motion and `data-fjord-motion`. See the [migration guide](MIGRATION.md#coming-from-200) for timing changes.
 
 **2.0.0** adds two optional packages. [Workspace](packages/workspace/README.md) supplies a React application shell, a virtualized data grid with spreadsheet exports, a dashboard editor and multistep forms. Its theme utilities also work without React. [Vue](packages/vue/README.md) supplies 15 native components, including the agent run components, and a Nuxt plugin.
 

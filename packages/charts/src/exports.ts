@@ -20,12 +20,14 @@ const properties = [
   'color', 'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity',
   'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'stop-color',
   'stop-opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor',
-  'dominant-baseline', 'visibility',
+  'dominant-baseline', 'visibility', 'filter',
 ]
 
 function snapshot(svg: SVGSVGElement, title: string) {
   const doc = svg.ownerDocument
   const view = doc.defaultView!
+  // Jump entry animations and transitions to their end so the file shows the drawn chart.
+  for (const motion of svg.getAnimations?.({subtree: true}) ?? []) motion.finish()
   const copy = svg.cloneNode(true) as SVGSVGElement
   const [, , width, height] = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number)
   if (!(width > 0 && height > 0)) throw new Error('A chart viewBox is required')

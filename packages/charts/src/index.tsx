@@ -13,12 +13,17 @@ export interface ChartProps {
   /** Link charts in the same document by matching category label. */
   syncGroup?: string
   material?: 'glass' | 'solid' | 'frosted' | 'crystal' | 'elevated'
+  /** glow shades bars, deepens area fills and adds a soft halo to lines and the inspected mark. Defaults to flat. */
+  finish?: 'flat' | 'glow'
+  /** Adds two labelled range controls that narrow area, stacked-area and sparkline charts to a span of labels. */
+  brush?: boolean
 }
 
 const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
 const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap']
+const brushed = ['area','stacked-area','sparkline']
 const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
 
 function validate({ kind, labels, series }: ChartConfig) {
@@ -45,6 +50,14 @@ function validate({ kind, labels, series }: ChartConfig) {
     return 'Label each flow as Source → Destination.'
 }
 
+// The shared Fjord tokens apply when the stylesheet is loaded. Entry lasts one
+// and a half beats plus a stagger of at most 160ms, so it ends within 600ms.
+const time = 'var(--fj-motion-time,.2s)'
+const ease = 'var(--fj-motion-ease,cubic-bezier(.23,1,.32,1))'
+// The glow finish gives way to flat series colors where contrast comes first.
+const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}
+${scope}[data-fjord-finish] .fj-chart-g{fill:inherit}${scope}[data-fjord-finish] path.fj-chart-g{fill-opacity:.3}`
+
 const style = `
 [data-fjord-chart]{margin:0;min-width:0;box-sizing:border-box;padding:1rem;overflow-wrap:anywhere}
 [data-fjord-chart] figcaption{font-weight:650}
@@ -65,23 +78,38 @@ const style = `
 }
 [data-fjord-chart] .fj-chart-readout{backdrop-filter:blur(var(--fj-material-blur,0px));font-size:.9rem}
 [data-fjord-chart] button:active{transform:scale(.97)}
+[data-fjord-chart] label{display:flex;flex:1 1 9rem;align-items:center;gap:.4rem;min-width:0;font-size:.875rem;white-space:nowrap}
+[data-fjord-chart] label input{flex:1;min-width:3rem}
+[data-fjord-chart] label span{overflow:hidden;text-overflow:ellipsis}
 @keyframes fj-chart-in{from{opacity:.45;transform:translateY(3px)}}
-@media(prefers-reduced-motion:no-preference){
-[data-fjord-chart] .fj-chart-stage{animation:fj-chart-in .22s ease-out}
-:is([data-fjord-motion=reduced],[data-fjord-motion=none]) [data-fjord-chart] .fj-chart-stage{animation:none}
-[data-fjord-chart] :is(rect,circle,path){transition:fill-opacity .14s,stroke-width .14s}
-:is([data-fjord-motion=reduced],[data-fjord-motion=none]) [data-fjord-chart] *{transition:none}
-}`
+@keyframes fj-chart-draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes fj-chart-fade{from{opacity:0}}
+@keyframes fj-chart-grow{from{transform:scaleY(.04)}}
+@keyframes fj-chart-wide{from{transform:scaleX(.04)}}
+@keyframes fj-chart-sweep{from{stroke-dasharray:0 100}}
+@media(prefers-reduced-motion:no-preference){@scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
+[data-fjord-chart] svg *{transition:${time} ${ease};transition-property:opacity,fill-opacity,stroke-width,stroke-dasharray,transform,x,y,width,height,cx,cy,r,d}
+[data-fjord-chart] canvas{animation:fj-chart-in ${time} ${ease}}
+[data-fjord-chart] :is(.fj-chart-draw,.fj-chart-fill,.fj-chart-sweep,.fj-chart-seq>:not(text),.fj-chart-grow>rect,.fj-chart-wide rect){animation:fj-chart-fade calc(${time}*1.5) ${ease} backwards}
+[data-fjord-chart] path.fj-chart-draw{animation-name:fj-chart-draw}
+[data-fjord-chart] path.fj-chart-sweep{animation-name:fj-chart-sweep}
+[data-fjord-chart] .fj-chart-grow>rect{animation-name:fj-chart-grow;transform-box:view-box;transform-origin:0 var(--fj-chart-base)}
+[data-fjord-chart] .fj-chart-wide rect{animation-name:fj-chart-wide;transform-box:fill-box;transform-origin:center}
+${Array.from({length:8},(_,i)=>`[data-fjord-chart] :is(.fj-chart-seq,.fj-chart-grow)>:nth-child(n+${i+2}){animation-delay:${i*20+20}ms}`).join('')}
+}}
+@media(forced-colors:active),(prefers-contrast:more){${plain('')}}
+${plain('[data-fjord-preset=contrast] ')}`
 
-export function Chart({config, syncGroup, material}: ChartProps) {
+export function Chart({config, syncGroup, material, finish, brush}: ChartProps) {
   const error = useMemo(() => validate(config), [config])
-  return <figure className="fj-card" data-fjord-chart={error ? 'invalid' : config.kind} data-fjord-material={material}>
+  return <figure className="fj-card" data-fjord-chart={error ? 'invalid' : config.kind} data-fjord-material={material}
+    data-fjord-finish={finish === 'glow' ? finish : undefined}>
     <figcaption>{config.title}</figcaption>
-    {error ? <p>{error}</p> : <ChartBody key={config.kind} config={config} syncGroup={syncGroup}/>}
+    {error ? <p>{error}</p> : <ChartBody key={config.kind} config={config} syncGroup={syncGroup} finish={finish} brush={brush}/>}
   </figure>
 }
 
-function ChartBody({config, syncGroup}: ChartProps) {
+function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const {kind, labels, title, series} = config
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
@@ -95,7 +123,13 @@ function ChartBody({config, syncGroup}: ChartProps) {
   const position = selected === null ? -1 : labels[selected.index] === selected.label
     ? selected.index : labels.indexOf(selected.label)
   const active = position < 0 ? null : position
-  const dense = kind === 'sparkline' && labels.length >= 1000
+  // The brush narrows the plot only. The table and CSV keep every label.
+  const last = labels.length - 1
+  const brushable = !!brush && brushed.includes(kind) && last > 1
+  const [span, setSpan] = useState([0, Infinity])
+  const from = brushable ? Math.min(span[0], last - 1) : 0
+  const to = brushable ? Math.min(Math.max(span[1], from + 1), last) : last
+  const dense = kind === 'sparkline' && to - from >= 999
   const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
     color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color : palette[i % palette.length]
@@ -147,10 +181,17 @@ function ChartBody({config, syncGroup}: ChartProps) {
     setError(false)
     downloadChart(svg.current, config, pending).catch(() => setError(true)).finally(() => setPending(null))
   }, [pending])
-  const props: PlotProps = {...config,series:visible,id,active,select}
-  const index = active ?? 0
-  const frame = useMemo(() => JSON.stringify(dense ? [labels.length, visible.map(s=>s.name)] : [labels, visible]), [dense,labels,visible])
+  // Keep array identity while the span is unchanged so the canvas is not redrawn.
+  const view = useMemo(() => to - from === last ? {labels,series:visible} : {
+    labels:labels.slice(from,to + 1),
+    series:visible.map(s => ({...s,values:s.values.slice(from,to + 1)})),
+  }, [labels,visible,from,to,last])
+  const glow = finish === 'glow'
+  const props: PlotProps = {...config,...view,id,glow,select:i => select(i + from),
+    active:active === null || active < from || active > to ? null : active - from}
+  const index = active ?? from
   const readout = [labels[index],...visible.map(s => s.name + ' ' + s.values[index])].join(' · ')
+  const drawn = !dense || (pending && pending !== 'csv')
   return <div onKeyDown={e => { if (e.key === 'Escape') select(null) }}>
     <style>{style}</style>
     <div className="fj-chart-row">
@@ -163,16 +204,27 @@ function ChartBody({config, syncGroup}: ChartProps) {
           : <span key={i}>{label}</span>
       })}
     </div>
-    <div className="fj-chart-stage" key={frame}>
+    <div className="fj-chart-stage">
       {dense && <DenseSparkline {...props}/>}
       <svg ref={svg} viewBox="0 0 640 300" aria-hidden="true" style={{display:dense?'none':'block',width:'100%'}}>
-        {(!dense || (pending && pending !== 'csv')) && (advanced(props) ?? plot(props))}
+        {glow && drawn && <filter id={id+'-glow'} filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="300">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>}
+        {drawn && (advanced(props) ?? plot(props))}
       </svg>
     </div>
     <div className="fj-chart-readout">{active === null && labels.length > 1 ? 'Select a point or use the slider.' : readout}</div>
     {labels.length > 1 && <input type="range" aria-label={'Inspect '+title} aria-valuetext={readout}
-      style={{width:'100%',margin:'4px 0',height:28}} min={0} max={labels.length-1} value={index}
+      style={{width:'100%',margin:'4px 0',height:28}} min={from} max={to} value={Math.min(Math.max(index,from),to)}
       onFocus={() => select(index)} onChange={e => select(e.currentTarget.valueAsNumber)}/>}
+    {brushable && <div className="fj-chart-row" role="group" aria-label={'Range shown in '+title}>
+      {[from,to].map((value,end) => <label key={end}>{end ? 'To' : 'From'}
+        <input type="range" min={0} max={last} value={value} aria-valuetext={labels[value]}
+          aria-label={(end ? 'End' : 'Start')+' of range shown in '+title}
+          onChange={e => { const n = e.currentTarget.valueAsNumber; setSpan(end ? [from,Math.max(n,from + 1)] : [Math.min(n,to - 1),to]) }}/>
+        <span>{labels[value]}</span></label>)}
+    </div>}
     <details onToggle={e => setExpanded(e.currentTarget.open)}>
       <summary>View data</summary>
       {expanded && <div style={{overflowX:'auto'}} tabIndex={0} role="region" aria-label={title+' data'}>

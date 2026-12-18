@@ -57,3 +57,25 @@ test('keyboard focus reveals a point without requiring a pointer', async () => {
     delete globalThis.IS_REACT_ACT_ENVIRONMENT
   }
 })
+
+test('bar charts name their zero line and chart entrances sit behind both reduced motion gates', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const svg = kind => render(h(kind,{title:'Growth',data})).querySelector('[role=img]')
+  // Mixed signs put zero in the middle. The markup itself carries no motion.
+  assert.equal(svg(BarChart).getAttribute('style'),'--fj-chart-base:50%')
+  assert.equal(svg(BarChart).querySelector('rect').getAttribute('style'),null)
+  const css = (await readFile('packages/css/charts.css','utf8')).replace(/\/\*[^]*?\*\//g,'')
+  const [before, after] = css.split('@media (prefers-reduced-motion: no-preference) {\n    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {')
+  assert.ok(after,'expected the shared gate')
+  assert.doesNotMatch(before,/\b(transition|animation)\s*:/)
+  const [gated, rest] = after.split('\n    }\n  }\n')
+  assert.doesNotMatch(rest,/\b(transition|animation)\s*:/)
+  const timed = gated.match(/(transition|animation):[^;}]+/g)
+  assert.equal(timed.length,2)
+  for (const rule of timed) {
+    assert.match(rule,/var\(--fj-motion-time\)/)
+    assert.match(rule,/var\(--fj-motion-ease\)/)
+  }
+  // Every entrance starts from a keyframe and ends on the element's own values.
+  for (const name of ['rise','wipe','show','sweep']) assert.match(before,new RegExp('@keyframes fj-plot-'+name+' \\{ from '))
+})

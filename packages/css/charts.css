@@ -63,6 +63,23 @@
   .fj-chart :is(button,summary):focus-visible { outline: 2px solid var(--fj-focus); outline-offset: -2px; }
   .fj-chart summary { color: var(--fj-muted); font-size: .875rem; cursor: pointer; padding-block: .5rem; }
   .fj-chart details { margin-top: .75rem; border-top: 1px solid var(--fj-line); overflow: auto; }
+  /* Entrances end on the drawn markup. Bars grow from the zero line. */
+  @keyframes fj-plot-rise { from { transform:scaleY(.04) } }
+  @keyframes fj-plot-wipe { from { clip-path:inset(0 100% 0 0) view-box } to { clip-path:inset(0) view-box } }
+  @keyframes fj-plot-show { from { opacity:0 } }
+  @keyframes fj-plot-sweep { from { stroke-dasharray:0 100 } }
+  @media (prefers-reduced-motion: no-preference) {
+    @scope (:root) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+      :is(.fj-chart-plot,.fj-donut-wheel) :is(rect,circle,polyline,polygon) {
+        transition:var(--fj-motion-time) var(--fj-motion-ease);
+        transition-property:opacity,r,stroke-width;
+        animation:fj-plot-show calc(var(--fj-motion-time)*1.5) var(--fj-motion-ease) backwards;
+      }
+      .fj-chart-plot rect { animation-name:fj-plot-rise; transform-box:view-box; transform-origin:0 var(--fj-chart-base,95%) }
+      .fj-chart-plot svg svg > * { animation-name:fj-plot-wipe }
+      .fj-donut-wheel [stroke-dasharray] { animation-name:fj-plot-sweep }
+    }
+  }
   @media (forced-colors: active) {
     .fj-chart svg { forced-color-adjust: none; color: CanvasText; --fj-surface: Canvas; --fj-line: GrayText; --fj-border: CanvasText; }
     .fj-chart polygon { display: none; }

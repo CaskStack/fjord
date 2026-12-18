@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { PlotProps } from './types.js'
 
 const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 3, notation: 'compact' })
@@ -9,8 +9,15 @@ function short(label: string, n: number) {
 }
 const magnitude = (values: readonly number[]) => values.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1
 
-function mark({ select, active }: PlotProps, index: number) {
+const halo = ({ glow, id }: PlotProps, on = true) => glow && on ? 'url(#' + id + '-glow)' : undefined
+
+// The inspected mark keeps full strength and the others soften. Groups that
+// hold text pass soft=false so labels keep their contrast and stay sharp.
+function mark(p: PlotProps, index: number, soft = true) {
+  const { select, active } = p
   return {
+    opacity: soft && active !== null && active !== index ? .5 : undefined,
+    filter: halo(p, soft && active === index),
     onPointerEnter: () => select(index),
     onClick: () => select(index),
     stroke: active === index ? 'currentColor' : 'none',
@@ -52,8 +59,8 @@ function dots(p: PlotProps) {
     </g>)}
     <text x={353} y={289} textAnchor="middle">{short(xs.name, 42)}</text>
     <text transform="translate(13 131) rotate(-90)" textAnchor="middle">{short(ys.name, 24)}</text>
-    {points.map(({ i, ...point }) =>
-      <circle key={i} {...point} fill={ys.color} fillOpacity=".65" {...mark(p, i)} />)}
+    <g className="fj-chart-seq">{points.map(({ i, ...point }) =>
+      <circle key={i} {...point} fill={ys.color} fillOpacity=".65" {...mark(p, i)} />)}</g>
   </g>
 }
 
@@ -73,7 +80,7 @@ function waterfall(p: PlotProps) {
     {values.map((value, i) => {
       const x = 70 + step * (i + .5)
       const from = y.pos(sums[i]), to = y.pos(sums[i + 1])
-      return <g key={i}>
+      return <g key={i} className="fj-chart-grow" style={{ '--fj-chart-base': from + 'px' } as CSSProperties}>
         {i < values.length - 1 && <path d={`M${x} ${to}h${step}`} stroke="currentColor" strokeDasharray="3 3" />}
         <rect x={x - step * .36} width={step * .72} y={Math.min(from, to)}
           height={Math.max(1, Math.abs(to - from))} fill={color} fillOpacity={value < 0 ? .45 : .95} {...mark(p, i)} />
@@ -86,7 +93,7 @@ function waterfall(p: PlotProps) {
 function funnel(p: PlotProps) {
   const { color, values } = p.series[0]
   const max = magnitude(values), h = 272 / values.length
-  return <g fill="currentColor" fontSize={14}>
+  return <g fill="currentColor" fontSize={14} className="fj-chart-wide">
     {values.map((v, i) => {
       const width = 372 * (v / max), y = 14 + i * h
       return <g key={i}>
@@ -112,7 +119,7 @@ function treemap(p: PlotProps) {
     if (!rows.length) return
     if (rows.length === 1) {
       const i = rows[0].i
-      tiles.push(<g key={i} {...mark(p, i)}>
+      tiles.push(<g key={i} {...mark(p, i, false)}>
         <rect x={x} y={y} width={w} height={h} fill={color} fillOpacity={.14 + .23 * (i % 4) / 3}
           stroke="currentColor" strokeOpacity={p.active === i ? 1 : .22} />
         {w > 48 && h > 32 && <text x={x + 8} y={y + 21} stroke="none">{short(p.labels[i], Math.floor((w - 16) / 10))}</text>}
@@ -128,7 +135,7 @@ function treemap(p: PlotProps) {
     divide(rows.slice(k), x + dx, y + dy, w - dx, h - dy)
   }
   divide(items, 5, 5, 630, 290)
-  return <g fill="currentColor" fontSize={14}>{tiles}</g>
+  return <g fill="currentColor" fontSize={14} className="fj-chart-seq">{tiles}</g>
 }
 
 function sankey(p: PlotProps) {
@@ -166,11 +173,11 @@ function sankey(p: PlotProps) {
   }
   const left = layout(0), right = layout(1)
   return <g fill="currentColor" fontSize={14}>
-    {links.map(({ i, weight }) => {
+    <g className="fj-chart-seq">{links.map(({ i, weight }) => {
       const a = left[i], b = right[i], h = weight * unit
-      return <path key={i} fill={color} fillOpacity={p.active === i ? .85 : .35} {...mark(p, i)}
+      return <path key={i} fill={color} fillOpacity={p.active === i ? .85 : .35} {...mark(p, i, false)}
         d={`M146 ${a}C320 ${a} 320 ${b} 494 ${b}v${h}C320 ${b+h} 320 ${a+h} 146 ${a+h}Z`} />
-    })}
+    })}</g>
     {nodes}
   </g>
 }
@@ -185,10 +192,10 @@ export function advanced(p: PlotProps): ReactNode {
     case 'sankey': return sankey(p)
     case 'gauge': {
       const { values: [value], color } = p.series[0]
-      return <g fill="currentColor" textAnchor="middle" {...mark(p, 0)}>
+      return <g fill="currentColor" textAnchor="middle" {...mark(p, 0, false)}>
         <g fill="none" strokeWidth={34}>
           <path d="M126 239A194 194 0 0 1 514 239" stroke="currentColor" opacity=".15" />
-          <path d="M126 239A194 194 0 0 1 514 239" pathLength={100} stroke={color} strokeDasharray={`${value} 100`} />
+          <path d="M126 239A194 194 0 0 1 514 239" pathLength={100} stroke={color} strokeDasharray={`${value} 100`} className="fj-chart-sweep" filter={halo(p)} />
         </g>
         <text x={320} y={204} fontSize={44} fontWeight={600}>{format(value)}%</text>
         <text x={320} y={235} fontSize={16}>{short(p.labels[0], 30)}</text>

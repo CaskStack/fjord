@@ -35,6 +35,20 @@ Each named series needs one finite number per label. Use distinct series names a
 
 Hover or tap a mark, or focus the range control and use arrow keys, Home or End. Escape clears inspection. Charts sharing a syncGroup in one document follow matching labels. Use a different group per dashboard. Legend buttons toggle independent series. The table and CSV always include all data. SVG and double-resolution PNG capture the visible plot. Text beginning with spreadsheet formula characters gets a protective apostrophe in CSV.
 
-Sparklines switch to Canvas at 1,000 samples. Other charts and image exports use SVG. Opening the table renders all rows. Aggregate dense data before displaying it on a small screen. Respect reduced motion with the system setting or data-fjord-motion="reduced" on an ancestor.
+| Prop | Default | Effect |
+| --- | --- | --- |
+| config | required | The kind, title, labels and series to draw |
+| syncGroup | none | Links inspection with other charts that use the same name |
+| material | none | The Fjord card material |
+| finish | flat | Set glow to shade bars from top to bottom, deepen area fills and add a soft halo to lines, the gauge arc and the inspected mark. Text is never filtered. Forced colors, a contrast preference and data-fjord-preset="contrast" show flat series colors without the halo. |
+| brush | false | Adds From and To range controls to area, stacked-area and sparkline charts with three or more labels. Other kinds ignore it. |
+
+Charts enter once when they mount. Lines draw on, areas and points fade in, bars grow from the zero line and the gauge sweeps to its value. Each entry ends within 600 milliseconds. The markup always holds the final geometry, so server output and pages without script show the complete chart. Inspecting a label keeps that mark at full strength and softens the others, and the hairline and markers ease to the new position. The pointer and the range control produce the same plot. Legend changes and new data keep the series that remain and ease their shared geometry. A series that returns enters again and a series that is hidden leaves at once. Chart motion uses --fj-motion-time and --fj-motion-ease from Fjord CSS, with the same values as a fallback when the stylesheet is absent.
+
+The brush controls are two labelled sliders in a named group. Each reports the label at its position, and they stop one label apart. The brush narrows the plot and the inspection range. The table and CSV keep every label.
+
+SVG and PNG downloads finish any running entry first, so a file saved while the chart is still drawing shows the complete chart. A glow finish is included in the file when it is shown on screen.
+
+Sparklines switch to Canvas at 1,000 samples. Other charts and image exports use SVG. Opening the table renders all rows. Aggregate dense data before displaying it on a small screen. Charts render the final state at once, without entries or transitions, under the reduced motion system setting or with data-fjord-motion="reduced" or data-fjord-motion="none" on an ancestor.
 
 The public API also exports chartCSV(config) and downloadChart(svg, config, format) for custom controls. Image downloads need a browser with object URL support and PNG additionally needs Canvas. The chart renders without network requests.

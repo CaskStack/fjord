@@ -49,15 +49,66 @@ export function HoldButton({
   const pressed = useRef(0)
   const latest = useRef(onConfirm)
   latest.current = onConfirm
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const off = useRef(disabled)
+  off.current = disabled
+  // Ends a confirming press that is released off the button, or after focus moved.
+  const after = useRef<() => void>(undefined)
+  useEffect(() => () => { clearTimeout(timer.current); after.current?.() }, [])
+  // Disabling the button mid-hold cancels the hold: it no longer gets the release.
+  useEffect(() => {
+    if (disabled && current.current === 'holding') {
+      clearTimeout(timer.current)
+      setPhase('idle')
+      setStatus('Not confirmed.')
+    }
+  }, [disabled])
+
+  // Without motion the fill steps through quarters instead of sliding.
+  function steps() {
+    const el = node.current
+    if (!el) return
+    el.style.setProperty('--fj-hold-progress', '0%')
+    for (let i = 1; i < 4; i++) {
+      const t = setTimeout(() => {
+        if (current.current === 'holding') el.style.setProperty('--fj-hold-progress', i * 25 + '%')
+      }, ms * i / 4)
+      stepTimers.current.push(t)
+    }
+  }
+  const stepTimers = useRef<ReturnType<typeof setTimeout>[]>([])
+  function clearSteps() {
+    stepTimers.current.forEach(clearTimeout)
+    stepTimers.current = []
+    node.current?.style.removeProperty('--fj-hold-progress')
+  }
+  useEffect(() => () => stepTimers.current.forEach(clearTimeout), [])
 
   function setPhase(next: HoldPhase) {
     current.current = next
+    if (next !== 'holding') clearSteps()
     setPhaseState(next)
   }
-  function confirm() {
+  function confirm(held = false) {
     clearTimeout(timer.current)
+    if (off.current) return
     setPhase('done')
+    if (held) {
+      const doc = node.current?.ownerDocument
+      after.current?.()
+      if (doc) {
+        const end = (e: Event) => {
+          if (e.type === 'keyup' && !isActivation((e as globalThis.KeyboardEvent).key)) return
+          after.current?.()
+          if (current.current === 'done') setPhase('idle')
+        }
+        const types = ['pointerup', 'pointercancel', 'keyup'] as const
+        types.forEach(t => doc.addEventListener(t, end, true))
+        after.current = () => {
+          types.forEach(t => doc.removeEventListener(t, end, true))
+          after.current = undefined
+        }
+      }
+    }
     setStatus(confirmedLabel)
     playFjordSound(node.current, 'confirm')
     latest.current()
@@ -68,7 +119,8 @@ export function HoldButton({
     setPhase('holding')
     setStatus('Keep holding')
     playFjordSound(node.current, 'tick')
-    timer.current = setTimeout(confirm, ms)
+    steps()
+    timer.current = setTimeout(() => confirm(true), ms)
   }
   function release() {
     pressed.current = Date.now()
@@ -186,10 +238,11 @@ export function SlideToConfirm({
     setMode('idle')
     setProgress(next)
   }
-  function settle() {
+  // Only a deliberate release confirms. A cancelled gesture springs back.
+  function settle(release: boolean) {
     if (!drag.current) return
     drag.current = null
-    if (value.current >= .9) return finish()
+    if (release && value.current >= .9) return finish()
     setMode('settling')
     setProgress(0)
   }
@@ -221,9 +274,9 @@ export function SlideToConfirm({
         if (!d || d.id !== e.pointerId) return
         setProgress(Math.min(1, Math.max(0, d.from + d.dir * (e.clientX - d.x) / d.span)))
       }}
-      onPointerUp={settle}
-      onPointerCancel={settle}
-      onLostPointerCapture={settle}
+      onPointerUp={() => settle(true)}
+      onPointerCancel={() => settle(false)}
+      onLostPointerCapture={() => settle(false)}
       onKeyDown={e => {
         if (disabled || done) return
         const rtl = isRtl(e.currentTarget)
@@ -239,6 +292,8 @@ export function SlideToConfirm({
           case 'End': case 'Enter': next = 1; break
           default: return
         }
+        // Nothing to reset: leave Escape to an enclosing dialog or popover.
+        if (e.key === 'Escape' && now === 0) return
         e.preventDefault()
         moveTo(next)
       }}>

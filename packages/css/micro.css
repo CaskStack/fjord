@@ -32,7 +32,11 @@
   .fj-hold-fill:dir(rtl) { clip-path:inset(0 0 0 100%) }
   /* On a light secondary surface, tint toward the label color instead. */
   .fj-hold[data-variant=secondary] > .fj-hold-fill { background:color-mix(in srgb,currentColor 14%,transparent) }
-  .fj-hold:is([data-state=holding],[data-state=done]) > .fj-hold-fill { clip-path:inset(0) }
+  /* Without motion a hold shows its progress in quarters (--fj-hold-progress,
+     set by HoldButton), so holding never looks the same as done. */
+  .fj-hold[data-state=holding] > .fj-hold-fill { clip-path:inset(0 calc(100% - var(--fj-hold-progress,0%)) 0 0) }
+  .fj-hold[data-state=holding] > .fj-hold-fill:dir(rtl) { clip-path:inset(0 0 0 calc(100% - var(--fj-hold-progress,0%))) }
+  .fj-hold[data-state=done] > .fj-hold-fill { clip-path:inset(0) }
   .fj-hold[data-state=armed] { outline:2px dashed currentColor; outline-offset:3px }
   .fj-hold-label { position:relative }
 
@@ -119,7 +123,8 @@
      checkboxes stay native. Glass materials, the contrast preset and forced
      colors keep their own boxes. */
   @media (forced-colors:none) and (prefers-contrast:no-preference) {
-    @scope (:root) to (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) {
+    /* A limit never excludes the scope root, so glass on <html> is excluded here too. */
+    @scope (:root:not([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) to (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) {
       input.fj-check[type=checkbox]:not([role=switch],.fj-liquid) {
         appearance:none;
         inline-size:1.2rem;
@@ -170,7 +175,7 @@
       /* The fill runs for the hold time and retreats quickly on release. A
          time-bound fill is linear so it tells the truth about what is left. */
       .fj-hold-fill { transition:clip-path var(--fj-motion-time) var(--fj-motion-ease) }
-      .fj-hold[data-state=holding] > .fj-hold-fill { transition:clip-path var(--fj-hold-time,1s) linear }
+      .fj-hold[data-state=holding] > :is(.fj-hold-fill,.fj-hold-fill:dir(rtl)) { clip-path:inset(0); transition:clip-path var(--fj-hold-time,1s) linear }
 
       /* Keyboard steps ease out. Letting go of a drag springs back: the one
          settle allowed to overshoot. */
@@ -210,7 +215,7 @@
    materials and the contrast preset have their own, so they are limits here. */
 @layer fjord {
   @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast]) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast])) to ([data-fjord-motion=none],[data-fjord-motion=reduced],[data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated],[data-fjord-preset=contrast]) {
       /* A default switch thumb stretches toward its travel while pressed.
          It stays a transform so it shares the thumb's one transition. */
       .fj-choice input[role=switch]:not(.fj-liquid)::before { transform-origin:0 50% }

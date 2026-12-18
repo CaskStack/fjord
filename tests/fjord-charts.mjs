@@ -41,8 +41,8 @@ test('server markup holds the final geometry and leaves motion to gated CSS', ()
     assert.ok(gated, 'expected the shared reduced motion gate')
     assert.doesNotMatch(before, /\b(transition|animation)\s*:/)
     assert.match(gated, /var\(--fj-motion-time,\.2s\) var\(--fj-motion-ease,cubic-bezier\(\.23,1,\.32,1\)\)/)
-    // Each entry lasts one and a half beats and the stagger stops at 160ms.
-    assert.deepEqual([...gated.matchAll(/animation-delay:(\d+)ms/g)].map(m => +m[1]), [20,40,60,80,100,120,140,160])
+    // Each entry lasts four fifths of a beat and the stagger stops at 64ms, so it ends within 300ms.
+    assert.deepEqual([...gated.matchAll(/animation-delay:(\d+)ms/g)].map(m => +m[1]), [8,16,24,32,40,48,56,64])
   }
 })
 
@@ -64,13 +64,13 @@ test('the glow finish is opt in and adds gradients and a halo without touching t
   assert.match(rules, /\[data-fjord-preset=contrast\] \[data-fjord-finish\] \.fj-chart-g\{fill:inherit\}/)
 })
 
-test('the range brush is offered for time series only, with two named sliders', () => {
+test('the range brush is offered for time series, bars and combos, with two named sliders', () => {
   const area = sample('area', {brush:true})
   assert.match(area, /role="group" aria-label="Range shown in Report"/)
   assert.match(area, /<input type="range" min="0" max="3" aria-valuetext="Jan" aria-label="Start of range shown in Report" value="0"\/>/)
   assert.match(area, /aria-valuetext="Apr" aria-label="End of range shown in Report" value="3"\/>/)
-  for (const kind of ['stacked-area','sparkline']) assert.match(sample(kind, {brush:true}), /Range shown in/, kind)
-  for (const kind of ['grouped-bar','stacked-bar','heatmap','combo']) assert.doesNotMatch(sample(kind, {brush:true}), /Range shown in/, kind)
+  for (const kind of ['stacked-area','sparkline','grouped-bar','stacked-bar','combo']) assert.match(sample(kind, {brush:true}), /Range shown in/, kind)
+  for (const kind of ['heatmap']) assert.doesNotMatch(sample(kind, {brush:true}), /Range shown in/, kind)
   assert.doesNotMatch(sample('area'), /Range shown in/)
 })
 

@@ -50,7 +50,7 @@ const settle = page => page.evaluate(()=>Promise.all(document.getAnimations().ma
 // Hold entries open so a test can act while the chart is still drawing.
 const slow = 'style="--fj-motion-time:20s"'
 
-test('each chart kind enters with its own motion and settles within 600ms',async ({page})=>{
+test('each chart kind enters with its own motion and settles within 300ms',async ({page})=>{
   const expected = {
     area:['fj-chart-draw','fj-chart-fade'], 'stacked-area':['fj-chart-draw','fj-chart-fade'], sparkline:['fj-chart-draw'],
     'grouped-bar':['fj-chart-grow'], 'stacked-bar':['fj-chart-grow'], combo:['fj-chart-draw','fj-chart-fade','fj-chart-grow'],
@@ -62,8 +62,8 @@ test('each chart kind enters with its own motion and settles within 600ms',async
     await page.locator(`figure[data-fjord-chart="${kind}"] svg`).waitFor()
     const {entry,longest} = await motion(page)
     expect(entry,kind).toEqual(names)
-    expect(longest,kind).toBeGreaterThan(200)
-    expect(longest,kind).toBeLessThanOrEqual(600)
+    expect(longest,kind).toBeGreaterThan(100)
+    expect(longest,kind).toBeLessThanOrEqual(300)
   }
   const single = {
     gauge:[['fj-chart-sweep'],['Renewed'],[84]], funnel:[['fj-chart-wide'],months,pair[0].values],
@@ -75,7 +75,7 @@ test('each chart kind enters with its own motion and settles within 600ms',async
     await page.locator(`figure[data-fjord-chart="${kind}"] svg`).waitFor()
     const {entry,longest} = await motion(page)
     expect(entry,kind).toEqual(names)
-    expect(longest,kind).toBeLessThanOrEqual(600)
+    expect(longest,kind).toBeLessThanOrEqual(300)
   }
 })
 

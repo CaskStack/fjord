@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { PlotProps } from './types.js'
+import { pattern } from './plots.js'
 
 const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 3, notation: 'compact' })
 const format = (v: number) => Math.abs(v) >= 1e15 || (v && Math.abs(v) < .001) ? v.toExponential(1) : compact.format(v)
@@ -8,6 +9,14 @@ function short(label: string, n: number) {
   return chars.length > n ? chars.slice(0, n - 1).join('') + '…' : label
 }
 const magnitude = (values: readonly number[]) => values.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1
+
+// A patterned single series fills its bars with the tile instead of flat colour.
+function tile(p: PlotProps) {
+  const { pattern: kind, color } = p.series[0]
+  const id = p.id + '-pattern-0'
+  const defs = pattern(id, kind, color, .4)
+  return { fill: defs ? 'url(#' + id + ')' : color, defs: defs && <defs>{defs}</defs> }
+}
 
 const halo = ({ glow, id }: PlotProps, on = true) => glow && on ? 'url(#' + id + '-glow)' : undefined
 
@@ -65,13 +74,15 @@ function dots(p: PlotProps) {
 }
 
 function waterfall(p: PlotProps) {
-  const { values, color } = p.series[0]
+  const { values } = p.series[0]
   const unit = magnitude(values)
   const sums = [0]
   for (const v of values) sums.push(sums[sums.length - 1] + v / unit)
   const y = scale(sums, 255, 24, 1, unit)
   const step = 550 / values.length
+  const { fill, defs } = tile(p)
   return <g fill="currentColor" fontSize={13}>
+    {defs}
     {y.ticks.map(({ at, label }, i) => <g key={i}>
       <path d={`M70 ${at}H620`} stroke="currentColor" opacity=".15" />
       <text x={62} y={at + 4} textAnchor="end">{label}</text>
@@ -83,7 +94,7 @@ function waterfall(p: PlotProps) {
       return <g key={i} className="fj-chart-grow" style={{ '--fj-chart-base': from + 'px' } as CSSProperties}>
         {i < values.length - 1 && <path d={`M${x} ${to}h${step}`} stroke="currentColor" strokeDasharray="3 3" />}
         <rect x={x - step * .36} width={step * .72} y={Math.min(from, to)}
-          height={Math.max(1, Math.abs(to - from))} fill={color} fillOpacity={value < 0 ? .45 : .95} {...mark(p, i)} />
+          height={Math.max(1, Math.abs(to - from))} fill={fill} className={defs ? 'fj-chart-p' : undefined} fillOpacity={value < 0 ? .45 : .95} {...mark(p, i)} />
         {i % Math.ceil(75 / step) === 0 && <text x={x} y={282} textAnchor="middle">{short(p.labels[i], 9)}</text>}
       </g>
     })}
@@ -91,14 +102,16 @@ function waterfall(p: PlotProps) {
 }
 
 function funnel(p: PlotProps) {
-  const { color, values } = p.series[0]
+  const { values } = p.series[0]
   const max = magnitude(values), h = 272 / values.length
+  const { fill, defs } = tile(p)
   return <g fill="currentColor" fontSize={14} className="fj-chart-wide">
+    {defs}
     {values.map((v, i) => {
       const width = 372 * (v / max), y = 14 + i * h
       return <g key={i}>
         <rect x={320 - width / 2} y={y} rx={Math.min(5, h / 8)} width={width} height={h * .9}
-          fill={color} fillOpacity={1 - .5 * i / values.length} {...mark(p, i)} />
+          fill={fill} className={defs ? 'fj-chart-p' : undefined} fillOpacity={1 - .5 * i / values.length} {...mark(p, i)} />
         {i % Math.ceil(20 / h) === 0 && <g transform={`translate(0 ${y + h * .45 + 5})`}>
           <text x={124} textAnchor="end">{short(p.labels[i], 14)}</text>
           <text x={516}>{format(v)}</text>

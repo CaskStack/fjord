@@ -43,6 +43,8 @@ function snapshot(svg: SVGSVGElement, title: string) {
       if (value) target.style.setProperty(key, value)
     }
   })
+  // A series fading out after a legend change is already gone from the chart.
+  copy.querySelectorAll('.fj-chart-ghost').forEach(node => node.remove())
   copy.setAttribute('width', String(width))
   copy.setAttribute('height', String(height))
   copy.removeAttribute('aria-labelledby')

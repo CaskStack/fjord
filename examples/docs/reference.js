@@ -458,7 +458,7 @@ export const additions = [
 const charts = {
   name:'Chart', group:'Data and scheduling', package:'@caskstack/fjord-charts',
   description:'Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap or sankey.',
-  props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals. Set finish to glow for shaded bars and a soft halo, which forced colors and the contrast preset omit. brush adds From and To range sliders to area, stacked-area and sparkline charts. Motion stops under reduced motion.',
+  props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals. Set finish to glow for shaded bars and a soft halo, which forced colors and the contrast preset omit. brush adds From and To range sliders to area, stacked-area, sparkline, bar and combo charts. A series pattern of hatch or dots fills without relying on colour. Motion stops under reduced motion.',
   code:`<Chart config={{
   kind: 'stacked-area',
   title: 'Visits by channel',

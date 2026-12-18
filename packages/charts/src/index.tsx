@@ -1,11 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ChartConfig, PlotProps } from './types.js'
-import { plot } from './plots.js'
+import { pattern, plot } from './plots.js'
 import { advanced } from './advanced.js'
 import { DenseSparkline } from './dense.js'
 import { downloadChart, type ChartFormat } from './exports.js'
 
-export type { ChartConfig, ChartKind, ChartSeries } from './types.js'
+export type { ChartConfig, ChartKind, ChartPattern, ChartSeries } from './types.js'
 export { chartCSV, downloadChart, type ChartFormat } from './exports.js'
 
 export interface ChartProps {
@@ -15,7 +15,7 @@ export interface ChartProps {
   material?: 'glass' | 'solid' | 'frosted' | 'crystal' | 'elevated'
   /** glow shades bars, deepens area fills and adds a soft halo to lines and the inspected mark. Defaults to flat. */
   finish?: 'flat' | 'glow'
-  /** Adds two labelled range controls that narrow area, stacked-area and sparkline charts to a span of labels. */
+  /** Adds two labelled range controls that narrow area, stacked-area, sparkline, bar and combo charts to a span of labels. */
   brush?: boolean
 }
 
@@ -23,7 +23,20 @@ const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
 const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap']
-const brushed = ['area','stacked-area','sparkline']
+const brushed = ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo']
+const patterns = ['solid','hatch','dots'] as const
+// Patterns fill bars and areas only, so lines, points and cells keep a plain swatch.
+const filled = (kind: string, j: number, count: number) =>
+  ['grouped-bar','stacked-bar','area','stacked-area','waterfall','funnel'].includes(kind) || (kind === 'combo' && j < count - 1)
+// Above this many labels a brushed plot draws only its span instead of easing between spans.
+const morphable = 1000
+
+/** Script-driven motion follows the same switches as the CSS gate. */
+function moving(node: Element | null) {
+  const view = node?.ownerDocument.defaultView
+  if (!node || !view?.matchMedia || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  return !node.closest('[data-fjord-motion=none],[data-fjord-motion=reduced]')
+}
 const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
 
 function validate({ kind, labels, series }: ChartConfig) {
@@ -50,9 +63,11 @@ function validate({ kind, labels, series }: ChartConfig) {
     return 'Label each flow as Source → Destination.'
 }
 
-// The shared Fjord tokens apply when the stylesheet is loaded. Entry lasts one
-// and a half beats plus a stagger of at most 160ms, so it ends within 600ms.
+// The shared Fjord tokens apply when the stylesheet is loaded. The token tops
+// out at 280ms, so an entry of four fifths of it plus a stagger of at most
+// 64ms ends within 300ms.
 const time = 'var(--fj-motion-time,.2s)'
+const entry = 'calc(var(--fj-motion-time,.2s)*.8)'
 const ease = 'var(--fj-motion-ease,cubic-bezier(.23,1,.32,1))'
 // The glow finish gives way to flat series colors where contrast comes first.
 const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}
@@ -90,13 +105,18 @@ const style = `
 @media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
 [data-fjord-chart] svg *{transition:${time} ${ease};transition-property:opacity,fill-opacity,stroke-width,stroke-dasharray,transform,x,y,width,height,cx,cy,r,d}
 [data-fjord-chart] canvas{animation:fj-chart-in ${time} ${ease}}
-[data-fjord-chart] :is(.fj-chart-draw,.fj-chart-fill,.fj-chart-sweep,.fj-chart-seq>:not(text),.fj-chart-grow>rect,.fj-chart-wide rect){animation:fj-chart-fade calc(${time}*1.5) ${ease} backwards}
+[data-fjord-chart] :is(.fj-chart-draw,.fj-chart-fill,.fj-chart-sweep,.fj-chart-seq>:not(text),.fj-chart-grow>rect,.fj-chart-wide rect){animation:fj-chart-fade ${entry} ${ease} backwards}
 [data-fjord-chart] path.fj-chart-draw{animation-name:fj-chart-draw}
 [data-fjord-chart] path.fj-chart-sweep{animation-name:fj-chart-sweep}
 [data-fjord-chart] .fj-chart-grow>rect{animation-name:fj-chart-grow;transform-box:view-box;transform-origin:0 var(--fj-chart-base)}
 [data-fjord-chart] .fj-chart-wide rect{animation-name:fj-chart-wide;transform-box:fill-box;transform-origin:center}
-${Array.from({length:8},(_,i)=>`[data-fjord-chart] :is(.fj-chart-seq,.fj-chart-grow)>:nth-child(n+${i+2}){animation-delay:${i*20+20}ms}`).join('')}
+${Array.from({length:8},(_,i)=>`[data-fjord-chart] :is(.fj-chart-seq,.fj-chart-grow)>:nth-child(n+${i+2}){animation-delay:${i*8+8}ms}`).join('')}
+[data-fjord-chart] svg .fj-chart-ghost *{animation:none}
+@starting-style{[data-fjord-chart] .fj-chart-ghost{opacity:1}[data-fjord-chart] g[data-fj-return]{opacity:0}}
 }}
+[data-fjord-chart] .fj-chart-ghost{opacity:0}
+[data-fjord-chart] .fj-chart-key{width:.8em;height:.8em;margin-inline-end:.3em;vertical-align:-.05em;border-radius:2px}
+@media(forced-colors:active){[data-fjord-chart] .fj-chart-pat>rect:first-child{fill:Canvas;fill-opacity:1}[data-fjord-chart] .fj-chart-pat>.fj-chart-ink{fill:CanvasText}}
 @media(forced-colors:active),(prefers-contrast:more){${plain('')}}
 ${plain('[data-fjord-preset=contrast] ')}`
 
@@ -122,6 +142,23 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   // The brush narrows the plot only. The table and CSV keep every label.
   const last = labels.length - 1
   const brushable = !!brush && brushed.includes(kind) && last > 1
+  // Legend changes keep the series that leaves as a fading copy, and mark the one that returns.
+  // Each hide keeps its own copy and timer, so quick toggles never cut an earlier fade short.
+  type Leaving = {key:number; series:PlotProps['series']; domain?:readonly [number,number]; name:string}
+  const [leaving, setLeaving] = useState<Leaving[]>([])
+  const [returning, setReturning] = useState<string[]>([])
+  const leaveKey = useRef(0)
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current.clear() }, [])
+  function leave(entry: Omit<Leaving,'key'>) {
+    const key = ++leaveKey.current
+    setLeaving(list => [...list,{...entry,key}])
+    const timer = setTimeout(() => {
+      timers.current.delete(timer)
+      setLeaving(list => list.filter(item => item.key !== key))
+    }, 300)
+    timers.current.add(timer)
+  }
   const [span, setSpan] = useState([0, Infinity])
   const from = brushable ? Math.min(span[0], last - 1) : 0
   const to = brushable ? Math.min(Math.max(span[1], from + 1), last) : last
@@ -133,8 +170,10 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const dense = kind === 'sparkline' && to - from >= 999
   const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
-    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color : palette[i % palette.length]
-  })), [series])
+    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color : palette[i % palette.length],
+    pattern:!filled(kind,i,series.length) ? undefined : patterns.includes(s.pattern as never) ? s.pattern
+      : config.patterns ? patterns[i % patterns.length] : undefined,
+  })), [series,config.patterns,kind])
   useEffect(() => {
     // Removed series must not silently hide all entries in a replacement dataset.
     setHidden(previous => {
@@ -182,14 +221,33 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
     setError(false)
     downloadChart(svg.current, config, pending).catch(() => setError(true)).finally(() => setPending(null))
   }, [pending])
-  // Keep array identity while the span is unchanged so the canvas is not redrawn.
-  const view = useMemo(() => to - from === last ? {labels,series:visible} : {
+  // A brushed SVG plot keeps every label and maps the span onto its width, so
+  // paths, bars and points ease between spans. The canvas and very long
+  // series draw the span alone. Keep array identity while the span is
+  // unchanged so the canvas is not redrawn.
+  const morph = brushable && !dense && labels.length <= morphable
+  const sliced = !morph && to - from !== last
+  const view = useMemo(() => !sliced ? {labels,series:visible} : {
     labels:labels.slice(from,to + 1),
     series:visible.map(s => ({...s,values:s.values.slice(from,to + 1)})),
-  }, [labels,visible,from,to,last])
+  }, [labels,visible,from,to,sliced])
   const glow = finish === 'glow'
-  const props: PlotProps = {...config,...view,id,glow,select:i => select(i + from),
-    active:active === null ? null : active - from}
+  const domain = morph ? [from,to] as const : undefined
+  const shift = sliced ? from : 0
+  const props: PlotProps = {...config,...view,id,glow,domain,returning,select:i => select(i + shift),
+    active:active === null ? null : active - shift}
+  function flip(name: string, shown: boolean) {
+    if (shown) {
+      setHidden([...hidden,name])
+      // A series leaving is no longer returning, so its fading copy must not fade in as well.
+      setReturning(list => list.includes(name) ? list.filter(n => n !== name) : list)
+      if (!dense && moving(svg.current)) leave({series:view.series,domain,name})
+    } else {
+      setHidden(hidden.filter(n => n !== name))
+      setReturning([name])
+      setLeaving(list => list.some(item => item.name === name) ? list.filter(item => item.name !== name) : list)
+    }
+  }
   const index = active ?? from
   const readout = [labels[index],...visible.map(s => s.name + ' ' + s.values[index])].join(' · ')
   const drawn = !dense || (pending && pending !== 'csv')
@@ -198,10 +256,13 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
     <div className="fj-chart-row">
       {colored.map((s,i) => {
         const shown = visible.includes(s)
-        const label = <><span aria-hidden="true" style={{color:s.color}}>● </span>{s.name}</>
+        const swatch = pattern(id + '-key-' + i,s.pattern,s.color,.4)
+        const label = <>{swatch ? <svg className="fj-chart-key" viewBox="0 0 12 12" aria-hidden="true">
+          <defs>{swatch}</defs><rect width="12" height="12" fill={'url(#' + id + '-key-' + i + ')'} stroke={s.color}/>
+        </svg> : <span aria-hidden="true" style={{color:s.color}}>● </span>}{s.name}</>
         return toggle ? <button type="button" key={s.name} aria-pressed={shown}
           disabled={shown && visible.length === 1}
-          onClick={() => setHidden(shown ? [...hidden,s.name] : hidden.filter(name => name !== s.name))}>{label}</button>
+          onClick={() => flip(s.name,shown)}>{label}</button>
           : <span key={i}>{label}</span>
       })}
     </div>
@@ -213,6 +274,9 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>}
         {drawn && (advanced(props) ?? plot(props))}
+        {drawn && leaving.map(item => <Fragment key={item.key}>
+          {plot({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
+        </Fragment>)}
       </svg>
     </div>
     <div className="fj-chart-readout">{active === null && labels.length > 1 ? 'Select a point or use the slider.' : readout}</div>

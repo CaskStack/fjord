@@ -89,7 +89,7 @@ test('downloaded chart files contain data, vector geometry and a decodable PNG',
 test('legend changes update inspection while the full table stays available', async ({page}) => {
   const orders = chart(page,'grouped-bar')
   await orders.getByRole('button',{name:'Online'}).click()
-  const slider = orders.getByRole('slider')
+  const slider = orders.getByRole('slider',{name:/^Inspect/})
   await slider.press('End')
   await expect(slider).toHaveAttribute('aria-valuetext','Jun · Tasting room 139')
   await expect(orders.getByRole('button',{name:'Tasting room'})).toBeDisabled()

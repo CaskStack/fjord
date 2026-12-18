@@ -29,7 +29,13 @@ export function leave(nodes: readonly Element[], done: () => void): () => void {
     for (const node of moving) node.removeAttribute('data-fj-leaving')
     finish()
   } else {
-    Promise.allSettled(runs.map(run => run.finished)).then(finish)
+    Promise.allSettled(runs.map(run => run.finished)).then(() => {
+      finish()
+      // If the owner kept the element after all, bring it back rather than leave it invisible.
+      setTimeout(() => {
+        for (const node of moving) if (node.isConnected) node.removeAttribute('data-fj-leaving')
+      }, 50)
+    })
   }
   return () => { live = false }
 }

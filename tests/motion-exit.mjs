@@ -34,7 +34,7 @@ async function page(run, {transitions = true, reduce = false} = {}) {
 const columns = [{id:'plan',title:'Plan'},{id:'sent',title:'Sent'}]
 const cards = ['A','B','C'].map(id => ({id,columnId:'plan',title:id}))
 const order = () => [...document.querySelectorAll('li[data-card]')].map(node => node.dataset.card).join('')
-const settle = (ms = 20) => act(() => new Promise(done => setTimeout(done, ms)))
+const settle = (ms = 60) => act(() => new Promise(done => setTimeout(done, ms)))
 
 test('a kanban move runs inside a view transition with unique per-card names, then clears them', () => page(async ({render, started}) => {
   let changes = 0
@@ -54,7 +54,7 @@ test('a kanban move runs inside a view transition with unique per-card names, th
   assert.equal(changes, 1)
   assert.equal(document.activeElement, document.querySelector('[aria-label="Move B to"]'))
   assert.equal(document.querySelector('.fj-kanban-status').textContent, 'B moved to Plan, position 1 of 3.')
-  await settle(50)
+  await settle(120)
   assert.deepEqual([...document.querySelectorAll('li[data-card]')].map(node => node.getAttribute('style') ?? ''), ['', '', ''])
   assert.equal(document.documentElement.hasAttribute('data-fj-reordering'), false)
 }))
@@ -140,4 +140,17 @@ test('notification rows leave after their fade and quick dismissals both land', 
   await act(async () => { fades[0](); await Promise.resolve() })
   assert.deepEqual(items.map(item => item.id), ['3'])
   assert.equal(document.querySelectorAll('li').length, 1)
+}))
+
+test('a row whose removal the owner ignores comes back into view', () => page(async ({render}) => {
+  const items = [{id:'1',title:'One'}]
+  await render(h(NotificationCenter, {label:'Inbox', items, onChange() {}}))
+  const row = document.querySelector('li')
+  row.getAnimations = () => row.hasAttribute('data-fj-leaving') ? [{transitionProperty:'opacity', finished:Promise.resolve()}] : []
+  document.querySelector('[aria-label="Dismiss One"]').click()
+  assert.equal(row.hasAttribute('data-fj-leaving'), true)
+  await settle(120)
+  assert.equal(row.isConnected, true)
+  assert.equal(row.hasAttribute('data-fj-leaving'), false)
+  assert.equal(row.hasAttribute('inert'), false)
 }))

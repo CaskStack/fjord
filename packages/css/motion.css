@@ -50,13 +50,12 @@
       }
 
       /* A reorder slides each card from its old place to its new one. Only the
-         moved items take part; the rest of the page does not cross-fade. */
+         moved items take part; the rest of the page stays live and is not captured. */
       :scope:is([data-fj-reordering])::view-transition-group(*.fj-reorder) {
         animation-duration:var(--fj-motion-time);
         animation-timing-function:var(--fj-motion-ease);
       }
-      :scope:is([data-fj-reordering])::view-transition-old(root),
-      :scope:is([data-fj-reordering])::view-transition-new(root) { animation-name:none }
+      :scope:is([data-fj-reordering]) { view-transition-name:none }
       :scope:is([data-fj-reordering])::view-transition { pointer-events:none }
       /* A card that changes column is a new node. It slides rather than rising in again. */
       :scope:is([data-fj-reordering]) .fj-kanban li[data-card] { transition-property:none }

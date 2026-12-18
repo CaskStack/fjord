@@ -130,8 +130,24 @@ test('kanban and dashboard moves slide with a view transition and keep keyboard 
   await page.locator('li[data-card=a]').dragTo(page.locator('li[data-card=c]'),{targetPosition:{x:10,y:2}})
   await expect.poll(()=>order(page)).toBe('b|ac')
 
-  // The transition only names the moved list's items and the page does not cross-fade.
+  // A second move made while the first still slides lands too. Cards that are
+  // sliding are drawn by the transition, so the second press is a programmatic click.
+  await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-fj-reordering'))
   const restore = await slow(page)
+  await page.getByRole('button',{name:'Move Gamma up'}).click()
+  await expect.poll(()=>order(page)).toBe('b|ca')
+  expect(await page.evaluate(()=>document.documentElement.hasAttribute('data-fj-reordering'))).toBe(true)
+  // The rest of the page still takes pointer clicks during the slide.
+  await page.getByRole('button',{name:'Unread only'}).click()
+  await expect(page.getByRole('button',{name:'Unread only'})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('button',{name:'Move Alpha up'}).dispatchEvent('click')
+  await expect.poll(()=>order(page)).toBe('b|ac')
+  expect(await page.evaluate(()=>window.log.filter(entry=>entry==='cards').length)).toBe(5)
+  await restore()
+  await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-fj-reordering'))
+
+  // The transition only names the moved list's items and the page is not captured.
+  await slow(page)
   await page.getByRole('button',{name:'Customize'}).click()
   await page.getByRole('button',{name:'Move Two earlier'}).click()
   await page.waitForFunction(()=>document.getAnimations().some(a=>a.effect.pseudoElement?.startsWith('::view-transition-group')))
@@ -140,15 +156,15 @@ test('kanban and dashboard moves slide with a view transition and keep keyboard 
       const name=a.effect.pseudoElement
       return [name,a.effect.getTiming().duration,getComputedStyle(document.documentElement,name).animationTimingFunction]
     }))
-  const groups = pseudo.filter(([name])=>name.startsWith('::view-transition-group') && name!=='::view-transition-group(root)')
+  const groups = pseudo.filter(([name])=>name.startsWith('::view-transition-group'))
   expect(groups.length).toBeGreaterThanOrEqual(2)
   expect(groups.every(([name])=>/fj-reorder-/.test(name))).toBe(true)
   for (const [,duration,easing] of groups) {
     expect(duration).toBeLessThan(300)
     expect(easing).toBe(ease)
   }
-  // The rest of the page does not cross-fade.
-  expect(pseudo.filter(([name])=>/^::view-transition-(old|new)\(root\)$/.test(name))).toEqual([])
+  // The rest of the page is not captured, so nothing named root animates.
+  expect(pseudo.filter(([name])=>name.includes('(root)'))).toEqual([])
   // Pointers pass through the transition to the page.
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement,'::view-transition').pointerEvents)).toBe('none')
   await restore()

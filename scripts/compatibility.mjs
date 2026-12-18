@@ -6,8 +6,9 @@ const docs = pathToFileURL('dist/docs/index.html')
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch(engine===chromium ? {executablePath:process.env.CHROMIUM_PATH} : {})
   const errors = [], logs = []
+  let page
   try {
-    const page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
+    page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
     page.on('pageerror',error=>errors.push(error.message))
     page.on('console',message=>{ if (['error','warning'].includes(message.type())) logs.push(message.type()+': '+message.text()) })
     const open = async (hash,title) => {
@@ -117,6 +118,11 @@ for (const engine of [chromium,firefox,webkit]) {
   } catch (error) {
     // Say which engine failed and what the page reported, since CI is the only place some engines run.
     console.error(engine.name(),'failed. Page errors:',JSON.stringify(errors),'Console:',JSON.stringify(logs))
+    const dialogs = await page?.evaluate(()=>[...document.querySelectorAll('dialog')].map(d=>{
+      const {display,visibility,opacity}=getComputedStyle(d), {width,height}=d.getBoundingClientRect()
+      return {label:d.getAttribute('aria-label') || d.querySelector('h2')?.textContent, open:d.open, display, visibility, opacity, width, height}
+    })).catch(()=>null)
+    console.error('Dialogs:',JSON.stringify(dialogs),'URL:',page?.url())
     throw error
   } finally { await browser.close() }
 }

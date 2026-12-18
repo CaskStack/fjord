@@ -38,6 +38,8 @@ const examples = [
 
 export default function ChartGallery() {
   const [kind,setKind] = useState('grouped-bar')
+  const [glow,setGlow] = useState(false)
+  const finish = glow ? 'glow' : undefined
   const {config} = examples.find(example=>example.config.kind===kind)
   const linked = config.labels===months
   return <section aria-label="Chart gallery">
@@ -49,11 +51,12 @@ export default function ChartGallery() {
           {examples.map(({label,config})=><option key={config.kind} value={config.kind}>{label}</option>)}
         </select>
       </label>
+      <label className="fj-choice"><input type="checkbox" checked={glow} onChange={e=>setGlow(e.target.checked)}/> Glow finish</label>
       {linked && <span>Inspect a month to compare orders and sales across both charts.</span>}
     </div>
     <div style={{display:'grid',gap:'1rem',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,25rem),1fr))'}}>
-      <Chart key={kind} config={config} syncGroup={linked ? 'sales' : undefined}/>
-      {linked && <Chart config={sales} syncGroup="sales"/>}
+      <Chart key={kind} config={config} syncGroup={linked ? 'sales' : undefined} finish={finish} brush/>
+      {linked && <Chart config={sales} syncGroup="sales" finish={finish}/>}
     </div>
   </section>
 }

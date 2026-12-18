@@ -18,4 +18,5 @@ export interface PlotProps extends ChartConfig {
   series: readonly (ChartSeries & { color: string })[];
   active: number | null;
   select: (index: number) => void;
+  glow?: boolean;
 }

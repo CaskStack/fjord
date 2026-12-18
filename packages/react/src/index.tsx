@@ -148,6 +148,7 @@ export * from './segments.js'
 export * from './split.js'
 export * from './dashboard.js'
 export * from './analytics.js'
+export * from './agent.js'
 export * from './chat.js'
 export * from './floating.js'
 

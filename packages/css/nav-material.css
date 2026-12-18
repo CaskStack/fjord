@@ -32,6 +32,7 @@
           padding:.25rem;
           scrollbar-width:thin;
         }
+        :is(:scope,*).fj-tabs > [role=tablist]::before { content:none }
         :is(:scope,*).fj-tabs > [role=tablist] > button {
           border:0;
           color:var(--fj-text);
@@ -91,7 +92,7 @@
     :is(:scope,*).fj-tabs > [role=tablist], :is(:scope,*).fj-accordion > details, :is(:scope,*).fj-menu > :is(summary,div) {
       background:var(--fj-surface); border-color:var(--fj-border); backdrop-filter:none; box-shadow:none;
     }
-    :is(:scope,*).fj-tabs > [role=tablist]::after { content:none }
+    :is(:scope,*).fj-tabs > [role=tablist]::before, :is(:scope,*).fj-tabs > [role=tablist]::after { content:none }
     :is(:scope,*).fj-tabs > [role=tablist] > button[aria-selected=true] { background:var(--fj-primary); color:var(--fj-on-primary) }
   }
 }

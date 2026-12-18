@@ -24,6 +24,56 @@ test('charts render finite SVG geometry on the server with mixed signs, zeroes a
   }
 })
 
+const css = html => html.match(/<style>([^]*?)<\/style>/)[1]
+const sample = (kind, extra) => full(kind, extra).replace(/<style>[^]*?<\/style>/,'')
+const full = (kind, extra) => renderToStaticMarkup(createElement(Chart, {...extra, config:{kind, title:'Report',
+  labels:['Jan','Feb','Mar','Apr'], series:[{name:'A',values:[1,2,3,4]},{name:'B',values:[2,1,-1,3]}]}}))
+
+test('server markup holds the final geometry and leaves motion to gated CSS', () => {
+  const area = sample('area'), bars = sample('grouped-bar')
+  // The drawn line is a full path. Only an animation supplies a dash offset.
+  assert.match(area, /<path class="fj-chart-draw" pathLength="1" d="M[\d.,L]+" fill="none"/)
+  assert.match(area, /<path class="fj-chart-fill fj-chart-g" d="M[\d.,L]+Z"/)
+  assert.match(bars, /<g fill="#087dba" class="fj-chart-grow" style="--fj-chart-base:[\d.]+px">/)
+  for (const html of [area, bars]) assert.doesNotMatch(html, /stroke-dashoffset|scale\(|opacity="0"|opacity:0/)
+  {
+    const [before, gated] = css(full('area')).split('@media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){')
+    assert.ok(gated, 'expected the shared reduced motion gate')
+    assert.doesNotMatch(before, /\b(transition|animation)\s*:/)
+    assert.match(gated, /var\(--fj-motion-time,\.2s\) var\(--fj-motion-ease,cubic-bezier\(\.23,1,\.32,1\)\)/)
+    // Each entry lasts one and a half beats and the stagger stops at 160ms.
+    assert.deepEqual([...gated.matchAll(/animation-delay:(\d+)ms/g)].map(m => +m[1]), [20,40,60,80,100,120,140,160])
+  }
+})
+
+test('the glow finish is opt in and adds gradients and a halo without touching text', () => {
+  const plain = sample('grouped-bar')
+  assert.doesNotMatch(plain, /data-fjord-finish|<filter|filter=|-bar-/)
+  assert.doesNotMatch(sample('area', {finish:'flat'}), /data-fjord-finish|<filter|filter=/)
+  const bars = sample('grouped-bar', {finish:'glow'})
+  assert.match(bars, /<figure[^>]+data-fjord-finish="glow"/)
+  assert.match(bars, /<filter id="([^"]+)-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="300">/)
+  assert.match(bars, /<rect [^>]*class="fj-chart-g" fill="url\(#[^)]+-bar-0\)"/)
+  assert.match(sample('area', {finish:'glow'}), /<path class="fj-chart-draw"[^>]+filter="url\(#[^)]+-glow\)"/)
+  for (const kind of ['area','grouped-bar','heatmap','combo'])
+    assert.doesNotMatch(sample(kind, {finish:'glow'}), /<text[^>]+filter=/, kind)
+  // Forced colors, a contrast preference and the contrast preset all drop the finish.
+  const rules = css(full('grouped-bar', {finish:'glow'}))
+  assert.match(rules, /@media\(forced-colors:active\),\(prefers-contrast:more\)\{\[data-fjord-chart\] svg \*\{filter:none\}/)
+  assert.match(rules, /\[data-fjord-preset=contrast\] \[data-fjord-chart\] svg \*\{filter:none\}/)
+  assert.match(rules, /\[data-fjord-preset=contrast\] \[data-fjord-finish\] \.fj-chart-g\{fill:inherit\}/)
+})
+
+test('the range brush is offered for time series only, with two named sliders', () => {
+  const area = sample('area', {brush:true})
+  assert.match(area, /role="group" aria-label="Range shown in Report"/)
+  assert.match(area, /<input type="range" min="0" max="3" aria-valuetext="Jan" aria-label="Start of range shown in Report" value="0"\/>/)
+  assert.match(area, /aria-valuetext="Apr" aria-label="End of range shown in Report" value="3"\/>/)
+  for (const kind of ['stacked-area','sparkline']) assert.match(sample(kind, {brush:true}), /Range shown in/, kind)
+  for (const kind of ['grouped-bar','stacked-bar','heatmap','combo']) assert.doesNotMatch(sample(kind, {brush:true}), /Range shown in/, kind)
+  assert.doesNotMatch(sample('area'), /Range shown in/)
+})
+
 test('invalid dimensions and weights produce a message instead of a misleading chart', () => {
   for (const [kind,rows] of [['area',[[]]],['heatmap',[[1],[2,3]]],['area',[[Infinity]]],
     ['combo',[[1]]],['gauge',[[101]]],['bubble',[[1],[2],[-1]]],['scatter',[[1]]],
@@ -84,6 +134,70 @@ test('inspection tracks labels across reorder, filtering and unmounts, and legen
     assert.equal(linked(),'Jan · Total 1')
     await update(null)
     assert.match(linked(),/Select a point/)
+    // Series keep their nodes across legend changes, so shared geometry can ease.
+    await update(months,['A','B'])
+    const kept = find('figure svg path.fj-chart-draw')
+    await act(()=>find('[aria-pressed]').nextSibling.click())
+    assert.equal(find('figure svg path.fj-chart-draw'),kept)
+    assert.equal(document.querySelectorAll('figure:first-child path.fj-chart-draw').length,1)
+    // Pointer and keyboard inspection draw the same plot.
+    const plotOf = () => find('figure svg').innerHTML
+    await act(()=>find('[aria-label="Inspect Orders"]').blur())
+    await act(()=>find('figure svg rect[fill=transparent]:last-child').dispatchEvent(new window.MouseEvent('click',{bubbles:true})))
+    const pointed = plotOf()
+    assert.match(pointed,/<line transform="translate\([\d.]+\)"/)
+    assert.match(pointed,/<circle r="6" transform="translate\([\d.]+ [\d.]+\)"/)
+    await act(()=>find('figure').firstChild.nextSibling.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})))
+    assert.doesNotMatch(plotOf(),/<line transform/)
+    const slider = find('[aria-label="Inspect Orders"]')
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set
+    await act(()=>{ setValue.call(slider,'2'); slider.dispatchEvent(new window.Event('input',{bubbles:true})) })
+    assert.equal(plotOf(),pointed)
+  } finally {
+    await act(()=>root.unmount())
+    Object.assign(global,saved)
+    window.close()
+  }
+})
+
+test('the brush narrows the plot and the inspection range while the table keeps every row', async () => {
+  const {JSDOM} = await import('jsdom')
+  const {act} = await import('react')
+  const {window} = new JSDOM('<main></main>')
+  const saved = {window:global.window,document:global.document,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT}
+  Object.assign(global,{window,document:window.document,IS_REACT_ACT_ENVIRONMENT:true})
+  const {createRoot} = await import('react-dom/client')
+  const root = createRoot(document.querySelector('main'))
+  const labels = ['Jan','Feb','Mar','Apr','May']
+  const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set
+  const move = (name,value) => act(()=>{
+    const input = document.querySelector('[aria-label^="'+name+'"]')
+    setValue.call(input,String(value))
+    input.dispatchEvent(new window.Event('input',{bubbles:true}))
+  })
+  const get = name => document.querySelector('[aria-label^="'+name+'"]')
+  const marks = () => document.querySelectorAll('svg .fj-chart-seq circle').length
+  try {
+    await act(()=>root.render(createElement(Chart,{brush:true,config:{kind:'area',title:'Orders',labels,
+      series:[{name:'A',values:[1,2,3,4,5]}]}})))
+    assert.equal(marks(),5)
+    await move('Start',2)
+    assert.equal(marks(),3)
+    assert.equal(get('Start').getAttribute('aria-valuetext'),'Mar')
+    assert.equal(get('Start').parentNode.textContent,'FromMar')
+    assert.equal(get('Inspect').min,'2')
+    assert.match(document.querySelector('svg').textContent,/^[\d.]+MarAprMay$/)
+    // The ends cannot cross: each keeps at least two labels in view.
+    await move('End',0)
+    assert.equal(get('End').value,'3')
+    await move('Start',4)
+    assert.equal(get('Start').value,'2')
+    assert.equal(marks(),2)
+    // Inspection reports the label under the narrowed plot.
+    await act(()=>document.querySelector('svg rect[fill=transparent]').dispatchEvent(new window.MouseEvent('click',{bubbles:true})))
+    assert.equal(document.querySelector('.fj-chart-readout').textContent,'Mar · A 3')
+    await act(()=>{ document.querySelector('details').open = true; document.querySelector('details').dispatchEvent(new window.Event('toggle')) })
+    assert.equal(document.querySelectorAll('tbody tr').length,5)
   } finally {
     await act(()=>root.unmount())
     Object.assign(global,saved)

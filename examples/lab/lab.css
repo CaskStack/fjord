@@ -77,3 +77,8 @@ dialog::backdrop {background:#03071699}
 pre {white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:48rem){.experiments {grid-template-columns:minmax(0,1fr)} header {gap:.75rem}}
 @media(forced-colors:active){#stars {appearance:auto} #stars:before {display:none}}
+#agent-run {grid-column:1/-1}
+#agent-run .fj-agent {margin-top:1rem}
+#agent-run header {padding:0;border:0;gap:.6rem}
+#agent-run small {font:inherit;letter-spacing:0;color:var(--fj-muted)}
+@media(max-width:48rem){#agent-run .info {padding:1rem .75rem}}

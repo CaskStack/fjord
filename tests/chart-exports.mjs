@@ -65,3 +65,19 @@ test('PNG decode errors release the source and skip download', async t => {
   assert.deepEqual(revoked, ['blob:1'])
   assert.deepEqual(downloads, [])
 })
+
+test('a snapshot finishes running animations and transitions before reading styles', async t => {
+  const {window, svg, blobs} = fixture(t)
+  window.Blob = Blob
+  const rect = svg.querySelector('rect')
+  let finished = 0
+  // Stand in for a bar that is still growing and fading when the download starts.
+  rect.style.opacity = '0'
+  svg.getAnimations = options => {
+    assert.deepEqual(options, {subtree: true})
+    return [{finish() { finished++; rect.style.removeProperty('opacity') }}, {finish() { finished++ }}]
+  }
+  await downloadChart(svg, config, 'svg')
+  assert.equal(finished, 2)
+  assert.doesNotMatch(await blobs[0].text(), /opacity: 0/)
+})

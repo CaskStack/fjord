@@ -1,0 +1,177 @@
+@layer fjord {
+  .fj-agent {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:.85rem;
+    padding:1rem;
+    border:1px solid var(--fj-line);
+    border-radius:calc(1.25 * var(--fj-radius));
+    color:var(--fj-text);
+    background:var(--fj-surface);
+    overflow-wrap:anywhere;
+  }
+  .fj-agent > header, .fj-agent-retry, .fj-agent-status, .fj-context, .fj-tool-head, .fj-approval-actions, .fj-steps > header {
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+  }
+  .fj-agent > header, .fj-agent-retry, .fj-approval-actions, .fj-tool-head {flex-wrap:wrap}
+  .fj-agent > header > div:first-child {flex:1 1 10rem;min-inline-size:0;display:grid;gap:.2rem}
+  .fj-agent-retry, .fj-steps > header {justify-content:space-between}
+  .fj-agent-log {
+    max-block-size:26rem;
+    overflow:auto;
+    padding:.25rem;
+    scrollbar-gutter:stable;
+  }
+  .fj-agent-log > div {display:grid;gap:.75rem}
+  .fj-agent-log > div:empty {display:none}
+  .fj-agent-log [data-part] {min-inline-size:0}
+  .fj-agent-log [data-part=user] {justify-self:end;max-inline-size:90%}
+  .fj-agent-log [data-part=user] > strong {display:block;text-align:end;color:var(--fj-muted);font-size:.83rem}
+  .fj-agent-log [data-part=user] > div {
+    background:var(--fj-primary);
+    color:var(--fj-on-primary);
+    border-radius:var(--fj-radius);
+    margin-block-start:.25rem;
+    padding:.65rem .85rem;
+    line-height:1.5;
+    white-space:pre-wrap;
+  }
+  .fj-agent :is(.fj-agent-log,pre):focus-visible, :is(.fj-tool,.fj-reasoning) > summary:focus-visible, .fj-approval pre:focus-visible {
+    outline:3px solid var(--fj-focus);
+    outline-offset:2px;
+  }
+
+  .fj-agent-status {color:var(--fj-muted);font-size:.9rem;min-inline-size:0}
+  .fj-agent-status > span:first-child {line-height:0;flex:none}
+  .fj-agent-status[data-state=error] {color:var(--fj-danger)}
+  .fj-agent-status > small, .fj-tool-head > small, .fj-steps small, .fj-context > small {color:var(--fj-muted);font-size:.83rem}
+
+  .fj-stream {line-height:1.55;white-space:pre-wrap}
+  .fj-stream[data-streaming]::after {
+    content:"";
+    display:inline-block;
+    inline-size:.5em;
+    block-size:1em;
+    margin-inline-start:.15em;
+    vertical-align:text-bottom;
+    border-radius:.15em;
+    background:currentColor;
+    opacity:.55;
+  }
+
+  .fj-reasoning, .fj-tool, .fj-steps, .fj-approval {
+    border:1px solid var(--fj-line);
+    border-radius:var(--fj-radius);
+    background:color-mix(in srgb,var(--fj-text) 3%,var(--fj-surface));
+  }
+  :is(.fj-reasoning,.fj-tool) > summary {cursor:pointer;list-style:none;border-radius:inherit}
+  :is(.fj-reasoning,.fj-tool) > summary::-webkit-details-marker {display:none}
+  .fj-reasoning > summary, .fj-tool-head {padding:.55rem .75rem;min-block-size:2.75rem;box-sizing:border-box}
+  .fj-reasoning > summary {display:flex;align-items:center;gap:.5rem;color:var(--fj-muted);font-size:.9rem}
+  :is(.fj-reasoning,.fj-tool) > summary::after {
+    content:"";
+    flex:none;
+    margin-inline-start:auto;
+    inline-size:.45rem;
+    block-size:.45rem;
+    border:solid currentColor;
+    border-width:0 2px 2px 0;
+    rotate:45deg;
+    translate:0 -.12rem;
+    opacity:.7;
+  }
+  :is(.fj-reasoning,.fj-tool)[open] > summary::after {rotate:-135deg;translate:0 .12rem}
+  .fj-reasoning > div {
+    padding:0 .75rem .7rem;
+    margin-inline-start:.75rem;
+    border-inline-start:2px solid var(--fj-line);
+    color:var(--fj-muted);
+    font-size:.92rem;
+    line-height:1.55;
+    white-space:pre-wrap;
+  }
+
+  .fj-tool-head > code {font-size:.88rem;font-weight:600}
+  .fj-tool-head > span {flex:1 1 0;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fj-muted);font-size:.9rem}
+  .fj-tool-head > small {margin-inline-start:auto;flex:none}
+  .fj-tool-head > span + small {margin-inline-start:0}
+  .fj-tool[data-state=error] {border-color:color-mix(in srgb,var(--fj-danger) 55%,var(--fj-line))}
+  .fj-tool-body {display:grid;gap:.4rem;padding:0 .75rem .75rem}
+  .fj-tool-body > strong {color:var(--fj-muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  .fj-tool-body > p {margin:0;color:var(--fj-danger)}
+  :is(.fj-tool-body,.fj-approval) > pre {
+    margin:0;
+    padding:.6rem .75rem;
+    max-block-size:12rem;
+    overflow:auto;
+    border-radius:calc(.66 * var(--fj-radius));
+    background:var(--fj-bg);
+    font-size:.84rem;
+    line-height:1.5;
+    white-space:pre-wrap;
+  }
+
+  .fj-agent-glyph {flex:none;color:var(--fj-muted)}
+  .fj-agent-glyph[data-state=pending] {opacity:.5}
+  .fj-agent-glyph[data-state=running] {color:var(--fj-primary)}
+  .fj-agent-glyph[data-state=running] > circle {stroke-dasharray:.7 .3}
+  .fj-agent-glyph[data-state=done] {color:var(--fj-primary)}
+  .fj-agent-glyph[data-state=error] {color:var(--fj-danger)}
+
+  .fj-approval {display:grid;gap:.6rem;padding:.85rem;border-color:var(--fj-border)}
+  .fj-approval > code {font-size:.88rem;font-weight:600}
+  .fj-approval-actions {justify-content:flex-end}
+  .fj-approval > p {display:flex;align-items:center;gap:.4rem;margin:0;color:var(--fj-muted)}
+  .fj-approval[data-state=denied] {opacity:.8}
+
+  .fj-steps {padding:.75rem}
+  .fj-steps > ol {list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.55rem}
+  .fj-steps li {display:flex;gap:.6rem;align-items:flex-start;min-inline-size:0}
+  .fj-steps li > svg {margin-block-start:.2rem}
+  .fj-steps li > div {display:grid;gap:.1rem;min-inline-size:0}
+  .fj-steps li:is([data-state=pending],[data-state=skipped]) {color:var(--fj-muted)}
+  .fj-steps li[data-state=skipped] > div > span:first-child {text-decoration:line-through}
+  .fj-steps li[data-state=active] > div > span:first-child {font-weight:600}
+  .fj-steps-state {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  .fj-context {font-size:.88rem;font-variant-numeric:tabular-nums;gap:.4rem}
+  .fj-context-ring {
+    inline-size:1.15rem;
+    block-size:1.15rem;
+    border-radius:50%;
+    background:conic-gradient(var(--fj-context-ink,var(--fj-primary)) calc(var(--fj-context) * 1turn),var(--fj-line) 0);
+    mask:radial-gradient(circle,#0000 52%,#000 56%);
+  }
+  .fj-context[data-level=high] {--fj-context-ink:light-dark(#96590a,#ffcf70)}
+  .fj-context[data-level=full] {--fj-context-ink:var(--fj-danger);color:var(--fj-danger)}
+
+  /* One short ease-out for every entrance. Nothing scales from zero or bounces. */
+  @media (prefers-reduced-motion: no-preference) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+      .fj-shimmer {
+        background:linear-gradient(100deg,currentColor 35%,color-mix(in srgb,currentColor 35%,transparent) 50%,currentColor 65%) 0 0 / 250% 100%;
+        -webkit-background-clip:text;
+        background-clip:text;
+        -webkit-text-fill-color:transparent;
+        animation:fj-shimmer 1.8s linear infinite;
+      }
+      .fj-stream[data-streaming] > span:not(:first-child) {animation:fj-agent-in .28s cubic-bezier(.23,1,.32,1) both}
+      .fj-stream[data-streaming]::after {animation:fj-pulse .7s ease-in-out infinite alternate}
+      .fj-agent-log [data-part], :is(.fj-reasoning,.fj-tool)[open] > div {animation:fj-agent-rise .24s cubic-bezier(.23,1,.32,1) both}
+      :is(.fj-reasoning,.fj-tool) > summary::after {transition:rotate .2s cubic-bezier(.23,1,.32,1),translate .2s cubic-bezier(.23,1,.32,1)}
+      .fj-agent-glyph[data-state=running] {animation:fj-spin 1s linear infinite}
+      .fj-agent-glyph:is([data-state=done],[data-state=error]) > path {stroke-dasharray:1;animation:fj-agent-draw .3s cubic-bezier(.23,1,.32,1) both}
+      .fj-context-ring {transition:background .25s ease-out}
+    }
+  }
+  @keyframes fj-shimmer {from {background-position:100% 0} to {background-position:-150% 0}}
+  @keyframes fj-agent-in {from {opacity:0;filter:blur(3px)}}
+  @keyframes fj-agent-rise {from {opacity:0;translate:0 .35rem}}
+  @keyframes fj-agent-draw {from {stroke-dashoffset:1}}
+  @media (forced-colors: active) {
+    .fj-context-ring {background:conic-gradient(CanvasText calc(var(--fj-context) * 1turn),GrayText 0)}
+    .fj-agent-log [data-part=user] > div {border:1px solid}
+  }
+}

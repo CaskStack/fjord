@@ -11,7 +11,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 ## Install Fjord 2.0
 
-**2.0.0** adds two optional packages. [Workspace](packages/workspace/README.md) supplies a React application shell, a virtualized data grid with spreadsheet exports, a dashboard editor and multistep forms. Its theme utilities also work without React. [Vue](packages/vue/README.md) supplies seven native components and a Nuxt plugin.
+**2.0.0** adds two optional packages. [Workspace](packages/workspace/README.md) supplies a React application shell, a virtualized data grid with spreadsheet exports, a dashboard editor and multistep forms. Its theme utilities also work without React. [Vue](packages/vue/README.md) supplies 15 native components, including the agent run components, and a Nuxt plugin.
 
 To try this checkout before the Pages archives update, run the following with Node 24 and Python 3. Replace `workspace` with `vue` or `nuxt` to try the other starters.
 
@@ -145,6 +145,36 @@ Choose an ambient background with `data-fjord-background`. Aurora, Glacier, Midn
 
 Overrides inherit independently of material presets. Keep custom values close to the controls they style. Choose `liquid` (default), `spring`, `soft`, `reduced` or `none` with `data-fjord-motion` for material interactions. User accessibility preferences take priority over decorative effects. Check contrast with real content in both modes, especially over images.
 
+### Motion
+
+`motion.css` is part of the stylesheet. It adds short CSS transitions to components that the glass morph does not move. It needs no JavaScript.
+
+| Component | What animates |
+| --- | --- |
+| `Accordion`, `Collapsible` | The panel grows to its height and shrinks back. Closing content leaves the tab order at once. |
+| `Tabs` | One underline moves to the selected tab. The new panel fades in. Glass tabs keep their own thumb. |
+| `Switch` | The thumb slides and the track changes color. |
+| `Button` | A press scales the button to 0.97. |
+| `Alert`, field errors, `GlassToast` | The element fades in and settles into place when it appears. |
+| `NotificationCenter`, `KanbanBoard` | A new item or card rises in. A card moved to another column counts as new. |
+| `Progress` | The bar eases to a new `value`. A bar without a value stays native. |
+
+Add `data-fj-enter` to any element to fade it in when it appears, for example the content that replaces a `Skeleton`.
+
+Every transition uses `--fj-motion-time` (0.2s by default) and `--fj-motion-ease`. The time follows `data-fjord-motion="soft"` and `"spring"` up to 0.28s. An element with `data-fjord-motion` resets both tokens, so override them on that element or below it.
+
+`Dialog`, `Drawer`, `Popover`, `Menu` and `CommandPalette` already expand from their trigger. They stay still on the solid material and the contrast preset. `motion.css` does not change them.
+
+To turn the transitions off, set `data-fjord-motion="none"` or `"reduced"` on a container or on `<html>`. `prefers-reduced-motion: reduce` turns them off for the whole page. The end state then appears at once and the tabs use their original border. Browsers without `@starting-style`, `interpolate-size` or anchor positioning also show the end state at once.
+
+### Chart motion
+
+Charts from `@caskstack/fjord-charts` animate with their own styles, which need no stylesheet. Lines draw on, areas and points fade in, bars grow from the zero line and the gauge sweeps to its value, once when the chart mounts. Inspecting a label keeps that mark at full strength and softens the others. Hiding a series in the legend, new data and range changes ease the shared geometry. Chart timing reads `--fj-motion-time` and `--fj-motion-ease`, with the same values as a fallback.
+
+Two props are new on `Chart`. `finish="glow"` shades bars, deepens area fills and adds a soft halo to lines, the gauge arc and the inspected mark. `brush` adds From and To range controls to area, stacked-area and sparkline charts with three or more labels. See the [Charts package](packages/charts/README.md) for the full list.
+
+To turn chart motion off, set `data-fjord-motion="none"` or `"reduced"` on an ancestor or on `<html>`. `prefers-reduced-motion: reduce` has the same effect. The complete chart then appears at once. Forced colors, `prefers-contrast: more` and `data-fjord-preset="contrast"` show flat series colors without the glow halo. Entry uses `@scope`. A browser without it skips the entry animation and shows the finished chart.
+
 ### Interactive controls
 
 [Edit an invitation](https://caskstack.github.io/fjord/docs/#controls) to try the five finishes with a live preview. The example keeps the draft in memory. It sends nothing and stores no data after a reload.
@@ -225,7 +255,7 @@ The React workspace exports 87 components. Import the CSS once. See [the interac
 | Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup, GlassRail, GlassFloatingPanel |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, CommandCenter, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane, DashboardBuilder |
-| Feedback | AssistantChat, NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Feedback | AssistantChat, AgentRun, AgentStatus, StreamingText, Reasoning, ToolCall, ToolApproval, AgentSteps, ContextMeter, NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
 | Data and scheduling | KanbanBoard, VirtualGrid, Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart, TrendChart, DonutChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
@@ -369,6 +399,55 @@ export function Review({ job, run, busy }: Props) {
 ```
 
 Pass a null job before starting. Each snapshot contains an ID, draft revision, increasing version, state, progress from 0 to 100 and an array of result strings. The panel follows the supplied state. The caller owns transport and persistence. Omit onStart to hide the start action after approval. See [Review.tsx](examples/laravel-go/Review.tsx) for polling, cancellation and reconnect handling.
+
+## Agent runs
+
+`AgentRun` shows what an agent said and did as one transcript. Your application owns the run and passes `parts` in order. Each part has a stable `id` and one of six types.
+
+| Part | Renders | Use for |
+| --- | --- | --- |
+| `user` | A message bubble | The request that started the run |
+| `text` | `StreamingText` | The reply. Set `streaming` while more text is expected |
+| `reasoning` | `Reasoning` | Model reasoning. It opens while streaming and collapses afterwards |
+| `tool` | `ToolCall` | One tool invocation with its state, arguments and result |
+| `steps` | `AgentSteps` | A plan with one step in progress |
+| `approval` | `ToolApproval` | A decision the agent waits on before it acts |
+
+```tsx
+import { AgentRun, type AgentPart, type AgentState } from '@caskstack/fjord-react'
+
+export function Run({ state, parts, stop, decide }: {
+  state: AgentState
+  parts: AgentPart[]
+  stop: () => void
+  decide: (id: string, approved: boolean) => void
+}) {
+  return <AgentRun label="Research agent" state={state} parts={parts}
+    usage={{ used: 48200, limit: 200000 }} onStop={stop}
+    onApprove={id => decide(id, true)} onDeny={id => decide(id, false)} />
+}
+```
+
+- `state` accepts `idle`, `thinking`, `searching`, `calling`, `writing`, `waiting`, `done`, `error` or `stopped`. It sets the status line and the orb. Stop appears while the agent works and Escape also stops.
+- The log follows new output. It stops following when the reader scrolls up and resumes when they return to the end.
+- Each piece is also exported for use in your own layout: `AgentStatus`, `StreamingText`, `Reasoning`, `ToolCall`, `ToolApproval`, `AgentSteps` and `ContextMeter`.
+- Text, reasoning, arguments and results render as plain text. Objects appear as indented JSON.
+- An approval is a prompt, not a control. Enforce the decision on the server before the tool runs.
+- Entrances use one short ease-out. The shimmer, spinner and entrances stop under `prefers-reduced-motion` and `data-fjord-motion="reduced"` or `"none"` on the container or on `<html>`.
+
+### Agent runs in Vue
+
+`@caskstack/fjord-vue` exports the same pieces as `FjordAgentRun`, `FjordAgentStatus`, `FjordStreamingText`, `FjordReasoning`, `FjordToolCall`, `FjordToolApproval`, `FjordAgentSteps` and `FjordContextMeter`. `app.use(FjordPlugin)` registers them with the other Vue components. Pass `parts` in the same shape as React. `FjordAgentRun` emits `approve` and `deny` with the part `id`. Pass `onStop` and `onRetry` as props to show the Stop and Retry buttons, as `onAlways` on `FjordToolApproval` shows Always allow.
+
+```vue
+<FjordAgentRun label="Research agent" :state="state" :parts="parts"
+  :usage="{ used: 48200, limit: 200000 }" :onStop="stop"
+  @approve="id => decide(id, true)" @deny="id => decide(id, false)" />
+```
+
+### Agent runs in plain HTML
+
+`agent.css` styles hand-written markup with the same class names, `data-*` attributes and roles as the components. No script is needed except to append text, change a `data-state` value or handle clicks. See [Agent run in plain HTML](packages/css/README.md#agent-run-in-plain-html) for copyable markup for each piece and for a whole run, and the Agent run panel in the [controls lab](examples/lab/index.html) for a working page.
 
 ## Orb appearances
 

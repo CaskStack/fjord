@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { PlotProps } from './types.js'
 
 const compact = new Intl.NumberFormat('en', { maximumSignificantDigits: 3 })
@@ -12,7 +12,7 @@ function shorten(label: string, limit: number) {
   return chars.length <= limit ? label : chars.slice(0, limit - 1).join('') + '…'
 }
 
-export function plot({ id, kind, labels, series, active, select }: PlotProps): ReactNode {
+export function plot({ id, kind, labels, series, active, select, glow }: PlotProps): ReactNode {
   const heat = kind === 'heatmap'
   const spark = kind === 'sparkline'
   const stacked = kind === 'stacked-bar' || kind === 'stacked-area'
@@ -45,26 +45,39 @@ export function plot({ id, kind, labels, series, active, select }: PlotProps): R
   const barCount = kind === 'combo' ? series.length - 1 : kind === 'grouped-bar' ? series.length : 1
   const barWidth = Math.min(step * .76 / Math.max(1, barCount), 76)
 
+  const halo = glow ? 'url(#' + id + '-glow)' : undefined
+  // Series keep their nodes across legend changes so shared geometry can ease.
   function draw(row: typeof rows[number], j: number) {
     const { color, name } = series[j]
     if (heat) {
       const h = rowHeight * .95
       const cy = top + (j + .5) * rowHeight
-      return <g key={j} fill={color}>
+      return <g key={name} fill={color} className="fj-chart-seq">
         <text x={left - 10} y={cy} textAnchor="end" dominantBaseline="middle"
           fill="currentColor" fontSize={Math.min(15, rowHeight * .85)}>{shorten(name, 12)}</text>
         {row.map(({ v }, i) =>
           <rect key={i} x={x(i) - .48 * step} y={cy - h / 2} width={step * .96}
-            height={h} rx={Math.min(6, step * .12)} fillOpacity={.08 + .92 * (v - low) / (high - low)} />)}
+            height={h} rx={Math.min(6, step * .12)} fillOpacity={.08 + .92 * (v - low) / (high - low)}
+            stroke={active === i ? 'currentColor' : undefined} strokeWidth="2" />)}
       </g>
     }
     if (kind === 'grouped-bar' || kind === 'stacked-bar' || (kind === 'combo' && j < barCount)) {
       const offset = stacked ? -.5 : j - barCount / 2
-      return <g key={j} fill={color}>
+      const shade = id + '-bar-' + j
+      // Bars grow from the zero line, so stacks and negative values stay joined.
+      return <g key={name} fill={color} className="fj-chart-grow" style={{ '--fj-chart-base': y(0) + 'px' } as CSSProperties}>
         {row.map(({ start, end }, i) =>
           <rect key={i} x={x(i) + (offset + .04) * barWidth} width={barWidth * .92}
             y={Math.min(y(start), y(end))} height={Math.abs(y(end) - y(start))}
+            className={glow ? 'fj-chart-g' : undefined} fill={glow ? 'url(#' + shade + ')' : undefined}
+            filter={active === i ? halo : undefined}
             rx={stacked ? 0 : Math.min(5, barWidth * .15)} opacity={active === null || active === i ? 1 : .65} />)}
+        {glow && <defs>
+          <linearGradient id={shade} x2="0" y2="1">
+            <stop stopColor={color} />
+            <stop offset="1" stopColor={color} stopOpacity=".6" />
+          </linearGradient>
+        </defs>}
       </g>
     }
 
@@ -76,10 +89,10 @@ export function plot({ id, kind, labels, series, active, select }: PlotProps): R
     let base: string[] = []
     const flush = () => {
       if (edge.length > 1) bands.push(<g key={bands.length}>
-        {!spark && kind !== 'combo' && <polygon points={edge.concat(base.reverse()).join(' ')}
-          fill={'url(#' + gradient + ')'} />}
-        <polyline points={edge.join(' ')} fill="none" stroke={color} strokeLinejoin="round"
-          strokeLinecap="round" strokeWidth={spark ? 4 : 3} />
+        {!spark && kind !== 'combo' && <path className="fj-chart-fill fj-chart-g"
+          d={'M' + edge.concat(base.reverse()).join('L') + 'Z'} fill={'url(#' + gradient + ')'} />}
+        <path className="fj-chart-draw" pathLength={1} d={'M' + edge.join('L')} fill="none" stroke={color}
+          strokeLinejoin="round" strokeLinecap="round" strokeWidth={spark ? 4 : 3} filter={halo} />
       </g>)
       edge = []
       base = []
@@ -101,20 +114,23 @@ export function plot({ id, kind, labels, series, active, select }: PlotProps): R
       base.push(x(i) + ',' + y(start))
     })
     flush()
-    return <g key={j}>
+    const lift = glow ? .2 : 0
+    return <g key={name} fill={color}>
       {!spark && kind !== 'combo' && <defs>
         <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="0"
           y1={top} y2={bottom}>
-          {high !== 0 && <stop stopColor={color} stopOpacity={stacked ? .68 : .4} />}
+          {high !== 0 && <stop stopColor={color} stopOpacity={(stacked ? .68 : .4) + lift} />}
           <stop offset={high / (high - low)}
             stopColor={color} stopOpacity={stacked ? .32 : .06} />
-          {low !== 0 && <stop offset="1" stopColor={color} stopOpacity={stacked ? .68 : .4} />}
+          {low !== 0 && <stop offset="1" stopColor={color} stopOpacity={(stacked ? .68 : .4) + lift} />}
         </linearGradient>
       </defs>}
       {bands}
-      {row.map(({ end }, i) => i === active || row.length === 1 || (!spark && step >= 20)
-        ? <circle key={i} fill={color} cx={x(i)} cy={y(end)} r={i === active ? 6 : 3.5} />
-        : null)}
+      <g className="fj-chart-seq">
+        {(row.length === 1 || (!spark && step >= 20)) && row.map(({ end }, i) =>
+          <circle key={i} cx={x(i)} cy={y(end)} r="3.5" opacity={active === null || active === i ? 1 : .5} />)}
+      </g>
+      {active !== null && <circle r="6" filter={halo} transform={`translate(${x(active)} ${y(row[active].end)})`} />}
     </g>
   }
 
@@ -134,7 +150,7 @@ export function plot({ id, kind, labels, series, active, select }: PlotProps): R
       <text key={i} x={Math.max(left + 25, Math.min(right - 25, x(i)))} y={285} textAnchor="middle" fontWeight={active === i ? 700 : 400}>
         {shorten(label, Math.min(12, Math.floor(step * stride / 10)))}
       </text>)}
-    {active !== null && <line x1={x(active)} x2={x(active)} y1={top} y2={bottom}
+    {active !== null && <line transform={`translate(${x(active)})`} y1={top} y2={bottom}
       stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" opacity=".75" />}
     {labels.map((_, i) => <rect key={i} x={left + i * step} width={step} height={300}
       fill="transparent" onPointerEnter={() => select(i)} onClick={() => select(i)} />)}

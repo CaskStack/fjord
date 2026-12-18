@@ -42,8 +42,9 @@
       background: currentColor;
       border-radius: 50%;
     }
+    .fj-choice input[role="switch"]:checked::before { transform: translateX(1.25rem); }
+    .fj-choice input[role="switch"]:checked:dir(rtl)::before { transform: translateX(-1.25rem); }
     .fj-choice input[role="switch"]:checked {
-      justify-items: end;
       background: var(--fj-primary);
       color: var(--fj-on-primary);
     }

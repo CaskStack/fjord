@@ -51,7 +51,7 @@ function VueExample({demo}){
   return <div ref={el}/>
 }
 
-const sizes={AnalyticsDashboard:750,WorkspaceShell:680,DashboardBuilder:550,AppShell:550,DataGrid:650,DataTable:520,VirtualGrid:430,Calendar:460,Scheduler:620,KanbanBoard:530,AssistantChat:430,SmartForm:450,Chart:540,BarChart:395,TrendChart:410,LineChart:385,DonutChart:400,RichTextEditor:440,ActivityPanel:420,SplitPane:430,PageHeader:480}
+const sizes={AnalyticsDashboard:750,WorkspaceShell:680,DashboardBuilder:550,AppShell:550,DataGrid:650,DataTable:520,VirtualGrid:430,Calendar:460,Scheduler:620,KanbanBoard:530,AssistantChat:430,AgentRun:640,ToolApproval:330,AgentSteps:300,SmartForm:450,Chart:540,BarChart:395,TrendChart:410,LineChart:385,DonutChart:400,RichTextEditor:440,ActivityPanel:420,SplitPane:430,PageHeader:480}
 function Example({item,mini=false}){
   const {Demo,name}=item
   const wrap=useRef(null)

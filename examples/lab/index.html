@@ -98,6 +98,38 @@
           </details>
         </div>
       </article>
+      <article class="fj-pane" id="agent-run" aria-labelledby="agent-title">
+        <div class="info">
+          <small>03 &nbsp; / &nbsp; AGENTS</small>
+          <h2 id="agent-title">Agent run</h2>
+          <p>Plain HTML with the agent styles. The only script appends text and answers the approval.</p>
+          <section class="fj-agent fj-pane" aria-labelledby="run-name" data-state="waiting" data-fjord-material="solid">
+            <header>
+              <div>
+                <strong id="run-name">Research agent</strong>
+                <div role="status" class="fj-agent-status" id="run-status" data-state="waiting"><span aria-hidden="true"><span class="fj-orb" data-state="breathing" data-appearance="aurora" style="--fj-orb-size:22px"><span class="fj-wave"></span></span></span><span>Waiting for approval</span></div>
+              </div>
+              <div role="meter" aria-label="Context" aria-valuemin="0" aria-valuemax="100" aria-valuenow="84" aria-valuetext="84%, 168K of 200K tokens" class="fj-context" data-level="high" style="--fj-context:0.84"><span aria-hidden="true" class="fj-context-ring"></span><span aria-hidden="true">84%</span><small aria-hidden="true">168K of 200K tokens</small></div>
+            </header>
+            <div class="fj-agent-log" role="log" aria-label="Agent activity" tabindex="0">
+              <div>
+                <div data-part="user"><strong>You</strong><div>Email the June summary to the club.</div></div>
+                <div data-part="reasoning"><details class="fj-reasoning"><summary><span>Thought for 3 seconds</span></summary><div>Find June orders first, then draft the summary.</div></details></div>
+                <div data-part="steps"><section class="fj-steps" aria-labelledby="plan-title"><header><strong id="plan-title">Plan</strong><small>1 of 2 done</small></header><ol>
+                  <li data-state="done"><svg class="fj-agent-glyph" data-state="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.5 3 3 5-6" pathLength="1"/></svg><div><span>Find June orders</span><span class="fj-steps-state">Completed</span></div></li>
+                  <li data-state="active" aria-current="step"><svg class="fj-agent-glyph" data-state="running" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5" pathLength="1"/></svg><div><span class="fj-shimmer">Write the summary</span><span class="fj-steps-state">In progress</span></div></li>
+                </ol></section></div>
+                <div data-part="tool"><details class="fj-tool" data-state="done"><summary class="fj-tool-head"><svg class="fj-agent-glyph" data-state="done" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.5 3 3 5-6" pathLength="1"/></svg><code>search_orders</code><span>June 2026</span><small>Completed</small></summary><div class="fj-tool-body"><strong>Input</strong><pre tabindex="0">{ "month": "2026-06" }</pre><strong>Result</strong><pre tabindex="0">{ "orders": 412 }</pre></div></details></div>
+                <div data-part="text"><div class="fj-stream" id="reply" aria-busy="true" data-streaming="true"><span>June had 412 orders.</span></div></div>
+                <div data-part="approval"><div role="group" aria-labelledby="ask" class="fj-approval fj-pane" id="ask-box" data-fjord-material="solid" data-state="pending">
+                  <strong id="ask">Send this email?</strong><code>send_email</code>
+                  <div class="fj-approval-actions" id="ask-actions"><button class="fj-button" type="button" data-variant="secondary" data-answer="denied">Deny</button><button class="fj-button" type="button" data-variant="primary" data-answer="approved">Approve</button></div>
+                </div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
     </div>
     <button class="notes" data-fj-disclosure="fallbacks">Rendering notes</button>
     <div id="fallbacks" hidden>

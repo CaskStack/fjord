@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { useChartTip } from './chart-tip.js'
 import type { MaterialProps } from './material.js'
 
@@ -77,7 +77,8 @@ function Chart({ kind, material, title, description, data, formatValue = String 
         </div>
         <div className="fj-chart-scroll">
           <div className="fj-chart-plot" style={{ minWidth: points.length * 3.25 + 'rem' }}>
-            <svg role="img" aria-labelledby={id + '-title'} width="100%" height="100%">
+            <svg role="img" aria-labelledby={id + '-title'} width="100%" height="100%"
+              style={{ '--fj-chart-base': baseline + '%' } as CSSProperties}>
               <title id={id + '-title'}>{title + ' ' + kind + ' chart. Values are in the data table below.'}</title>
               {ticks.map(tick =>
                 <line key={tick} x1="0" x2="100%" y1={y(tick * magnitude) + '%'} y2={y(tick * magnitude) + '%'}

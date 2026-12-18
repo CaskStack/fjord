@@ -1,0 +1,75 @@
+/* Entrances and state changes outside the glass morph. Dialogs, drawers,
+   popovers and menus keep the flight in layer-material.css. Without
+   @starting-style, interpolate-size or anchors the end state appears at once. */
+@layer fjord {
+  /* The tempo follows data-fjord-motion up to a ceiling. The curve stays
+     fixed because the spring preset overshoots. */
+  :root, [data-fjord-motion] {
+    --fj-motion-ease:cubic-bezier(.23,1,.32,1);
+    --fj-motion-time:min(var(--fj-tempo,.2s),.28s);
+  }
+  /* A value bar that can ease. An indeterminate bar stays native. */
+  @media (forced-colors:none) {
+    .fj-progress[value] { appearance:none; overflow:hidden; border:0; border-radius:1em; background:var(--fj-line) }
+    .fj-progress[value]::-webkit-progress-bar { background:none }
+    .fj-progress[value]::-webkit-progress-value { background:var(--fj-primary) }
+    .fj-progress[value]::-moz-progress-bar { background:var(--fj-primary) }
+  }
+  @keyframes fj-leaving { from, to { interactivity:inert } }
+
+  @media (prefers-reduced-motion:no-preference) {
+    @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+      .fj-button, .fj-choice input[role=switch]::before { transition:transform var(--fj-motion-time) var(--fj-motion-ease) }
+      .fj-button:enabled:active:not([data-fj-pulling]) { transform:scale(.97) }
+      .fj-choice input[role=switch] { transition:background-color var(--fj-motion-time) var(--fj-motion-ease) }
+      .fj-progress[value]::-webkit-progress-value { transition:inline-size var(--fj-motion-time) var(--fj-motion-ease) }
+
+      /* New messages, cards and errors rise into place. data-fj-enter fades
+         in any element, such as content that replaces a skeleton. */
+      :is(.fj-alert,.fj-field > [role=alert],.fj-glass-toast,.fj-notifications li,.fj-kanban li[data-card],.fj-tabs > [role=tabpanel],[data-fj-enter]) {
+        transition:var(--fj-motion-time) var(--fj-motion-ease);
+        transition-property:opacity,translate;
+        @starting-style { opacity:0; translate:0 var(--fj-rise,.5rem) }
+      }
+      :is(.fj-tabs > [role=tabpanel],[data-fj-enter]) { --fj-rise:0 }
+      :is(.fj-alert,.fj-field > [role=alert]) { --fj-rise:-.25rem }
+
+      /* Panels open to their own height. Closing content leaves the tab order
+         at once and stays searchable once closed. */
+      @supports (interpolate-size:allow-keywords) and (interactivity:inert) {
+        :is(.fj-accordion > details,.fj-collapsible) {
+          interpolate-size:allow-keywords;
+          &::details-content {
+            block-size:0;
+            overflow:clip;
+            transition:block-size var(--fj-motion-time) var(--fj-motion-ease),content-visibility var(--fj-motion-time) allow-discrete,overflow var(--fj-motion-time) step-start allow-discrete;
+          }
+          /* An open panel stops clipping once it has grown, so a menu inside can overlap what follows. */
+          &[open]::details-content { block-size:auto; overflow:visible; transition-timing-function:var(--fj-motion-ease),ease,step-end }
+          &:not([open]) > div { animation:fj-leaving var(--fj-motion-time) }
+        }
+      }
+
+      /* One underline follows the selected tab instead of a border on each tab. */
+      @supports (anchor-scope:--fj-tab) and (width:anchor-size(width)) {
+        @media (forced-colors:none) {
+          .fj-tabs > [role=tablist] { position:relative; anchor-scope:--fj-tab }
+          .fj-tabs > [role=tablist] > button[aria-selected=true] { anchor-name:--fj-tab; border-block-end-color:transparent }
+          .fj-tabs > [role=tablist]::before {
+            content:"";
+            position:absolute;
+            position-anchor:--fj-tab;
+            inset-inline-start:anchor(start);
+            bottom:anchor(bottom);
+            width:anchor-size(width);
+            height:3px;
+            background:var(--fj-primary);
+            pointer-events:none;
+            transition:var(--fj-motion-time) var(--fj-motion-ease);
+            transition-property:inset-inline-start,width;
+          }
+        }
+      }
+    }
+  }
+}

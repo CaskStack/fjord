@@ -45,6 +45,16 @@ function reactExample(item) {
     body='<button className="fj-button" onClick={()=>setSaved(true)}>Show notification</button>\n'+body
   }
   if(name==='GlassDock') setup.push('const [current,setCurrent] = useState("#home")')
+  if(name==='AgentRun'){
+    // Replay the documented run one part at a time so the gallery shows each state.
+    setup.push('const [shown,setShown] = useState(5)','const [answer,setAnswer] = useState("pending")',
+      'const replay = () => {\n    setAnswer("pending")\n    for (let n = 0; n <= 5; n++) setTimeout(() => setShown(n), n * 900)\n  }')
+    body='<button className="fj-button" data-variant="secondary" onClick={replay}>Replay</button>\n'+body
+      .replace('state="waiting"','state={answer !== "pending" ? "done" : ["thinking","thinking","thinking","calling","writing","waiting"][shown]}')
+.replace("subject: 'June summary' } },\n  ]}","subject: 'June summary' }, state: answer },\n  ].slice(0, shown)}")
+      .replace("onApprove={id => setNote('Approved ' + id)}",'onApprove={() => setAnswer("approved")}')
+      .replace("onDeny={id => setNote('Denied ' + id)}",'onDeny={() => setAnswer("denied")}')
+  }
   if(name==='Pagination') setup.push('const [page,setPage] = useState(1)')
   if(body.includes('type="submit"')&&name!=='GlassDialog')
     body='<form onSubmit={e=>{e.preventDefault();setNote("Saved")}} onReset={()=>setNote("Reset")}>\n'+body+'\n</form>'
@@ -78,7 +88,13 @@ function vueExample(item) {
   if(name==='FjordProvider') body='<FjordProvider material="glass"><section class="fj-card">Glass surface</section></FjordProvider>'
   if(name==='FjordDialog') body='<button class="fj-button" @click="open=true">Preview</button>\n'+body
   if(name==='FjordButton') body='<FjordButton @click="saved=true">{{ saved ? "Saved" : "Save changes" }}</FjordButton>'
-  const state={FjordDialog:{open:false},FjordField:{subject:'Northern lights'},FjordButton:{saved:false},FjordSelect:{frequency:'weekly'},FjordSwitch:{enabled:true}}[name]||{}
+  const state={FjordDialog:{open:false},FjordField:{subject:'Northern lights'},FjordButton:{saved:false},FjordSelect:{frequency:'weekly'},FjordSwitch:{enabled:true},
+    FjordToolApproval:{answer:'pending'},FjordAgentRun:{state:'waiting',parts:[
+      {type:'user',id:'u',text:'How did June go?'},
+      {type:'tool',id:'t',name:'search_orders',state:'done',summary:'June 2026'},
+      {type:'text',id:'m',text:'June had 412 orders, up 8% on May.'},
+      {type:'approval',id:'a',title:'Send this summary?',tool:'send_email'},
+    ]}}[name]||{}
   const {code,errors}=compileTemplate({source:body,filename:name+'.vue',id:name})
   if(errors.length) throw errors[0]
   const entries=Object.entries(state)

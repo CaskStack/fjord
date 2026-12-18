@@ -49,9 +49,12 @@ const finish = page => page.evaluate(()=>document.getAnimations().forEach(a=>a.f
 const slow = 'style="--fj-motion-time:20s"'
 // Hide the second series and report on its fading copy from inside the page.
 const hide = async () => {
+  const frame = () => new Promise(resolve=>requestAnimationFrame(resolve));
   [...document.querySelectorAll('button')].find(b=>b.textContent.includes('Online')).click()
-  await new Promise(resolve=>requestAnimationFrame(resolve))
-  const ghost = document.querySelector('svg .fj-chart-ghost')
+  // The copy lives for a fixed 300ms of wall time, so sample frame by frame
+  // rather than after a fixed delay that a busy machine can overshoot.
+  let ghost = null
+  for (let i = 0; i < 20 && !ghost; i++) { await frame(); ghost = document.querySelector('svg .fj-chart-ghost') }
   if (!ghost) return null
   const seen = {
     pointer:ghost.getAttribute('pointer-events'),
@@ -59,8 +62,9 @@ const hide = async () => {
     transitions:ghost.getAnimations().map(a=>a.transitionProperty),
     entry:[...new Set(document.querySelector('main svg').getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean))],
   }
-  await new Promise(resolve=>setTimeout(resolve,100))
-  return {...seen,opacity:Number(getComputedStyle(ghost).opacity)}
+  let opacity = 1
+  for (let i = 0; i < 20 && ghost.isConnected && opacity === 1; i++) { await frame(); if (ghost.isConnected) opacity = Number(getComputedStyle(ghost).opacity) }
+  return {...seen,opacity}
 }
 
 async function download(page,format) {
@@ -123,8 +127,12 @@ test('the exit fade is short at the default motion time and stays out of downloa
   await finish(page)
   const [file,end] = await Promise.all([page.waitForEvent('download'),page.evaluate(async ()=>{
     [...document.querySelectorAll('button')].find(b=>b.textContent.includes('Online')).click()
-    await new Promise(resolve=>requestAnimationFrame(resolve))
-    const fade = document.querySelector('svg .fj-chart-ghost').getAnimations()[0].effect.getComputedTiming().endTime
+    let ghost = null
+    for (let i = 0; i < 20 && !ghost?.getAnimations().length; i++) {
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      ghost = document.querySelector('svg .fj-chart-ghost')
+    }
+    const fade = ghost.getAnimations()[0].effect.getComputedTiming().endTime
     // A download taken during the fade leaves the hidden series out.
     document.querySelector('button[aria-label^="Download SVG"]').click()
     return fade

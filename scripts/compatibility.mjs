@@ -6,8 +6,9 @@ const docs = pathToFileURL('dist/docs/index.html')
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch(engine===chromium ? {executablePath:process.env.CHROMIUM_PATH} : {})
   const errors = [], logs = []
+  let page
   try {
-    const page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
+    page = await browser.newPage({viewport:{width:375,height:800}, reducedMotion:'reduce', offline:true})
     page.on('pageerror',error=>errors.push(error.message))
     page.on('console',message=>{ if (['error','warning'].includes(message.type())) logs.push(message.type()+': '+message.text()) })
     const open = async (hash,title) => {
@@ -22,6 +23,13 @@ for (const engine of [chromium,firefox,webkit]) {
     await expect(page.locator('h1')).toHaveText('Campaign composer')
     await expect(finish).toHaveValue('solid')
     await finish.selectOption('glass')
+    // Check the bottom sheet before the form validation step below. Firefox keeps
+    // its native validation bubble on screen, and the bubble swallows pointer input.
+    await open('Drawer','Drawer')
+    await page.getByRole('button',{name:'Open bottom sheet'}).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await open('GlassDialog','GlassDialog')
     const actions = page.getByRole('button',{name:'Actions',exact:true}).first()
     await actions.press('Enter')
@@ -35,40 +43,11 @@ for (const engine of [chromium,firefox,webkit]) {
     await field.press('Enter')
     await expect(field).toBeFocused()
     expect(await field.evaluate(input=>input.validity.patternMismatch)).toBe(true)
+    // A valid entry dismisses Firefox's validation bubble, as typing would for a person.
+    await field.fill('Launch notes')
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(actions).toBeFocused()
-    await open('Drawer','Drawer')
-    {
-      await page.evaluate(()=>{ window.__p=[]; for (const t of ['mousemove','pointerdown','mousedown','pointerup','mouseup','click','pointercancel','dragstart','selectstart','contextmenu']) addEventListener(t,e=>{ if (window.__p.length<40) window.__p.push(t+':'+(e.target.localName||e.target.nodeName)+'.'+(e.target.className||'')+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+' btn'+e.buttons) },{capture:true}) })
-      const b=await page.getByRole('button',{name:'Open bottom sheet'}).boundingBox()
-      const say=async l=>console.error('probe',engine.name(),l,JSON.stringify(await page.evaluate(()=>window.__p.splice(0))))
-      const cx=b.x+b.width/2, cy=b.y+b.height/2
-      const press=async (x,y,l)=>{ await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(200); await say(l+' '+Math.round(x)+','+Math.round(y)) }
-      await page.mouse.move(cx-30,cy-5); await say('move near centre')
-      await press(cx,cy,'centre 1')
-      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
-      await press(b.x+10,b.y+10,'corner 1')
-      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
-      await press(340,120,'blank')
-      await press(cx,cy,'centre 2')
-      console.error('probe',engine.name(),'covering centre',JSON.stringify(await page.evaluate(({cx,cy})=>[...document.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.left<=cx&&r.right>=cx&&r.top<=cy&&r.bottom>=cy}).map(e=>{const c=getComputedStyle(e);return e.localName+'.'+e.className+' pe='+c.pointerEvents+' pos='+c.position+' z='+c.zIndex+' op='+c.opacity+' vis='+c.visibility}),{cx,cy})))
-      console.error('probe',engine.name(),'demo html',JSON.stringify(await page.evaluate(()=>document.querySelector('[aria-haspopup=dialog]').parentElement.outerHTML.slice(0,1500))))
-      console.error('probe',engine.name(),'pseudos',JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('*')].flatMap(e=>['::before','::after','::backdrop'].map(p=>{const c=getComputedStyle(e,p);return c.content!=='none'&&['fixed','absolute'].includes(c.position)?e.localName+'.'+e.className+p+' '+c.position+' pe='+c.pointerEvents+' inset='+[c.top,c.left,c.width,c.height].join('/'):''})).filter(Boolean).slice(0,30))))
-      await page.evaluate(()=>scrollBy(0,120)); await page.waitForTimeout(200)
-      await press(cx,cy,'same viewport point after scroll')
-      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
-      const b2=await page.getByRole('button',{name:'Open bottom sheet'}).boundingBox()
-      await press(b2.x+b2.width/2,b2.y+b2.height/2,'button centre after scroll')
-      await page.evaluate(()=>{document.querySelector('dialog[open]')?.close(); scrollTo(0,0)})
-      console.error('probe',engine.name(),'stack at centre',JSON.stringify(await page.evaluate(({cx,cy})=>document.elementsFromPoint(cx,cy).map(e=>e.localName+'.'+e.className),{cx,cy})))
-      console.error('probe',engine.name(),'open dialogs',await page.evaluate(()=>document.querySelectorAll('dialog[open]').length))
-      await page.evaluate(()=>document.querySelector('dialog[open]')?.close())
-    }
-    await page.getByRole('button',{name:'Open bottom sheet'}).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
     await open('glass-designer','Glass designer')
     const toggle = page.locator('.fgd-scene [role=switch]')
     await toggle.scrollIntoViewIfNeeded()
@@ -143,6 +122,11 @@ for (const engine of [chromium,firefox,webkit]) {
   } catch (error) {
     // Say which engine failed and what the page reported, since CI is the only place some engines run.
     console.error(engine.name(),'failed. Page errors:',JSON.stringify(errors),'Console:',JSON.stringify(logs))
+    const dialogs = await page?.evaluate(()=>[...document.querySelectorAll('dialog')].map(d=>{
+      const {display,visibility,opacity}=getComputedStyle(d), {width,height}=d.getBoundingClientRect()
+      return {label:d.getAttribute('aria-label') || d.querySelector('h2')?.textContent, open:d.open, display, visibility, opacity, width, height}
+    })).catch(()=>null)
+    console.error('Dialogs:',JSON.stringify(dialogs),'URL:',page?.url())
     throw error
   } finally { await browser.close() }
 }

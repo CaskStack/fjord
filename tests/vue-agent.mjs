@@ -30,7 +30,7 @@ function shape(node) {
   }).sort()
   return '<' + node.localName + ' ' + attrs.join(' ') + '>' + [...node.childNodes].map(shape).join('') + '</>'
 }
-const tree = html => JSDOM.fragment(html.replace(/<!--.*?-->/g, '')).firstChild
+const tree = html => JSDOM.fragment(html).firstElementChild
 const noop = () => {}
 const steps = [{ id: '1', title: 'Find', state: 'done' }, { id: '2', title: 'Draft', state: 'active', detail: 'Writing' },
   { id: '3', title: 'Post', state: 'skipped' }]

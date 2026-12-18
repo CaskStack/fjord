@@ -86,7 +86,7 @@ export async function downloadChart(svg: SVGSVGElement, config: ChartConfig, for
   const url = view.URL.createObjectURL(file)
   try {
     link.href = url
-    link.download = (config.title.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'chart') + '.' + format
+    link.download = (config.title.replace(/[^\p{L}\p{N}_]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) || 'chart') + '.' + format
     doc.body.append(link)
     link.click()
   } finally {

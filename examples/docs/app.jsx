@@ -20,6 +20,7 @@ import MaterialPreview from './material-preview.jsx'
 import GlassDesigner from './glass-designer.jsx'
 import ThemeDesigner from './theme.jsx'
 import { components, additions } from './reference.js'
+import { agentPrompt, copyText } from './agent-prompt.js'
 
 const groups = [...new Set(components.map(item => item.group))]
 const studio = 'https://caskstack.github.io/fjord/'
@@ -43,6 +44,15 @@ function Code({text}) {
     <button onClick={copy} aria-live="polite">{status}</button>
     <pre tabIndex={0}><code ref={ref}>{text}</code></pre>
   </div>
+}
+
+function CopyPrompt({item}) {
+  const [status, setStatus] = useState('')
+  async function copy() { setStatus(await copyText(agentPrompt(item))) }
+  return <p className="copy-prompt">
+    <button type="button" onClick={copy}>Copy prompt for AI agent</button>
+    <span role="status" aria-live="polite">{status}</span>
+  </p>
 }
 
 function Water({page}) {
@@ -229,6 +239,7 @@ function App() {
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {page==='start' && <a className="gallery-feature" href={studio+'components/'}>Explore the component gallery ↗</a>}
+        {item && <CopyPrompt key={item.name} item={item}/>}
         {item && <p><a href={studio+'components/#/'+item.name}>Try {item.name} in the gallery ↗</a></p>}
         {page === 'tokens' && <ThemeBuilder/>}
         {page === 'vue' && <>

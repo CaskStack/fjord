@@ -6,6 +6,7 @@ import catalog from 'catalog'
 import Showcase,{Icon} from './showcase.jsx'
 import '../../packages/css/style.css'
 import './gallery.css'
+import {agentPrompt,copyText} from '../docs/agent-prompt.js'
 
 const root=document.querySelector('#app')
 const home=new URL(document.querySelector('link[rel=canonical]').href)
@@ -151,6 +152,11 @@ function Snippet({label,text}){
   return <div className="snippet"><div className="title"><b>{label}</b><button onClick={copy} aria-live="polite"><Icon name="copy" size={15}/>{status}</button></div><pre tabIndex="0"><code ref={ref}>{text}</code></pre></div>
 }
 
+function PromptCopy({item}){
+  const [status,set]=useState('')
+  return <div className="prompt"><button onClick={async()=>set(await copyText(agentPrompt(item,site)))}><Icon name="copy" size={15}/>Copy prompt for AI agent</button><span role="status" aria-live="polite">{status}</span></div>
+}
+
 function Detail({item,saved,toggle,back,mode}){
   const [finish,change]=useState('glass'),[key,restart]=useState(0),[theme,setTheme]=useState(mode)
   const vue=item.group==='Vue', workspace=item.group==='Application workspace'
@@ -179,6 +185,7 @@ function Detail({item,saved,toggle,back,mode}){
     </div>
     <div className="how"><div><h2>Usage</h2><p>{item.props}</p><a href={docs(item)}>Open reference <Icon name="arrow" size={15}/></a>
       {tool&&<a href={site+'docs/#'+tool}>{tool.endsWith('designer')?'Customize in the designer':'See a full example'} <Icon name="arrow" size={15}/></a>}
+      <PromptCopy key={item.name} item={item}/>
       {more.length>0&&<><h2>Related components</h2>{more.map(i=><a className="related" href={section(i.name)} key={i.name}>{display(i)}</a>)}</>}
       </div><div>
         <Snippet label="Install" text={install}/>

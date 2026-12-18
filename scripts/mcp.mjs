@@ -7,6 +7,7 @@ import * as vue from '../packages/vue/dist/index.js'
 import {vueControls} from '../examples/docs/vue-reference.js'
 import * as workspace from '../packages/workspace/dist/index.js'
 import {Chart} from '../packages/charts/dist/index.js'
+import {skillMarkdown} from './skill.mjs'
 import * as react from '../packages/react/dist/index.js'
 
 const {version} = JSON.parse(await readFile('packages/react/package.json','utf8'))
@@ -76,6 +77,12 @@ await writeFile('dist/llms.txt',[
   '- [Package versions and checksums]('+site+'npm/release.json)','',
   '## Components',...registry.components.map(c=>'- ['+c.name+']('+c.url+') '+c.description),''
 ].join('\n'))
+// Installable Claude skill: committed copy for `skills/`, plus the published dist copies.
+const skill=skillMarkdown(registry)
+for (const dir of ['skills/fjord-ui','dist/skills/fjord-ui','packages/mcp/dist/skills/fjord-ui']) {
+  await mkdir(dir,{recursive:true})
+  await writeFile(dir+'/SKILL.md',skill)
+}
 for (const [name,platform] of [['stdio','node'],['worker','browser']]) {
   await build({entryPoints:['packages/mcp/'+name+'.mjs'],bundle:true,format:'esm',platform,
     target:'es2022',outfile:'packages/mcp/dist/'+name+'.mjs',minify:true})

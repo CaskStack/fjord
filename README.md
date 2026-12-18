@@ -32,6 +32,8 @@ Open `dist/docs/index.html` from the distribution for the interactive manual. Th
 
 **1.2.0** adds [Fjord MCP](packages/mcp/README.md), a [component registry](https://caskstack.github.io/fjord/registry.json) and [llms.txt](https://caskstack.github.io/fjord/llms.txt). Run `fjord mcp` from the packaged CLI or install the [standalone MCP server](https://caskstack.github.io/fjord/npm/mcp.tgz).
 
+**Agent tooling.** Every docs and gallery component page has a "Copy prompt for AI agent" button that builds a paste-ready prompt from the reference data. An installable Claude skill is generated at [skills/fjord-ui/SKILL.md](skills/fjord-ui/SKILL.md) (also published as `skills/fjord-ui/SKILL.md` inside the MCP package `dist`): copy the folder to `~/.claude/skills/` or a project's `.claude/skills/`. It is rebuilt from `reference.js` by `npm run build`.
+
 **1.1.1** adds an illuminated inset focus rim for glass controls. Keyboard users retain a solid outline in high contrast. Text fields can also show focus when clicked. Mouse presses are lighter than touch presses.
 
 **1.1.0** expands [menus and dialogs](https://caskstack.github.io/fjord/docs/#GlassDropdown) from their triggers by default. Set `data-fjord-motion="reduced"` for short color fades without elastic motion. The [build metrics](https://caskstack.github.io/fjord/npm/metrics.json) list measured sizes, limits and compatibility coverage. Review the [acceptance checklist](RELEASE.md#release-acceptance-checks) before adopting this build in production.

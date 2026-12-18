@@ -83,3 +83,18 @@ test('glass labels show one focus ring for keyboard use and none on pointer pres
   await expect(label).toHaveCSS('outline-style','solid')
   await expect(toggle).toHaveCSS('outline-style','none')
 })
+
+test('lab agent run is plain HTML: labelled, no overflow at 320px and approval answers without a framework',async ({page})=>{
+  await page.setViewportSize({width:320,height:800})
+  await page.goto('/dist/lab/index.html')
+  const run=page.getByRole('region',{name:'Research agent'})
+  await expect(run.getByRole('meter',{name:'Context'})).toHaveAttribute('aria-valuenow','84')
+  await expect(run.getByRole('log',{name:'Agent activity'})).toBeVisible()
+  await run.locator('.fj-tool > summary').click()
+  await expect(run.locator('.fj-tool')).toHaveAttribute('open','')
+  await run.getByRole('button',{name:'Approve'}).click()
+  await expect(run.locator('.fj-approval')).toHaveAttribute('data-state','approved')
+  await expect(run.locator('.fj-agent-status').last()).toHaveAttribute('data-state','done')
+  await expect(run.locator('#reply')).not.toHaveAttribute('aria-busy','true')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})

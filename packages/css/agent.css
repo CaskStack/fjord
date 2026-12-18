@@ -15,7 +15,7 @@
     align-items:center;
     gap:.6rem;
   }
-  .fj-agent > header, .fj-agent-retry, .fj-approval-actions {flex-wrap:wrap}
+  .fj-agent > header, .fj-agent-retry, .fj-approval-actions, .fj-tool-head {flex-wrap:wrap}
   .fj-agent > header > div:first-child {flex:1 1 10rem;min-inline-size:0;display:grid;gap:.2rem}
   .fj-agent-retry, .fj-steps > header {justify-content:space-between}
   .fj-agent-log {

@@ -52,7 +52,7 @@ for(const args of [['packages/mcp/fjord-mcp.mjs'],['packages/cli/fjord.mjs','mcp
     const grid=await run(c,'get_component',{name:'DataGrid'})
     assert.ok(grid.component.properties.some(p=>p.name==='columns' && p.required))
     assert.ok(grid.dependencies.includes('@caskstack/fjord-charts'))
-    assert.equal((await run(c,'list_components',{group:'Vue'})).total,7)
+    assert.equal((await run(c,'list_components',{group:'Vue'})).total,15)
     const vue=await run(c,'get_example',{name:'Vue.FjordSwitch'})
     assert.match(vue.imports,/fjord-vue/)
     assert.match(vue.template,/v-model/)

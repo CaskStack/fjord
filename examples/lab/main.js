@@ -185,3 +185,18 @@ play.onclick = async () => {
 new MutationObserver(()=>{if(byId('preview').hidden) stop()}).observe(byId('preview'),{attributes:true,attributeFilter:['hidden']})
 document.addEventListener('visibilitychange',()=>{if(document.hidden && playback) stop()})
 window.addEventListener('pagehide',()=>stop())
+
+// Agent run: plain HTML plus a few lines to append text and answer the approval.
+const ask = byId('ask-box')
+ask.addEventListener('click', event => {
+  const answer = event.target.closest('[data-answer]')?.dataset.answer
+  if (!answer) return
+  ask.dataset.state = answer
+  byId('ask-actions').outerHTML = '<p role="status">' + (answer === 'approved' ? 'Approved' : 'Denied') + '</p>'
+  byId('run-status').dataset.state = 'done'
+  byId('run-status').lastElementChild.textContent = 'Done'
+  const reply = byId('reply')
+  reply.removeAttribute('aria-busy')
+  reply.removeAttribute('data-streaming')
+  reply.append(Object.assign(document.createElement('span'), {textContent: answer === 'approved' ? ' Sent to the club.' : ' Nothing was sent.'}))
+})

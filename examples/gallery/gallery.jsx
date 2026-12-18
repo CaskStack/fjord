@@ -154,7 +154,7 @@ function Snippet({label,text}){
 
 function PromptCopy({item}){
   const [status,set]=useState('')
-  return <div className="prompt"><button onClick={async()=>set(await copyText(agentPrompt(item,site)))}><Icon name="copy" size={15}/>Copy prompt for AI agent</button><span role="status" aria-live="polite">{status}</span></div>
+  return <div className="prompt"><button onClick={async()=>{set('');set(await copyText(agentPrompt({...item,code:item.reference},site)))}}><Icon name="copy" size={15}/>Copy prompt for AI agent</button><span role="status" aria-live="polite">{status}</span></div>
 }
 
 function Detail({item,saved,toggle,back,mode}){

@@ -117,7 +117,7 @@ const items=catalog.components.map((item,i)=>{
   const vue=item.group==='Vue'
   const example=vue?vueExample(item):{code:reactExample(item)}
   examples.set('demo:'+i,example.module||example.code)
-  return {...item,code:example.code,properties:undefined,signature:undefined}
+  return {...item,code:example.code,reference:item.code,properties:undefined,signature:undefined}
 })
 const index=items.map((_,i)=>'import Demo'+i+' from "demo:'+i+'"').join('\n')+
   '\nexport default ['+items.map((item,i)=>`{... ${JSON.stringify(item)},Demo:Demo${i}}`).join(',')+']'

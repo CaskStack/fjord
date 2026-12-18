@@ -6,13 +6,16 @@ export function agentPrompt(item, base = site) {
   const vue = item.group === 'Vue' || item.name.startsWith('Vue.')
   const name = item.exportName || item.name.replace(/^Vue\./, '')
   const pkg = item.package || (vue ? '@caskstack/fjord-vue' : '@caskstack/fjord-react')
+  // Same package set as the gallery Install snippet, peers included.
+  const packages = vue ? ['css', 'dom', 'vue'] : pkg.endsWith('workspace') ? ['css', 'react', 'charts', 'workspace']
+    : pkg.endsWith('charts') ? ['css', 'charts'] : ['css', 'react']
   const lines = [
     'Use the Fjord UI ' + (vue ? 'Vue' : 'React') + ' component ' + name + ' in this project.',
     '',
     item.description,
     '',
     'Install and import:',
-    '  npm install ' + base + 'npm/css.tgz ' + base + 'npm/' + (vue ? 'vue' : pkg.endsWith('charts') ? 'charts' : pkg.endsWith('workspace') ? 'workspace' : 'react') + '.tgz',
+    '  npm install ' + (vue ? 'vue@^3.5 ' : 'react@19 react-dom@19 ') + packages.map(p => base + 'npm/' + p + '.tgz').join(' '),
     "  import '@caskstack/fjord-css'",
     '  import { ' + name + " } from '" + pkg + "'",
     '',
@@ -36,6 +39,7 @@ export function agentPrompt(item, base = site) {
 // Copies text; falls back to a hidden textarea and execCommand when the async
 // clipboard is unavailable. Resolves to 'Copied' or 'Copy failed'.
 export async function copyText(text, doc = document) {
+  const focused = doc.activeElement
   try {
     await navigator.clipboard.writeText(text)
     return 'Copied'
@@ -49,5 +53,7 @@ export async function copyText(text, doc = document) {
   let ok = false
   try { ok = doc.execCommand('copy') } catch {}
   area.remove()
+  // select() moved focus to the textarea; give it back so keyboard users keep their place.
+  if (focused && focused !== doc.body && focused.isConnected) focused.focus({ preventScroll: true })
   return ok ? 'Copied' : 'Copy failed'
 }

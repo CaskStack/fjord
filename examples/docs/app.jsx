@@ -48,7 +48,11 @@ function Code({text}) {
 
 function CopyPrompt({item}) {
   const [status, setStatus] = useState('')
-  async function copy() { setStatus(await copyText(agentPrompt(item))) }
+  async function copy() {
+    // Clear first so a repeat copy changes the live region and is announced again.
+    setStatus('')
+    setStatus(await copyText(agentPrompt(item)))
+  }
   return <p className="copy-prompt">
     <button type="button" onClick={copy}>Copy prompt for AI agent</button>
     <span role="status" aria-live="polite">{status}</span>

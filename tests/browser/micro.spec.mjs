@@ -341,8 +341,11 @@ for (const [name,options] of quiet) {
     await button.hover()
     await page.mouse.down()
     await expect(button).toHaveAttribute('data-state','holding')
-    await expect(button.locator('.fj-hold-fill')).toHaveCSS('clip-path','inset(0px)')
+    // The fill steps with the hold instead of sweeping, and fills only once confirmed.
+    expect(await button.locator('.fj-hold-fill').evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('inset(0px)')
     expect(await all()).toEqual([])
+    await expect(button).toHaveAttribute('data-state','done')
+    await expect(button.locator('.fj-hold-fill')).toHaveCSS('clip-path','inset(0px)')
     await expect(log(page)).toHaveText('held')
     await page.mouse.up()
 

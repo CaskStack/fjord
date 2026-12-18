@@ -68,6 +68,7 @@ Materials: crystal, glass, frosted, elevated, solid. Set `data-fjord-material="s
 ### Materials
 
 - [FjordProvider](https://caskstack.github.io/fjord/docs/2.0.0/#FjordProvider) Set a shared surface, color mode and background for a section or an entire app.
+- [AmbientBackground](https://caskstack.github.io/fjord/docs/2.0.0/#AmbientBackground) Fill a section with a slow mesh gradient, film grain or fluted glass behind the content.
 
 ### Forms
 
@@ -93,6 +94,8 @@ Materials: crystal, glass, frosted, elevated, solid. Set `data-fjord-material="s
 - [RadioGroup](https://caskstack.github.io/fjord/docs/2.0.0/#RadioGroup) Present mutually exclusive choices under a shared legend.
 - [Switch](https://caskstack.github.io/fjord/docs/2.0.0/#Switch) Express an on or off setting with a labeled native checkbox.
 - [Select](https://caskstack.github.io/fjord/docs/2.0.0/#Select) Offer a compact native choice list with built-in field feedback.
+- [HoldButton](https://caskstack.github.io/fjord/docs/2.0.0/#HoldButton) Confirm a destructive action by pressing and holding, with a fill that shows the time left.
+- [SlideToConfirm](https://caskstack.github.io/fjord/docs/2.0.0/#SlideToConfirm) Confirm by dragging a thumb to the end of a track.
 
 ### Navigation
 
@@ -144,6 +147,8 @@ Materials: crystal, glass, frosted, elevated, solid. Set `data-fjord-material="s
 - [Badge](https://caskstack.github.io/fjord/docs/2.0.0/#Badge) Identify a category or state in a compact inline label.
 - [Alert](https://caskstack.github.io/fjord/docs/2.0.0/#Alert) Announce an update or call attention to an error.
 - [Avatar](https://caskstack.github.io/fjord/docs/2.0.0/#Avatar) Show a person’s photo with initials as the fallback.
+- [RollingNumber](https://caskstack.github.io/fjord/docs/2.0.0/#RollingNumber) Roll each digit to a new value in tabular numerals.
+- [playFjordSound](https://caskstack.github.io/fjord/docs/2.0.0/#playFjordSound) Play a short synthesized tick for a user action, only where sound is switched on.
 
 ### Data and scheduling
 

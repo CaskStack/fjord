@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ComponentPropsWithoutRef, type CSSProperties } from 'react'
-import { mountAmbient, type AmbientHandle, type AmbientShader } from '../../orbs/dist/ambient.js'
+import { mountAmbient, type AmbientHandle } from '../../orbs/dist/ambient.js'
 
-export type { AmbientShader }
+/** The ambient shaders. Kept here so the published declarations need no sibling package. */
+export type AmbientShader = 'mesh' | 'grain' | 'fluted'
 
 export type AmbientBackgroundProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** mesh, grain or fluted. */
@@ -24,7 +25,9 @@ export function AmbientBackground({ shader = 'mesh', colors, speed = 1, maxPixel
   const palette = (colors?.length ? colors : fallback).slice(0, 5)
   const key = palette.join('|')
   const vars: Record<string, string> = {}
-  for (let i = 0; i < 5; i++) vars['--fj-ambient-' + (i + 1)] = palette[Math.min(i, palette.length - 1)]
+  // Same rule as the renderer: pad to three with the last colour, then wrap.
+  const base = palette.length < 3 ? [...palette, ...Array(3 - palette.length).fill(palette[palette.length - 1])] : palette
+  for (let i = 0; i < 5; i++) vars['--fj-ambient-' + (i + 1)] = base[i % base.length]
   useEffect(() => {
     const current = mountAmbient(element.current!, { shader, colors: palette, speed, maxPixelRatio })
     handle.current = current

@@ -20,7 +20,9 @@ test('ambient background is decorative and carries its colors for the CSS fallba
   assert.equal(sky.childElementCount,0)
   assert.equal(sky.style.getPropertyValue('--fj-ambient-1'),'#010203')
   assert.equal(sky.style.getPropertyValue('--fj-ambient-3'),'#203040')
-  assert.equal(sky.style.getPropertyValue('--fj-ambient-5'),'#203040')
+  // Server markup pads like the renderer: wrap around after the given colours.
+  assert.equal(sky.style.getPropertyValue('--fj-ambient-4'),'#010203')
+  assert.equal(sky.style.getPropertyValue('--fj-ambient-5'),'#102030')
   const plain = render(h(AmbientBackground))
   assert.equal(plain.dataset.shader,'mesh')
   assert.ok(plain.style.getPropertyValue('--fj-ambient-4'))
@@ -45,8 +47,10 @@ test('without WebGL2 the renderer keeps the gradient fallback and cleans up', ()
   assert.equal(handle.frames,0)
   handle.destroy()
   assert.equal(host.dataset.ambient,undefined)
+  // The host gets back the data-shader it had (none), so the fluted fallback ridges cannot linger.
+  assert.equal(host.dataset.shader,undefined)
   handle.update({shader:'mesh'})
-  assert.equal(host.dataset.shader,'grain')
+  assert.equal(host.dataset.shader,undefined)
 })
 
 test('the React wrapper mounts the fallback renderer, follows props and unmounts cleanly', async () => {

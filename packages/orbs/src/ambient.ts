@@ -126,6 +126,7 @@ export function mountAmbient(element: HTMLElement, options: AmbientOptions = {})
   // Inline colours the host carried before mounting come back on destroy.
   const names = [1, 2, 3, 4, 5].map(n => '--fj-ambient-' + n);
   const before = names.map(name => [element.style.getPropertyValue(name), element.style.getPropertyPriority(name)]);
+  const shaderBefore = element.dataset.shader;
 
   const paint = () => {
     element.dataset.shader = settings.shader;
@@ -158,6 +159,8 @@ export function mountAmbient(element: HTMLElement, options: AmbientOptions = {})
       destroyed = true;
       teardown();
       delete element.dataset.ambient;
+      if (shaderBefore === undefined) delete element.dataset.shader;
+      else element.dataset.shader = shaderBefore;
       names.forEach((name, i) => {
         const [value, priority] = before[i];
         if (value) element.style.setProperty(name, value, priority);

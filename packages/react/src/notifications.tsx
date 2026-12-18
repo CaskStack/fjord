@@ -30,7 +30,8 @@ export function NotificationCenter({material, label, items, defaultItems = [], o
   latest.current = all
   const unread = all.filter(item => !item.read)
   const visible = onlyUnread ? unread : all
-  useEffect(() => () => { for (const cancel of exits.current.values()) cancel() }, [])
+  // Unmounting mid-fade (say the panel holding the center closes) still reports what the user did.
+  useEffect(() => () => { for (const finish of new Set(exits.current.values())) finish() }, [])
   function update(next: NotificationItem[], moveFocus: boolean) {
     if (moveFocus) toggle.current?.focus({preventScroll:true})
     latest.current = next
@@ -44,13 +45,17 @@ export function NotificationCenter({material, label, items, defaultItems = [], o
     if (!fresh.length) return
     const rows = [...list.current?.children ?? []].filter(row => fresh.includes((row as HTMLElement).dataset.id ?? ''))
     for (const row of rows) row.setAttribute('inert', '')
-    let cancel = () => {}
-    for (const id of fresh) exits.current.set(id, () => cancel())
-    cancel = leave(rows, () => {
+    let cancel = () => {}, settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      cancel()
       for (const id of fresh) exits.current.delete(id)
       for (const row of rows) row.removeAttribute('inert')
       update(change(latest.current), false)
-    })
+    }
+    for (const id of fresh) exits.current.set(id, finish)
+    cancel = leave(rows, finish)
   }
   return <section data-fjord-material={material} className={['fj-notifications fj-pane',className].filter(Boolean).join(' ')} aria-labelledby={heading}>
     <header>
@@ -59,7 +64,11 @@ export function NotificationCenter({material, label, items, defaultItems = [], o
       <button type="button" ref={toggle} aria-pressed={onlyUnread} onClick={() => filter(!onlyUnread)}>Unread only</button>
       <button type="button" disabled={!unread.length}
         onClick={() => onlyUnread
-          ? remove(unread.map(item => item.id), current => current.map(item => ({...item, read:true})))
+          ? remove(unread.map(item => item.id), current => {
+              // Only the rows the user saw fade out; items that arrive meanwhile stay unread.
+              const seen = new Set(unread.map(item => item.id))
+              return current.map(item => seen.has(item.id) ? {...item, read:true} : item)
+            })
           : update(all.map(item => ({...item, read:true})), true)}>Mark all read</button>
     </header>
     {visible.length === 0 ? <p>{onlyUnread ? 'No unread notifications' : 'No notifications'}</p> :

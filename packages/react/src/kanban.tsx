@@ -85,10 +85,21 @@ export function KanbanBoard({
     announce(card.title + ' moved to ' + title + ', position ' + (request.index + 1) + ' of ' + lane.length + '.')
   })
 
-  function move(id: string, {columnId, before}: Target, action = 'select') {
+  // Changes read the newest cards, not the order held on screen during a move, so a quick second move still lands.
+  // A step moves the card up or down its current lane.
+  function move(id: string, place: Target | {step: -1 | 1}, action = 'select') {
     const all = cards ?? local
     const card = all.find(item => item.id === id)
-    if (!card || !lanes.has(columnId) || id === before) return
+    if (!card) return
+    let columnId: string, before: string | undefined
+    if ('step' in place) {
+      columnId = card.columnId
+      const lane = all.filter(item => item.columnId === columnId)
+      const at = lane.indexOf(card) + place.step
+      if (at < 0 || at >= lane.length) return
+      before = lane[place.step < 0 ? at : at + 1]?.id
+    } else ({columnId, before} = place)
+    if (!lanes.has(columnId) || id === before) return
     const lane = all.filter(item => item.columnId === columnId)
     const remaining = lane.filter(item => item.id !== id)
     const index = before === undefined ? remaining.length : remaining.findIndex(item => item.id === before)
@@ -167,11 +178,11 @@ export function KanbanBoard({
                   {columns.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}
                 </select>
                 <button type="button" aria-label={'Move ' + card.title + ' up'} disabled={j === 0}
-                  onClick={() => move(card.id, {columnId:column.id, before:lane[j-1].id}, 'button:first-of-type')}>
+                  onClick={() => move(card.id, {step:-1}, 'button:first-of-type')}>
                   <span aria-hidden="true">↑</span>
                 </button>
                 <button type="button" aria-label={'Move ' + card.title + ' down'} disabled={j === lane.length - 1}
-                  onClick={() => move(card.id, {columnId:column.id, before:lane[j+2]?.id}, 'button:last-of-type')}>
+                  onClick={() => move(card.id, {step:1}, 'button:last-of-type')}>
                   <span aria-hidden="true">↓</span>
                 </button>
               </div>

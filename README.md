@@ -225,7 +225,7 @@ The React workspace exports 87 components. Import the CSS once. See [the interac
 | Liquid glass | GlassButton, GlassButtonGroup, GlassInput, GlassSelect, GlassSlider, GlassSwitch, GlassCheckbox, GlassTextarea, GlassBadge, GlassIconButton, GlassTabs, GlassDock, GlassDropdown, GlassDialog, GlassToast, GlassSegmentedControl, GlassRadioGroup, GlassRail, GlassFloatingPanel |
 | Navigation | GlassNav, FloatingToolbar, CommandPalette, CommandCenter, AppShell, Navbar, Sidebar, Breadcrumb, Tabs, Pagination, Menu, PageHeader, Toolbar, TreeView |
 | Surfaces | Popover, Card, Dialog, Drawer, Accordion, Collapsible, EmptyState, Separator, SplitPane, DashboardBuilder |
-| Feedback | AssistantChat, NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
+| Feedback | AssistantChat, AgentRun, AgentStatus, StreamingText, Reasoning, ToolCall, ToolApproval, AgentSteps, ContextMeter, NotificationCenter, ActivityPanel, ThinkingOrb, Spinner, Skeleton, Progress, Badge, Alert, Avatar |
 | Data and scheduling | KanbanBoard, VirtualGrid, Table, DataTable, Calendar, Scheduler, DatePicker, TimePicker, DateRangePicker, MetricCard, LineChart, BarChart, TrendChart, DonutChart |
 
 Scheduler accepts local date and time strings in YYYY-MM-DD and HH:mm format. Use events and onEventsChange to persist edits in your application. The demo keeps edits in memory. DataTable filters and sorts the rows provided by the caller and uses stable row IDs for selection.
@@ -369,6 +369,41 @@ export function Review({ job, run, busy }: Props) {
 ```
 
 Pass a null job before starting. Each snapshot contains an ID, draft revision, increasing version, state, progress from 0 to 100 and an array of result strings. The panel follows the supplied state. The caller owns transport and persistence. Omit onStart to hide the start action after approval. See [Review.tsx](examples/laravel-go/Review.tsx) for polling, cancellation and reconnect handling.
+
+## Agent runs
+
+`AgentRun` shows what an agent said and did as one transcript. Your application owns the run and passes `parts` in order. Each part has a stable `id` and one of six types.
+
+| Part | Renders | Use for |
+| --- | --- | --- |
+| `user` | A message bubble | The request that started the run |
+| `text` | `StreamingText` | The reply. Set `streaming` while more text is expected |
+| `reasoning` | `Reasoning` | Model reasoning. It opens while streaming and collapses afterwards |
+| `tool` | `ToolCall` | One tool invocation with its state, arguments and result |
+| `steps` | `AgentSteps` | A plan with one step in progress |
+| `approval` | `ToolApproval` | A decision the agent waits on before it acts |
+
+```tsx
+import { AgentRun, type AgentPart, type AgentState } from '@caskstack/fjord-react'
+
+export function Run({ state, parts, stop, decide }: {
+  state: AgentState
+  parts: AgentPart[]
+  stop: () => void
+  decide: (id: string, approved: boolean) => void
+}) {
+  return <AgentRun label="Research agent" state={state} parts={parts}
+    usage={{ used: 48200, limit: 200000 }} onStop={stop}
+    onApprove={id => decide(id, true)} onDeny={id => decide(id, false)} />
+}
+```
+
+- `state` accepts `idle`, `thinking`, `searching`, `calling`, `writing`, `waiting`, `done`, `error` or `stopped`. It sets the status line and the orb. Stop appears while the agent works and Escape also stops.
+- The log follows new output. It stops following when the reader scrolls up and resumes when they return to the end.
+- Each piece is also exported for use in your own layout: `AgentStatus`, `StreamingText`, `Reasoning`, `ToolCall`, `ToolApproval`, `AgentSteps` and `ContextMeter`.
+- Text, reasoning, arguments and results render as plain text. Objects appear as indented JSON.
+- An approval is a prompt, not a control. Enforce the decision on the server before the tool runs.
+- Entrances use one short ease-out. The shimmer, spinner and entrances stop under `prefers-reduced-motion` and `data-fjord-motion="reduced"`.
 
 ## Orb appearances
 

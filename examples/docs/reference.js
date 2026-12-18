@@ -299,6 +299,52 @@ export const reference = [
 }}
   onCancel={() => console.log('Cancel requested')}
   onApprove={() => console.log('Approval requested')} />`],
+    ['AgentRun', 'Show one agent run as a transcript of text, reasoning, tool calls, plans and approvals.',
+      'parts is an ordered array. Each part has a stable id and a type of user, text, reasoning, tool, steps or approval. state drives the status line and orb. onApprove and onDeny receive the approval part id. onStop shows Stop while the agent works and Escape also stops. onRetry shows Retry after an error or a stop. usage adds a context meter. The log follows new output until the reader scrolls up.',
+      `<AgentRun label="Research agent" state="waiting"
+  usage={{ used: 48200, limit: 200000 }}
+  parts={[
+    { type: 'user', id: 'u1', text: 'Email the June summary to the club.' },
+    { type: 'reasoning', id: 'r1', seconds: 4, text: 'I need June orders, then a draft.' },
+    { type: 'tool', id: 't1', name: 'search_orders', state: 'done',
+      summary: 'June 2026', input: { month: '2026-06' }, output: { orders: 412 } },
+    { type: 'text', id: 'm1', text: 'June had 412 orders. The draft is ready.' },
+    { type: 'approval', id: 'a1', title: 'Send this email?', tool: 'send_email',
+      input: { to: 'club@example.com', subject: 'June summary' } },
+  ]}
+  onApprove={id => console.log('Approved ' + id)}
+  onDeny={id => console.log('Denied ' + id)} />`],
+    ['AgentStatus', 'Say what an agent is doing in one line with a matching orb.',
+      'state accepts idle, thinking, searching, calling, writing, waiting, done, error or stopped. label replaces the default text. detail adds secondary text such as elapsed time. appearance accepts aurora, glacier, plasma or nebula. The label shimmers while the agent works unless motion is reduced.',
+      '<AgentStatus state="searching" label="Searching drafts" detail="12s" />'],
+    ['StreamingText', 'Fade in newly received text without animating what is already shown.',
+      'Pass the full text received so far and set streaming while more is expected. The element sets aria-busy while streaming. Text is rendered as plain text with line breaks preserved.',
+      '<StreamingText text="June had 412 orders, up 8% on May." streaming />'],
+    ['Reasoning', 'Disclose a model’s reasoning while it streams and collapse it afterwards.',
+      'Set streaming to open the panel and animate the label. When streaming ends the panel closes unless the reader opened or closed it. seconds sets the closed label, such as Thought for 4 seconds. label overrides it. defaultOpen keeps it open.',
+      `<Reasoning seconds={4} defaultOpen>
+  The request needs June orders first, then a short draft.
+</Reasoning>`],
+    ['ToolCall', 'Show one tool invocation, its state and its arguments and result.',
+      'state accepts pending, running, done, error or denied. summary is a short description beside the name. input and output accept a string or any JSON value and appear when the row is expanded. error adds an alert. Without input, output or error the row does not expand.',
+      `<ToolCall name="search_orders" state="done" summary="June 2026"
+  input={{ month: '2026-06' }} output={{ orders: 412 }} defaultOpen />`],
+    ['ToolApproval', 'Ask a person to allow or deny an action before an agent runs it.',
+      'title is the question. tool and input show exactly what will run. Provide onApprove and onDeny. onAlways adds an Always allow choice. Set state to approved or denied to replace the buttons with the outcome. busy disables the buttons while your request is pending. Enforce the decision on the server.',
+      `<ToolApproval title="Send this email?" tool="send_email"
+  input={{ to: 'club@example.com', subject: 'June summary' }}
+  onApprove={() => console.log('Approved')}
+  onDeny={() => console.log('Denied')} />`],
+    ['AgentSteps', 'List the steps of a plan and mark the one in progress.',
+      'steps have a unique id, a title, an optional detail and a state of pending, active, done, error or skipped. label names the plan. The header counts completed steps.',
+      `<AgentSteps label="Plan" steps={[
+  { id: '1', title: 'Find June orders', state: 'done' },
+  { id: '2', title: 'Draft the summary', state: 'active', detail: 'Writing' },
+  { id: '3', title: 'Send for approval', state: 'pending' },
+]} />`],
+    ['ContextMeter', 'Show how much of a model’s context window a conversation has used.',
+      'used and limit are token counts. label names the meter for assistive technology and defaults to Context. The ring turns amber at 80% and red at 95%.',
+      '<ContextMeter used={168000} limit={200000} />'],
     ['ThinkingOrb', 'Communicate an assistant’s current activity through motion and a spoken status.',
       'appearance accepts dots, aurora, glacier, plasma or nebula. state selects the activity. size is in pixels. amplitude ranges from 0 to 1. label overrides the announcement.',
       `<ThinkingOrb appearance="dots" state="searching"

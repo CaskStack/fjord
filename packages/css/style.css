@@ -1,6 +1,7 @@
 @import "./presets.css";
 @import "./floating.css";
 @import "./chat.css";
+@import "./agent.css";
 @import "./analytics.css";
 @import "./dashboard.css";
 @import "./notifications.css";

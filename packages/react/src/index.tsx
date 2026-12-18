@@ -153,3 +153,4 @@ export * from './chat.js'
 export * from './floating.js'
 
 export * from './actions.js'
+export * from './micro.js'

@@ -56,6 +56,10 @@ function reactExample(item) {
       .replace("onDeny={id => setNote('Denied ' + id)}",'onDeny={() => setAnswer("denied")}')
   }
   if(name==='Pagination') setup.push('const [page,setPage] = useState(1)')
+  if(name==='RollingNumber'){
+    setup.push('const [total,setTotal] = useState(1280)')
+    body='<button className="fj-button" data-variant="secondary" onClick={()=>setTotal(n=>n+347)}>Add sale</button>\n'+body.replace('value={1280}','value={total}')
+  }
   if(body.includes('type="submit"')&&name!=='GlassDialog')
     body='<form onSubmit={e=>{e.preventDefault();setNote("Saved")}} onReset={()=>setNote("Reset")}>\n'+body+'\n</form>'
   if(/href:|href=/.test(body)||['Breadcrumb','Menu','WorkspaceShell'].includes(name)){

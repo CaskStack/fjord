@@ -195,3 +195,77 @@ While the agent works, add a Stop button to the header (`<button class="fj-butto
   <button class="fj-button" type="button" data-variant="secondary">Retry</button>
 </div>
 ```
+
+## Micro-interactions in plain HTML
+
+These pieces need only `style.css`. The behaviour notes say what your script must do; the React components (`HoldButton`, `SlideToConfirm`, `RollingNumber`) do it for you. All movement turns off under `prefers-reduced-motion: reduce` and inside `data-fjord-motion="none"` or `"reduced"` on any ancestor, including `<html>`. The states still change, at once.
+
+### Hold to confirm
+
+```html
+<button class="fj-button fj-hold" type="button" data-tone="danger" data-state="idle"
+  style="--fj-hold-time:1000ms" aria-describedby="hold-hint">
+  <span class="fj-hold-fill" aria-hidden="true"></span>
+  <span class="fj-hold-label">Hold to delete</span>
+</button>
+<span id="hold-hint" class="fj-micro-sr">Press and hold to confirm</span>
+<span role="status" class="fj-micro-sr"></span>
+```
+
+Set `data-state="holding"` on pointerdown and on Enter or Space keydown (ignore `repeat`), and start a timer for the hold time. The fill runs for `--fj-hold-time`. When the timer fires, set `data-state="done"`, write the result to the status and act. On pointerup, pointerleave, pointercancel, keyup or blur before then, clear the timer and set `data-state="idle"`. A click that arrives with no press before it comes from assistive technology: set `data-state="armed"`, announce "Activate again to confirm" and confirm on the next activation.
+
+### Slide to confirm
+
+```html
+<div class="fj-slide" data-state="idle" style="--fj-slide-progress:0">
+  <span class="fj-slide-fill" aria-hidden="true"></span>
+  <span class="fj-slide-text" aria-hidden="true">Slide to send</span>
+  <span class="fj-slide-thumb" role="slider" tabindex="0" aria-label="Slide to send"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" aria-describedby="slide-hint">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+  </span>
+  <span id="slide-hint" class="fj-micro-sr">Slide to the end, or press Enter, to confirm</span>
+  <span role="status" class="fj-micro-sr"></span>
+</div>
+```
+
+Write the thumb position (0 to 1) to `--fj-slide-progress` and keep `aria-valuenow` in step. While a pointer drags the thumb, set `data-state="dragging"`. If it is let go short of the end, set `data-state="settling"` and progress 0: it springs back, the only overshoot Fjord allows. Arrow keys and Page Up or Page Down step it, Escape resets, End or Enter confirm. On confirm, set `data-state="done"`, progress 1 and `aria-valuetext`, and announce the result in the status.
+
+### Rolling number
+
+```html
+<span class="fj-rolling">
+  <span class="fj-micro-sr" aria-live="polite" aria-atomic="true">1,280</span>
+  <span class="fj-rolling-digits" aria-hidden="true">
+    <span class="fj-roll" style="--fj-digit:1"><span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+    <span class="fj-roll-mark">,</span>
+    <span class="fj-roll" style="--fj-digit:2"><span><!-- 0 to 9 --></span></span>
+    <span class="fj-roll" style="--fj-digit:8"><span><!-- 0 to 9 --></span></span>
+    <span class="fj-roll" style="--fj-digit:0"><span><!-- 0 to 9 --></span></span>
+  </span>
+</span>
+```
+
+To change the value, update the hidden text and each column's `--fj-digit`. Reuse columns from the right so units stay units.
+
+### Skeleton to content
+
+```html
+<div class="fj-skeleton-morph" aria-busy="true">
+  <span class="fj-skeleton" aria-hidden="true" style="height:3rem"></span>
+  <p>Loaded content</p>
+</div>
+```
+
+Both share one grid cell, which keeps the larger of the two. When the content is ready, set `aria-busy="false"`: the skeleton fades out where it stands while the content fades in, so nothing below moves. Size the skeleton like the content, or render the content while busy (it stays hidden), so the cell does not grow.
+
+### Finishing touches on existing controls
+
+- `Slider` and `RangeSlider` stretch a few pixels past their ends while dragged beyond them and settle back on release. The value never leaves its bounds.
+- A default `.fj-choice` switch thumb stretches toward its travel while pressed.
+- A trailing layer follows the `.fj-tabs` underline, so a change of tab reads as a short stretch.
+- Add `class="fj-check"` to a checkbox (`<Checkbox className="fj-check" />` in React) to draw its check when it is ticked. Plain checkboxes stay native, and glass materials, forced colors and the contrast preset keep their own boxes.
+
+### Sounds
+
+Sounds are off by default. Opt a region in with `data-fjord-sound="on"` and opt a part back out with `data-fjord-sound="off"`. Fjord synthesizes short ticks with Web Audio, with no audio files, and only from a user action: `Switch` toggles, `HoldButton` and `SlideToConfirm` confirm. From your own handlers, call `playFjordSound(event.currentTarget, 'tick')` from `@caskstack/fjord-react`. The kinds are `tick`, `on`, `off`, `confirm` and `cancel`.

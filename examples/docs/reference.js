@@ -424,6 +424,22 @@ export const reference = [
     { label: 'SMS', value: 14 }
   ]} />`],
   ]),
+  ...section('Forms', [
+    ['HoldButton', 'Confirm a destructive action by pressing and holding, with a fill that shows the time left.',
+      'onConfirm runs after holdMs (default 1000). Releasing early cancels. Enter and Space hold too. A click without a press, as assistive technology sends, arms the button and a second activation confirms. Set holdMs to 0 for an ordinary button. tone="danger" uses the danger color. Without motion the fill appears at once.',
+      '<HoldButton tone="danger" onConfirm={() => console.log("Deleted")}>Hold to delete</HoldButton>'],
+    ['SlideToConfirm', 'Confirm by dragging a thumb to the end of a track.',
+      'label names the slider. onConfirm runs once at the end. Arrow keys and Page Up or Page Down move the thumb, End or Enter confirm at once and Escape resets. Completion is announced with confirmedLabel. A short drag springs back.',
+      '<SlideToConfirm label="Slide to send" onConfirm={() => console.log("Sent")} />'],
+  ]),
+  ...section('Feedback', [
+    ['RollingNumber', 'Roll each digit to a new value in tabular numerals.',
+      'Pass value and optional Intl.NumberFormat format and locales. Screen readers hear the plain value through a polite live region; set live="off" for values that change constantly. Under reduced motion the digits swap at once.',
+      '<RollingNumber value={1280} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />'],
+    ['playFjordSound', 'Play a short synthesized tick for a user action, only where sound is switched on.',
+      'Call it from an event handler with the event target and a kind: tick, on, off, confirm or cancel. It stays silent unless the target or an ancestor has data-fjord-sound="on", never autoplays and needs no audio files. Switch, HoldButton and SlideToConfirm already call it.',
+      '<div data-fjord-sound="on"><button className="fj-button" type="button" onClick={event => playFjordSound(event.currentTarget, "confirm")}>Play confirm sound</button></div>'],
+  ]),
 ]
 
 export const additions = [

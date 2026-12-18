@@ -1,5 +1,6 @@
 import type { MaterialProps } from './material.js';
 import { useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { playFjordSound } from './feel.js';
 
 function cx(base: string, extra?: string) {
   return extra ? base + ' ' + extra : base;
@@ -85,9 +86,15 @@ export function Checkbox({ material, label, className, ...props }: CheckboxProps
 }
 
 export function Switch({ material, label, className, ...props }: CheckboxProps) {
+  const { onChange } = props;
   return (
     <label className="fj-choice">
-      <input data-fjord-material={material} {...props} className={cx('fj-choice-input', className)} type="checkbox" role="switch" />
+      <input data-fjord-material={material} {...props} className={cx('fj-choice-input', className)} type="checkbox" role="switch"
+        onChange={event => {
+          // Silent unless an ancestor opts in with data-fjord-sound="on".
+          playFjordSound(event.currentTarget, event.currentTarget.checked ? 'on' : 'off');
+          onChange?.(event);
+        }} />
       {label}
     </label>
   );

@@ -269,3 +269,21 @@ Both share one grid cell, which keeps the larger of the two. When the content is
 ### Sounds
 
 Sounds are off by default. Opt a region in with `data-fjord-sound="on"` and opt a part back out with `data-fjord-sound="off"`. Fjord synthesizes short ticks with Web Audio, with no audio files, and only from a user action: `Switch` toggles, `HoldButton` and `SlideToConfirm` confirm. From your own handlers, call `playFjordSound(event.currentTarget, 'tick')` from `@caskstack/fjord-react`. The kinds are `tick`, `on`, `off`, `confirm` and `cancel`.
+
+## Motion
+
+`motion.css` holds every entrance, exit and state change outside the glass morph. All of it uses one ease-out curve, `--fj-motion-ease` (`cubic-bezier(.23,1,.32,1)`), and `--fj-motion-time`, which follows the motion setting and is capped at 0.28s. Motion is off under `prefers-reduced-motion: reduce` and inside any element with `data-fjord-motion="none"` or `"reduced"`, `<html>` included. With motion off, elements appear, leave and reorder at once, and the resting layout is the same.
+
+### Enter and exit
+
+Alerts, field errors, Glass toasts, notification rows, kanban cards and any element with `data-fj-enter` fade and rise into place. Each has a matching way out:
+
+- **Toasts and notification rows.** The React `GlassToast` and `NotificationCenter` fade and slide out, then remove the element. `onDismiss` and `onChange` fire when the fade ends, or in the same task as the click when motion is off. The toast keeps its live region and focus until it is removed. A notification row stops taking clicks as it leaves, and focus moves to the toolbar at once, as before.
+- **Alerts and field errors hidden in place.** Setting the `hidden` attribute fades the element out before `display: none` applies.
+- **Your own markup.** Set `data-fj-leaving` on any of the elements above. Wait for its `opacity` transition to finish (`element.getAnimations()`), then remove it. With motion off no transition runs, so remove it straight away when `getAnimations()` is empty.
+
+Tab panels only fade in. The old panel goes at once, so two panels never show together. Dialogs, drawers, popovers and menus keep the glass flight in `layer-material.css`. On solid and contrast surfaces they stay still.
+
+### Reorder
+
+`KanbanBoard` and `DashboardBuilder` animate moves with the View Transitions API (`document.startViewTransition`). While a move runs, each card or widget gets its own `view-transition-name` and the `fj-reorder` view-transition class, and `<html>` gets `data-fj-reordering`. Cards slide from the old place to the new one. The rest of the page is not captured, so it stays live and takes clicks throughout. The cards in flight take pointer clicks again once they settle, under 0.3s later; keyboard focus and key presses are never blocked, and a second move made during the slide still lands. `onChange` and `onLayoutChange` fire in the same task as the move. Only the cards on screen wait one frame so the old order can be captured. Without the API, or with motion off, the list updates at once. Drag and drop, the arrow buttons and the column menu work the same either way. Focus returns to the moved card's control and the position is announced in the board's status region.

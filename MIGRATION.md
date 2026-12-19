@@ -1,4 +1,14 @@
-# Moving from 0.17.0-alpha.0 to 2.5.0
+# Moving from 0.17.0-alpha.0 to 2.5.1
+
+## Coming from 2.5.0
+
+Update all Fjord archives together. Public signatures are unchanged.
+
+- **Vue `FjordDialog`** ignores `cancel` events that bubble from nested controls, so dismissing a file picker no longer closes the dialog. Escape still requests a close.
+- **`SmartForm`** starts an invalid initial date value as empty, matching the blank native input. Optional date fields submit `''`; required ones ask for a date.
+- **`PeriodSwitcher`**, when controlled, announces the latest choice even if an earlier click commits late.
+- **`AnalyticsDashboard`** calls `onWidgetsChange` when another view with the same `storageKey` changes the layout. Saving a widget that view removed announces the removal and leaves storage unchanged.
+- **`Popover` tooltips** dismissed with Escape stay hidden until the pointer leaves and re-enters the trigger, focus leaves and returns, or the trigger is clicked.
 
 ## Coming from 2.4.0
 

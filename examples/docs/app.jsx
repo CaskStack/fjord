@@ -121,7 +121,7 @@ function Intro() {
     <Code text={'npm install '+studio+'npm/css.tgz '+studio+'npm/react.tgz'}/>
     <p>Import the stylesheet once.</p>
     <Code text={"import '@caskstack/fjord-css'\nimport { GlassButton } from '@caskstack/fjord-react'\n\nexport function Submit() {\n  return <GlassButton type=\"submit\">Save draft</GlassButton>\n}"}/>
-    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/2.5.0/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
+    <p><a href={repo+"/blob/main/MIGRATION.md"}>Upgrade guide</a> · <a href={studio+"docs/2.5.1/"}>Manual</a> · <a href={studio+"npm/metrics.json"}>Build metrics</a></p>
     <h2>Connect an AI assistant</h2>
     <p>Use the read-only <a href={repo+'/blob/main/packages/mcp/README.md'}>Fjord MCP server</a> to search components, inspect props and generate examples. See the <a href={studio+'llms.txt'}>AI index</a> or <a href={studio+'registry.json'}>JSON registry</a>.</p>
     <Code text={'npx --yes --package='+studio+'npm/mcp.tgz fjord-mcp'}/>
@@ -239,7 +239,7 @@ function App() {
         })}
       </nav>
       <main id="content" ref={main} tabIndex={-1}>
-        <div className="crumb">{selected.group} <span>v2.5.0</span></div>
+        <div className="crumb">{selected.group} <span>v2.5.1</span></div>
         <h1>{selected.name}</h1>
         <p className="lead">{selected.description}</p>
         {page==='start' && <a className="gallery-feature" href={studio+'components/'}>Explore the component gallery ↗</a>}

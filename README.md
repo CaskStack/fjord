@@ -33,6 +33,8 @@ The timing control affects transitions and entrances. It does not shorten simula
 
 ## Install Fjord 2.5
 
+**2.5.1** fixes Vue dialogs closing when a file picker is cancelled, optional form dates that blocked submission, missed period announcements, dashboards out of sync with their host, and tooltips reopening after Escape. See the [patch notes](MIGRATION.md#coming-from-250).
+
 **2.5.0** adds a [report assistant](https://fjordui.com/studio/#assistant) to Analytics and Blocks, standalone React and Vue examples, and a liquid glass option for charts and dashboard widgets. The assistant runs on local sample data.
 
 **2.4.0** adds [report blocks](https://fjordui.com/studio/#blocks), editable campaign dashboards and scoped grid downloads. The Workspace CLI starter includes the same typed report. See [upgrade notes](MIGRATION.md#coming-from-230).

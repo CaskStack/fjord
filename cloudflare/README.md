@@ -2,6 +2,10 @@
 
 The Worker serves Studio, documentation, the lab, Vue, release downloads and the read-only MCP service from one build. The intended primary host is fjordui.com. The www hostname issues a permanent redirect preserving the path and query. The GitHub Pages build stays intact for existing clients.
 
+## GitHub deploy
+
+`.github/workflows/cloudflare.yml` deploys the Worker after the Components workflow passes on a push to main, and can be run by hand from the Actions tab. It runs the build and deploy commands below on Node 24 and then `node cloudflare/check.mjs` against fjordui.com. Add two repository secrets under Settings → Secrets and variables → Actions: `CLOUDFLARE_API_TOKEN`, a token made from the **Edit Cloudflare Workers** template with the account and the fjordui.com zone selected, and `CLOUDFLARE_ACCOUNT_ID`. Until both exist the job skips with a notice. Use either this workflow or Workers Builds, not both.
+
 ## Workers Builds
 
 Connect CaskStack/fjord with production branch main, root directory / and Worker name `fjord-ui`. Use Node 24, the committed npm lockfile and the following build and deploy commands. Disable deployment of non-production branches. Only connect these custom domains in the account that owns the zone.

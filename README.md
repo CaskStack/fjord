@@ -4,12 +4,16 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Documentation](https://caskstack.github.io/fjord/docs/) · [Theme designer](https://caskstack.github.io/fjord/docs/#theme) · [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
+[Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
+
 ## Design a control
 
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
 ## Install Fjord 2.2
+
+**2.2.1** fixes slide cancellation, date validation, controlled Vue dialogs, live theme changes in dense charts, explicit series colours and period announcements. See the [patch notes](MIGRATION.md#coming-from-220).
 
 **2.2.0** adds a radar chart and `PeriodSwitcher`, a glass radio group that swaps a chart between periods and announces the change once the new period is shown. The default chart palette gains dark partners so outlines, bars and labels meet WCAG 2.2 contrast on dark and glass surfaces, and forced colours keep the system palette. The glow finish now lights lines from inside, as if light passed through the glass. Every component added since 2.0 has a live example in the [component gallery](https://fjordui.com/components/). See the [migration guide](MIGRATION.md#coming-from-210).
 

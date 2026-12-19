@@ -191,7 +191,8 @@ export const FjordDialog = defineComponent({
     return () => h('dialog', {
       ref: dialog, class: 'fj-modal fj-pane', 'data-fjord-material': p.material,
       // Keep the modal open until the parent accepts the close request.
-      onCancel: (event: Event) => { event.preventDefault(); close() },
+      // A file input's cancel event bubbles; only the dialog's own cancel closes it.
+      onCancel: (event: Event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); close() },
       'aria-labelledby': id, onClose: () => { if (p.modelValue && !dialog.value?.open) close() },
     }, [
       h('div', { class: 'fj-modal-heading' }, [

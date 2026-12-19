@@ -32,8 +32,8 @@ export interface SmartFormProps {
   onSubmit: (values: FormValues, signal: AbortSignal) => Result<void | FormErrors>
 }
 
-// An invalid initial date can render as an empty native input while the draft
-// still holds the original string. Validate the draft even on unmounted steps.
+// A native date input shows an invalid value as empty, so the draft starts empty
+// too: what is submitted matches what is shown, and required fields still ask.
 function validDate(value: string) {
   if (!/^\d{4,}-\d{2}-\d{2}$/.test(value)) return false
   const [year, month, day] = value.split('-').map(Number)
@@ -62,7 +62,8 @@ export function SmartForm({label, steps, initialValues, material, submitLabel = 
   const fields = steps.flatMap((step,page) => step.fields.map(field => ({field,page})))
   const [draft,setDraft] = useState(() => Object.fromEntries(fields.map(({field}) => {
     const value = initialValues && Object.hasOwn(initialValues,field.name) ? initialValues[field.name] : ''
-    return [field.name, field.type === 'checkbox' && value !== 'true' ? '' : value]
+    if (field.type === 'checkbox') return [field.name, value === 'true' ? value : '']
+    return [field.name, field.type === 'date' && value && !validDate(value) ? '' : value]
   })))
   const [page,setPage] = useState(0)
   const [errors,setErrors] = useState(new Map<string,string>())

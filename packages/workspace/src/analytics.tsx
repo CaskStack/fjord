@@ -96,12 +96,16 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
   // Read after hydration. Remount on a different storage key or series catalog.
   useEffect(() => {
     if (!storageKey) return
-    function restore() {
+    function restore(synced = false) {
       try {
         const raw = localStorage.getItem(storageKey!)
         if (raw === null) return
         const saved = JSON.parse(raw)
-        if (saved?.version === 1 && valid(saved.widgets,new Set(names))) setWidgets(saved.widgets)
+        if (saved?.version === 1 && valid(saved.widgets,new Set(names))) {
+          setWidgets(saved.widgets)
+          // Another view changed the layout, so the host's copy is now stale.
+          if (synced) onWidgetsChange?.(saved.widgets)
+        }
         else announce('The saved layout no longer matches this report.')
       } catch { announce('Could not load the saved layout.') }
     }
@@ -109,7 +113,7 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
     // Storage events do not fire in the document that made the edit.
     function refresh(event:Event) {
       const detail = (event as CustomEvent).detail
-      if (detail?.key===storageKey && detail.origin!==origin.current) restore()
+      if (detail?.key===storageKey && detail.origin!==origin.current) restore(true)
     }
     window.addEventListener('fjord:layout',refresh)
     return ()=>window.removeEventListener('fjord:layout',refresh)
@@ -148,6 +152,12 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
       return
     }
     const next = {...item,title:name}
+    if (item.id && !widgets.some(w => w.id === item.id)) {
+      // Another view removed this widget while it was open here.
+      announce(name+' was removed in another view.')
+      close(true)
+      return
+    }
     if (item.id) {
       save(widgets.map(w=>w.id === item.id ? {...w,...next,wide:w.wide,hidden:w.hidden} : w),name+' updated.')
     } else {

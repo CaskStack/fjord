@@ -95,6 +95,18 @@ test('tooltip and inspector dismiss one layer at a time inside a glass dialog',a
   await expect(panel).toHaveAttribute('hidden','')
   await panel.dispatchEvent('pointerover',{pointerType:'mouse'})
   await expect(panel).toBeHidden()
+  // Nor can a stray enter or focus event on the trigger before the user asks again.
+  await reach.dispatchEvent('pointerover',{pointerType:'mouse'})
+  await reach.dispatchEvent('focusin')
+  await page.waitForTimeout(300)
+  await expect(panel).toBeHidden()
+  await expect(reach).toBeFocused()
+  // Leaving and re-entering the trigger asks again.
+  await reach.dispatchEvent('pointerout',{pointerType:'mouse'})
+  await reach.dispatchEvent('pointerover',{pointerType:'mouse'})
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
   await expect(reach).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(inspect).toBeFocused()

@@ -17,7 +17,7 @@ const budgets = {
   vue: {archive:14, raw:14, gzip:6},
   charts: {archive:27, raw:39, gzip:14.5},
   css:   {archive:43.25, raw:134, gzip:25.75},
-  react: {archive:134.25, raw:164.5, gzip:56.5},
+  react: {archive:134.5, raw:165, gzip:56.5},
   orbs:  {archive:25.25, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
   cli:   {archive:64},

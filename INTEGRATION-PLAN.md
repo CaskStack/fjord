@@ -52,7 +52,7 @@ The [Studio motion suite](tests/browser/studio-motion.spec.mjs) covers six scena
 
 ### 2.4 · Dashboards and reusable blocks
 
-**2.4.0 in development.** Run `npm run studio`. Open `dist/index.html#workspace` and select **Analytics**, or open **Blocks** at `dist/index.html#blocks` or `dist/components/index.html#blocks`. Campaign Analytics and Blocks share the same editable [report body and sample campaigns](packages/cli/starters/report.tsx). The [gallery and Studio](examples/blocks.jsx) embed that file verbatim. The CLI writes it with `fjord init workspace`.
+**2.4.0 release candidate.** Run `npm run studio`. Open `dist/index.html#workspace` and select **Analytics**, or open **Blocks** at `dist/index.html#blocks` or `dist/components/index.html#blocks`. Campaign Analytics and Blocks share the same editable [report body and sample campaigns](packages/cli/starters/report.tsx). The [gallery and Studio](examples/blocks.jsx) embed that file verbatim. The CLI writes it with `fjord init workspace`.
 
 - [x] Drive PeriodSwitcher, RollingNumber, charts, grid and CSV from the same period and group. Test rapid switches, empty results, loading, errors and recovery. Label simulated remote page exports and keep plot zoom separate.
 - [x] Extend [AnalyticsDashboard](packages/workspace/src/analytics.tsx) without invalidating version 1 layouts. Use the chart renderer’s data checks for 15 kinds, including radar. Keep the widget editable when a narrower selection is incompatible. Restore keyboard focus after editing.
@@ -70,7 +70,9 @@ Review suggestions and remote pages use local fixtures. The streaming assistant 
 
 **Verification.** Run `npm run test:browser -- studio-blocks` after building. The [browser scenarios](tests/browser/studio-blocks.spec.mjs) cover the application, gallery, mobile navigation, download contents and source parity. [Node regressions](tests/workspace-analytics.mjs) cover invalid ranges, data and layout preservation. The [registry rehearsal](scripts/registry.mjs) builds the generated workspace after a clean install and the [release checks](scripts/release-check.mjs) type-check its source against packed declarations. A separate Vite build of the local starter showed 1,865 messages for SMS last week and exported exactly 625, 900 and 340 messages. The saved radar widget returned after reload.
 
-Studio measured 645.16 KiB raw and 187.86 KiB gzipped, up from 530.92 and 153.27. See [budgets](RELEASE.md). Chromium ran locally. The Firefox and WebKit scenarios are included in `npm run test:compat`, pending browser installation. Public HTML access succeeded, but the Firefox and WebKit archive requests still returned HTTP 403. Physical device checks, assistive technology review, rendering measurements, version bump and publication remain open.
+Studio measured 645.16 KiB raw and 187.86 KiB gzipped, up from 530.92 and 153.27. See [budgets](RELEASE.md). The [GitHub Actions run for 8dc216a](https://github.com/CaskStack/fjord/actions/runs/50437995682) passed the full 366-test Chromium suite, three-engine offline compatibility checks, 22 Firefox and WebKit Studio scenarios and the Laravel/Go job. [Blade and Livewire](https://github.com/CaskStack/fjord/actions/runs/50437995690) passed separately. GitHub hosted the browser runs because local Firefox and WebKit downloads returned HTTP 403.
+
+All ten packages and internal peers now target 2.4.0. The [2.3.0 manual](examples/docs/archive/2.3.0.html.gz) was rebuilt from tag v2.3.0. Local verification passed 233 Node tests, the packed installation and TypeScript checks, archive checksums and the Cloudflare build. Physical device checks, assistive technology review, rendering measurements and publication remain open.
 
 ### 2.5 · AI workspace
 

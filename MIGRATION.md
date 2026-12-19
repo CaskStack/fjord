@@ -1,4 +1,10 @@
-# Moving from 0.17.0-alpha.0 to 2.3.0
+# Moving from 0.17.0-alpha.0 to 2.4.0
+
+## Coming from 2.3.0
+
+Update Fjord packages together. Workspace uses the new Charts export `chartIssue` to explain incompatible displays. Existing version 1 dashboard layouts still load. Widget fields `brush`, `glow` and `patterns` are optional. Set `rangeControls={false}` when a parent filters the entire report. Use one layout key per account and report.
+
+The Workspace starter now includes `report.tsx` alongside `app.jsx`. Generate it in a new directory to compare with an existing project. Its sample remote grid uses `queryGridRows` before pagination. Server-mode downloads cover only the current page. Plot zoom leaves the chart table and CSV unchanged.
 
 ## Coming from 2.2.1
 

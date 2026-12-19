@@ -6,7 +6,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
 
-## Report blocks · 2.4 development
+## Report blocks in 2.4
 
 Run `npm run studio` and open `dist/index.html#blocks`. Pick **SMS** and **Last week** to compare the rolling total of 1,865 with the three records in the grid. Use **Edit** to try radar or patterns, then **Customize** to rearrange widgets. Zoom changes the plot. Grid filters narrow the grid downloads. **Simulate remote pages** limits those downloads to one page.
 
@@ -25,7 +25,9 @@ The timing control affects transitions and entrances. It does not shorten simula
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 2.3
+## Install Fjord 2.4
+
+**2.4.0** adds [report blocks](https://fjordui.com/studio/#blocks), editable campaign dashboards and scoped grid downloads. The Workspace CLI starter includes the same typed report. See [upgrade notes](MIGRATION.md#coming-from-230).
 
 **2.3.0** brings the [Motion Gallery](https://fjordui.com/studio/#motion) and interactive campaign reporting to Studio. The gallery and Analytics share the same components. See [upgrade notes](MIGRATION.md#coming-from-221).
 

@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-vue",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CaskStack/fjord.git",
@@ -20,6 +20,6 @@
   },
   "peerDependencies": {
     "vue": "^3.5.0",
-    "@caskstack/fjord-dom": "2.3.0"
+    "@caskstack/fjord-dom": "2.4.0"
   }
 }

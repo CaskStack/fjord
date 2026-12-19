@@ -13,14 +13,17 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
 
   // Let the pointer cross the gap to read a tooltip without moving focus.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // After Escape, only leaving and re-entering, refocusing or clicking reopens help.
+  const dismissed = useRef(false);
   const hover = tooltip ? {
     onPointerEnter: (event: React.PointerEvent) => {
       clearTimeout(timer.current);
       // Entering the panel keeps help open, even across the gap. Only the
       // trigger can open it again after Escape starts the exit animation.
-      if (event.currentTarget === button.current) setOpen(true);
+      if (event.currentTarget === button.current && !dismissed.current) setOpen(true);
     },
-    onPointerLeave: () => {
+    onPointerLeave: (event: React.PointerEvent) => {
+      if (event.currentTarget === button.current) dismissed.current = false;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         if (!button.current?.matches(':focus')) setOpen(false);
@@ -29,6 +32,7 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
   } : undefined;
 
   function close() {
+    if (tooltip) dismissed.current = true;
     setOpen(false);
     if (!tooltip) button.current?.focus({ preventScroll: true });
   }
@@ -84,8 +88,9 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
       aria-describedby={tooltip ? id : undefined}
       aria-expanded={tooltip ? undefined : open} aria-controls={tooltip ? undefined : id}
       aria-haspopup={tooltip ? undefined : 'dialog'}
-      onFocus={() => { if (tooltip) setOpen(true); }}
-      onClick={() => setOpen(value => tooltip || !value)}>
+      onFocus={() => { if (tooltip && !dismissed.current) setOpen(true); }}
+      onBlur={event => { if (event.currentTarget.ownerDocument.activeElement !== event.currentTarget) dismissed.current = false; }}
+      onClick={() => { dismissed.current = false; setOpen(value => tooltip || !value); }}>
       {trigger}
     </button>
     <div data-fjord-material={material} id={id} ref={panel} className="fj-popover fj-pane" {...hover}

@@ -64,7 +64,7 @@ export function arrange(columns: readonly GridColumn[], view: View) {
 }
 
 const collator = new Intl.Collator('en',{sensitivity:'base',numeric:true})
-export function queryRows(rows:readonly GridRow[], {sort,filters}:View) {
+export function queryRows(rows:readonly GridRow[], {sort,filters}:Pick<View,'sort'|'filters'>) {
   const fields = Object.entries(filters).map(([k,v])=>[k,v.toLowerCase()])
   const selected = fields.length
     ? rows.filter(row=>fields.every(([k,v])=>String(row[k] ?? '').toLowerCase().includes(v)))

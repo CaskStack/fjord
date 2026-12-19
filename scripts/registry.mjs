@@ -81,6 +81,8 @@ export async function checkRegistry({write=false}={}) {
     }
     const cli = join(dir,'node_modules/.bin/fjord')
     run(process.execPath,[cli,'init','dashboard-react','--npm','--dir','dashboard'])
+    run(process.execPath,[cli,'init','workspace','--npm','--dir','workspace'])
+    await build({absWorkingDir:dir,entryPoints:['workspace/app.jsx'],bundle:true,jsx:'automatic',write:false})
     const app = await json(join(dir,'dashboard/package.json'))
     assert.equal(app.dependencies['@caskstack/fjord-react'],version)
     await build({absWorkingDir:dir,entryPoints:['dashboard/app.jsx'],bundle:true,jsx:'automatic',write:false})

@@ -43,7 +43,7 @@ function moving(node: Element | null) {
 const draw = (p: PlotProps) => advanced(p) ?? plot(p)
 const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
 
-function validate({ kind, labels, series }: ChartConfig) {
+export function chartIssue({ kind, labels, series }: ChartConfig) {
   if (!kinds.has(kind)) return 'Unsupported chart type.'
   if (![labels, series].every(Array.isArray)) return 'Supply labels and series.'
   if (labels.some(label => typeof label !== 'string' || !label.trim())) return 'Supply a label for every point.'
@@ -133,7 +133,7 @@ ${Array.from({length:8},(_,i)=>`[data-fjord-chart] :is(.fj-chart-seq,.fj-chart-g
 ${plain('[data-fjord-preset=contrast] ')}`
 
 export function Chart({config, syncGroup, material, finish, brush}: ChartProps) {
-  const error = useMemo(() => validate(config), [config])
+  const error = useMemo(() => chartIssue(config), [config])
   return <figure className="fj-card" data-fjord-chart={error ? 'invalid' : config.kind} data-fjord-material={material}
     data-fjord-finish={finish === 'glow' ? finish : undefined}>
     <figcaption>{config.title}</figcaption>

@@ -1,3 +1,5 @@
+import Blocks from './blocks.jsx'
+import {ReportBody,campaignReport,lastWeek} from '../packages/cli/starters/report.tsx'
 import LiquidDemo from './liquid.jsx'
 import GlassCode from './glass-code.jsx'
 import ReviewDemo from './activity.jsx'
@@ -6,7 +8,7 @@ import MotionGallery from './motion-gallery.jsx'
 import React, { useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
+  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -18,15 +20,8 @@ const events = [
   { id: 'club', title: 'Club tasting invitations', date: '2026-12-18', time: '12:30' },
 ]
 
-const campaigns = [
-  { id: 1, name: 'Welcome series', channel: 'Email', sent: 1840, clicks: 219 },
-  { id: 2, name: 'Harvest weekend', channel: 'Email', sent: 3320, clicks: 390 },
-  { id: 3, name: 'Pickup reminders', channel: 'SMS', sent: 690, clicks: 147 },
-  { id: 4, name: 'Cellar notes', channel: 'Email', sent: 2150, clicks: 132 },
-  { id: 5, name: 'Club renewal', channel: 'SMS', sent: 840, clicks: 112 },
-  { id: 6, name: 'Winter release', channel: 'Email', sent: 2210, clicks: 425 },
-  { id: 7, name: 'Library tasting', channel: 'SMS', sent: 310, clicks: 63 },
-]
+const campaigns = campaignReport.rows.map(({id,name,group,amount,comparison})=>
+  ({id,name,channel:group,sent:amount,clicks:comparison}))
 
 const columns = [
   { key: 'name', label: 'Campaign' },
@@ -64,7 +59,7 @@ function readSaved() {
 // Two earlier sample weeks in campaign order, as [messages sent, clicks].
 const prior = [
   [[1530,172],[3020,405],[585,112],[2020,152],[810,99],[1980,394],[420,73]],
-  [[1640,203],[3200,414],[625,131],[2110,148],[900,118],[2140,472],[340,72]],
+  lastWeek,
 ]
 const metrics = [
   {label:'Messages sent', key:'sent'},
@@ -90,7 +85,6 @@ function Analytics() {
   const week = weeks.indexOf(period) + 1
   const current = report(channel,week)
   const previous = report(channel,week-1)
-  const data = current.rows.map(row => ({label:row.name,value:row.clicks}))
   const series = [12,16,10,17,13,18,14].map((weight,i) => ({
     label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],
     value: Math.round(current.clicks * weight / 100),
@@ -141,7 +135,9 @@ function Analytics() {
       <a href="#motion">Explore the Motion Gallery</a>
     </div>
     <LineChart title="Projected weekly clicks" data={series} description="Illustrative daily distribution based on the selected campaigns." />
-    <BarChart title="Clicks by campaign" data={data} />
+    <a href="#blocks">Explore all report blocks</a>
+    <ReportBody account="North Coast" period={period} report={{...campaignReport,
+      rows:current.rows.map(({id,name,channel,sent,clicks})=>({id,name,group:channel,amount:sent,comparison:clicks}))}}/>
   </div>
 }
 
@@ -257,3 +253,5 @@ createRoot(document.getElementById('liquid-demo')).render(<LiquidDemo />)
 createRoot(document.getElementById('glass-code')).render(<GlassCode />)
 
 createRoot(document.getElementById('motion-gallery')).render(<MotionGallery />)
+
+createRoot(document.getElementById('report-blocks')).render(<FjordProvider><Blocks/></FjordProvider>)

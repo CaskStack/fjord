@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { DashboardBuilder, MetricCard, type DashboardLayoutItem, type FjordMaterial } from '@caskstack/fjord-react'
-import { Chart, type ChartSeries } from '@caskstack/fjord-charts'
+import { Chart, chartIssue, type ChartSeries } from '@caskstack/fjord-charts'
 
 const types = {
   total: 'Total', average: 'Average', latest: 'Latest value', area: 'Area',
   'grouped-bar': 'Grouped bars', 'stacked-bar': 'Stacked bars',
   'stacked-area': 'Stacked area', sparkline: 'Sparkline', heatmap: 'Heatmap',
+  combo:'Bars and line', scatter:'Scatter', bubble:'Bubble', gauge:'Gauge',
+  funnel:'Funnel', waterfall:'Waterfall', treemap:'Treemap', sankey:'Sankey', radar:'Radar',
 } as const
 type Kind = keyof typeof types
 const metric = (kind: Kind) => kind === 'total' || kind === 'average' || kind === 'latest'
@@ -15,6 +17,9 @@ export interface AnalyticsWidget extends DashboardLayoutItem {
   kind: Kind
   /** Name of an input series. Omit to plot all series. A metric needs one series. */
   series?: string
+  patterns?: boolean
+  glow?: boolean
+  brush?: boolean
 }
 
 export interface AnalyticsDashboardProps {
@@ -23,6 +28,8 @@ export interface AnalyticsDashboardProps {
   labels: readonly string[]
   series: readonly ChartSeries[]
   material?: FjordMaterial
+  /** Set false when the parent filters the entire report, including its grid. */
+  rangeControls?: boolean
   defaultWidgets?: readonly AnalyticsWidget[]
   /** Opt into device storage with a unique key per account and report. Values are never saved. */
   storageKey?: string
@@ -39,6 +46,7 @@ function valid(input: unknown, names: Set<string>): input is AnalyticsWidget[] {
         typeof item.kind !== 'string' || !Object.hasOwn(types, item.kind) ||
         (item.wide !== undefined && typeof item.wide !== 'boolean') ||
         (item.hidden !== undefined && typeof item.hidden !== 'boolean') ||
+        [item.glow,item.patterns,item.brush].some(v=>v !== undefined && typeof v !== 'boolean') ||
         ((item.series !== undefined || metric(item.kind)) && !names.has(item.series))) return false
     ids.add(item.id)
     titles.add(item.title)
@@ -66,9 +74,10 @@ const row = {display:'flex',flexWrap:'wrap',alignItems:'end',gap:'.65rem',margin
 const field = {display:'grid',minWidth:0,gap:'.25rem',flex:'1 1 9rem'}
 const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2})
 
-function Report({label, labels, series, defaults, material, storageKey, onWidgetsChange}:
+function Report({label, labels, series, defaults, rangeControls=true, material, storageKey, onWidgetsChange}:
     AnalyticsDashboardProps & {defaults: readonly AnalyticsWidget[]}) {
   const group = useId()
+  const origin = useRef({})
   const [widgets, setWidgets] = useState(defaults)
   const [range, setRange] = useState<[number,number?]>([0])
   const [draft, setDraft] = useState<AnalyticsWidget | null>(null)
@@ -78,29 +87,40 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
   const title = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   const names = series.map(s=>s.name)
-  const start = Math.min(range[0],labels.length-1)
-  const end = Math.min(range[1] ?? labels.length-1,labels.length-1)
+  const start = !rangeControls ? 0 : Math.min(range[0],labels.length-1)
+  const end = !rangeControls ? labels.length-1 : Math.min(range[1] ?? labels.length-1,labels.length-1)
   const categories = labels.slice(start,end+1)
   const filtered = series.map(s=>({...s,values:s.values.slice(start,end+1)}))
 
   // Read after hydration. Remount on a different storage key or series catalog.
   useEffect(() => {
     if (!storageKey) return
-    try {
-      const raw = localStorage.getItem(storageKey)
-      if (raw === null) return
-      const saved = JSON.parse(raw)
-      if (saved?.version === 1 && valid(saved.widgets,new Set(names))) setWidgets(saved.widgets)
-      else announce('The saved layout no longer matches this report.')
-    } catch { announce('Could not load the saved layout.') }
+    function restore() {
+      try {
+        const raw = localStorage.getItem(storageKey!)
+        if (raw === null) return
+        const saved = JSON.parse(raw)
+        if (saved?.version === 1 && valid(saved.widgets,new Set(names))) setWidgets(saved.widgets)
+        else announce('The saved layout no longer matches this report.')
+      } catch { announce('Could not load the saved layout.') }
+    }
+    restore()
+    // Storage events do not fire in the document that made the edit.
+    function refresh(event:Event) {
+      const detail = (event as CustomEvent).detail
+      if (detail?.key===storageKey && detail.origin!==origin.current) restore()
+    }
+    window.addEventListener('fjord:layout',refresh)
+    return ()=>window.removeEventListener('fjord:layout',refresh)
   }, [storageKey])
 
   function save(next: readonly AnalyticsWidget[], message: string) {
     setWidgets(next)
     if (storageKey) {
       try {
-        const layout = next.map(({id,title,kind,series,wide,hidden})=>({id,title,kind,series,wide,hidden}))
+        const layout = next.map(({id,title,kind,series,wide,hidden,patterns,glow,brush})=>({id,title,kind,series,wide,hidden,patterns,glow,brush}))
         localStorage.setItem(storageKey, JSON.stringify({version:1,widgets:layout}))
+        window.dispatchEvent(new window.CustomEvent('fjord:layout',{detail:{key:storageKey,origin:origin.current}}))
       } catch { message += ' Device storage unavailable. Changes last until reload.' }
     }
     announce(message)
@@ -128,7 +148,7 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
     }
     const next = {...item,title:name}
     if (item.id) {
-      save(widgets.map(w=>w.id === item.id ? {...w,title:name,kind:item.kind,series:item.series} : w),name+' updated.')
+      save(widgets.map(w=>w.id === item.id ? {...w,...next,wide:w.wide,hidden:w.hidden} : w),name+' updated.')
     } else {
       let n = widgets.length + 1
       while (widgets.some(w=>w.id === 'widget-'+n)) n++
@@ -137,6 +157,15 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
     close()
   }
 
+  const brushable = (kind:Kind) => categories.length >= 3 &&
+    ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo'].includes(kind)
+  const paintable = (kind:Kind) =>
+    ['grouped-bar','stacked-bar','area','stacked-area','waterfall','funnel','combo'].includes(kind)
+  function issue(kind: Kind, name?: string) {
+    if (metric(kind)) return name ? undefined : 'Choose one series.'
+    return chartIssue({kind,title:label,labels:categories,series:name ? filtered.filter(s=>s.name===name) : filtered})
+  }
+  const problem = draft && issue(draft.kind,draft.series)
   function content(item: AnalyticsWidget) {
     const selected = item.series ? filtered.filter(s=>s.name === item.series) : filtered
     const {kind} = item
@@ -146,8 +175,13 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
         values.reduce((total,n)=>total + (kind === 'average' ? n/values.length : n),0)
       return <MetricCard label={types[kind]+' · '+name} value={Number.isFinite(amount) ? format.format(amount) : 'Out of range'}/>
     }
-    return <Chart key={JSON.stringify([start,end,item.series])} syncGroup={group}
-      config={{title:item.title,kind,labels:categories,series:selected}}/>
+    const reason = issue(kind,item.series)
+    if (reason) return <p role="status">{types[kind]} unavailable for this selection. {reason}</p>
+    const patterned = item.patterns && paintable(kind)
+    return <Chart key={JSON.stringify([categories,item.series])} syncGroup={group}
+      finish={item.glow ? 'glow' : 'flat'} brush={item.brush && brushable(kind)}
+      config={{title:item.title,kind,labels:categories,patterns:patterned,
+        series:patterned ? selected.map((s,i)=>({...s,pattern:i%2 ? 'dots' : 'hatch'})) : selected}}/>
   }
 
   return <div data-fjord-material={material} data-fjord-analytics="">
@@ -157,6 +191,7 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
       [data-fjord-analytics] .fj-dashboard-body > .fj-button { margin-block-start:.75rem }
     `}</style>
     <div style={row} role="group" aria-label={label+' filters'}>
+      {rangeControls && <>
       <label style={field}>From
         <select className="fj-input" value={start} onChange={e=>{
           const next=Number(e.target.value)
@@ -169,12 +204,12 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
           setRange([Math.min(start,next),next])
         }}>{labels.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
       </label>
-      <button type="button" className="fj-button" data-variant="secondary" onClick={()=>setRange([0])}>All periods</button>
+      <button type="button" className="fj-button" data-variant="secondary" onClick={()=>setRange([0])}>All periods</button></>}
       <button type="button" className="fj-button" ref={add} onClick={e=>edit(e.currentTarget)}>Add widget</button>
     </div>
     {draft && <form className="fj-card" aria-label={draft.id?'Edit widget':'New widget'}
       onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();close()}}}
-      onSubmit={e=>{e.preventDefault();commit(draft)}}>
+      onSubmit={e=>{e.preventDefault();if (!problem) commit(draft)}}>
       <div style={row}>
         <label style={field}>Widget title
           <input ref={title} className="fj-input" value={draft.title} aria-invalid={!!error}
@@ -182,21 +217,39 @@ function Report({label, labels, series, defaults, material, storageKey, onWidget
             onChange={e=>{setDraft({...draft,title:e.target.value});setError('')}}/>
         </label>
         <label style={field}>Display
-          <select className="fj-input" value={draft.kind} onChange={e=>{
+          <select className="fj-input" aria-describedby={group+'-choices'} value={draft.kind} onChange={e=>{
             const kind=e.target.value as Kind
             setDraft({...draft,kind,series:metric(kind) ? draft.series ?? names[0] : draft.series})
-          }}>{Object.entries(types).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select>
+          }}>{Object.entries(types).map(([id,text])=><option key={id} value={id}
+            disabled={!!issue(id as Kind,draft.series)}>{text}</option>)}</select>
         </label>
         <label style={field}>Series
           <select className="fj-input" value={draft.series ?? ''} onChange={e=>setDraft({...draft,series:e.target.value || undefined})}>
-            {!metric(draft.kind) && <option value="">All series</option>}
+            <option value="">All series</option>
             {names.map(n=><option key={n}>{n}</option>)}
           </select>
         </label>
       </div>
+      <details id={group+'-choices'}>
+        <summary>Why are some displays unavailable?</summary>
+        <p>Change Series or the report selection to unlock other displays.</p>
+        <ul>{Object.entries(types).map(([id,text])=>{
+          const reason=issue(id as Kind,draft.series)
+          return reason && <li key={id}>{text} · {reason}</li>
+        })}</ul>
+      </details>
+      {!metric(draft.kind) && <div style={row}>
+        <label><input type="checkbox" checked={!!draft.glow}
+          onChange={e=>setDraft({...draft,glow:e.target.checked})}/> Glow</label>
+        <label><input type="checkbox" disabled={!paintable(draft.kind)} checked={paintable(draft.kind) && !!draft.patterns}
+          onChange={e=>setDraft({...draft,patterns:e.target.checked})}/> Patterns (bars and fills)</label>
+        <label><input type="checkbox" disabled={!brushable(draft.kind)} checked={brushable(draft.kind) && !!draft.brush}
+          onChange={e=>setDraft({...draft,brush:e.target.checked})}/> Zoom (area, bars, combo or sparkline with 3+ labels)</label>
+      </div>}
+      {problem && <p role="alert">{problem}</p>}
       {error && <p id={group+'-error'} role="alert">{error}</p>}
       <div style={row}>
-        <button className="fj-button" type="submit">Save widget</button>
+        <button className="fj-button" type="submit" disabled={!!problem}>Save widget</button>
         <button className="fj-button" data-variant="secondary" type="button" onClick={()=>close()}>Cancel</button>
         {draft.id && <button className="fj-button" data-variant="secondary" type="button"
           onClick={()=>{save(widgets.filter(w=>w.id!==draft.id),'Widget removed.');close(true)}}>Remove widget</button>}

@@ -11,7 +11,7 @@ body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Inter,-apple
 .topbar .wrap{height:70px;gap:5%}
 .wordmark{font-size:22px;letter-spacing:-.045em;font-weight:750}
 .wordmark svg,.topbar nav a:first-child,.how a,.back,.keep[aria-pressed=true]{color:var(--mint)}
-.topbar nav{gap:32px;font-size:15px;font-weight:500;color:var(--hint)}
+.topbar nav{flex-wrap:wrap;gap:22px;font-size:15px;font-weight:500;color:var(--hint)}
 .tools{margin-left:auto;gap:16px}
 .tools button{border-left:1px solid var(--line);padding:3px 0 3px 16px}
 .topbar a:hover,.tools button:hover,.keep:hover,.snippet button:hover,.bench>.title button:hover{color:var(--mint)}

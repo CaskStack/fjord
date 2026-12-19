@@ -35,6 +35,7 @@ const options = { charset: 'utf8', bundle: true, minify: true, jsx: 'automatic',
 // Bundle the same editable JSX and CSS used by Studio for offline copying.
 await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js',
   define:{
+    BLOCK_SOURCE:JSON.stringify(await readFile('packages/cli/starters/report.tsx','utf8')),
     REPORT_JSX:JSON.stringify(await readFile('examples/report-motion.jsx','utf8')),
     REPORT_CSS:JSON.stringify(await readFile('examples/report-motion.css','utf8')),
   },

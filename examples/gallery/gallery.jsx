@@ -1,3 +1,4 @@
+import Blocks from '../blocks.jsx'
 import {createRoot} from 'react-dom/client'
 import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import {FjordProvider} from '@caskstack/fjord-react'
@@ -32,7 +33,7 @@ function Header({mode,change}){
   return <header className="topbar"><div className="wrap">
     <a href={site} className="wordmark"><svg aria-hidden="true" viewBox="0 0 40 32" width="34"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg> Fjord UI</a>
     <nav aria-label="Explore">
-      <a href="#gallery">Components</a><a href={site+(cloud?'studio/':'')}>Studio</a><a href={site+(cloud?'studio/':'')+'#motion'}>Motion</a><a href={site+'docs/'}>Docs</a>
+      <a href="#gallery">Components</a><a href="#blocks">Blocks</a><a href={site+(cloud?'studio/':'')}>Studio</a><a href={site+(cloud?'studio/':'')+'#motion'}>Motion</a><a href={site+'docs/'}>Docs</a>
       <a href={cloud?site+'mcp':'https://github.com/CaskStack/fjord/blob/main/packages/mcp/README.md'}>MCP</a>
     </nav>
     <div className="tools">
@@ -91,7 +92,7 @@ function Gallery({saved,toggle,showcase}){
   const search=useRef(null)
   useEffect(()=>{
     function shortcut(e){
-      if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!selected()&&e.target!==search.current){
+      if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!selected()&&location.hash!=='#blocks'&&e.target!==search.current){
         e.preventDefault()
         search.current.focus()
       }
@@ -194,6 +195,7 @@ function Detail({item,saved,toggle,back,mode}){
   </main>
 }
 function App(){
+  const [blocks,setBlocks]=useState(location.hash==='#blocks')
   const [current,navigate]=useState(selected)
   const [mode,setMode]=useState(()=>stored('mode','dark'))
   const [saved,save]=useState(()=>{const values=stored('saved',[]);return Array.isArray(values)?values.filter(x=>all.has(x)):[]})
@@ -206,13 +208,16 @@ function App(){
     remember('mode',mode)
   },[mode])
   useEffect(()=>{
-    const update=()=>navigate(selected())
+    const update=()=>{navigate(selected());setBlocks(location.hash==='#blocks')}
     window.addEventListener('hashchange',update)
     return ()=>window.removeEventListener('hashchange',update)
   },[])
   useLayoutEffect(()=>{
     document.title=(current?display(current):'Component gallery')+' · Fjord UI'
-    if(current){
+    if(blocks){
+      window.scrollTo(0,0)
+      document.querySelector('#blocks h1')?.focus({preventScroll:true})
+    }else if(current){
       window.scrollTo(0,0)
       document.querySelector('.detail h1')?.focus({preventScroll:true})
     }else if(last.current){
@@ -221,7 +226,7 @@ function App(){
       link?.scrollIntoView({block:'center'})
       last.current=null
     }else if(location.hash==='#gallery') document.getElementById('gallery')?.scrollIntoView()
-  },[current])
+  },[current,blocks])
   function toggle(name){
     const next=saved.includes(name)?saved.filter(n=>n!==name):[...saved,name]
     remember('saved',next)
@@ -238,7 +243,8 @@ function App(){
     goingBack.current=!current
   }}>
     <Header mode={mode} change={()=>setMode(mode==='dark'?'light':'dark')}/>
-    <div hidden={!!current}><Gallery saved={saved} toggle={toggle} showcase={!current&&<Showcase {...{quiet,setQuiet,blur,setBlur}}/>}/></div>
+    {blocks&&<main className="wrap" id="blocks"><h1 tabIndex={-1}>Report blocks</h1><Blocks/></main>}
+    <div hidden={!!current||blocks}><Gallery saved={saved} toggle={toggle} showcase={!current&&!blocks&&<Showcase {...{quiet,setQuiet,blur,setBlur}}/>}/></div>
     {current&&<Detail key={current.name} {...{item:current,saved,toggle,back,mode}}/>}
   </div>
 }

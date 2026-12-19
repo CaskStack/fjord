@@ -6,6 +6,12 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
 
+## Report blocks · 2.4 development
+
+Run `npm run studio` and open `dist/index.html#blocks`. Pick **SMS** and **Last week** to compare the rolling total of 1,865 with the three records in the grid. Use **Edit** to try radar or patterns, then **Customize** to rearrange widgets. Zoom changes the plot. Grid filters narrow the grid downloads. **Simulate remote pages** limits those downloads to one page.
+
+The campaign workspace’s **Analytics** tab uses the same dashboard and grid with its week and channel controls. Open **Blocks** in the component gallery or copy the complete typed example from either Blocks view. The [workspace starter](packages/cli/starters/report.tsx) uses the same source. Sample accounts share fictional records and keep separate layouts. Agent suggestions and remote paging run locally.
+
 ## Studio motion in 2.3
 
 Build with `npm run studio` and open `dist/index.html#motion`. The **Motion Gallery** works offline. Search for a gesture or state, choose a duration from 100 to 280 ms and replay all three modes. Try Inspect, Compare, Navigate, Confirm and Recover. Each example includes the React source and CSS used by Studio. Copy both into a React 19 app with Fjord React and CSS installed.

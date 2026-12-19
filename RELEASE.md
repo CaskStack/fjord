@@ -45,12 +45,14 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | Glass | 22.5 | 30.5 | 11.25 |
 | Workspace | 36 | 65 | 21 |
 | Vue | 14 | 14 | 6 |
-| CLI | 60.5 | — | — |
+| CLI | 64 | — | — |
 | MCP | 60.25 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
-| Studio | — | 535 | 155 |
-| Documentation | — | 758 | 228 |
+| Studio | — | 650 | 190 |
+| Documentation | — | 761 | 230 |
 | Lab | — | 224.75 | 58.5 |
+
+The 2.4 workspace adds DashboardBuilder, chart rendering, DataGrid, spreadsheet exports and the copyable report source to the offline Studio. Allow 650 KiB raw and 190 compressed, up from 535 and 155. The CLI packs the same TSX, raising its archive allowance from 60.5 to 64 KiB. The embedded dashboard editor raises the manual limits from 758 and 228 to 761 and 230 KiB. Check the starter with the packed peers in the clean registry test and type-check its TSX against the archived declarations.
 
 Version 2.3.0 archives the 2.2.1 manual from a18f692. Studio embeds the interactive Motion Gallery, the shared campaign controls and their copyable JSX and CSS in the offline HTML. This raises the raw Studio allowance from 505 to 535 KiB. The compressed limit remains 155 KiB. No package budgets change.
 

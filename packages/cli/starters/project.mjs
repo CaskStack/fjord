@@ -30,7 +30,8 @@ export function project(mode, dependency) {
     manifest.dependencies['@caskstack/fjord-'+name] = dependency(name)
   }
   const files = {'package.json':JSON.stringify(manifest,null,2)+'\n'}
-  if (react) return {...files, 'index.html':document('app.jsx'), 'app.jsx':readFile(new URL('workspace.jsx',import.meta.url))}
+  if (react) return {...files, 'index.html':document('app.jsx'), 'app.jsx':readFile(new URL('workspace.jsx',import.meta.url)),
+    'report.tsx':readFile(new URL('report.tsx',import.meta.url))}
   files['app.vue'] = readFile(new URL('app.vue',import.meta.url))
   if (nuxt) return {...files,
     'nuxt.config.ts':`export default defineNuxtConfig({

@@ -26,7 +26,7 @@ const gallery=(await readFile(output+'/components/index.html','utf8'))
   .replaceAll(original+'components/',original)
   .replace(/(href|src)="(gallery.css|gallery.js|aurora.webp)"/g,'$1="components/$2"')
   .replace('<head>',`<head><script>
-if(location.hash && location.hash!=='#gallery' && !location.hash.startsWith('#/'))
+if(location.hash && !['#gallery','#blocks'].includes(location.hash) && !location.hash.startsWith('#/'))
   location.replace('/studio/'+location.search+location.hash)
 </script>`)
 await writeFile(output+'/index.html',gallery)

@@ -499,7 +499,7 @@ const workspace = [
     props:'Set current to the active href. Provide onNavigate for client-side routing and mainAs="div" inside an existing main landmark.',
     code:'<WorkspaceShell label="Cellar" items={[{label:"Orders",href:"/orders"}]} current="/orders"><h1>Orders</h1></WorkspaceShell>'},
   {name:'AnalyticsDashboard',description:'Build and edit a dashboard of metrics, linked charts and saved widget layouts.',
-    props:'Pass distinct labels and named series of matching length. A unique storageKey remembers widget configuration on this device.',
+    props:'Pass distinct labels and named series of matching length. Use rangeControls={false} for parent filters. Widgets accept patterns, glow and brush. A unique storageKey remembers layout by account and report on this device.',
     code:'<AnalyticsDashboard label="Sales" labels={["Jan","Feb"]} series={[{name:"Orders",values:[20,30]}]} />'},
   {name:'SmartForm',description:'Validate a multi-step form with conditional fields, asynchronous rules and accessible error recovery.',
     props:'Use when to conditionally include fields. Validators receive a value, all values and an AbortSignal. Return field errors or a general _form error on submission.',

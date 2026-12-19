@@ -88,3 +88,18 @@ test('stale and invalid widget configuration falls back to the current defaults'
   assert.deepEqual(values(document),['18','6','3'])
   assert.match(document.body.textContent,/no longer matches/)
 },JSON.stringify({version:1,widgets:[{id:'malformed',title:'Unknown',kind:'total',series:'stale'}]})))
+
+test('saved radar layouts survive incompatible selections and explain missing axes or invalid values',()=>{
+  const defaultWidgets=[{id:'axes',kind:'radar',title:'Profile',series:'Visitors',glow:true}]
+  for (const [values,message] of [
+    [[1,2],/three labels/],[[0,0,0],/above zero/],[[1,-1,2],/nonnegative/],
+  ]) {
+    const report=render({defaultWidgets,labels:props.labels.slice(0,values.length),series:[{name:'Visitors',values}]})
+    assert.match(report.textContent,message)
+    assert.equal(report.querySelector('[data-fjord-chart]'),null)
+    assert.ok(report.querySelector('[aria-label="Edit Profile"]'))
+  }
+  const restored=render({defaultWidgets,rangeControls:false})
+  assert.ok(restored.querySelector('[data-fjord-chart=radar][data-fjord-finish=glow]'))
+  assert.equal(restored.querySelector('select'),null)
+})

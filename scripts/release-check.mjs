@@ -20,14 +20,14 @@ const budgets = {
   react: {archive:134.25, raw:164.5, gzip:56.5},
   orbs:  {archive:25.25, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
-  cli:   {archive:60.5},
+  cli:   {archive:64},
   mcp:   {archive:60.25},
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
-  workspace:['DataGrid','GridActions','WorkspaceShell','SmartForm','AnalyticsDashboard','gridCSV','gridWorkbook'],
+  workspace:['queryGridRows','DataGrid','GridActions','WorkspaceShell','SmartForm','AnalyticsDashboard','gridCSV','gridWorkbook'],
   vue:['useFjord','fjordNuxtPlugin'],
-  charts:['Chart','PeriodSwitcher','downloadChart','chartCSV'],
+  charts:['chartIssue','Chart','PeriodSwitcher','downloadChart','chartCSV'],
   react:['Slider','RangeSlider','Stepper','SplitButton','FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
   glass:['observeHighlights','mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
@@ -105,7 +105,7 @@ try {
     }
     if (name==='cli') {
       const bin = join(target,pkg.bin.fjord)
-      for (const mode of ['dashboard','dashboard-react']) {
+      for (const mode of ['dashboard','dashboard-react','workspace']) {
         execFileSync(bin,['init',mode,'--dir',mode],{cwd:dir})
         assert.match(await readFile(join(dir,mode,'index.html'),'utf8'),/fjord\.css/)
       }
@@ -157,7 +157,7 @@ try {
   await writeFile(join(dir,'consumer.tsx'),await readFile('scripts/consumer.tsx'))
   await writeFile(join(dir,'package.json'),JSON.stringify({type:'module'}))
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),
-    '--strict','--noEmit','--target','ES2022','--module','NodeNext','--jsx','react-jsx','client.mts','consumer.tsx'],{cwd:dir,stdio:'inherit'})
+    '--strict','--noEmit','--target','ES2022','--module','NodeNext','--jsx','react-jsx','client.mts','consumer.tsx','workspace/report.tsx'],{cwd:dir,stdio:'inherit'})
 
   const form = renderToStaticMarkup(createElement(api.react.FjordProvider,
     {material:'frosted', background:'aurora'},
@@ -173,11 +173,11 @@ try {
   assert.match(grid,/aria-rowcount="10001"/)
   assert.ok(count >= 10 && count <= 16,'Expected one viewport plus overscan, got '+count+' rows')
   console.log('10,000 records, '+count+' initial rows including header')
-  measure('Studio',await readFile('dist/index.html'),535,155)
+  measure('Studio',await readFile('dist/index.html'),650,190)
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,758,228)
+  measure('Docs',docs,761,230)
   measure('Lab',await readFile('dist/lab/index.html'),224.75,58.5)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))

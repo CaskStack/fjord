@@ -128,7 +128,8 @@ const index=items.map((_,i)=>'import Demo'+i+' from "demo:'+i+'"').join('\n')+
   '\nexport default ['+items.map((item,i)=>`{... ${JSON.stringify(item)},Demo:Demo${i}}`).join(',')+']'
 await build({
   external:['./aurora.webp'],entryPoints:[folder+'/gallery.jsx'],bundle:true,minify:true,jsx:'automatic',format:'esm',
-  outfile:out+'/gallery.js',define:{__VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'},
+  outfile:out+'/gallery.js',define:{BLOCK_SOURCE:JSON.stringify(await readFile('packages/cli/starters/report.tsx','utf8')),
+    __VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'},
   plugins:[{name:'catalog',setup(b){
     b.onResolve({filter:/^(catalog$|demo:)/},({path})=>({path,namespace:'examples'}))
     b.onLoad({filter:/.*/,namespace:'examples'},({path})=>({

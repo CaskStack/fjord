@@ -15,6 +15,7 @@ const widgets = [
 export default function AnalyticsDemo() {
   return <>
     <p>Explore six months of sample winery orders. Choose a range for all widgets, then inspect one month in both charts. This demo saves your widget layout on this device.</p>
+    <p>Edit a widget to choose its series and display. Unavailable choices are explained in the editor. Radar requires three or more labels, nonnegative values and a positive maximum. Zoom affects only the plot. Chart tables and CSV keep the full filtered range.</p>
     <AnalyticsDashboard label="Winery orders" labels={labels} series={series}
       defaultWidgets={widgets} storageKey="fjord.demo.orders.v1"/>
   </>

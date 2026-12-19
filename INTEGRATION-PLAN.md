@@ -41,21 +41,36 @@ Regression coverage lives in [the browser suite](tests/browser/regressions-221.s
 
 ### 2.3 · Motion and interaction design
 
-**2.3.0 release candidate.** Open `dist/index.html#motion` after `npm run studio`. [Campaign Analytics](examples/catalog.jsx) and the [Motion Gallery](examples/motion-gallery.jsx) share [report components](examples/report-motion.jsx) and [styles](examples/report-motion.css). Run `npm run test:browser -- studio-motion` to exercise the bundled workflow. The four reference domains still returned 403 during development. These examples implement the behaviors in the brief. Direct reference comparison, physical device checks, screen reader review and publication remain open.
+**2.3.0 released.** Open `dist/index.html#motion` after `npm run studio`. [Campaign Analytics](examples/catalog.jsx) and the [Motion Gallery](examples/motion-gallery.jsx) share [report components](examples/report-motion.jsx) and [styles](examples/report-motion.css). Run `npm run test:browser -- studio-motion` to exercise the bundled workflow. The four reference domains still returned 403 during development. These examples implement the behaviors in the brief. Direct reference comparison, physical device checks and screen reader review remain open.
 
 The [Studio motion suite](tests/browser/studio-motion.spec.mjs) covers six scenarios in Chromium via `npm run test:browser` and in Firefox and WebKit via `npm run test:compat`. The [release workflow](.github/workflows/test.yml) runs both suites on pushes and pull requests. The packaged Cloudflare navigation from Motion to Analytics was verified locally. Studio grew from 504.20 to 530.92 KiB raw and from 145.67 to 153.27 KiB compressed.
 
 - [x] Connect the same five interaction examples to Studio and the offline gallery. Include search, timing, replay, source copying, keyboard paths, simulated save errors and recovery.
 - [x] Use shared CSS easing, timing and motion preferences for cards, active navigation, button loading, success, failure and confirmation. Keep status text available without animation.
 - [x] Demonstrate rolling metrics with direction indicators, skeleton-to-content changes, staggered lists and detail transitions in the campaign view. Interrupt each with rapid input and verify focus and final state.
-- [ ] Publish the Motion Gallery described above, grouped by inspecting, navigating, confirming and recovering. Show the existing controls alongside new compositions.
+- [x] Publish the Motion Gallery described above, grouped by inspecting, navigating, confirming and recovering. Show the existing controls alongside new compositions.
 
 ### 2.4 · Dashboards and reusable blocks
 
-- [ ] Drive PeriodSwitcher, RollingNumber, charts, grid and CSV from the same report selection. Test rapid switches, empty results, loading, errors and recovery. Label remote page exports and keep local zoom separate.
-- [ ] Extend AnalyticsDashboard without invalidating saved layouts. Gate radar on at least three labels, nonnegative values and a positive maximum. Persist layout separately from data. Support keyboard editing and restore focus on close.
-- [ ] Ship the connected example in Studio, the gallery and the Workspace CLI starter. Check a clean install, matching totals and exported rows, and layout restoration after reload.
-- [ ] Reuse those blocks for executive summaries, sales, customers, inventory, project and campaign management, activity feeds, reporting and account settings. Provide narrow layouts and realistic data for every example.
+**2.4.0 in development.** Run `npm run studio`. Open `dist/index.html#workspace` and select **Analytics**, or open **Blocks** at `dist/index.html#blocks` or `dist/components/index.html#blocks`. Campaign Analytics and Blocks share the same editable [report body and sample campaigns](packages/cli/starters/report.tsx). The [gallery and Studio](examples/blocks.jsx) embed that file verbatim. The CLI writes it with `fjord init workspace`.
+
+- [x] Drive PeriodSwitcher, RollingNumber, charts, grid and CSV from the same period and group. Test rapid switches, empty results, loading, errors and recovery. Label simulated remote page exports and keep plot zoom separate.
+- [x] Extend [AnalyticsDashboard](packages/workspace/src/analytics.tsx) without invalidating version 1 layouts. Use the chart renderer’s data checks for 15 kinds, including radar. Keep the widget editable when a narrower selection is incompatible. Restore keyboard focus after editing.
+- [x] Connect Studio, gallery and Workspace CLI starter. Verify a clean local archive install, matching totals, exported records and layout restoration after reload.
+- [x] Reuse the header, review and activity blocks across campaign, executive summary, sales, customer, inventory and project reports. Include an activity log and workspace settings. Exercise the navigation at 360 px.
+
+**Reference review after implementation.** All nine public homepages were reachable. The following comparisons used rendered previews of the four examples relevant to 2.4. The remaining six sites still need example-level review.
+
+- [Awesmos · Stats Band](https://awesmos.com/blocks/stats-band/) combines four count-up figures with rising photo columns and small charts. Keep the figures tied to explicit period changes in Fjord. Omit the photo animation and live ticker so a fixed reporting period never appears to change on its own. Check that last week's SMS total settles at 1,865 with reduced motion.
+- [BoardUI · Marketing](https://www.boardui.com/templates/marketing) groups KPI cards, channel comparisons and campaign records within a sidebar workspace. Its charts offer individual date selectors. Keep one reporting period across Fjord’s cards, plots and records so the export can be reconciled against the header. Verify that changing accounts restores the right layout.
+- [EvilCharts · Brush](https://evilcharts.com/docs/recharts/ui/brush) shows the full series in a miniature strip beneath a draggable window. Fjord uses two labeled keyboard controls for the visible range. Keep the chart CSV at three SMS campaigns after narrowing the plot. A miniature overview could help with longer series, but adds little for a report with seven campaigns.
+- [EvilCharts · Radar Chart](https://evilcharts.com/docs/recharts/radar-chart/static) compares filled series on shared axes and offers line and glow variants. Keep optional glow and the existing Fjord renderer. Disable radar for fewer than three categories, negative data or a zero maximum. Preserve the saved widget when the filter changes.
+
+Review suggestions and remote pages use local fixtures. The streaming assistant remains in 2.5.
+
+**Verification.** Run `npm run test:browser -- studio-blocks` after building. The [browser scenarios](tests/browser/studio-blocks.spec.mjs) cover the application, gallery, mobile navigation, download contents and source parity. [Node regressions](tests/workspace-analytics.mjs) cover invalid ranges, data and layout preservation. The [registry rehearsal](scripts/registry.mjs) builds the generated workspace after a clean install and the [release checks](scripts/release-check.mjs) type-check its source against packed declarations. A separate Vite build of the local starter showed 1,865 messages for SMS last week and exported exactly 625, 900 and 340 messages. The saved radar widget returned after reload.
+
+Studio measured 645.16 KiB raw and 187.86 KiB gzipped, up from 530.92 and 153.27. See [budgets](RELEASE.md). Chromium ran locally. The Firefox and WebKit scenarios are included in `npm run test:compat`, pending browser installation. Public HTML access succeeded, but the Firefox and WebKit archive requests still returned HTTP 403. Physical device checks, assistive technology review, rendering measurements, version bump and publication remain open.
 
 ### 2.5 · AI workspace
 

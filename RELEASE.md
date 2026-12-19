@@ -40,7 +40,7 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | --- | ---: | ---: | ---: |
 | CSS | 43.25 | 134 | 25.75 |
 | React | 134.25 | 164.5 | 56.5 |
-| Charts | 25.5 | 37 | 13.5 |
+| Charts | 27 | 39 | 14.5 |
 | Orbs | 25.25 | 36 | 15 |
 | Glass | 22.5 | 30.5 | 11.25 |
 | Workspace | 36 | 65 | 21 |
@@ -48,9 +48,11 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | CLI | 64 | — | — |
 | MCP | 60.25 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
-| Studio | — | 650 | 190 |
-| Documentation | — | 761 | 230 |
+| Studio | — | 668 | 196 |
+| Documentation | — | 763 | 231 |
 | Lab | — | 224.75 | 58.5 |
+
+Version 2.5.0 archives the 2.4.0 manual from 67ffd94. The build includes the local assistant and glass chart rendering. Studio measures 663.25 KiB raw and 193.91 compressed, up from 645.16 and 187.86. Charts measures 26.40 KiB packed, 37.73 raw and 13.97 compressed, up from 25.49, 35.75 and 13.36. The manual includes the updated widget editor and renderer at 761.25 raw and 229.12 compressed. Standalone examples load separately.
 
 Version 2.4.0 archives the 2.3.0 manual from bd60c8a. The workspace adds DashboardBuilder, chart rendering, DataGrid, spreadsheet exports and the copyable report source to the offline Studio. Allow 650 KiB raw and 190 compressed, up from 535 and 155. The CLI packs the same TSX, raising its archive allowance from 60.5 to 64 KiB. The embedded dashboard editor raises the manual limits from 758 and 228 to 761 and 230 KiB. Check the starter with the packed peers in the clean registry test and type-check its TSX against the archived declarations.
 

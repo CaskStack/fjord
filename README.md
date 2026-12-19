@@ -6,6 +6,12 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
 
+## Report assistant in 2.5
+
+Build with `npm run studio` and open `dist/index.html#assistant`. Ask for a weekly comparison, inspect the lookup and approve a suggested filter. Analytics, charts and grid exports use the same selection. **Undo filter** restores it. Blocks also offers the assistant. The [React and Vue examples](examples/assistant/README.md) use simulated responses calculated locally.
+
+Use `<Chart liquid finish="glow" config={config} />` for a translucent plot surface, glass bars and smooth unstacked area curves. In an existing dashboard, edit the widget and select **Liquid glass**. Saved layouts keep their previous settings.
+
 ## Report blocks in 2.4
 
 Run `npm run studio` and open `dist/index.html#blocks`. Pick **SMS** and **Last week** to compare the rolling total of 1,865 with the three records in the grid. Use **Edit** to try radar or patterns, then **Customize** to rearrange widgets. Zoom changes the plot. Grid filters narrow the grid downloads. **Simulate remote pages** limits those downloads to one page.
@@ -25,7 +31,9 @@ The timing control affects transitions and entrances. It does not shorten simula
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 2.4
+## Install Fjord 2.5
+
+**2.5.0** adds a [report assistant](https://fjordui.com/studio/#assistant) to Analytics and Blocks, standalone React and Vue examples, and a liquid glass option for charts and dashboard widgets. The assistant runs on local sample data.
 
 **2.4.0** adds [report blocks](https://fjordui.com/studio/#blocks), editable campaign dashboards and scoped grid downloads. The Workspace CLI starter includes the same typed report. See [upgrade notes](MIGRATION.md#coming-from-230).
 

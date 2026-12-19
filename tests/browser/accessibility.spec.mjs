@@ -11,6 +11,8 @@ const scenarios = [
   ]),
   ['studio', 1280, 'dark'],
   ['studio', 375, 'light'],
+  ['studio', 375, 'light', 'assistant'],
+  ['studio', 1280, 'dark', 'assistant'],
   ['lab', 1280, 'dark'],
   ['lab', 375, 'light'],
   ['lab', 320, 'contrast'],
@@ -66,6 +68,12 @@ for (const [view, width, mode, panel] of scenarios) {
       await expect(page.locator('#content h1')).toBeVisible()
       if (view !== 'start') await expect(page.locator('#index a[aria-current=page]')).toHaveAttribute('href', '#' + view)
       if (mode === 'dark') await page.locator('.docs-bar').getByRole('button',{name:'Dark',exact:true}).click()
+    }
+    if (panel === 'assistant') {
+      await page.getByRole('link',{name:'Assistant',exact:true}).click()
+      const report=page.locator('#catalog')
+      await report.getByRole('button',{name:'Ask',exact:true}).click()
+      await expect(report.getByRole('button',{name:'Approve',exact:true})).toBeVisible()
     }
     if (panel === 'Audience') await page.getByRole('radio',{name:panel,exact:true}).check()
     if (panel === 'editor') {

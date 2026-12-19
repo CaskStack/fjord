@@ -24,7 +24,7 @@ export function pattern(id: string, kind: ChartPattern | undefined, color: strin
   </pattern>
 }
 
-export function plot({ id, kind, labels, series, active, select, glow, domain, ghost, returning }: PlotProps): ReactNode {
+export function plot({ id, kind, labels, series, active, select, glow, liquid, domain, ghost, returning }: PlotProps): ReactNode {
   const heat = kind === 'heatmap'
   const spark = kind === 'sparkline'
   const stacked = kind === 'stacked-bar' || kind === 'stacked-area'
@@ -66,6 +66,18 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
   const barCount = kind === 'combo' ? series.length - 1 : kind === 'grouped-bar' ? series.length : 1
   const barWidth = Math.min(step * .76 / Math.max(1, barCount), 76)
 
+  // Equally spaced x coordinates. Clamp each tangent to the smaller
+  // adjacent rise, flattening extrema so the curve cannot invent peaks.
+  function curve(row: typeof rows[number]) {
+    const ys=row.map(point=>y(point.end))
+    const slopes=ys.map((v,i)=>{
+      const a=v-ys[i-1], b=ys[i+1]-v
+      return a*b>0 ? Math.sign(a)*Math.min(Math.abs(a),Math.abs(b)) : 0
+    })
+    return ys.map((v,i)=>i===0 ? 'M'+x(i)+','+v :
+      'C'+(x(i-1)+step/3)+','+(ys[i-1]+slopes[i-1]/3)+' '+(x(i)-step/3)+','+(v-slopes[i]/3)+' '+x(i)+','+v).join('')
+  }
+
   const halo = glow ? 'url(#' + id + '-glow)' : undefined
   // Series keep their nodes across legend changes so shared geometry can ease.
   function draw(row: typeof rows[number], j: number) {
@@ -88,18 +100,34 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
     if (kind === 'grouped-bar' || kind === 'stacked-bar' || (kind === 'combo' && j < barCount)) {
       const offset = stacked ? -.5 : j - barCount / 2
       const shade = key + '-bar-' + j
+      const glass = liquid && !stacked && !fill
       // Bars grow from the zero line, so stacks and negative values stay joined.
       // Bars outside the span stay in place behind the clip so they slide out.
       return <g key={name} fill={color} className="fj-chart-grow" style={{ '--fj-chart-base': y(0) + 'px' } as CSSProperties} {...tag}>
         {row.map(({ start, end }, i) =>
           <rect key={i} x={x(i) + (offset + .04) * barWidth} width={barWidth * .92}
             y={Math.min(y(start), y(end))} height={Math.abs(y(end) - y(start))}
-            className={fill ? 'fj-chart-p' : glow ? 'fj-chart-g' : undefined}
-            fill={fill ? 'url(#' + fill + ')' : glow ? 'url(#' + shade + ')' : undefined}
+            className={fill ? 'fj-chart-p' : glow || glass ? 'fj-chart-g' : undefined}
+            fill={fill ? 'url(#' + fill + ')' : glow || glass ? 'url(#' + shade + ')' : undefined}
             filter={active === i ? halo : undefined}
-            rx={stacked ? 0 : Math.min(5, barWidth * .15)} opacity={active === null || active === i ? 1 : .65} />)}
+            stroke={glass ? 'url(#' + shade + '-rim)' : undefined} strokeWidth={glass ? 1.6 : undefined}
+            rx={stacked ? 0 : glass ? Math.min(7,barWidth*.16) : Math.min(5, barWidth * .15)} opacity={active === null || active === i ? 1 : .65} />)}
         {fill && <defs>{pattern(fill, series[j].pattern, color, .4)}</defs>}
-        {glow && !fill && <defs>
+        {glass ? <defs>
+          <linearGradient id={shade} x2="0" y2="1">
+            <stop stopColor={color} stopOpacity=".95"/>
+            <stop offset=".08" stopColor={color} stopOpacity=".72"/>
+            <stop offset=".5" stopColor={color} stopOpacity=".38"/>
+            <stop offset=".96" stopColor={color} stopOpacity=".13"/>
+            <stop offset="1" stopColor={color} stopOpacity=".25"/>
+          </linearGradient>
+          <linearGradient id={shade+'-rim'} x2="0" y2="1">
+            <stop stopColor="white" stopOpacity=".92"/>
+            <stop offset=".09" stopColor={color}/>
+            <stop offset=".78" stopColor={color} stopOpacity=".36"/>
+            <stop offset="1" stopColor={color} stopOpacity=".65"/>
+          </linearGradient>
+        </defs> : glow && !fill && <defs>
           <linearGradient id={shade} x2="0" y2="1">
             <stop stopColor={color} />
             <stop offset="1" stopColor={color} stopOpacity=".6" />
@@ -115,12 +143,13 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
     let edge: string[] = []
     let base: string[] = []
     const flush = () => {
+      const line=liquid && !stacked ? curve(row) : 'M'+edge.join('L')
       if (edge.length > 1) bands.push(<g key={bands.length}>
         {!spark && kind !== 'combo' && <path className={fill ? 'fj-chart-fill fj-chart-p' : 'fj-chart-fill fj-chart-g'}
-          d={'M' + edge.concat(base.reverse()).join('L') + 'Z'} fill={'url(#' + (fill ?? gradient) + ')'} />}
-        <path className="fj-chart-draw" pathLength={1} d={'M' + edge.join('L')} fill="none" stroke={color}
+          d={line+'L'+base.reverse().join('L')+'Z'} fill={'url(#' + (fill ?? gradient) + ')'} />}
+        <path className="fj-chart-draw" pathLength={1} d={line} fill="none" stroke={color}
           strokeLinejoin="round" strokeLinecap="round" strokeWidth={spark ? 4 : 3} filter={halo} />
-        {glow && <path className="fj-chart-draw fj-chart-core" pathLength={1} d={'M' + edge.join('L')} fill="none"
+        {glow && <path className="fj-chart-draw fj-chart-core" pathLength={1} d={line} fill="none"
           stroke="#fff" strokeLinejoin="round" strokeLinecap="round" strokeWidth={spark ? 1.5 : 1.25}
           style={{'--fj-core': glowColor(color)} as CSSProperties} />}
       </g>)
@@ -151,6 +180,7 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
         <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="0"
           y1={top} y2={bottom}>
           {high !== 0 && <stop stopColor={color} stopOpacity={(stacked ? .68 : .4) + lift} />}
+          {liquid && high>0 && <stop offset={.57*high/(high-low)} stopColor={color} stopOpacity=".24"/>}
           <stop offset={high / (high - low)}
             stopColor={color} stopOpacity={stacked ? .32 : .06} />
           {low !== 0 && <stop offset="1" stopColor={color} stopOpacity={(stacked ? .68 : .4) + lift} />}
@@ -159,7 +189,7 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
       {bands}
       <g className="fj-chart-seq">
         {(count === 1 || (!spark && step >= 20)) && row.map(({ end }, i) => shown(i) &&
-          <circle key={i} cx={x(i)} cy={y(end)} r="3.5" opacity={active === null || active === i ? 1 : .5} />)}
+          <circle key={i} cx={x(i)} cy={y(end)} r={liquid?4.5:3.5} stroke={liquid?'Canvas':undefined} strokeWidth={liquid?1.6:undefined} opacity={active === null || active === i ? 1 : .5} />)}
       </g>
       {active !== null && !ghost && <circle r="6" filter={halo} transform={`translate(${x(active)} ${y(row[active].end)})`} />}
     </g>

@@ -52,14 +52,14 @@ The [Studio motion suite](tests/browser/studio-motion.spec.mjs) covers six scena
 
 ### 2.4 · Dashboards and reusable blocks
 
-**2.4.0 release candidate.** Run `npm run studio`. Open `dist/index.html#workspace` and select **Analytics**, or open **Blocks** at `dist/index.html#blocks` or `dist/components/index.html#blocks`. Campaign Analytics and Blocks share the same editable [report body and sample campaigns](packages/cli/starters/report.tsx). The [gallery and Studio](examples/blocks.jsx) embed that file verbatim. The CLI writes it with `fjord init workspace`.
+**2.4.0 release.** Run `npm run studio`. Open `dist/index.html#workspace` and select **Analytics**, or open **Blocks** at `dist/index.html#blocks` or `dist/components/index.html#blocks`. Campaign Analytics and Blocks share the same editable [report body and sample campaigns](packages/cli/starters/report.tsx). The [gallery and Studio](examples/blocks.jsx) embed that file verbatim. The CLI writes it with `fjord init workspace`.
 
 - [x] Drive PeriodSwitcher, RollingNumber, charts, grid and CSV from the same period and group. Test rapid switches, empty results, loading, errors and recovery. Label simulated remote page exports and keep plot zoom separate.
 - [x] Extend [AnalyticsDashboard](packages/workspace/src/analytics.tsx) without invalidating version 1 layouts. Use the chart renderer’s data checks for 15 kinds, including radar. Keep the widget editable when a narrower selection is incompatible. Restore keyboard focus after editing.
 - [x] Connect Studio, gallery and Workspace CLI starter. Verify a clean local archive install, matching totals, exported records and layout restoration after reload.
 - [x] Reuse the header, review and activity blocks across campaign, executive summary, sales, customer, inventory and project reports. Include an activity log and workspace settings. Exercise the navigation at 360 px.
 
-**Reference review after implementation.** All nine public homepages were reachable. The following comparisons used rendered previews of the four examples relevant to 2.4. The remaining six sites still need example-level review.
+**Reference review after implementation.** All nine public homepages were reachable. The following comparisons used rendered previews of the four examples relevant to 2.4. Orb UI is reviewed below. Five sites still need example-level review.
 
 - [Awesmos · Stats Band](https://awesmos.com/blocks/stats-band/) combines four count-up figures with rising photo columns and small charts. Keep the figures tied to explicit period changes in Fjord. Omit the photo animation and live ticker so a fixed reporting period never appears to change on its own. Check that last week's SMS total settles at 1,865 with reduced motion.
 - [BoardUI · Marketing](https://www.boardui.com/templates/marketing) groups KPI cards, channel comparisons and campaign records within a sidebar workspace. Its charts offer individual date selectors. Keep one reporting period across Fjord’s cards, plots and records so the export can be reconciled against the header. Verify that changing accounts restores the right layout.
@@ -76,9 +76,22 @@ All ten packages and internal peers now target 2.4.0. The [2.3.0 manual](example
 
 ### 2.5 · AI workspace
 
-- [ ] Open the assistant beside the report. Stream an explanation from deterministic fixtures through a replaceable transport. Label simulated responses clearly. Show the orb, progress, tool calls, usage and a generated report.
-- [ ] Suggest a reversible filter. Apply it once on approval. Leave the report unchanged on denial, stop or error. Ignore late results, allow retry and restore focus.
-- [ ] Publish standalone React and Vue examples using the same scenarios. Document the React dependency of the Workspace dashboard and the host responsibilities for authorization and execution.
+- [x] Open the assistant beside the report. Stream an explanation from deterministic fixtures through a replaceable transport. Label simulated responses clearly. Show the orb, progress, tool calls, usage and a generated report.
+- [x] Suggest a reversible filter. Apply it once on approval. Leave the report unchanged on denial, stop or error. Ignore late results, allow retry and restore focus.
+- [x] Build standalone React and Vue examples using the same scenarios. Document the React dependency of the Workspace dashboard and the host responsibilities for authorization and execution.
+
+**2.5.0 release candidate.** All ten packages and internal peers target 2.5.0. The [2.4.0 manual](examples/docs/archive/2.4.0.html.gz) is preserved from 67ffd94. Open `dist/index.html#assistant` or choose **Ask report assistant** in [Blocks](examples/blocks.jsx). Review [the example and transport contract](examples/assistant/README.md). [Session tests](tests/report-assistant.mjs) exercise late events and repeated decisions. [Browser tests](tests/browser/studio-assistant.spec.mjs) compare approved results to campaign exports, change periods during approval and retry on phone layouts. Run `npm run test:browser -- studio-assistant` after building.
+
+**Orb UI review.** Four rendered examples informed the implementation.
+
+- [Agent Steps](https://orbui.dev/components/agent-steps) marks completed, current and pending steps. Fjord shows lookup, calculation and writing so the report owner can see where a failure occurred.
+- [Tool Call](https://orbui.dev/components/tool-call) keeps details in expandable rows. Open the report lookup to compare its arguments and totals with the table before approving.
+- [Dot Agent](https://orbui.dev/components/dot-agent) maps activity to particle motion. Fjord reuses its orb with a text status for each run state so progress remains legible without WebGL.
+- [Streaming Text](https://orbui.dev/components/streaming-text) reveals new tokens progressively. Fjord streams short phrases through its existing transcript and discards late responses after stop or a scope change.
+
+**Charts.** The [plot renderer](packages/charts/src/plots.tsx) adds translucent bars with a narrow rim, plus bounded curves through the measured samples. Campaign Analytics allocates illustrative daily clicks by channel and week while preserving the weekly total. Existing layouts can opt in via **Edit → Liquid glass**.
+
+Local checks passed for 238 Node tests, the targeted Chromium scenarios including axe checks with the assistant open, all ten archives and the Cloudflare build. Studio measures 663.25 KiB raw and 193.91 compressed. Firefox, WebKit, physical device, assistive technology and published artifact verification remain open for 2.5.
 
 ### 2.6 · Effects and complete templates
 

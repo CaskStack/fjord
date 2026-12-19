@@ -31,4 +31,5 @@ export interface PlotProps extends ChartConfig {
   returning?: readonly string[];
   select: (index: number) => void;
   glow?: boolean;
+  liquid?: boolean;
 }

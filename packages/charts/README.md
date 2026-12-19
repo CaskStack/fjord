@@ -43,6 +43,7 @@ Hover or tap a mark, or focus the range control and use arrow keys, Home or End.
 | config | required | The kind, title, labels and series to draw |
 | syncGroup | none | Links inspection with other charts that use the same name |
 | material | none | The Fjord card material |
+| liquid | false | Frost the chart surface. Draw translucent grouped bars with a lit rim and smooth SVG lines through the measured samples on unstacked area, sparkline and combo plots. Stacked plots retain straight segments. Patterns take priority on patterned bars. |
 | finish | flat | Set glow to shade bars from top to bottom, deepen area fills and light lines, radar outlines, the gauge arc and the inspected mark with a soft bloom. Under a dark colour scheme lines and outlines also carry a pale core tinted from the series colour, so they read as light shining through the glass; light surfaces keep the full series colour for contrast. Text is never filtered. Forced colors, a contrast preference and data-fjord-preset="contrast" show flat series colors without the halo. |
 | brush | false | Adds From and To range controls to area, stacked-area, sparkline, grouped-bar, stacked-bar and combo charts with three or more labels. Other kinds ignore it. |
 
@@ -81,6 +82,6 @@ const periods: ChartPeriod[] = [
 | defaultValue | first period | The period shown first when the switcher keeps its own state |
 | onChange | none | Called with the id of the period someone chooses |
 
-`syncGroup`, `material`, `finish` and `brush` pass through to the chart. An unknown `value` shows the first period. The segment change follows `--fj-motion-time` and stops under reduced motion and `data-fjord-motion`. Under forced colors the selected period uses Highlight. The segments share the markup and classes of `GlassSegmentedControl`, so with Fjord CSS loaded they take the same glass finish; without it the switcher keeps a plain fallback style.
+`syncGroup`, `material`, `liquid`, `finish` and `brush` pass through to the chart. An unknown `value` shows the first period. The segment change follows `--fj-motion-time` and stops under reduced motion and `data-fjord-motion`. Under forced colors the selected period uses Highlight. The segments share the markup and classes of `GlassSegmentedControl`, so with Fjord CSS loaded they take the same glass finish; without it the switcher keeps a plain fallback style.
 
 The public API also exports chartCSV(config) and downloadChart(svg, config, format) for custom controls. Image downloads need a browser with object URL support and PNG additionally needs Canvas. The chart renders without network requests.

@@ -18,6 +18,7 @@ export interface AnalyticsWidget extends DashboardLayoutItem {
   /** Name of an input series. Omit to plot all series. A metric needs one series. */
   series?: string
   patterns?: boolean
+  liquid?: boolean
   glow?: boolean
   brush?: boolean
 }
@@ -46,7 +47,7 @@ function valid(input: unknown, names: Set<string>): input is AnalyticsWidget[] {
         typeof item.kind !== 'string' || !Object.hasOwn(types, item.kind) ||
         (item.wide !== undefined && typeof item.wide !== 'boolean') ||
         (item.hidden !== undefined && typeof item.hidden !== 'boolean') ||
-        [item.glow,item.patterns,item.brush].some(v=>v !== undefined && typeof v !== 'boolean') ||
+        [item.liquid,item.glow,item.patterns,item.brush].some(v=>v !== undefined && typeof v !== 'boolean') ||
         ((item.series !== undefined || metric(item.kind)) && !names.has(item.series))) return false
     ids.add(item.id)
     titles.add(item.title)
@@ -118,7 +119,7 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
     setWidgets(next)
     if (storageKey) {
       try {
-        const layout = next.map(({id,title,kind,series,wide,hidden,patterns,glow,brush})=>({id,title,kind,series,wide,hidden,patterns,glow,brush}))
+        const layout = next.map(({id,title,kind,series,wide,hidden,patterns,glow,brush,liquid})=>({id,title,kind,series,wide,hidden,patterns,glow,brush,liquid}))
         localStorage.setItem(storageKey, JSON.stringify({version:1,widgets:layout}))
         window.dispatchEvent(new window.CustomEvent('fjord:layout',{detail:{key:storageKey,origin:origin.current}}))
       } catch { message += ' Device storage unavailable. Changes last until reload.' }
@@ -178,7 +179,7 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
     const reason = issue(kind,item.series)
     if (reason) return <p role="status">{types[kind]} unavailable for this selection. {reason}</p>
     const patterned = item.patterns && paintable(kind)
-    return <Chart key={JSON.stringify([categories,item.series])} syncGroup={group}
+    return <Chart liquid={item.liquid} key={JSON.stringify([item.liquid ? null : categories,item.series])} syncGroup={group}
       finish={item.glow ? 'glow' : 'flat'} brush={item.brush && brushable(kind)}
       config={{title:item.title,kind,labels:categories,patterns:patterned,
         series:patterned ? selected.map((s,i)=>({...s,pattern:i%2 ? 'dots' : 'hatch'})) : selected}}/>
@@ -239,6 +240,8 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
         })}</ul>
       </details>
       {!metric(draft.kind) && <div style={row}>
+        <label><input type="checkbox" checked={!!draft.liquid}
+          onChange={e=>setDraft({...draft,liquid:e.target.checked})}/> Liquid glass</label>
         <label><input type="checkbox" checked={!!draft.glow}
           onChange={e=>setDraft({...draft,glow:e.target.checked})}/> Glow</label>
         <label><input type="checkbox" disabled={!paintable(draft.kind)} checked={paintable(draft.kind) && !!draft.patterns}

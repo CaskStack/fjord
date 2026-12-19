@@ -19,6 +19,7 @@ await cp('dist',output,{recursive:true})
 // Keep the original Studio and legacy fragment links available on the custom domain.
 await mkdir(output+'/studio',{recursive:true})
 const studio=(await readFile(output+'/index.html','utf8'))
+  .replaceAll('./assistant/', '../assistant/')
   .replace('rel="canonical" href="'+original+'"','rel="canonical" href="'+original+'studio/"')
   .replace('property="og:url" content="'+original+'"','property="og:url" content="'+original+'studio/"')
 await writeFile(output+'/studio/index.html',studio)

@@ -1,3 +1,4 @@
+@import "./assistant/assistant.css";
 @import "./report-motion.css";
 @import "./motion-gallery.css";
 #catalog {border-radius:1.4rem}

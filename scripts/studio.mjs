@@ -33,13 +33,16 @@ function card(page, path, title, description) {
 
 const options = { charset: 'utf8', bundle: true, minify: true, jsx: 'automatic', legalComments: 'inline' }
 // Bundle the same editable JSX and CSS used by Studio for offline copying.
-await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js',
+const catalogBundle=await build({...options, entryPoints:['examples/catalog.jsx'], write:false,
   define:{
     BLOCK_SOURCE:JSON.stringify(await readFile('packages/cli/starters/report.tsx','utf8')),
     REPORT_JSX:JSON.stringify(await readFile('examples/report-motion.jsx','utf8')),
     REPORT_CSS:JSON.stringify(await readFile('examples/report-motion.css','utf8')),
   },
 })
+const catalogScript=catalogBundle.outputFiles[0].text
+await mkdir('examples/dist',{recursive:true})
+await writeFile('examples/dist/catalog.js',catalogScript.replaceAll('./assistant/', '../dist/assistant/'))
 const {outputFiles} = await build({
   ...options, entryPoints: ['examples/site.js'], write: false
 })
@@ -48,7 +51,7 @@ for (const path of ['../packages/css/style.css', './site.css', './catalog.css', 
   const result = await build({...options, entryPoints:['examples/'+path], write:false})
   html = html.replace(`<link rel="stylesheet" href="${path}">`, () => `<style>${result.outputFiles[0].text}</style>`)
 }
-for (const [path,js] of [['site.js', outputFiles[0].text], ['dist/catalog.js', await readFile('examples/dist/catalog.js','utf8')]]) {
+for (const [path,js] of [['site.js', outputFiles[0].text], ['dist/catalog.js', catalogScript]]) {
   html = html.replace(`<script type="module" src="./${path}"></script>`, () => `<script type="module">${js}</script>`)
 }
 await mkdir('dist', {recursive:true})
@@ -77,7 +80,7 @@ await mkdir('dist/docs/'+version,{recursive:true})
 await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
 
 // Preserve the manual linked from the first stable GitHub release.
-for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0','1.3.0','2.0.0','2.1.0','2.2.0','2.2.1','2.3.0']) {
+for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0','1.3.0','2.0.0','2.1.0','2.2.0','2.2.1','2.3.0','2.4.0']) {
   await mkdir(`dist/docs/${previous}`,{recursive:true})
   const archived = gunzipSync(await readFile(`examples/docs/archive/${previous}.html.gz`)).toString()
   await writeFile(`dist/docs/${previous}/index.html`,manual(archived,`docs/${previous}/`))
@@ -98,3 +101,16 @@ await mkdir('dist/vue',{recursive:true})
 await build({...options, entryPoints:['examples/vue/main.js'], outfile:'dist/vue/main.js',
   format:'esm', define:{__VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'}})
 await copyFile('examples/vue/index.html','dist/vue/index.html')
+
+// Each standalone report runs offline with just its own framework.
+const assistantShell=await readFile('examples/assistant/index.html','utf8')
+const assistantStyles=await Promise.all(['packages/css/style.css','examples/assistant/assistant.css'].map(async file=>
+  (await build({...options,entryPoints:[file],write:false})).outputFiles[0].text))
+for(const [framework,entry] of [['React','react.jsx'],['Vue','vue.js']]) {
+  const dir='dist/assistant/'+framework.toLowerCase()
+  const bundle=await build({...options,entryPoints:['examples/assistant/'+entry],write:false,format:'esm',
+    define:{__VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'}})
+  await mkdir(dir,{recursive:true})
+  await writeFile(dir+'/index.html',assistantShell.replaceAll('FRAMEWORK',framework)
+    .replace('STYLES',()=>assistantStyles.join('\n')).replace('SCRIPT',()=>bundle.outputFiles[0].text))
+}

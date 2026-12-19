@@ -51,7 +51,7 @@ Use gridCSV and gridWorkbook to generate files without UI. CSV protects formula-
 
 Give each account and report its own stable `storageKey`. The version 1 layout stores widget definitions, order, width and visibility. Periods and row values stay with the host. Use `rangeControls={false}` when the parent already filters the chart labels, series and grid rows together.
 
-A chart widget can set `patterns` for bar and area fills, `glow` for the chart finish and `brush` for plot-only zoom. Brush controls need three or more labels and an area, bar, combo or sparkline chart. The editor uses `chartIssue(config)` from Fjord Charts to explain unavailable displays. Changing filters can temporarily make a saved chart unavailable. Restore a compatible selection or edit the widget.
+A chart widget can set `liquid` for glass surfaces, translucent grouped bars and smooth unstacked curves, `patterns` for bar and area fills, `glow` for the chart finish and `brush` for plot-only zoom. Brush controls need three or more labels and an area, bar, combo or sparkline chart. The editor uses `chartIssue(config)` from Fjord Charts to explain unavailable displays. Changing filters can temporarily make a saved chart unavailable. Restore a compatible selection or edit the widget.
 
 Use the rows and columns supplied to DataGrid’s `actions` callback for downloads. Local grids pass matching rows in sort order. Server grids pass the supplied page. The starter simulates a server by applying `queryGridRows(rows, query)` to the full fixture before slicing the requested page. A real service must enforce account access and filter before pagination.
 

@@ -1,3 +1,5 @@
+import {Chart} from '@caskstack/fjord-charts'
+import {AssistedReport} from './assistant/assistant.jsx'
 import Blocks from './blocks.jsx'
 import {ReportBody,campaignReport,lastWeek} from '../packages/cli/starters/report.tsx'
 import LiquidDemo from './liquid.jsx'
@@ -8,7 +10,7 @@ import MotionGallery from './motion-gallery.jsx'
 import React, { useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
+  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -75,7 +77,7 @@ function report(channel, week) {
   return {rows, sent:sum('sent'), clicks:sum('clicks'), rate:sum('clicks') * 100 / sum('sent')}
 }
 
-function Analytics() {
+function Analytics({active}) {
   const [channel,setChannel] = useState('All')
   const [motion,setMotion] = useState('liquid')
   const [period,setPeriod] = useState(weeks[1])
@@ -84,10 +86,18 @@ function Analytics() {
   const trigger = useRef(null)
   const week = weeks.indexOf(period) + 1
   const current = report(channel,week)
+  const entries = rows=>rows.map(({id,name,channel,sent,clicks})=>({id,name,group:channel,amount:sent,comparison:clicks}))
+  const selection = {...campaignReport,rows:entries(current.rows)}
   const previous = report(channel,week-1)
-  const series = [12,16,10,17,13,18,14].map((weight,i) => ({
-    label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],
-    value: Math.round(current.clicks * weight / 100),
+  // Cumulative shares keep the projected daily counts additive across filters.
+  const series = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,i) => ({
+    label,
+    value: current.rows.reduce((total,{channel,clicks})=>{
+      const shares = channel==='Email'
+        ? (week===2?[0,10,28,37,56,69,87,100]:[0,14,25,43,55,76,90,100])
+        : (week===2?[0,18,28,42,52,68,80,100]:[0,9,25,38,59,71,82,100])
+      return total + Math.round(clicks*shares[i+1]/100) - Math.round(clicks*shares[i]/100)
+    },0),
   }))
   function back() {
     select(null)
@@ -106,6 +116,8 @@ function Analytics() {
         <option value="none">Off</option>
       </select></label>
     </div>
+    <AssistedReport entry active={active} report={selection} other={entries(report(channel,week===1?2:1).rows)}
+      group={channel} period={period} apply={setChannel}>
     <div className="catalog-stats rm-stagger">
       {metrics.map((metric,i) => <div key={metric.key} style={{'--order':i}}>
         <ReportCard label={metric.label} percent={metric.percent} value={current[metric.key]}
@@ -134,10 +146,12 @@ function Analytics() {
         }}>Restore {saved.channel} · {saved.period}</button>}
       <a href="#motion">Explore the Motion Gallery</a>
     </div>
-    <LineChart title="Projected weekly clicks" data={series} description="Illustrative daily distribution based on the selected campaigns." />
+    <Chart liquid finish="glow" config={{title:'Projected weekly clicks',kind:'area',labels:series.map(d=>d.label),
+      series:[{name:'Projected clicks',values:series.map(d=>d.value),color:'#008573'}]}}/>
+    <p>Illustrative daily distribution based on the selected campaigns.</p>
     <a href="#blocks">Explore all report blocks</a>
-    <ReportBody account="North Coast" period={period} report={{...campaignReport,
-      rows:current.rows.map(({id,name,channel,sent,clicks})=>({id,name,group:channel,amount:sent,comparison:clicks}))}}/>
+    <ReportBody dashboardLabel="Campaign analytics dashboard" account="North Coast" period={period} report={selection}/>
+    </AssistedReport>
   </div>
 }
 
@@ -207,6 +221,14 @@ function Controls() {
 }
 
 function Catalog() {
+  const [tab,setTab]=useState(location.hash==='#assistant'?2:0)
+  React.useEffect(()=>{
+    function visit(){
+      if(location.hash==='#assistant') document.querySelectorAll('#catalog [role=tab]')[2].click()
+    }
+    window.addEventListener('hashchange',visit)
+    return ()=>window.removeEventListener('hashchange',visit)
+  },[])
   return <AppShell mainAs="div" header={
     <GlassNav label="Demo workspace">
       <strong>North Coast</strong>
@@ -233,10 +255,13 @@ function Catalog() {
       <Avatar name="Alex Reed" />
     </GlassNav>
   }>
-    <Tabs label="Campaign workspace" items={[
+    <Tabs defaultIndex={tab} onSelect={index=>{
+      if(index!==2 && location.hash==='#assistant') history.replaceState(null,'','#workspace')
+      setTab(index)
+    }} label="Campaign workspace" items={[
       { label: 'Schedule', content: <Schedule /> },
       { label: 'Reports', content: <Reports /> },
-      { label: 'Analytics', content: <Analytics /> },
+      { label: 'Analytics', content: <Analytics active={tab===2} /> },
       { label: 'Controls', content: <Controls /> },
     ]} />
   </AppShell>

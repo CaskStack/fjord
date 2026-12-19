@@ -95,3 +95,31 @@ test('the brush keeps every point and maps the span onto the plot', async () => 
     window.close()
   }
 })
+
+test('liquid curves pass through the exact sample coordinates and stay within each segment',()=>{
+  const values=[2,9,7,1,1,-3,5]
+  const svg=render('area',[{name:'Visits',values}],{liquid:true,config:{labels:values.map(String)}})
+  const path=svg.match(/class="fj-chart-draw"[^>]* d="M([^"]+)"/)[1]
+  const marks=[...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)].map(m=>m.slice(1).map(Number))
+  assert.equal(marks.length,values.length)
+  const [start,...segments]=path.split('C')
+  assert.deepEqual(start.split(',').map(Number),marks[0])
+  assert.equal(segments.length,values.length-1)
+  segments.forEach((segment,i)=>{
+    const [a,b,c,d,x,y]=segment.split(/[ ,]/).map(Number)
+    assert.deepEqual([x,y],marks[i+1])
+    assert.ok(marks[i][0]<a&&a<c&&c<x)
+    for(const control of [b,d]) assert.ok(control>=Math.min(marks[i][1],y)&&control<=Math.max(marks[i][1],y))
+  })
+})
+
+test('glass rims keep the measured heights of positive, zero and negative bars',()=>{
+  const data=[{name:'Change',values:[10,0,-5,8]}]
+  const bars=extra=>render('grouped-bar',data,extra).match(/<rect [^>]* y="[^"]+" height="[^"]+"[^>]*>/g)
+  const geometry=rect=>rect.match(/ (?:x|y|width|height)="[^"]+"/g)
+  const glass=bars({liquid:true})
+  assert.equal(glass.length,4)
+  assert.deepEqual(glass.map(geometry),bars({}).map(geometry))
+  assert.ok(glass.every(rect=>rect.includes('-rim)')))
+  assert.doesNotMatch(render('grouped-bar',[{...data[0],pattern:'dots'}],{liquid:true}),/-rim/)
+})

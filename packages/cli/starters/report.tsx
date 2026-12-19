@@ -58,7 +58,7 @@ export function ActivityFeed({events}:{events:string[]}) {
 export function ReviewPanel({report,apply}:{report:Report,apply:(group:string)=>void}) {
   const leader=report.rows.reduce((a,b)=>a.amount>b.amount?a:b)
   return <div className="fj-pane" style={{padding:16}}>
-    <h4>Agent review · simulated</h4>
+    <h4>Quick filter · top record</h4>
     <p>{leader.name} leads with {number.format(leader.amount)} {report.measures[0].toLowerCase()}.</p>
     <button type="button" className="fj-button" onClick={()=>apply(leader.group)}>Show {leader.group} only</button>
   </div>
@@ -82,19 +82,19 @@ function Records({report,remote}:{report:Report,remote:boolean}) {
 }
 
 // Both the campaign tab and the standalone workspace pass an already filtered selection.
-export function ReportBody({report,account,period}:{report:Report,account:string,period:string}) {
+export function ReportBody({report,account,period,dashboardLabel}:{report:Report,account:string,period:string,dashboardLabel?:string}) {
   const [remote,setRemote]=useState(false)
   const [first,second]=report.measures
   const labels=report.rows.map(r=>r.name)
   return <>
     <p>Zoom changes the plot only. Chart downloads keep the whole report selection.</p>
-    <AnalyticsDashboard label={report.title+' dashboard'} rangeControls={false}
+    <AnalyticsDashboard label={dashboardLabel ?? report.title+' dashboard'} rangeControls={false}
       storageKey={'fjord.layout.'+JSON.stringify([account,report.title])}
       labels={labels} series={[{name:first,values:report.rows.map(r=>r.amount)},{name:second,values:report.rows.map(r=>r.comparison)}]}
       defaultWidgets={[
         {id:'total',kind:'total',title:first+' total',series:first},
         {id:'average',kind:'average',title:second+' per '+report.category.toLowerCase(),series:second},
-        {id:'distribution',kind:'grouped-bar',title:second+' by '+report.category.toLowerCase(),series:second,wide:true,brush:true,glow:true},
+        {id:'distribution',kind:'grouped-bar',title:second+' by '+report.category.toLowerCase(),series:second,wide:true,brush:true,glow:true,liquid:true},
       ]}/>
     <div style={rowStyle}>
       <strong>{report.title} records · {period}</strong>
@@ -104,7 +104,12 @@ export function ReportBody({report,account,period}:{report:Report,account:string
   </>
 }
 
-function Explorer({source,account,log}:{source:Report,account:string,log:(message:string)=>void}) {
+type AssistantSlot = {Assistant?:React.ComponentType<{
+  report:Report,other:Entry[],period:string,group:string,apply:(group:string)=>void,children:React.ReactNode
+}>}
+function PlainReport({children}:{children:React.ReactNode}) {return <>{children}</>}
+
+function Explorer({source,account,log,Assistant=PlainReport}:AssistantSlot & {source:Report,account:string,log:(message:string)=>void}) {
   const [group,setGroup]=useState('All')
   const [week,setWeek]=useState(weeks[1])
   const [state,setState]=useState('ready')
@@ -140,8 +145,9 @@ function Explorer({source,account,log}:{source:Report,account:string,log:(messag
       </select></label>
     </div>
     {state==='ready' ? <>
+      <Assistant report={report} period={week} group={group} other={selections[1-weeks.indexOf(week)]} apply={filter}>
       <ReportHeader report={report} period={week}/>
-      <PeriodSwitcher label="Reporting period" periods={periods} value={week}
+      <PeriodSwitcher liquid finish="glow" label="Reporting period" periods={periods} value={week}
         onChange={id=>{setWeek(id);log(source.title+' · selected '+id)}}/>
       <ReportBody report={report} account={account} period={week}/>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,16rem),1fr))',gap:12,marginTop:20}}>
@@ -149,6 +155,7 @@ function Explorer({source,account,log}:{source:Report,account:string,log:(messag
           <button type="button" className="fj-button" onClick={()=>filter('All')}>Clear group filter</button>}
         <ActivityFeed events={[week+' · '+report.rows.length+' records loaded',group+' · '+number.format(total(report.rows))+' '+source.measures[0]]}/>
       </div>
+      </Assistant>
     </> : state==='loading' ? <p role="status">Loading report…</p> :
       <div role={state==='error'?'alert':'status'}>
         <p>{state==='error'?'Could not load report.':'No matching records.'}</p>
@@ -157,7 +164,7 @@ function Explorer({source,account,log}:{source:Report,account:string,log:(messag
   </>
 }
 
-export default function ReportWorkspace() {
+export default function ReportWorkspace({Assistant}:AssistantSlot={}) {
   const [account,setAccount]=useState('North Coast')
   const [title,setTitle]=useState('Tasting room')
   const [current,navigate]=useState('#campaigns')
@@ -170,7 +177,7 @@ export default function ReportWorkspace() {
     actions={<label>Account <select className="fj-input" value={account} onChange={e=>setAccount(e.target.value)}>
       <option>North Coast</option><option>River Valley</option>
     </select></label>}>
-    {source ? <Explorer key={account+current} source={source} account={account} log={log}/> :
+    {source ? <Explorer Assistant={Assistant} key={account+current} source={source} account={account} log={log}/> :
       current==='#activity' ? <ActivityFeed events={events}/> :
       <SmartForm label="Settings" steps={[{title:'Workspace settings',fields:[{name:'title',label:'Workspace name',required:true}]}]}
         initialValues={{title}} submitLabel="Apply for this session"

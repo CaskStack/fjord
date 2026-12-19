@@ -1,3 +1,4 @@
+@import "../assistant/assistant.css";
 :root{color-scheme:dark;--base:#090f19;--card:#111b29;--line:#ffffff1c;--ink:#f3f7ff;--hint:#a1b0c5;--mint:#6cf2d6;--wash:#4bf6d51c;--soft:#a1cafa14}
 :root[data-fjord-mode=light]{color-scheme:light;--base:#eff4fa;--card:white;--line:#1e426222;--ink:#102340;--hint:#475f76;--mint:#00705f;--wash:#35ddc332;--soft:#1338600c}
 body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}

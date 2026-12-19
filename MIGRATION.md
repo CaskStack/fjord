@@ -1,4 +1,8 @@
-# Moving from 0.17.0-alpha.0 to 2.4.0
+# Moving from 0.17.0-alpha.0 to 2.5.0
+
+## Coming from 2.4.0
+
+Upgrade all Fjord archives together. The optional `liquid` flag works on Chart, PeriodSwitcher and chart widgets. Saved dashboards keep their existing settings. Choose **Edit → Liquid glass** to enable the new finish. The [report assistant](examples/assistant/README.md) is an optional Studio example. The CLI report starter accepts an `Assistant` component and works without it.
 
 ## Coming from 2.3.0
 

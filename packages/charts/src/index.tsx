@@ -17,6 +17,8 @@ export interface ChartProps {
   material?: 'glass' | 'solid' | 'frosted' | 'crystal' | 'elevated'
   /** glow shades bars, deepens area fills and adds a soft halo to lines and the inspected mark. Defaults to flat. */
   finish?: 'flat' | 'glow'
+  /** Glass surface, rounded bars and bounded curves for unstacked lines. */
+  liquid?: boolean
   /** Adds two labelled range controls that narrow area, stacked-area, sparkline, bar and combo charts to a span of labels. */
   brush?: boolean
 }
@@ -78,9 +80,18 @@ const entry = 'calc(var(--fj-motion-time,.2s)*.8)'
 const ease = 'var(--fj-motion-ease,cubic-bezier(.23,1,.32,1))'
 // The glow finish gives way to flat series colors where contrast comes first.
 const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}${scope}[data-fjord-chart] .fj-chart-core{display:none}
-${scope}[data-fjord-finish] .fj-chart-g{fill:inherit}${scope}[data-fjord-finish] path.fj-chart-g{fill-opacity:.3}`
+${scope}[data-fjord-finish] .fj-chart-g{fill:inherit}${scope}[data-fjord-liquid] rect.fj-chart-g{stroke:none}${scope}[data-fjord-finish] path.fj-chart-g{fill-opacity:.3}`
 
 const style = `
+@media(forced-colors:none) and (prefers-contrast:no-preference){
+[data-fjord-liquid=true]:not([data-fjord-preset=contrast] *){
+  background:linear-gradient(148deg,#ffffff24,transparent 32%,#5bcaff10 72%,#acfff51c),color-mix(in srgb,var(--fj-surface,Canvas) 63%,transparent);
+  border:1px solid color-mix(in srgb,currentColor 18%,transparent);
+  box-shadow:inset 0 1px 1px #ffffff50,inset 0 -1px 1px #96eeff30,0 12px 34px #00142b14;
+  backdrop-filter:blur(18px) saturate(1.35);border-radius:1.35rem
+}
+[data-fjord-liquid=true] .fj-chart-stage{background:radial-gradient(ellipse at 50% 100%,#5bcaff1a,transparent 75%)}
+}
 @media(forced-colors:none){
 ${scheme}
 }
@@ -116,6 +127,8 @@ ${scheme}
 @keyframes fj-chart-sweep{from{stroke-dasharray:0 100}}
 @media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){
 [data-fjord-chart] svg *{transition:${time} ${ease};transition-property:opacity,fill-opacity,stroke-width,stroke-dasharray,transform,x,y,width,height,cx,cy,r,d}
+[data-fjord-liquid=true] .fj-chart-stage svg :is(path,circle,rect,line){
+  transition-duration:calc(1.4 * ${time});transition-timing-function:cubic-bezier(.22,.75,.25,1)}
 [data-fjord-chart] canvas{animation:fj-chart-in ${time} ${ease}}
 [data-fjord-chart] :is(.fj-chart-draw,.fj-chart-fill,.fj-chart-sweep,.fj-chart-seq>:not(text),.fj-chart-grow>rect,.fj-chart-wide rect){animation:fj-chart-fade ${entry} ${ease} backwards}
 [data-fjord-chart] path.fj-chart-draw{animation-name:fj-chart-draw}
@@ -132,16 +145,16 @@ ${Array.from({length:8},(_,i)=>`[data-fjord-chart] :is(.fj-chart-seq,.fj-chart-g
 @media(forced-colors:active),(prefers-contrast:more){${plain('')}}
 ${plain('[data-fjord-preset=contrast] ')}`
 
-export function Chart({config, syncGroup, material, finish, brush}: ChartProps) {
+export function Chart({config, syncGroup, material, finish, brush, liquid}: ChartProps) {
   const error = useMemo(() => chartIssue(config), [config])
   return <figure className="fj-card" data-fjord-chart={error ? 'invalid' : config.kind} data-fjord-material={material}
-    data-fjord-finish={finish === 'glow' ? finish : undefined}>
+    data-fjord-liquid={liquid || undefined} data-fjord-finish={finish === 'glow' ? finish : liquid ? 'liquid' : undefined}>
     <figcaption>{config.title}</figcaption>
-    {error ? <p>{error}</p> : <ChartBody key={config.kind} config={config} syncGroup={syncGroup} finish={finish} brush={brush}/>}
+    {error ? <p>{error}</p> : <ChartBody key={config.kind} config={config} syncGroup={syncGroup} liquid={liquid} finish={finish} brush={brush}/>}
   </figure>
 }
 
-function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
+function ChartBody({config, syncGroup, finish, brush, liquid}: ChartProps) {
   const {kind, labels, title, series} = config
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
@@ -259,7 +272,7 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const glow = finish === 'glow'
   const domain = morph ? [from,to] as const : undefined
   const shift = sliced ? from : 0
-  const props: PlotProps = {...config,...view,id,glow,domain,returning,select:i => select(i + shift),
+  const props: PlotProps = {...config,...view,id,glow,liquid,domain,returning,select:i => select(i + shift),
     active:active === null ? null : active - shift}
   function flip(name: string, shown: boolean) {
     if (shown) {

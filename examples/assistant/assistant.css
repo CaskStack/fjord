@@ -1,0 +1,20 @@
+.ra-shell {container:report-frame / inline-size;min-width:0}
+.ra-tools {display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-block:.8rem}
+.ra-split {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+.ra-panel,.ra-content {min-width:0;overflow-wrap:anywhere}
+.ra-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;padding:clamp(.6rem,2cqi,1rem);border:1px solid var(--fj-line);border-radius:1.2rem;background:var(--fj-surface);color:var(--fj-text)}
+.ra-kicker {font-weight:650;letter-spacing:.04em;color:var(--fj-primary);font-size:.82rem}
+.ra-panel form>label {display:grid;gap:.4rem;font-weight:600}
+.ra-panel .fj-input {width:100%;min-width:0;box-sizing:border-box}
+.ra-panel .ra-tools {margin-bottom:0}
+.ra-panel .fj-agent {padding:.65rem}
+.ra-panel .fj-agent-log {max-block-size:22rem}
+.ra-panel summary {cursor:pointer}
+.ra-result table {width:100%;font-variant-numeric:tabular-nums}
+.ra-result :is(th,td,caption) {padding:.4rem .15rem;text-align:start}
+.ra-result caption {font-size:.9rem}
+@container report-frame (min-width:52rem) {
+  .ra-split[data-open=true] {grid-template-columns:minmax(0,1fr) minmax(20rem,34%)}
+  .ra-panel {grid-column:2;grid-row:1;position:sticky;top:.5rem;max-height:calc(100dvh - 3rem);overflow:auto}
+  .ra-content {grid-column:1;grid-row:1}
+}

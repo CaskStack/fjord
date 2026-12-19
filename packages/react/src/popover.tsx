@@ -14,7 +14,12 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
   // Let the pointer cross the gap to read a tooltip without moving focus.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const hover = tooltip ? {
-    onPointerEnter: () => { clearTimeout(timer.current); setOpen(true); },
+    onPointerEnter: (event: React.PointerEvent) => {
+      clearTimeout(timer.current);
+      // Entering the panel keeps help open, even across the gap. Only the
+      // trigger can open it again after Escape starts the exit animation.
+      if (event.currentTarget === button.current) setOpen(true);
+    },
     onPointerLeave: () => {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {

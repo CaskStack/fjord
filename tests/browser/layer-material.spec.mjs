@@ -90,7 +90,11 @@ test('tooltip and inspector dismiss one layer at a time inside a glass dialog',a
   await reach.focus()
   await expect(reach).toHaveAccessibleDescription('Unique readers')
   await page.keyboard.press('Escape')
-  await expect(tip).toBeHidden()
+  // A late pointer crossing during the exit transition cannot reopen help.
+  const panel = page.locator('[role=tooltip]')
+  await expect(panel).toHaveAttribute('hidden','')
+  await panel.dispatchEvent('pointerover',{pointerType:'mouse'})
+  await expect(panel).toBeHidden()
   await expect(reach).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(inspect).toBeFocused()

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Chart } from '@caskstack/fjord-charts'
+import { Chart, PeriodSwitcher } from '@caskstack/fjord-charts'
 
 function render(kind, rows, labels = rows[0].map((_,i) => 'Group ' + i)) {
   const series = rows.map((values,i) => ({values, name:'Series ' + i}))
@@ -12,8 +12,9 @@ function render(kind, rows, labels = rows[0].map((_,i) => 'Group ' + i)) {
 test('charts render finite SVG geometry on the server with mixed signs, zeroes and large magnitudes', () => {
   const input = [-1e308, 0, 1e308]
   for (const kind of ['area','stacked-area','sparkline','stacked-bar','grouped-bar','heatmap','combo',
-    'scatter','bubble','waterfall','gauge','funnel','treemap','sankey']) {
+    'scatter','bubble','waterfall','gauge','funnel','treemap','sankey','radar']) {
     const rows = ['treemap','funnel','sankey'].includes(kind) ? [[0,2,3]] :
+      kind === 'radar' ? [[0,1e308,3],[1e-300,0,1e308]] :
       kind === 'bubble' ? [input,input,[0,1,2]] :
       kind === 'gauge' ? [[100]] : kind === 'waterfall' ? [input] : [input,input]
     const result = render(kind,rows,kind === 'sankey' ? ['A → B','C → B','C → D'] : undefined)
@@ -77,7 +78,8 @@ test('the range brush is offered for time series, bars and combos, with two name
 test('invalid dimensions and weights produce a message instead of a misleading chart', () => {
   for (const [kind,rows] of [['area',[[]]],['heatmap',[[1],[2,3]]],['area',[[Infinity]]],
     ['combo',[[1]]],['gauge',[[101]]],['bubble',[[1],[2],[-1]]],['scatter',[[1]]],
-    ['treemap',[[0,0]]],['sankey',[[4]]],['funnel',[[-3,2]]]]) {
+    ['treemap',[[0,0]]],['sankey',[[4]]],['funnel',[[-3,2]]],
+    ['radar',[[1,2]]],['radar',[[0,0,0],[0,0,0]]],['radar',[[1,2,3],[1,-2,3]]]]) {
     const html = render(kind,rows)
     assert.match(html, /<p>.+<\/p>/,kind)
     assert.doesNotMatch(html, /<svg/,kind)
@@ -203,4 +205,125 @@ test('the brush narrows the plot and the inspection range while the table keeps 
     Object.assign(global,saved)
     window.close()
   }
+})
+
+test('radar draws one closed outline per series with a point on every spoke', () => {
+  const labels = ['Fruit','Acidity','Tannin','Body','Finish']
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Scores', labels,
+    series:[{name:'2022',values:[8,7,5,6,8]},{name:'2023',values:[7,8,6,7,0]}]}}))
+  assert.match(html, /data-fjord-chart="radar"/)
+  const outlines = [...html.matchAll(/<path d="(M[^"]+Z)" fill="#[0-9a-f]+" fill-opacity/g)].map(m => m[1])
+  assert.equal(outlines.length, 2)
+  for (const d of outlines) assert.equal(d.match(/[ML]/g).length, labels.length)
+  // A zero sits on the centre, not off the chart.
+  assert.match(outlines[1], /L320\.00 150\.00Z$/)
+  // Every axis is labelled and offers a pointer target, and the legend toggles series.
+  for (const label of labels) assert.match(html, new RegExp('>' + label + '</text>'))
+  assert.equal(html.match(/<path fill="transparent"/g).length, labels.length)
+  assert.equal(html.match(/aria-pressed="true"/g).length, 2)
+  assert.doesNotMatch(html.replace(/<style>[^]*?<\/style>/,''), /fj-chart-ghost|NaN|scale\(/)
+})
+
+test('a radar chart with many long labels thins them and keeps them short', () => {
+  const labels = Array.from({length:30},(_,i) => 'A very long axis name ' + i)
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Many', labels,
+    series:[{name:'Only',values:labels.map((_,i) => i + 1)}]}}))
+  const shown = [...html.matchAll(/<text[^>]+text-anchor="(?:start|end|middle)"[^>]*>([^<]+)<\/text>/g)]
+  assert.ok(shown.length <= 12, String(shown.length))
+  assert.ok(shown.every(m => Array.from(m[1]).length <= 16))
+})
+
+const periods = [
+  {id:'week',label:'7 days',stats:[{label:'Orders',value:'174',change:'+6%'}],
+    config:{kind:'area',title:'Week',labels:['Mon','Tue','Wed'],series:[{name:'Orders',values:[1,2,3]}]}},
+  {id:'month',label:'30 days',stats:[{label:'Orders',value:'742'}],
+    config:{kind:'area',title:'Month',labels:['W1','W2','W3','W4'],series:[{name:'Orders',values:[4,3,5,6]}]}},
+  {id:'mix',label:'Mix',config:{kind:'radar',title:'Mix',labels:['A','B','C'],series:[{name:'Orders',values:[1,2,3]}]}},
+]
+
+test('the period switcher renders native radios in a named group and the chosen period', () => {
+  const html = renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods, defaultValue:'month', finish:'glow'}))
+  assert.match(html, /<fieldset class="fj-glass-choices"><legend>Period<\/legend><div role="presentation" class="fj-liquid fj-liquid-group fj-segments">/)
+  assert.match(html, /value="week"\/><span>7 days<\/span>/)
+  // Fallback styles sit in a sublayer of fjord, so the Fjord stylesheet always wins.
+  assert.match(html, /<style>@layer fjord\{@layer periods\{/)
+  assert.equal(html.match(/type="radio"/g).length, 3)
+  assert.match(html, /<input type="radio" name="[^"]+" checked="" value="month"/)
+  assert.match(html, /<figure[^>]+data-fjord-chart="area"[^>]+data-fjord-finish="glow"/)
+  assert.match(html, /<figcaption>Month<\/figcaption>/)
+  assert.match(html, /<dt>Orders<\/dt><dd>742<\/dd>/)
+  // Nothing is announced on first render.
+  assert.match(html, /<p class="fj-periods-status" role="status"><\/p>/)
+  // An unknown value falls back to the first period and no periods renders a message.
+  assert.match(renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods, value:'gone'})), /<figcaption>Week<\/figcaption>/)
+  assert.match(renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods:[]})), /No periods available/)
+  const style = html.match(/<style>([^]*?)<\/style>/)[1]
+  const [before, gated] = style.split('@media(prefers-reduced-motion:no-preference){@scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]){')
+  assert.ok(gated)
+  assert.doesNotMatch(before, /\btransition\s*:/)
+  assert.match(style, /forced-colors:active/)
+})
+
+test('the period switcher keeps the chart across periods of one kind and announces choices', async () => {
+  const {JSDOM} = await import('jsdom')
+  const {act} = await import('react')
+  const {window} = new JSDOM('<main></main>')
+  const saved = {window:global.window,document:global.document,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT}
+  Object.assign(global,{window,document:window.document,IS_REACT_ACT_ENVIRONMENT:true})
+  const {createRoot} = await import('react-dom/client')
+  const root = createRoot(document.querySelector('main'))
+  const changes = []
+  const find = selector => document.querySelector(selector)
+  try {
+    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, onChange:id => changes.push(id)})))
+    assert.equal(find('[role=status]').textContent, '')
+    const line = find('path.fj-chart-draw')
+    await act(() => find('input[value=month]').click())
+    assert.deepEqual(changes, ['month'])
+    assert.equal(find('figcaption').textContent, 'Month')
+    // Same kind, same nodes, so the outline eases to the new values.
+    assert.equal(find('path.fj-chart-draw'), line)
+    assert.equal(find('[role=status]').textContent, '30 days selected. Orders 742.')
+    assert.equal(find('input[value=month]').checked, true)
+    await act(() => find('input[value=mix]').click())
+    assert.equal(find('figure').dataset.fjordChart, 'radar')
+    assert.equal(find('[role=status]').textContent, 'Mix selected.')
+    // A controlled switcher follows its value and still reports choices.
+    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, value:'week', onChange:id => changes.push(id), key:'controlled'})))
+    await act(() => find('input[value=month]').click())
+    assert.equal(changes.at(-1), 'month')
+    assert.equal(find('figcaption').textContent, 'Week')
+    // The parent kept 7 days, so nothing is announced.
+    assert.equal(find('[role=status]').textContent, '')
+    assert.equal(find('input[value=week]').checked, true)
+    // When the parent accepts, the period it shows is announced.
+    await act(() => root.render(createElement(PeriodSwitcher, {label:'Period', periods, value:'month', onChange:id => changes.push(id), key:'controlled'})))
+    assert.equal(find('[role=status]').textContent, '30 days selected. Orders 742.')
+    assert.equal(find('input[value=month]').checked, true)
+  } finally {
+    await act(() => root.unmount())
+    Object.assign(global,saved)
+    window.close()
+  }
+})
+
+test('an all-zero radar series does not set the scale', () => {
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Rates', labels:['A','B','C'],
+    series:[{name:'Empty',values:[0,0,0]},{name:'Rate',values:[.1,.2,.3]}]}}))
+  assert.match(html, />0\.3<\/text>/)
+  assert.doesNotMatch(html, />1<\/text>/)
+})
+
+test('supplied colours stay as given while defaults follow the colour scheme, except under forced colours', () => {
+  const html = renderToStaticMarkup(createElement(Chart, {config:{kind:'radar', title:'Mix', labels:['A','B','C'],
+    series:[{name:'Mine',values:[1,2,3],color:'#087dba'},{name:'Default',values:[3,2,1]}]}}))
+  assert.match(html, /stroke="#087DBA"/)
+  assert.match(html, /stroke="#cb571b"/)
+  const style = html.match(/<style>([^]*?)<\/style>/)[1]
+  assert.match(style, /@media\(forced-colors:none\)\{\n\[data-fjord-chart\] \[fill="#087dba"\]\{fill:light-dark\(#087dba,#4db3ea\)\}/)
+})
+
+test('duplicate period ids offer the first period once', () => {
+  const html = renderToStaticMarkup(createElement(PeriodSwitcher, {label:'Period', periods:[periods[0], {...periods[1], id:'week'}]}))
+  assert.equal(html.match(/type="radio"/g).length, 1)
 })

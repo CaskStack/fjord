@@ -3,10 +3,12 @@ import type { ChartConfig, PlotProps } from './types.js'
 import { pattern, plot } from './plots.js'
 import { advanced } from './advanced.js'
 import { DenseSparkline } from './dense.js'
+import { night, palette, shade } from './colors.js'
 import { downloadChart, type ChartFormat } from './exports.js'
 
 export type { ChartConfig, ChartKind, ChartPattern, ChartSeries } from './types.js'
 export { chartCSV, downloadChart, type ChartFormat } from './exports.js'
+export { PeriodSwitcher, type ChartPeriod, type ChartPeriodStat, type PeriodSwitcherProps } from './periods.js'
 
 export interface ChartProps {
   config: ChartConfig
@@ -19,10 +21,11 @@ export interface ChartProps {
   brush?: boolean
 }
 
-const palette = ['#087dba','#cb571b','#008573','#9554cf','#bd427c','#807400']
+// Presentation attributes lose to CSS, so the dark partner follows the colour scheme without new markup.
+const scheme = palette.map((c,i) => `[data-fjord-chart] [fill="${c}"]{fill:light-dark(${c},${night[i]})}[data-fjord-chart] [stroke="${c}"]{stroke:light-dark(${c},${night[i]})}[data-fjord-chart] [stop-color="${c}"]{stop-color:light-dark(${c},${night[i]})}`).join('\n')
 const single = ['gauge','waterfall','funnel','treemap','sankey']
 
-const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap']
+const switchable = ['area','sparkline','stacked-area','stacked-bar','grouped-bar','heatmap','radar']
 const brushed = ['area','stacked-area','sparkline','grouped-bar','stacked-bar','combo']
 const patterns = ['solid','hatch','dots'] as const
 // Patterns fill bars and areas only, so lines, points and cells keep a plain swatch.
@@ -37,6 +40,7 @@ function moving(node: Element | null) {
   if (!node || !view?.matchMedia || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   return !node.closest('[data-fjord-motion=none],[data-fjord-motion=reduced]')
 }
+const draw = (p: PlotProps) => advanced(p) ?? plot(p)
 const kinds = new Set([...single,...switchable,'combo','scatter','bubble'])
 
 function validate({ kind, labels, series }: ChartConfig) {
@@ -59,6 +63,9 @@ function validate({ kind, labels, series }: ChartConfig) {
     return 'Supply one percentage from 0 to 100.'
   if (['funnel','treemap','sankey'].includes(kind) && (values.some(n => n < 0) || !values.some(n => n > 0)))
     return 'Supply nonnegative weights with a positive total.'
+  if (kind === 'radar' && labels.length < 3) return 'Supply at least three labels, one for each axis.'
+  if (kind === 'radar' && (series.some(s => s.values.some(n => n < 0)) || !series.some(s => s.values.some(n => n > 0))))
+    return 'Supply nonnegative values with at least one above zero.'
   if (kind === 'sankey' && labels.some(l => l.split('→').length !== 2 || l.split('→').some(s => !s.trim())))
     return 'Label each flow as Source → Destination.'
 }
@@ -70,10 +77,15 @@ const time = 'var(--fj-motion-time,.2s)'
 const entry = 'calc(var(--fj-motion-time,.2s)*.8)'
 const ease = 'var(--fj-motion-ease,cubic-bezier(.23,1,.32,1))'
 // The glow finish gives way to flat series colors where contrast comes first.
-const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}
+const plain = (scope: string) => `${scope}[data-fjord-chart] svg *{filter:none}${scope}[data-fjord-chart] .fj-chart-core{display:none}
 ${scope}[data-fjord-finish] .fj-chart-g{fill:inherit}${scope}[data-fjord-finish] path.fj-chart-g{fill-opacity:.3}`
 
 const style = `
+@media(forced-colors:none){
+${scheme}
+}
+/* The lit core shows on dark surfaces only, where it reads as light behind the glass; light surfaces keep the full colour for contrast. */
+[data-fjord-chart] .fj-chart-core{stroke:light-dark(transparent,color-mix(in srgb,var(--fj-core,#fff) 45%,#fff));pointer-events:none}
 [data-fjord-chart]{margin:0;min-width:0;box-sizing:border-box;padding:1rem;overflow-wrap:anywhere}
 [data-fjord-chart] figcaption{font-weight:650}
 [data-fjord-chart] .fj-chart-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-block:.5rem;min-height:32px}
@@ -160,6 +172,15 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
     timers.current.add(timer)
   }
   const [span, setSpan] = useState([0, Infinity])
+  // New labels, such as another period, start at the full span without leftover fading copies.
+  const labelKey = labels.join('\u0000')
+  const firstLabels = useRef(labelKey)
+  useEffect(() => {
+    if (firstLabels.current === labelKey) return
+    firstLabels.current = labelKey
+    setSpan([0, Infinity])
+    setLeaving([])
+  }, [labelKey])
   const from = brushable ? Math.min(span[0], last - 1) : 0
   const to = brushable ? Math.min(Math.max(span[1], from + 1), last) : last
   // Preserve the category through filtering and reordering, never the old position.
@@ -170,7 +191,8 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const dense = kind === 'sparkline' && to - from >= 999
   const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
-    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color : palette[i % palette.length],
+    // Supplied colours are uppercased so the scheme rules, which match the lowercase defaults, leave them as given.
+    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color.toUpperCase() : palette[i % palette.length],
     pattern:!filled(kind,i,series.length) ? undefined : patterns.includes(s.pattern as never) ? s.pattern
       : config.patterns ? patterns[i % patterns.length] : undefined,
   })), [series,config.patterns,kind])
@@ -259,7 +281,7 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
         const swatch = pattern(id + '-key-' + i,s.pattern,s.color,.4)
         const label = <>{swatch ? <svg className="fj-chart-key" viewBox="0 0 12 12" aria-hidden="true">
           <defs>{swatch}</defs><rect width="12" height="12" fill={'url(#' + id + '-key-' + i + ')'} stroke={s.color}/>
-        </svg> : <span aria-hidden="true" style={{color:s.color}}>● </span>}{s.name}</>
+        </svg> : <span aria-hidden="true" style={{color:shade(s.color)}}>● </span>}{s.name}</>
         return toggle ? <button type="button" key={s.name} aria-pressed={shown}
           disabled={shown && visible.length === 1}
           onClick={() => flip(s.name,shown)}>{label}</button>
@@ -270,12 +292,15 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
       {dense && <DenseSparkline {...props}/>}
       <svg ref={svg} viewBox="0 0 640 300" aria-hidden="true" style={{display:dense?'none':'block',width:'100%'}}>
         {glow && drawn && <filter id={id+'-glow'} filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="300">
-          <feGaussianBlur stdDeviation="5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          {/* Light through glass: a wide soft bloom, a tighter glow, then the mark itself. */}
+          <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="wide"/>
+          <feComponentTransfer in="wide" result="bloom"><feFuncA type="linear" slope="1.8"/></feComponentTransfer>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="near"/>
+          <feMerge><feMergeNode in="bloom"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>}
-        {drawn && (advanced(props) ?? plot(props))}
+        {drawn && draw(props)}
         {drawn && leaving.map(item => <Fragment key={item.key}>
-          {plot({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
+          {draw({...props,series:item.series,domain:item.domain,active:null,returning:undefined,ghost:[item.name]})}
         </Fragment>)}
       </svg>
     </div>

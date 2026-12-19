@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Chart} from '@caskstack/fjord-charts'
+import {Chart, PeriodSwitcher} from '@caskstack/fjord-charts'
 
 const months = ['Jan','Feb','Mar','Apr','May','Jun']
 const orders = [
@@ -34,7 +34,25 @@ const examples = [
   ['sankey','Sankey','Online orders by referral and delivery',[
     'Email → Pickup','Email → Ship','Search → Pickup','Search → Ship','Social → Ship',
   ],[{name:'Orders',values:[24,33,11,19,9]}]],
+  ['radar','Radar','Tasting scores by vintage',['Fruit','Acidity','Tannin','Body','Finish','Aroma'],[
+    {name:'2022 Pinot noir',values:[8.4,7.1,5.2,6.3,7.8,8.9]},
+    {name:'2023 Pinot noir',values:[7.6,8.2,6.1,7.0,8.4,7.7]},
+  ]],
 ].map(([kind,label,title,labels,series])=>({label,config:{kind,title,labels,series}}))
+
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const weeks = ['Week 1','Week 2','Week 3','Week 4']
+const quarter = ['Jan','Feb','Mar']
+const trend = (title,labels,online,room) => ({kind:'grouped-bar',title,labels,series:[
+  {name:'Online',values:online},{name:'Tasting room',values:room}]})
+const periods = [
+  {id:'week',label:'7 days',stats:[{label:'Orders',value:'174',change:'+6% on last week'},{label:'Online share',value:'52%'}],
+    config:trend('Orders this week',days,[12,9,14,11,16,15,13],[6,5,7,9,15,24,18])},
+  {id:'month',label:'30 days',stats:[{label:'Orders',value:'742',change:'+11% on last month'},{label:'Online share',value:'55%'}],
+    config:trend('Orders this month',weeks,[96,104,98,112],[78,82,85,87])},
+  {id:'quarter',label:'Quarter',stats:[{label:'Orders',value:'2,180',change:'+4% on last quarter'},{label:'Online share',value:'51%'}],
+    config:trend('Orders this quarter',quarter,[340,362,410],[318,342,408])},
+]
 
 export default function ChartGallery() {
   const [kind,setKind] = useState('grouped-bar')
@@ -58,5 +76,7 @@ export default function ChartGallery() {
       <Chart key={kind} config={config} syncGroup={linked ? 'sales' : undefined} finish={finish} brush/>
       {linked && <Chart config={sales} syncGroup="sales" finish={finish}/>}
     </div>
+    <h3>Period switcher</h3>
+    <PeriodSwitcher label="Period" periods={periods} defaultValue="week" finish={finish}/>
   </section>
 }

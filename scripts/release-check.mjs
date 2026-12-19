@@ -15,19 +15,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const budgets = {
   workspace: {archive:36, raw:65, gzip:21},
   vue: {archive:14, raw:14, gzip:6},
-  charts: {archive:24, raw:36, gzip:12},
+  charts: {archive:25.5, raw:37, gzip:13.5},
   css:   {archive:43.25, raw:134, gzip:25.75},
   react: {archive:134.25, raw:164.5, gzip:56.5},
   orbs:  {archive:25.25, raw:36, gzip:15},
   glass: {archive:22.5, raw:30.5, gzip:11.25},
-  cli:   {archive:59.75},
-  mcp:   {archive:59},
+  cli:   {archive:60.5},
+  mcp:   {archive:60.25},
   dom:   {archive:10.75, raw:13.5, gzip:5.75},
 }
 const required = {
   workspace:['DataGrid','GridActions','WorkspaceShell','SmartForm','AnalyticsDashboard','gridCSV','gridWorkbook'],
   vue:['useFjord','fjordNuxtPlugin'],
-  charts:['Chart','downloadChart','chartCSV'],
+  charts:['Chart','PeriodSwitcher','downloadChart','chartCSV'],
   react:['Slider','RangeSlider','Stepper','SplitButton','FjordProvider', 'Button', 'DashboardBuilder', 'VirtualGrid'],
   orbs:['mountOrb', 'mountWebGLOrb', 'bindOrbAudio'],
   glass:['observeHighlights','mountGlass', 'mountLiquidGlass', 'mountGlassControl'],
@@ -177,7 +177,7 @@ try {
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)
-  measure('Docs',docs,746,224.5)
+  measure('Docs',docs,758,228)
   measure('Lab',await readFile('dist/lab/index.html'),224.75,58.5)
   const metrics = {version,runtimeExports,declarationFiles,grid:{records:10000,initialRows:count},sizes}
   const manifest = JSON.parse(await readFile('dist/npm/release.json','utf8'))

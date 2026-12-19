@@ -304,15 +304,16 @@ const enabled = ref(false)
           {item.name==='Popover' && <Popover material="glass" tooltip trigger="What is reach?">Reach counts unique recipients.</Popover>}
           {item.name==='ThinkingOrb' && <p><a href="#orb-designer">Try the orb designer</a></p>}
           {item.name==='AmbientBackground' && <p><a href="#glass-designer">Try ambient skies in the glass designer</a></p>}
-          {['AssistantChat','AgentRun','ToolApproval','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart','Chart'].includes(item.name) &&
+          {['AssistantChat','AgentRun','ToolApproval','RichTextEditor','FileUpload','NotificationCenter','ActivityPanel','Popover','Drawer','Dialog','Badge','Alert','Calendar','Scheduler','DatePicker','TimePicker','DateRangePicker','Table','DataTable','VirtualGrid','TreeView','SplitPane','KanbanBoard','DashboardBuilder','MetricCard','TrendChart','DonutChart','LineChart','BarChart','Chart','PeriodSwitcher'].includes(item.name) &&
             <p>Inherits the nearest <a href="#FjordProvider">FjordProvider</a> finish. Set <code>material="solid"</code> on this component for an opaque surface.</p>}
+          {item.name==='PeriodSwitcher' && <p><a href="#dashboard">Try periods in the chart gallery</a></p>}
           {item.name==='DataGrid' && <GridDemo/>}
           {item.name==='GridActions' && <p><a href="#DataGrid">Try chart creation and downloads in the grid</a></p>}
           {item.name==='SmartForm' && <FormsDemo/>}
           {item.name==='WorkspaceShell' && <LayoutDemo/>}
           {item.name==='AnalyticsDashboard' && <AnalyticsDemo/>}
           <h2>Usage</h2>
-          {item.package && <Code text={'npm install '+(item.name==='Chart'?['charts']:['css','react','charts','workspace']).map(n=>studio+'npm/'+n+'.tgz').join(' ')}/>}
+          {item.package && <Code text={'npm install '+(item.package==='@caskstack/fjord-charts'?['charts']:['css','react','charts','workspace']).map(n=>studio+'npm/'+n+'.tgz').join(' ')}/>}
           <Code text={`import { ${item.name} } from '${item.package ?? '@caskstack/fjord-react'}'\n\n${item.code}`}/>
           {item.name === 'FjordProvider' && <>
             <h2>HTML and Go templates</h2>

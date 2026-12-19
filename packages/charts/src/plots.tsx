@@ -1,3 +1,4 @@
+import { glowColor } from './colors.js'
 import type { CSSProperties, ReactNode } from 'react'
 import type { ChartPattern, PlotProps } from './types.js'
 
@@ -119,6 +120,9 @@ export function plot({ id, kind, labels, series, active, select, glow, domain, g
           d={'M' + edge.concat(base.reverse()).join('L') + 'Z'} fill={'url(#' + (fill ?? gradient) + ')'} />}
         <path className="fj-chart-draw" pathLength={1} d={'M' + edge.join('L')} fill="none" stroke={color}
           strokeLinejoin="round" strokeLinecap="round" strokeWidth={spark ? 4 : 3} filter={halo} />
+        {glow && <path className="fj-chart-draw fj-chart-core" pathLength={1} d={'M' + edge.join('L')} fill="none"
+          stroke="#fff" strokeLinejoin="round" strokeLinecap="round" strokeWidth={spark ? 1.5 : 1.25}
+          style={{'--fj-core': glowColor(color)} as CSSProperties} />}
       </g>)
       edge = []
       base = []

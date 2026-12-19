@@ -1,4 +1,4 @@
-export type ChartKind = 'area' | 'stacked-area' | 'sparkline' | 'grouped-bar' | 'stacked-bar' | 'combo' | 'heatmap' | 'gauge' | 'scatter' | 'bubble' | 'funnel' | 'waterfall' | 'treemap' | 'sankey';
+export type ChartKind = 'area' | 'stacked-area' | 'sparkline' | 'grouped-bar' | 'stacked-bar' | 'combo' | 'heatmap' | 'gauge' | 'scatter' | 'bubble' | 'funnel' | 'waterfall' | 'treemap' | 'sankey' | 'radar';
 
 export interface ChartSeries {
   name: string;

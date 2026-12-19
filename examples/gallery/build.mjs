@@ -19,6 +19,7 @@ const overrides={
   Separator:'<div style={{display:"flex",gap:16}}>Today <Separator orientation="vertical" /> 8:30 AM</div>',
   GlassDropdown:'<GlassDropdown label="Actions" items={[{label:"Rename",onSelect:()=>setNote("Rename selected")},{label:"Archive",onSelect:()=>setNote("Archived")}]} />',
   GlassDock:'<GlassDock label="Sections" current={current} items={[{label:"Home",href:"#home"},{label:"Files",href:"#files"},{label:"Team",href:"#team"}]} />',
+  Chart:'<Chart finish="glow" config={{kind:"radar",title:"Tasting scores by vintage",labels:["Fruit","Acidity","Tannin","Body","Finish","Aroma"],series:[{name:"2022 Pinot noir",values:[8.4,7.1,5.2,6.3,7.8,8.9]},{name:"2023 Pinot noir",values:[7.6,8.2,6.1,7.0,8.4,7.7]}]}} />',
   LineChart:'<LineChart title="Daily visits" data={[32,58,43,76,60,83,94].map((value,i)=>({label:["M","Tu","W","Th","F","Sa","Su"][i],value}))} />',
   Pagination:'<Pagination page={page} totalPages={4} onPageChange={setPage} />',
   Button:'<Button onClick={()=>setNote("Draft saved")}>Save draft</Button>',

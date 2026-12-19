@@ -6,6 +6,9 @@ test.beforeEach(async ({page}) => {
 })
 
 test('customize and restore a saved report layout',async ({page}) => {
+  // Eight steps across a reload of the heaviest docs page, which draws WebGL orbs in software on
+  // CI. On a two-worker runner the steps before the reload alone have taken 22 seconds.
+  test.setTimeout(60000)
   const report = page.locator('.report-demo')
   const widgets = report.locator('[data-widget]:visible')
   await report.getByRole('button',{name:'Customize'}).click()

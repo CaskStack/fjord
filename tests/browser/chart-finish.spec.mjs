@@ -59,6 +59,7 @@ const hide = async () => {
   const seen = {
     pointer:ghost.getAttribute('pointer-events'),
     blue:ghost.querySelectorAll('[fill="#087dba"],[stroke="#087dba"]').length,
+    paths:[...ghost.querySelectorAll('path')].map(p=>p.getAttribute('d')),
     transitions:ghost.getAnimations().map(a=>a.transitionProperty),
     entry:[...new Set(document.querySelector('main svg').getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean))],
   }
@@ -98,7 +99,7 @@ test('entries end within 300ms at the longest motion time, staggers included',as
 })
 
 test('a series hidden from the legend fades out and a returning series fades in',async ({page})=>{
-  for (const kind of ['grouped-bar','area']) {
+  for (const kind of ['grouped-bar','area','radar']) {
     await mount(page,{config:config(kind)},{attrs:slow})
     await finish(page)
     // The fade lasts under 300ms, so it is observed inside the page in one go.
@@ -111,6 +112,11 @@ test('a series hidden from the legend fades out and a returning series fades in'
     expect(seen.opacity).toBeGreaterThan(0)
     expect(seen.opacity).toBeLessThan(1)
     expect(seen.entry,kind).toEqual([])
+    // A radar copy is the leaving outline itself, one point per spoke, not a cartesian area.
+    if (kind === 'radar') {
+      expect(seen.paths).toHaveLength(1)
+      expect(seen.paths[0]).toMatch(/^M[\d. ]+(L[\d. ]+){5}Z$/)
+    }
     await expect(page.getByRole('button',{name:'Online'})).toHaveAttribute('aria-pressed','false')
     const ghost = page.locator('svg .fj-chart-ghost')
     await expect(ghost).toHaveCount(0)

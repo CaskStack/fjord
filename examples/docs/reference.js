@@ -463,7 +463,7 @@ export const additions = [
     code:'{saved && <GlassToast message="Draft saved" tone="success"\n  onDismiss={() => setSaved(false)} />}'}]
 const charts = {
   name:'Chart', group:'Data and scheduling', package:'@caskstack/fjord-charts',
-  description:'Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap or sankey.',
+  description:'Visualize series with the optional Fjord Charts package. Choose area, stacked-area, sparkline, grouped-bar, stacked-bar, combo, heatmap, gauge, scatter, bubble, funnel, waterfall, treemap, sankey or radar.',
   props:'Pass a config with a kind, title, labels and series. Each series needs a name and one finite numeric value per label. Use the same units across series when comparing totals. Set finish to glow for shaded bars and a soft halo, which forced colors and the contrast preset omit. brush adds From and To range sliders to area, stacked-area, sparkline, bar and combo charts. A series pattern of hatch or dots fills without relying on colour. Motion stops under reduced motion.',
   code:`<Chart config={{
   kind: 'stacked-area',
@@ -474,6 +474,19 @@ const charts = {
     {name: 'Social', values: [11, 14, 21, 18]}
   ]
 }} />`,
+}
+const periods = {
+  name:'PeriodSwitcher', group:'Data and scheduling', package:'@caskstack/fjord-charts',
+  description:'Switch one chart between periods such as 7, 30 and 90 days. Charts of the same kind ease to the new values, and the headline figures update with an announcement.',
+  props:'label names the radio group. Supply periods with an id, label, chart config and optional stats of label, value and change. Use value and onChange to control the selection, or defaultValue to let the switcher keep it. finish, material, brush and syncGroup pass through to the chart. Arrow keys move between periods. Motion stops under reduced motion.',
+  code:`<PeriodSwitcher label="Period" defaultValue="week" periods={[
+  {id: 'week', label: '7 days', stats: [{label: 'Orders', value: '174', change: '+6%'}],
+    config: {kind: 'area', title: 'Orders this week', labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      series: [{name: 'Orders', values: [18, 14, 21, 20, 31, 39, 31]}]}},
+  {id: 'month', label: '30 days', stats: [{label: 'Orders', value: '742', change: '+11%'}],
+    config: {kind: 'area', title: 'Orders this month', labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      series: [{name: 'Orders', values: [174, 186, 183, 199]}]}}
+]} />`,
 }
 const workspace = [
   {name:'DataGrid',description:'Edit, group, sort and filter large tables with pinned columns, saved views and virtual rows and columns.',
@@ -492,4 +505,4 @@ const workspace = [
     props:'Use when to conditionally include fields. Validators receive a value, all values and an AbortSignal. Return field errors or a general _form error on submission.',
     code:'<SmartForm label="Contact" steps={[{title:"Sign up",fields:[{name:"email",type:"email",label:"Email",required:true}]}]} onSubmit={() => {}} />'},
 ].map(item=>({...item,group:'Application workspace',package:'@caskstack/fjord-workspace'}))
-export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference, charts, ...workspace]
+export const components = [...additions.map(item => ({ ...item, group:'Liquid glass' })), ...reference, charts, periods, ...workspace]

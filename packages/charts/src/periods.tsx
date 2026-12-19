@@ -68,7 +68,7 @@ export function PeriodSwitcher({label, periods, value, defaultValue, onChange, .
   // Announce a period only once it is shown after the person chose it, never on the first
   // render, and never when a controlling parent keeps the previous period.
   const [status, setStatus] = useState('')
-  const asked = useRef<{from: string, to: string} | null>(null)
+  const asked = useRef<{from: string, to: string, earlier: Set<string>} | null>(null)
   const wanted = value ?? own
   // Ids identify periods, so only the first period with a given id is offered.
   const unique = periods.filter((p, i) => periods.findIndex(q => q.id === p.id) === i)
@@ -76,13 +76,24 @@ export function PeriodSwitcher({label, periods, value, defaultValue, onChange, .
   useEffect(() => {
     const request = asked.current
     if (!request || current?.id === request.from) return
-    // A different committed selection supersedes the outstanding request.
-    asked.current = null
-    if (current?.id === request.to) setStatus(say(current))
+    if (current?.id === request.to) {
+      asked.current = null
+      setStatus(say(current))
+    } else if (current && request.earlier.has(current.id)) {
+      // A late commit of an earlier click: the latest request is still pending.
+      request.earlier.delete(current.id)
+      request.from = current.id
+    } else {
+      // A different committed selection supersedes the outstanding request.
+      asked.current = null
+    }
   }, [current])
   if (!current) return <div data-fjord-periods=""><style>{style}</style><p>No periods available.</p></div>
   function choose(period: ChartPeriod) {
-    asked.current = {from: current.id, to: period.id}
+    const earlier = asked.current?.from === current.id ? asked.current.earlier : new Set<string>()
+    if (asked.current?.from === current.id) earlier.add(asked.current.to)
+    earlier.delete(period.id)
+    asked.current = {from: current.id, to: period.id, earlier}
     if (value === undefined) setOwn(period.id)
     onChange?.(period.id)
   }

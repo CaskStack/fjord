@@ -1,0 +1,42 @@
+.mg-lab {
+  background:var(--fj-surface); border:1px solid var(--fj-line);
+  padding:clamp(.9rem,3vw,2rem); border-radius:1.5rem; margin-block:1rem;
+}
+.mg-filters, .mg-filters [role=group], .mg-controls, .mg-caption {
+  display:flex; flex-wrap:wrap; gap:.8rem; align-items:center;
+}
+.mg-filters { justify-content:space-between; padding-bottom:1rem; border-bottom:1px solid var(--fj-line) }
+.mg-filters input { flex:1 1 12rem; max-width:22rem; min-width:0 }
+.mg-filters [role=group] { gap:.3rem }
+.mg-filters button {
+  border:1px solid transparent; border-radius:2rem; font:inherit; cursor:pointer;
+  color:var(--fj-muted); background:none; min-height:44px; padding:.4rem .8rem;
+}
+.mg-filters button:hover { border-color:var(--fj-border) }
+.mg-filters [aria-pressed=true] { color:var(--fj-on-primary); background:var(--fj-primary); font-weight:650 }
+.mg-controls { margin:1.3rem 0; gap:1.25rem }
+.mg-controls > div { flex:1 1 24rem }
+.mg-controls p, .mg-note { margin:.5rem 0; font-size:.92rem }
+.mg-controls label { flex:0 1 10rem; font-size:.9rem }
+.mg-grid { display:grid; gap:.8rem; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.mg-grid > div {
+  padding:clamp(.7rem,1.6vw,1.25rem); border-radius:1rem; min-width:0;
+  background:radial-gradient(var(--fj-line) .8px,transparent 1px) 0 0/14px 14px,var(--fj-bg);
+}
+.mg-grid > div:first-child { box-shadow:inset 0 0 0 2px var(--fj-primary) }
+.mg-caption { justify-content:space-between; margin-bottom:1rem }
+.mg-caption span { font: .85rem ui-monospace,monospace; color:var(--fj-muted) }
+.mg-demo { display:grid; gap:.65rem; grid-template-columns:minmax(0,1fr); align-content:center; min-height:9rem }
+.mg-demo .rm-save { flex-direction:column; text-align:center }
+.mg-demo .rm-period span { padding-inline:.25rem }
+.mg-demo .rm-save [role=status] { min-height:3em }
+.mg-note { margin-block:1rem; max-width:none }
+.mg-code details { border-top:1px solid var(--fj-line); padding:.8rem 0 }
+.mg-code summary { color:var(--fj-primary); font-weight:650; cursor:pointer }
+.mg-code pre { padding:1rem; max-height:22rem; border-radius:.7rem }
+.mg-code button { margin:.8rem .8rem .8rem 0 }
+@media(max-width:54rem) {
+  .mg-grid { grid-template-columns:1fr }
+  .mg-demo { min-height:0 }
+  .mg-controls label { flex:auto }
+}

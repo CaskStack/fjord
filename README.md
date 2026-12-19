@@ -6,12 +6,22 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
 
+## Studio motion in 2.3
+
+Build with `npm run studio` and open `dist/index.html#motion`. The **Motion Gallery** works offline. Search for a gesture or state, choose a duration from 100 to 280 ms and replay all three modes. Try Inspect, Compare, Navigate, Confirm and Recover. Each example includes the React source and CSS used by Studio. Copy both into a React 19 app with Fjord React and CSS installed.
+
+Choose **Try in Analytics** to use the same controls with the campaign data. Change the reporting week and channel, then open a metric to see its breakdown. Escape or Back returns focus to the card. The click rate change uses percentage points. Weekly totals are sample data. Save report stores one snapshot in this browser under `fjord-studio-report`, and Restore reapplies its filters. The gallery only simulates saves.
+
+The timing control affects transitions and entrances. It does not shorten simulated requests. Reduced and Off show the new state without travel or stagger. System reduced motion takes priority. The report controls are example compositions built on existing Fjord APIs.
+
 ## Design a control
 
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 2.2
+## Install Fjord 2.3
+
+**2.3.0** brings the [Motion Gallery](https://fjordui.com/studio/#motion) and interactive campaign reporting to Studio. The gallery and Analytics share the same components. See [upgrade notes](MIGRATION.md#coming-from-221).
 
 **2.2.1** fixes slide cancellation, date validation, controlled Vue dialogs, live theme changes in dense charts, explicit series colours and period announcements. See the [patch notes](MIGRATION.md#coming-from-220).
 

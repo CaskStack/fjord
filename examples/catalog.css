@@ -1,3 +1,5 @@
+@import "./report-motion.css";
+@import "./motion-gallery.css";
 #catalog {border-radius:1.4rem}
 #catalog .fj-shell { border: 1px solid transparent; border-radius: 1.4rem; }
 #catalog .fj-shell > header { padding: 0; border: none; }
@@ -28,3 +30,9 @@
 #catalog .catalog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; margin-block:1rem; }
 #catalog .fj-glass-nav { flex-wrap:wrap; }
 #catalog [role=tablist] { flex-wrap:wrap; }
+#catalog .rm-row > .fj-floating-toolbar { margin-inline:0; position:static }
+#catalog .rm-row + .fj-chart { margin-top:1rem }
+#catalog .catalog-stats > div { min-width:0 }
+#catalog .rm-row { margin-block:.7rem }
+.rm-mode { font-size:.88rem }
+.rm-mode select { min-height:44px }

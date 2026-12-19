@@ -32,7 +32,13 @@ function card(page, path, title, description) {
 }
 
 const options = { charset: 'utf8', bundle: true, minify: true, jsx: 'automatic', legalComments: 'inline' }
-await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js'})
+// Bundle the same editable JSX and CSS used by Studio for offline copying.
+await build({...options, entryPoints:['examples/catalog.jsx'], outfile:'examples/dist/catalog.js',
+  define:{
+    REPORT_JSX:JSON.stringify(await readFile('examples/report-motion.jsx','utf8')),
+    REPORT_CSS:JSON.stringify(await readFile('examples/report-motion.css','utf8')),
+  },
+})
 const {outputFiles} = await build({
   ...options, entryPoints: ['examples/site.js'], write: false
 })
@@ -70,7 +76,7 @@ await mkdir('dist/docs/'+version,{recursive:true})
 await copyFile('dist/docs/index.html','dist/docs/'+version+'/index.html')
 
 // Preserve the manual linked from the first stable GitHub release.
-for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0','1.3.0','2.0.0','2.1.0','2.2.0']) {
+for (const previous of ['1.0.0','1.0.1','1.0.2','1.0.3','1.0.4','1.1.0','1.1.1','1.2.0','1.3.0','2.0.0','2.1.0','2.2.0','2.2.1']) {
   await mkdir(`dist/docs/${previous}`,{recursive:true})
   const archived = gunzipSync(await readFile(`examples/docs/archive/${previous}.html.gz`)).toString()
   await writeFile(`dist/docs/${previous}/index.html`,manual(archived,`docs/${previous}/`))

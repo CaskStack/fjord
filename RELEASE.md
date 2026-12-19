@@ -48,9 +48,11 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | CLI | 60.5 | — | — |
 | MCP | 60.25 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
-| Studio | — | 505 | 155 |
+| Studio | — | 535 | 155 |
 | Documentation | — | 758 | 228 |
 | Lab | — | 224.75 | 58.5 |
+
+Version 2.3.0 archives the 2.2.1 manual from a18f692. Studio embeds the interactive Motion Gallery, the shared campaign controls and their copyable JSX and CSS in the offline HTML. This raises the raw Studio allowance from 505 to 535 KiB. The compressed limit remains 155 KiB. No package budgets change.
 
 Version 2.2.1 fixes six interaction, validation and chart issues covered by [browser regressions](tests/browser/regressions-221.spec.mjs). The 2.2.0 manual is archived from commit 3ed0a0a. Package size limits remain unchanged.
 
@@ -116,7 +118,7 @@ If a limit fails, inspect the changed entry, duplicated dependencies, bundled as
 
 - Run the unit, browser and package checks above. Compare all 43 packed declaration files with the SHA-256 fingerprints from 0.28.0-beta.0 in [the declaration baseline](scripts/declarations-0.28.json). The check normalizes CRLF and flags even documentation-only changes. Review differences before changing fingerprints. The [strict consumer](scripts/consumer.tsx) compiles scheduling, forms, glass, orbs and DOM lifecycle calls against the packed packages.
 - Inspect the runtime contract. The release check compares the runtime name and type of all 96 JavaScript exports against the 0.17.0-alpha.0 Pages archives, compiles a strict consumer, and verifies the versioned manual equals the current one. This guards against removals and changes of runtime kind. It cannot establish behavioral compatibility for every consumer.
-- Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
+- Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. The compatibility job also runs all six Studio motion scenarios in Firefox and WebKit using the local Python server. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
 - Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages build does not authorize registry uploads.
 
 ### Motion and agent checks on devices

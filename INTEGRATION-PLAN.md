@@ -41,8 +41,13 @@ Regression coverage lives in [the browser suite](tests/browser/regressions-221.s
 
 ### 2.3 · Motion and interaction design
 
-- [ ] Use shared CSS easing, timing and motion preferences for cards, active navigation, button loading, success, failure and confirmation. Keep status text available without animation.
-- [ ] Demonstrate rolling metrics with direction indicators, skeleton-to-content changes, staggered lists and detail transitions in the campaign view. Interrupt each with rapid input and verify focus and final state.
+**2.3.0 release candidate.** Open `dist/index.html#motion` after `npm run studio`. [Campaign Analytics](examples/catalog.jsx) and the [Motion Gallery](examples/motion-gallery.jsx) share [report components](examples/report-motion.jsx) and [styles](examples/report-motion.css). Run `npm run test:browser -- studio-motion` to exercise the bundled workflow. The four reference domains still returned 403 during development. These examples implement the behaviors in the brief. Direct reference comparison, physical device checks, screen reader review and publication remain open.
+
+The [Studio motion suite](tests/browser/studio-motion.spec.mjs) covers six scenarios in Chromium via `npm run test:browser` and in Firefox and WebKit via `npm run test:compat`. The [release workflow](.github/workflows/test.yml) runs both suites on pushes and pull requests. The packaged Cloudflare navigation from Motion to Analytics was verified locally. Studio grew from 504.20 to 530.92 KiB raw and from 145.67 to 153.27 KiB compressed.
+
+- [x] Connect the same five interaction examples to Studio and the offline gallery. Include search, timing, replay, source copying, keyboard paths, simulated save errors and recovery.
+- [x] Use shared CSS easing, timing and motion preferences for cards, active navigation, button loading, success, failure and confirmation. Keep status text available without animation.
+- [x] Demonstrate rolling metrics with direction indicators, skeleton-to-content changes, staggered lists and detail transitions in the campaign view. Interrupt each with rapid input and verify focus and final state.
 - [ ] Publish the Motion Gallery described above, grouped by inspecting, navigating, confirming and recovering. Show the existing controls alongside new compositions.
 
 ### 2.4 · Dashboards and reusable blocks

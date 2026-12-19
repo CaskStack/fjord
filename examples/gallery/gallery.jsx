@@ -32,7 +32,7 @@ function Header({mode,change}){
   return <header className="topbar"><div className="wrap">
     <a href={site} className="wordmark"><svg aria-hidden="true" viewBox="0 0 40 32" width="34"><path fill="currentColor" d="M0 26 15 2l5 8-10 16zm14 0L27 5l5 8-8 13zm14 0 6-10 6 10z"/></svg> Fjord UI</a>
     <nav aria-label="Explore">
-      <a href="#gallery">Components</a><a href={site+(cloud?'studio/':'')}>Studio</a><a href={site+'docs/'}>Docs</a>
+      <a href="#gallery">Components</a><a href={site+(cloud?'studio/':'')}>Studio</a><a href={site+(cloud?'studio/':'')+'#motion'}>Motion</a><a href={site+'docs/'}>Docs</a>
       <a href={cloud?site+'mcp':'https://github.com/CaskStack/fjord/blob/main/packages/mcp/README.md'}>MCP</a>
     </nav>
     <div className="tools">

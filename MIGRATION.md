@@ -1,4 +1,10 @@
-# Moving from 0.17.0-alpha.0 to 2.2.1
+# Moving from 0.17.0-alpha.0 to 2.3.0
+
+## Coming from 2.2.1
+
+Update the Fjord archives together to keep peer versions aligned. Public package APIs are unchanged. The new report controls are Studio examples that you can copy from the Motion Gallery. Import Fjord CSS before the copied styles. Saving a report replaces one browser-local snapshot under `fjord-studio-report`. The gallery simulates saves without using storage.
+
+For local compatibility checks, install the Playwright Firefox and WebKit builds and Python 3. After building, `npm run test:compat` checks the offline manual in all three engines and runs the Studio motion scenarios in Firefox and WebKit. The Chromium scenarios run with `npm run test:browser`.
 
 ## Coming from 2.2.0
 

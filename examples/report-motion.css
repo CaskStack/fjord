@@ -1,0 +1,84 @@
+.rm-row, .rm-save, .rm-delta {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.6rem;
+}
+.rm-row { justify-content:space-between }
+.rm-button, .rm-card button {
+  font:inherit; color:var(--fj-primary); font-weight:650; cursor:pointer;
+  border:1px solid var(--fj-line); border-radius:2rem;
+  background:var(--fj-surface); min-height:44px; padding:.45rem 1rem;
+}
+.rm-button:hover, .rm-card:hover button { border-color:currentColor }
+.rm-button:focus-visible, .rm-card:focus-within, .rm-period label:focus-within {
+  outline:3px solid var(--fj-focus); outline-offset:3px;
+}
+.rm-card, .rm-detail {
+  position:relative; min-width:0; border-radius:1.2rem; padding:1rem;
+  background:var(--fj-surface); border:1px solid var(--fj-line);
+}
+.rm-card:is(:hover,:focus-within), .rm-card[data-selected=true] {
+  border-color:var(--fj-primary);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--fj-primary) 12%,transparent);
+}
+.rm-card .fj-metric {
+  background:none; box-shadow:none; border:0; padding:0; margin:0;
+  backdrop-filter:none; padding-inline-end:3.25rem;
+}
+.rm-card .fj-metric dd { line-height:1.2; padding-inline-end:0 }
+.rm-card button { position:absolute; inset:0; width:100%; border:0; border-radius:inherit; background:none; outline:none }
+.rm-card button :is(span,svg) { position:absolute; inset-inline-end:1rem; inset-block-start:.9rem }
+.rm-card button span:first-child { font-size:.8rem; inset-block-start:2.7rem }
+.rm-card button svg { color:var(--fj-primary) }
+.rm-delta { font-size:.82rem; margin-top:.5rem; color:var(--fj-muted); gap:.4rem }
+.rm-delta b { color:var(--fj-primary) }
+.rm-delta[data-direction=down] b, .rm-save[data-state=failed] [role=status] { color:var(--fj-danger) }
+.rm-detail { margin-block:.8rem; overflow-wrap:anywhere }
+.rm-detail ul { list-style:none; padding:0; margin:.6rem 0 0 }
+.rm-detail li { display:flex; justify-content:space-between; gap:.6rem; padding:.5rem 0; border-top:1px solid var(--fj-line) }
+.rm-detail .fj-skeleton { height:100%; background:repeating-linear-gradient(transparent 0 12px,var(--fj-line) 12px 27px,transparent 27px 41px) }
+.rm-detail [aria-busy=false] .fj-skeleton { animation:none }
+.rm-period {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); position:relative;
+  padding:4px; background:var(--fj-bg); border:1px solid var(--fj-line); border-radius:2rem;
+}
+.rm-period::before {
+  content:""; position:absolute; inset:4px auto 4px 4px; width:calc(50% - 4px);
+  translate:calc(var(--index) * 100%) 0; border-radius:2rem;
+  background:var(--fj-surface); box-shadow:0 1px 5px #07192725;
+}
+.rm-period:dir(rtl)::before { left:auto; right:4px; translate:calc(var(--index) * -100%) 0 }
+.rm-period label { position:relative; border-radius:2rem }
+.rm-period input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer }
+.rm-period span { display:grid; place-items:center; min-height:40px; padding:.35rem .8rem; font-size:.9rem }
+.rm-period :checked+span { color:var(--fj-primary); text-decoration:underline; text-underline-offset:4px }
+.rm-save [role=status] { font-size:.88rem; color:var(--fj-primary) }
+.rm-save [role=status] span { display:inline-block }
+.rm-save [aria-disabled=true] { cursor:progress }
+.rm-save [aria-disabled=true]::before {
+  content:""; display:inline-block; width:.65em; height:.65em; border:2px solid;
+  border-inline-end-color:transparent; border-radius:50%; margin-inline-end:.5em;
+}
+@media (hover:hover) and (pointer:fine) {
+  .rm-card:not(:hover,:focus-within,[data-selected=true]) button span:first-child { opacity:0 }
+}
+@media (any-pointer:coarse) {
+  .rm-card button span:first-child { opacity:1 !important }
+}
+@keyframes rm-arrive { from { opacity:0; translate:0 8px } }
+@keyframes rm-spin { to { rotate:1turn } }
+@media (prefers-reduced-motion:no-preference) {
+  @scope (:root:not([data-fjord-motion=none],[data-fjord-motion=reduced])) to ([data-fjord-motion=none],[data-fjord-motion=reduced]) {
+    .rm-card, .rm-card button :is(svg,span), .rm-period::before, .rm-button {
+      transition:var(--fj-motion-time) var(--fj-motion-ease);
+      transition-property:translate,opacity,border-color,box-shadow,scale;
+    }
+    .rm-card:is(:hover,:focus-within) { translate:0 -3px }
+    .rm-card:is(:hover,:focus-within) button svg { translate:2px -2px }
+    .rm-button:active { scale:.97 }
+    .rm-save [aria-disabled=true]::before { animation:rm-spin .65s linear infinite }
+    .rm-detail, .rm-save [role=status] span, .rm-stagger > *, .rm-detail [aria-busy=false] li {
+      animation:rm-arrive var(--fj-motion-time) var(--fj-motion-ease) backwards;
+    }
+    .rm-stagger > *, .rm-detail [aria-busy=false] li { animation-delay:calc(min(var(--order,0),5) * 28ms) }
+  }
+}
+:is([data-fjord-motion=none],[data-fjord-motion=reduced]) .rm-detail .fj-skeleton { animation:none }

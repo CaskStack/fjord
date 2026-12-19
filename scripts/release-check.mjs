@@ -173,7 +173,7 @@ try {
   assert.match(grid,/aria-rowcount="10001"/)
   assert.ok(count >= 10 && count <= 16,'Expected one viewport plus overscan, got '+count+' rows')
   console.log('10,000 records, '+count+' initial rows including header')
-  measure('Studio',await readFile('dist/index.html'),505,155)
+  measure('Studio',await readFile('dist/index.html'),535,155)
   const docs = await readFile('dist/docs/index.html')
   assert.ok(docs.includes(JSON.stringify('v'+version)),'Documentation version differs from packages')
   assert.deepEqual(await readFile('dist/docs/'+version+'/index.html'),docs)

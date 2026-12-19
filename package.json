@@ -11,7 +11,7 @@
     "studio": "npm run build",
     "distribute": "npm run build && node scripts/distribute.mjs",
     "test:draft": "playwright test --config playwright.draft.config.mjs",
-    "test:compat": "node scripts/compatibility.mjs",
+    "test:compat": "node scripts/compatibility.mjs && playwright test --config playwright.motion.config.mjs",
     "check:release": "node scripts/release-check.mjs && npm run check:registry",
     "check:registry": "node scripts/check-registry.mjs"
   },

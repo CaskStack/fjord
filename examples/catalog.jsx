@@ -1,10 +1,12 @@
 import LiquidDemo from './liquid.jsx'
 import GlassCode from './glass-code.jsx'
 import ReviewDemo from './activity.jsx'
-import React, { useState } from 'react'
+import {ReportCard, ReportDetail, ReportPeriod, SaveReport} from './report-motion.jsx'
+import MotionGallery from './motion-gallery.jsx'
+import React, { useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, MetricCard, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
+  FjordProvider, Popover, AppShell, GlassNav, CommandPalette, FloatingToolbar, BarChart, LineChart, Menu, Tabs, Drawer, Dialog, Collapsible,
   Avatar, Badge, Button, Checkbox, Progress, RadioGroup, Select, Switch,
   Textarea, DataTable, Scheduler,
 } from '@caskstack/fjord-react'
@@ -49,28 +51,98 @@ function Schedule() {
   </>
 }
 
+const weeks = ['Last week','This week']
+const channels = ['All','Email','SMS']
+const storageKey = 'fjord-studio-report'
+function readSaved() {
+  try {
+    const snapshot = JSON.parse(localStorage.getItem(storageKey))
+    if (weeks.includes(snapshot?.period) && channels.includes(snapshot.channel)) return snapshot
+  } catch {}
+  return null
+}
+// Two earlier sample weeks in campaign order, as [messages sent, clicks].
+const prior = [
+  [[1530,172],[3020,405],[585,112],[2020,152],[810,99],[1980,394],[420,73]],
+  [[1640,203],[3200,414],[625,131],[2110,148],[900,118],[2140,472],[340,72]],
+]
+const metrics = [
+  {label:'Messages sent', key:'sent'},
+  {label:'Clicks', key:'clicks'},
+  {label:'Click rate', key:'rate', percent:true},
+]
+function report(channel, week) {
+  const rows = campaigns.map((row,i) => {
+    const [sent,clicks] = prior[week]?.[i] ?? [row.sent,row.clicks]
+    return {...row,sent,clicks,rate:clicks * 100 / sent}
+  }).filter(row => channel === 'All' || row.channel === channel)
+  const sum = key => rows.reduce((n,row) => n + row[key],0)
+  return {rows, sent:sum('sent'), clicks:sum('clicks'), rate:sum('clicks') * 100 / sum('sent')}
+}
+
 function Analytics() {
   const [channel,setChannel] = useState('All')
-  const filtered = campaigns.filter(row => channel === 'All' || row.channel === channel)
-  const sum = key => filtered.reduce((n,row) => n + row[key],0)
-  const data = filtered.map(row => ({label:row.name,value:row.clicks}))
+  const [motion,setMotion] = useState('liquid')
+  const [period,setPeriod] = useState(weeks[1])
+  const [saved,setSaved] = useState(readSaved)
+  const [selected,select] = useState(null)
+  const trigger = useRef(null)
+  const week = weeks.indexOf(period) + 1
+  const current = report(channel,week)
+  const previous = report(channel,week-1)
+  const data = current.rows.map(row => ({label:row.name,value:row.clicks}))
   const series = [12,16,10,17,13,18,14].map((weight,i) => ({
     label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],
-    value: Math.round(sum('clicks') * weight / 100),
+    value: Math.round(current.clicks * weight / 100),
   }))
-  return <>
-    <div className="catalog-stats">
-      <MetricCard label="Messages sent" value={sum('sent').toLocaleString()} />
-      <MetricCard label="Clicks" value={sum('clicks').toLocaleString()} />
-      <MetricCard label="Click rate" value={(sum('clicks')*100/sum('sent')).toFixed(1)+'%'} />
+  function back() {
+    select(null)
+    trigger.current?.focus()
+  }
+  return <div data-fjord-motion={motion}>
+    <div className="rm-row">
+      <ReportPeriod options={weeks} value={period} onChange={setPeriod}/>
+      <FloatingToolbar label="Filter by channel">
+        {channels.map(c => <Button key={c} aria-pressed={channel===c}
+          variant={channel===c?'primary':'secondary'} onClick={()=>setChannel(c)}>{c}</Button>)}
+      </FloatingToolbar>
+      <label className="rm-mode">Report motion <select value={motion} onChange={e=>setMotion(e.target.value)}>
+        <option value="liquid">Default</option>
+        <option value="reduced">Reduced</option>
+        <option value="none">Off</option>
+      </select></label>
+    </div>
+    <div className="catalog-stats rm-stagger">
+      {metrics.map((metric,i) => <div key={metric.key} style={{'--order':i}}>
+        <ReportCard label={metric.label} percent={metric.percent} value={current[metric.key]}
+          previous={previous[metric.key]} selected={selected===metric} controls="metric-detail"
+          onInspect={event=>{
+            trigger.current = event.currentTarget
+            select(selected===metric ? null : metric)
+          }}/>
+      </div>)}
+    </div>
+    <div id="metric-detail">
+      {selected && <ReportDetail key={selected.key} label={selected.label} onBack={back}
+        rows={current.rows.map(row=>[row.name,selected.percent ? row.rate.toFixed(1)+'%' : row[selected.key].toLocaleString('en-US')])}/>}
+    </div>
+    <div className="rm-row">
+      <SaveReport key={period+channel} save={()=>{
+        const snapshot = {period,channel,rows:current.rows}
+        localStorage.setItem(storageKey,JSON.stringify(snapshot))
+        setSaved(snapshot)
+      }}/>
+      {saved && (saved.period!==period || saved.channel!==channel) &&
+        <button type="button" className="rm-button" onClick={()=>{
+          setPeriod(saved.period)
+          setChannel(saved.channel)
+          document.querySelectorAll('#catalog .rm-period input')[weeks.indexOf(saved.period)].focus()
+        }}>Restore {saved.channel} · {saved.period}</button>}
+      <a href="#motion">Explore the Motion Gallery</a>
     </div>
     <LineChart title="Projected weekly clicks" data={series} description="Illustrative daily distribution based on the selected campaigns." />
     <BarChart title="Clicks by campaign" data={data} />
-    <FloatingToolbar label="Filter by channel">
-      {['All','Email','SMS'].map(c => <Button key={c} aria-pressed={channel===c}
-        variant={channel===c?'primary':'secondary'} onClick={()=>setChannel(c)}>{c}</Button>)}
-    </FloatingToolbar>
-  </>
+  </div>
 }
 
 function Reports() {
@@ -155,11 +227,12 @@ function Catalog() {
       <Menu label="Docs">
         <a href="#studio">Orbs</a>
         <a href="#glass">Glass</a>
+        <a href="#motion">Motion Gallery</a>
         <a href="#setup">Setup</a>
       </Menu>
       <Drawer trigger="Help" title="Workspace guide">
         <p>Use the arrow keys on the tabs to switch panels. Try adding an event, selecting report rows, or editing a draft.</p>
-        <p>Examples use fictional data. Refresh the page to reset the workspace.</p>
+        <p>Examples use fictional data. Analytics saves one report snapshot in this browser. Refresh to reset the current view.</p>
       </Drawer>
       <Avatar name="Alex Reed" />
     </GlassNav>
@@ -182,3 +255,5 @@ createRoot(document.getElementById('review-demo')).render(
 
 createRoot(document.getElementById('liquid-demo')).render(<LiquidDemo />)
 createRoot(document.getElementById('glass-code')).render(<GlassCode />)
+
+createRoot(document.getElementById('motion-gallery')).render(<MotionGallery />)

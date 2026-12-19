@@ -1,4 +1,14 @@
-# Moving from 0.17.0-alpha.0 to 2.2.0
+# Moving from 0.17.0-alpha.0 to 2.2.1
+
+## Coming from 2.2.0
+
+Update the ten archives together. Public signatures are unchanged.
+
+- Disabling SlideToConfirm or pressing Escape during a drag cancels the gesture. Start a fresh drag to confirm.
+- SmartForm rejects impossible calendar dates, including invalid initial values. Supply valid HTML date strings or leave optional dates empty.
+- FjordDialog requests closure on Escape and waits for the parent to update its model. Bind v-model or handle update:modelValue.
+- Dense sparklines repaint on theme changes. Explicit series colours stay fixed even when their hex digits match a default colour.
+- PeriodSwitcher discards a pending announcement when another period takes its place.
 
 ## Coming from 2.1.0
 

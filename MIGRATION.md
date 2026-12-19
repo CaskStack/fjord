@@ -1,4 +1,13 @@
-# Moving from 0.17.0-alpha.0 to 2.1.0
+# Moving from 0.17.0-alpha.0 to 2.2.0
+
+## Coming from 2.1.0
+
+Update all ten archives together. No exports were removed and no props were renamed.
+
+- **Chart colours in dark mode.** Charts that use the default palette now draw a lighter partner of each colour under a dark colour scheme, so outlines and bars reach 4.5:1 against dark and glass surfaces. Colours you pass in `series` are drawn exactly as given. Under forced colours charts use system colours as before.
+- **Glow lines have a core.** With `finish="glow"`, line and radar charts draw a thin, lighter core over each line in dark mode. It ignores the pointer.
+- **Brush resets between data sets.** When a chart's labels change, a range set with the brush is cleared instead of carrying over.
+- **New:** `kind="radar"` needs at least three labels and nonnegative values. `PeriodSwitcher` ships from the charts package.
 
 ## Coming from 2.0.0
 

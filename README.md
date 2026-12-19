@@ -9,7 +9,9 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 - [Glass designer](https://caskstack.github.io/fjord/docs/#glass-designer) lets you try the switch, slider and button against different skies. Hold **Next scene**, pull sideways and release. Adjust elasticity, shadow height and refractive index, then export CSS for an app.
 - [Orb designer](https://caskstack.github.io/fjord/docs/#orb-designer) previews a 3D orb and exports React code. The [standalone lab](https://caskstack.github.io/fjord/lab/#orb-designer) lets you choose an appearance, state and size, play the audio sample and copy a JavaScript example.
 
-## Install Fjord 2.1
+## Install Fjord 2.2
+
+**2.2.0** adds a radar chart and `PeriodSwitcher`, a glass radio group that swaps a chart between periods and announces the change once the new period is shown. The default chart palette gains dark partners so outlines, bars and labels meet WCAG 2.2 contrast on dark and glass surfaces, and forced colours keep the system palette. The glow finish now lights lines from inside, as if light passed through the glass. Every component added since 2.0 has a live example in the [component gallery](https://fjordui.com/components/). See the [migration guide](MIGRATION.md#coming-from-210).
 
 **2.1.0** adds agent run components for React and Vue, a native CSS motion layer with exit fades and animated reorders, and micro-interactions: `HoldButton`, `SlideToConfirm` and `RollingNumber`. Charts gain a glow finish, a range brush, patterns and shorter entries. `AmbientBackground` draws in-house mesh gradient, grain and fluted glass shaders. Each docs page has a copy prompt for AI coding agents, and a generated [Claude skill](skills/fjord-ui/SKILL.md) ships with MCP. All motion stops under reduced motion and `data-fjord-motion`. See the [migration guide](MIGRATION.md#coming-from-200) for timing changes.
 

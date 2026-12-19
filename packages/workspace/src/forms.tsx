@@ -32,9 +32,20 @@ export interface SmartFormProps {
   onSubmit: (values: FormValues, signal: AbortSignal) => Result<void | FormErrors>
 }
 
+// An invalid initial date can render as an empty native input while the draft
+// still holds the original string. Validate the draft even on unmounted steps.
+function validDate(value: string) {
+  if (!/^\d{4,}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return Number.isFinite(year) && year > 0 && day > 0 && day <= days[month - 1]
+}
+
 async function check(field: FormField, values: FormValues, signal: AbortSignal) {
   const value = values[field.name]
   if (field.required && !value.trim()) return 'This field is required.'
+  if (value && field.type === 'date' && !validDate(value)) return 'Enter a valid date.'
   if (value && field.type === 'email' && !/^[^\s@]+@[^\s@]+$/.test(value)) return 'Enter an email address.'
   if (value && field.type === 'select' && !field.options.some(o => o.value === value)) return 'Select an available option.'
   try {

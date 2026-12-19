@@ -191,8 +191,11 @@ function ChartBody({config, syncGroup, finish, brush}: ChartProps) {
   const dense = kind === 'sparkline' && to - from >= 999
   const toggle = switchable.includes(kind) && series.length > 1
   const colored = useMemo(() => series.map((s,i) => ({...s,
-    // Supplied colours are uppercased so the scheme rules, which match the lowercase defaults, leave them as given.
-    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color) ? s.color.toUpperCase() : palette[i % palette.length],
+    // Keep explicit colours distinct from the lowercase palette selectors.
+    // Numeric hex has no case, so spell it with an opaque alpha channel.
+    color:s.color && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(s.color)
+      ? /^#\d{6}$/.test(s.color) ? s.color + 'ff' : s.color.toUpperCase()
+      : palette[i % palette.length],
     pattern:!filled(kind,i,series.length) ? undefined : patterns.includes(s.pattern as never) ? s.pattern
       : config.patterns ? patterns[i % patterns.length] : undefined,
   })), [series,config.patterns,kind])

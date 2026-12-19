@@ -190,6 +190,8 @@ export const FjordDialog = defineComponent({
     const close = () => emit('update:modelValue', false)
     return () => h('dialog', {
       ref: dialog, class: 'fj-modal fj-pane', 'data-fjord-material': p.material,
+      // Keep the modal open until the parent accepts the close request.
+      onCancel: (event: Event) => { event.preventDefault(); close() },
       'aria-labelledby': id, onClose: () => { if (p.modelValue && !dialog.value?.open) close() },
     }, [
       h('div', { class: 'fj-modal-heading' }, [

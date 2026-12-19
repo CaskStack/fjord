@@ -242,10 +242,14 @@ export function SlideToConfirm({
   function settle(release: boolean) {
     if (!drag.current) return
     drag.current = null
-    if (release && value.current >= .9) return finish()
+    if (release && !disabled && value.current >= .9) return finish()
     setMode('settling')
     setProgress(0)
   }
+
+  useEffect(() => {
+    if (disabled) settle(false)
+  }, [disabled])
 
   const percent = Math.round(progress * 100)
   return <div {...props} data-fjord-material={material} className={cx('fj-slide', className)}
@@ -271,12 +275,12 @@ export function SlideToConfirm({
       }}
       onPointerMove={e => {
         const d = drag.current
-        if (!d || d.id !== e.pointerId) return
+        if (disabled || !d || d.id !== e.pointerId) return
         setProgress(Math.min(1, Math.max(0, d.from + d.dir * (e.clientX - d.x) / d.span)))
       }}
-      onPointerUp={() => settle(true)}
-      onPointerCancel={() => settle(false)}
-      onLostPointerCapture={() => settle(false)}
+      onPointerUp={e => { if (drag.current?.id === e.pointerId) settle(true) }}
+      onPointerCancel={e => { if (drag.current?.id === e.pointerId) settle(false) }}
+      onLostPointerCapture={e => { if (drag.current?.id === e.pointerId) settle(false) }}
       onKeyDown={e => {
         if (disabled || done) return
         const rtl = isRtl(e.currentTarget)
@@ -293,6 +297,11 @@ export function SlideToConfirm({
           default: return
         }
         // Nothing to reset: leave Escape to an enclosing dialog or popover.
+        if (e.key === 'Escape' && drag.current) {
+          e.preventDefault()
+          settle(false)
+          return
+        }
         if (e.key === 'Escape' && now === 0) return
         e.preventDefault()
         moveTo(next)

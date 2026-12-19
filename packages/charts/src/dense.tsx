@@ -80,7 +80,17 @@ export function DenseSparkline({ series, labels, active, select }: PlotProps) {
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(node)
+    // Unlike SVG, cached pixels do not follow changes to inherited colour-scheme.
+    const scheme = node.ownerDocument.defaultView?.matchMedia('(prefers-color-scheme: dark)')
+    const recolor = () => {
+      if (series.some((s, i) => resolve(node, s.color) !== inks[i])) resize()
+    }
+    scheme?.addEventListener('change', recolor)
+    const themes = new MutationObserver(recolor)
+    for (let el = node.parentElement; el; el = el.parentElement) themes.observe(el, {attributes:true})
     return () => {
+      themes.disconnect()
+      scheme?.removeEventListener('change', recolor)
       observer.disconnect()
       refresh.current = () => {}
     }

@@ -7,6 +7,7 @@ test('Studio connects the assistant to campaign totals, glass charts and exports
   await page.goto('/dist/index.html#assistant')
   const app=page.locator('#catalog')
   const prompt=app.getByLabel('Ask about Campaigns')
+  await expect(prompt).toHaveAttribute('id','assistant')
   await expect(prompt).toBeFocused()
   const total=app.locator('[data-widget=total] dd')
   const panel=app.locator('.ra-panel')

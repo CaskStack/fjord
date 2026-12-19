@@ -60,7 +60,7 @@ export function AssistedReport({report,other,period,group,apply,children,transpo
   function stop(){session.stop();prompt.current.focus()}
   return <div className="ra-shell">
     <div className="ra-tools">
-      <button type="button" className="fj-button" id={entry?'assistant':undefined} ref={trigger}
+      <button type="button" className="fj-button" ref={trigger}
         aria-expanded={open} onClick={()=>open?close():setOpen(true)}>{open?'Close assistant':'Ask report assistant'}</button>
       {entry && <small>Standalone examples · <a href="./assistant/react/index.html">React</a> · <a href="./assistant/vue/index.html">Vue</a></small>}
     </div>
@@ -75,7 +75,7 @@ export function AssistedReport({report,other,period,group,apply,children,transpo
         <div className="ra-kicker">Simulated assistant · local data</div>
         <form onSubmit={submit}>
           <label>Ask about {report.title}
-            <select ref={prompt} className="fj-input" value={question} onChange={e=>ask(e.target.value)}>
+            <select id={entry?'assistant':undefined} ref={prompt} className="fj-input" value={question} onChange={e=>ask(e.target.value)}>
               {questions.map(q=><option key={q}>{q}</option>)}
             </select>
           </label>

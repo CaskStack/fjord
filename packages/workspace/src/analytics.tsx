@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
 import { DashboardBuilder, MetricCard, type DashboardLayoutItem, type FjordMaterial } from '@caskstack/fjord-react'
 import { Chart, chartIssue, type ChartSeries } from '@caskstack/fjord-charts'
 
@@ -93,47 +93,79 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
   const categories = labels.slice(start,end+1)
   const filtered = series.map(s=>({...s,values:s.values.slice(start,end+1)}))
 
-  // Read after hydration. Remount on a different storage key or series catalog.
+  const host = useRef({defaults,onWidgetsChange})
+  useLayoutEffect(() => { host.current = {defaults,onWidgetsChange} })
+  const original = useRef<AnalyticsWidget | undefined>(undefined)
+  // Keep the serialized base with the rendered list. A storage event can
+  // arrive late, or a render can still be pending when the user clicks.
+  const [base,setBase] = useState<string | null>(null)
+  function restore(raw: string | null, synced: boolean) {
+    setBase(raw)
+    let next = host.current.defaults
+    if (raw !== null) {
+      let saved
+      try { saved = JSON.parse(raw) }
+      catch { announce('Could not load the saved layout.'); return }
+      if (saved?.version !== 1 || !valid(saved.widgets,new Set(names))) {
+        announce('The saved layout no longer matches this report.')
+        return
+      }
+      next = saved.widgets
+    }
+    setWidgets(next)
+    if (synced) host.current.onWidgetsChange?.(next)
+  }
+  // The parent remounts this report on key or series catalog changes.
   useEffect(() => {
     if (!storageKey) return
-    function restore(synced = false) {
-      try {
-        const raw = localStorage.getItem(storageKey!)
-        if (raw === null) return
-        const saved = JSON.parse(raw)
-        if (saved?.version === 1 && valid(saved.widgets,new Set(names))) {
-          setWidgets(saved.widgets)
-          // Another view changed the layout, so the host's copy is now stale.
-          if (synced) onWidgetsChange?.(saved.widgets)
-        }
-        else announce('The saved layout no longer matches this report.')
-      } catch { announce('Could not load the saved layout.') }
+    function read(synced: boolean) {
+      let raw
+      try { raw = localStorage.getItem(storageKey!) }
+      catch { announce('Could not load the saved layout.'); return }
+      restore(raw,synced)
     }
-    restore()
-    // Storage events do not fire in the document that made the edit.
+    read(false)
     function refresh(event:Event) {
       const detail = (event as CustomEvent).detail
-      if (detail?.key===storageKey && detail.origin!==origin.current) restore(true)
+      if (detail?.key===storageKey && detail.origin!==origin.current) read(true)
+    }
+    function storage(event:StorageEvent) {
+      if ((event.key===null || event.key===storageKey) && event.storageArea===localStorage) read(true)
     }
     window.addEventListener('fjord:layout',refresh)
-    return ()=>window.removeEventListener('fjord:layout',refresh)
+    window.addEventListener('storage',storage)
+    return ()=>{
+      window.removeEventListener('fjord:layout',refresh)
+      window.removeEventListener('storage',storage)
+    }
   }, [storageKey])
 
   function save(next: readonly AnalyticsWidget[], message: string) {
-    setWidgets(next)
     if (storageKey) {
+      let raw
+      try { raw = localStorage.getItem(storageKey) } catch { /* In-memory only. */ }
+      if (raw !== undefined && raw !== base) {
+        restore(raw,true)
+        announce('Layout changed in another view. Review it and try again.')
+        return
+      }
       try {
+        if (raw === undefined) throw new Error()
         const layout = next.map(({id,title,kind,series,wide,hidden,patterns,glow,brush,liquid})=>({id,title,kind,series,wide,hidden,patterns,glow,brush,liquid}))
-        localStorage.setItem(storageKey, JSON.stringify({version:1,widgets:layout}))
+        const data = JSON.stringify({version:1,widgets:layout})
+        localStorage.setItem(storageKey,data)
+        setBase(data)
         window.dispatchEvent(new window.CustomEvent('fjord:layout',{detail:{key:storageKey,origin:origin.current}}))
       } catch { message += ' Device storage unavailable. Changes last until reload.' }
     }
+    setWidgets(next)
     announce(message)
     onWidgetsChange?.(next)
   }
 
   function edit(button: HTMLButtonElement, item?: AnalyticsWidget) {
     trigger.current = button
+    original.current = item
     setError('')
     setDraft(item ?? {id:'',title:'',series:names[0],kind:'total'})
   }
@@ -144,7 +176,19 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
     if (target?.isConnected) target.focus()
     else add.current?.focus()
   }
+  function stale() {
+    const before = original.current
+    if (!before) return false
+    const now = widgets.find(w=>w.id===before.id)
+    // Position, size and visibility are independent of the editor.
+    const fields = ['title','kind','series','patterns','glow','brush','liquid'] as const
+    if (now && fields.every(key=>now[key]===before[key])) return false
+    announce(before.title+(now?' changed':' was removed')+' in another view.')
+    close(true)
+    return true
+  }
   function commit(item: AnalyticsWidget) {
+    if (stale()) return
     const name = item.title.trim()
     if (!name || widgets.some(w => w.id !== item.id && w.title === name)) {
       setError('Enter a unique widget title.')
@@ -152,18 +196,11 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
       return
     }
     const next = {...item,title:name}
-    if (item.id && !widgets.some(w => w.id === item.id)) {
-      // Another view removed this widget while it was open here.
-      announce(name+' was removed in another view.')
-      close(true)
-      return
-    }
     if (item.id) {
       save(widgets.map(w=>w.id === item.id ? {...w,...next,wide:w.wide,hidden:w.hidden} : w),name+' updated.')
     } else {
-      let n = widgets.length + 1
-      while (widgets.some(w=>w.id === 'widget-'+n)) n++
-      save([...widgets,{...next,id:'widget-'+n}],name+' added.')
+      const id = 'widget-'+crypto.getRandomValues(new Uint32Array(4)).join('-')
+      save([...widgets,{...next,id}],name+' added.')
     }
     close()
   }
@@ -265,7 +302,7 @@ function Report({label, labels, series, defaults, rangeControls=true, material, 
         <button className="fj-button" type="submit" disabled={!!problem}>Save widget</button>
         <button className="fj-button" data-variant="secondary" type="button" onClick={()=>close()}>Cancel</button>
         {draft.id && <button className="fj-button" data-variant="secondary" type="button"
-          onClick={()=>{save(widgets.filter(w=>w.id!==draft.id),'Widget removed.');close(true)}}>Remove widget</button>}
+          onClick={()=>{if (stale()) return; save(widgets.filter(w=>w.id!==draft.id),'Widget removed.');close(true)}}>Remove widget</button>}
       </div>
     </form>}
     <span role="status">{status}</span>

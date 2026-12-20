@@ -1,7 +1,7 @@
 @layer fjord {
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated]):not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *)) to ([data-fjord-material],[data-fjord-preset=contrast]) {
     @supports (backdrop-filter:blur(1px)) {
-      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more)) {
         /* Blur the containing panel once, even for long conversations and inboxes. */
         .fj-chat-log [data-speaker=assistant] > div,
         .fj-activity > ul,

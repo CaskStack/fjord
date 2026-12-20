@@ -40,7 +40,7 @@
     --fj-edge:inset 0 1px 1px light-dark(#ffffffac,#ffffff50),inset 0 -1px 1px #fff3;
   }
   @supports (backdrop-filter:blur(1px)) {
-    @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+    @media not ((forced-colors:active) or (prefers-contrast:more)) {
       :root,[data-fjord-material]:not([data-fjord-material=solid]) {
         /* A narrow reflected key, a dark internal reflection and a bottom
            caustic. Fractional offsets keep the rim fine on high-DPI displays. */
@@ -118,7 +118,7 @@
 
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
     @supports (backdrop-filter: blur(1px)) {
-      @media not ((forced-colors: active) or (prefers-contrast: more) or (prefers-reduced-transparency: reduce)) {
+      @media not ((forced-colors: active) or (prefers-contrast: more)) {
         :is(:scope,*):is(.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input) {
           --fj-lens: initial;
           --fj-wash:none;
@@ -204,5 +204,47 @@
     }
     :is(:scope,*).fj-input[aria-invalid=true] { border-color: var(--fj-danger); }
     :is(:scope,*).fj-button:not([data-variant=secondary]) { background: var(--fj-primary); }
+  }
+}
+
+/* Firefox treats even a negated unknown media feature as unknown. Test
+   reduced transparency positively, keeping plain and nested solid UI intact. */
+@layer fjord-presets {
+  @media (prefers-reduced-transparency:reduce) {
+    :root,[data-fjord-material] {
+      --fj-pearl:none;
+      --fj-polish:none;
+      --fj-flare:none;
+      --fj-transmission:0;
+      --fj-edge:inset 0 0 transparent;
+    }
+    @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
+      :is(:scope,*):is(.fj-card,.fj-pane,.fj-glass,.fj-button,.fj-input,.fj-alert,.fj-badge,.fj-chart-tip,
+        .fj-choice-popup,.fj-tokens button,.fj-table-columns,.fj-table thead,.fj-virtual-grid > [role=row],
+        .fj-navbar,.fj-sidebar,.fj-breadcrumb,.fj-pagination,.fj-toolbar,.fj-collapsible,.fj-rail,.fj-shell:not([data-fjord-background]),
+        .fj-tabs > [role=tablist],.fj-accordion > details,.fj-menu > :is(summary,div),
+        .fj-chat-log [data-speaker=assistant] > div,.fj-activity > ul,.fj-notifications button:not([aria-pressed=true]),
+        .fj-editor [role=textbox],.fj-kanban li,.fj-kanban-move :is(button,select),.fj-dashboard-settings label,
+        .fj-dashboard :is(.fj-dashboard-tools,.fj-dashboard-bar) > button,.fj-cal-event,.fj-cal-slot>button,.fj-cal-group>button:first-child) {
+        background:var(--fj-surface);
+        backdrop-filter:none;
+        box-shadow:none;
+        border-color:var(--fj-border);
+      }
+      :is(:scope,*).fj-button:not([data-variant=secondary]),
+      .fj-tabs [role=tab][aria-selected=true],.fj-cal-actions button[aria-pressed=true] {
+        background:var(--fj-primary);
+        color:var(--fj-on-primary);
+      }
+      :is(:scope,*).fj-input[aria-invalid=true] { border-color:var(--fj-danger) }
+      :is(:scope,*):is(.fj-choice input,.fj-choice-input) {
+        appearance:auto; display:inline-block; background:none; backdrop-filter:none; box-shadow:none;
+      }
+      :is(:scope,*):is(.fj-choice input,.fj-choice-input)::before,
+      :is(:scope,*):is(.fj-choice input,.fj-choice-input,.fj-tabs > [role=tablist],.fj-cal-actions)::after { content:none }
+      .fj-cal-dialog::backdrop { backdrop-filter:none }
+      .fj-interval input::-webkit-slider-thumb { background:var(--fj-primary); backdrop-filter:none }
+      .fj-interval input::-moz-range-thumb { background:var(--fj-primary); backdrop-filter:none }
+    }
   }
 }

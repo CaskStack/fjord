@@ -2,7 +2,7 @@
   [data-fjord-preset=contrast] .fj-cal-event { background:var(--fj-surface) }
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated]):not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *)) to ([data-fjord-material], [data-fjord-preset=contrast]) {
     @supports (backdrop-filter:blur(1px)) {
-      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more)) {
         .fj-cal-period, .fj-cal-actions.fj-pane { padding:.3rem; gap:.25rem }
         .fj-cal-period strong { overflow-wrap:anywhere }
         .fj-cal-period button,.fj-cal-actions button[aria-pressed] {

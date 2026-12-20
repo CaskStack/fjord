@@ -5,7 +5,7 @@ import studio from './playwright.config.mjs'
 // executable path or SwiftShader flags to the other engines.
 export default defineConfig({
   testDir: studio.testDir,
-  testMatch: '**/studio-{motion,blocks,assistant}.spec.mjs',
+  testMatch: ['**/studio-{motion,blocks,assistant}.spec.mjs','**/regressions-*.spec.mjs'],
   use: {baseURL: studio.use.baseURL},
   webServer: studio.webServer,
   projects: ['firefox','webkit'].map(browserName => ({name:browserName, use:{browserName}})),

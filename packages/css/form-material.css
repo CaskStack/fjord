@@ -16,7 +16,7 @@
           }
         }
       }
-      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more)) {
         select.fj-input option { background:Canvas; color:CanvasText }
         .fj-choice-popup,.fj-tokens button {
           border-color:var(--fj-glass-rim,#ffffff30);

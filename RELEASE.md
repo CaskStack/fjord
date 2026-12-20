@@ -38,7 +38,7 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 
 | Artifact | Archive | Raw | Gzip |
 | --- | ---: | ---: | ---: |
-| CSS | 43.25 | 134 | 25.75 |
+| CSS | 43.5 | 135.5 | 25.75 |
 | React | 134.5 | 165 | 56.5 |
 | Charts | 27 | 39 | 14.5 |
 | Orbs | 25.25 | 36 | 15 |
@@ -49,8 +49,10 @@ All limits are in KiB (1,024 bytes). Archive limits apply to the complete npm ta
 | MCP | 60.25 | — | — |
 | DOM | 10.75 | 13.5 | 5.75 |
 | Studio | — | 668 | 196 |
-| Documentation | — | 763 | 231 |
-| Lab | — | 224.75 | 58.5 |
+| Documentation | — | 765 | 231 |
+| Lab | — | 226 | 58.5 |
+
+Version 2.5.2 archives the 2.5.1 manual from main at eadc9a0. The [browser cases](tests/browser/regressions-252.spec.mjs) exercise all nine findings. Explicit opaque styles for browsers requesting reduced transparency let Firefox render glass when it does not recognize the preference. The additional rules bring the CSS archive to 43.31 KiB and the minified stylesheet to 135.12 KiB. The embedded CSS brings Docs to 764.46 KiB and Lab to 225.80 KiB. Only these four limits changed. All gzip limits stand.
 
 Version 2.5.1 fixes five interaction issues covered by [browser regressions](tests/browser/regressions-251.spec.mjs) and the [layer tests](tests/browser/layer-material.spec.mjs). A tooltip dismissed with Escape stays hidden until the user asks for it again. React measures 134.22 KiB packed and 164.62 raw, so its limits rise to 134.5 and 165. The 2.5.0 manual is archived from commit 942b23e.
 
@@ -124,7 +126,7 @@ If a limit fails, inspect the changed entry, duplicated dependencies, bundled as
 
 - Run the unit, browser and package checks above. Compare all 43 packed declaration files with the SHA-256 fingerprints from 0.28.0-beta.0 in [the declaration baseline](scripts/declarations-0.28.json). The check normalizes CRLF and flags even documentation-only changes. Review differences before changing fingerprints. The [strict consumer](scripts/consumer.tsx) compiles scheduling, forms, glass, orbs and DOM lifecycle calls against the packed packages.
 - Inspect the runtime contract. The release check compares the runtime name and type of all 96 JavaScript exports against the 0.17.0-alpha.0 Pages archives, compiles a strict consumer, and verifies the versioned manual equals the current one. This guards against removals and changes of runtime kind. It cannot establish behavioral compatibility for every consumer.
-- Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. The compatibility job also runs six Studio motion, five report block and four assistant scenarios in Firefox and WebKit using the local Python server. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
+- Install the three Playwright engines with `npx playwright install --with-deps chromium firefox webkit`, then run `npm run test:compat`. This exercises offline mobile navigation, switching materials, bottom-sheet dismissal and designer state in all three engines. The full interaction and axe suites run in Chromium. The compatibility job also runs six Studio motion, five report block and four assistant scenarios plus both 2.5 patch regression files in Firefox and WebKit using the local Python server. Review the [manual accessibility checks](ACCESSIBILITY.md) before production use.
 - Review the [migration guide](MIGRATION.md), verify the Laravel archive and Go workflows and compare deployed downloads with the local manifest. A passing Pages build does not authorize registry uploads.
 
 ### Motion and agent checks on devices

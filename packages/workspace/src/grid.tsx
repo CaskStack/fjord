@@ -53,7 +53,13 @@ const styles = `
 .fj-dg .fj-dg-note{font-size:.875rem;color:var(--fj-muted,CanvasText);margin-block:.65rem}
 `
 
-export function DataGrid({label,rows,columns,height=380,rowHeight=44,parentKey,onEdit,server,storageKey,material,actions}:DataGridProps) {
+export function DataGrid(props: DataGridProps) {
+  // Row IDs and column keys may overlap across accounts. Discard the entire
+  // view, including uncontrolled edit inputs, before binding new callbacks.
+  return <GridBody key={props.storageKey} {...props}/>
+}
+
+function GridBody({label,rows,columns,height=380,rowHeight=44,parentKey,onEdit,server,storageKey,material,actions}:DataGridProps) {
   const id = useId()
   const viewport = useRef<HTMLDivElement>(null)
   const [settings,setSettings] = useState<View>(defaults)

@@ -37,6 +37,8 @@ export interface SmartFormProps {
 function validDate(value: string) {
   if (!/^\d{4,}-\d{2}-\d{2}$/.test(value)) return false
   const [year, month, day] = value.split('-').map(Number)
+  // The native date control in Chromium ends at the last ECMAScript day.
+  if (year > 275760 || (year === 275760 && (month > 9 || (month === 9 && day > 13)))) return false
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   return Number.isFinite(year) && year > 0 && day > 0 && day <= days[month - 1]

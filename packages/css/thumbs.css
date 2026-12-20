@@ -1,7 +1,7 @@
 @layer fjord {
   @scope (:is([data-fjord-material=crystal],[data-fjord-material=glass],[data-fjord-material=frosted],[data-fjord-material=elevated])) to ([data-fjord-material]) {
     @supports (backdrop-filter:saturate(1.35) blur(.6px)) {
-      @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+      @media not ((forced-colors:active) or (prefers-contrast:more)) {
         :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not(.fj-liquid) {
           touch-action:pan-y pinch-zoom;
           --fj-end:0;
@@ -47,7 +47,7 @@
    sample the scene itself, instead of refracting a solid rectangle of paint. */
 @layer fjord {
   @supports (background-clip:text) and (mask-image:radial-gradient(black,transparent)) and (backdrop-filter:blur(1px)) {
-    @media not ((forced-colors:active) or (prefers-contrast:more) or (prefers-reduced-transparency:reduce)) {
+    @media not ((forced-colors:active) or (prefers-contrast:more)) {
       @scope (:root,[data-fjord-material]:not([data-fjord-material=solid])) to ([data-fjord-material=solid],[data-fjord-preset=contrast]) {
         :is(:scope,*).fj-liquid[role=switch]:not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *),
         :is(:scope,*):is(.fj-choice input,.fj-choice-input)[role=switch]:not([data-fjord-preset=contrast],[data-fjord-preset=contrast] *):is([data-fjord-material],[data-fjord-material] *) {

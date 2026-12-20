@@ -1,4 +1,14 @@
-# Moving from 0.17.0-alpha.0 to 2.5.1
+# Moving from 0.17.0-alpha.0 to 2.5.2
+
+## Coming from 2.5.1
+
+Update all ten packages together. Public signatures and version 1 saved layouts are unchanged.
+
+- Give each account and dataset its own `DataGrid.storageKey`. A key change discards active edits, selection, filters and other local view state. For grids without persistence, set React's `key` to the dataset identity.
+- Treat widget IDs as opaque. Dashboards synchronize within and across tabs. A removed storage entry restores defaults. A conflicting save reloads the layout and asks you to retry. Independent resizing and visibility changes survive editing. This check does not make localStorage transactional.
+- Custom assistant transports should send text chunks and a final report containing a valid filter suggestion and a nonempty `groups` array. Each unique selected group needs a name, a nonnegative integer count and a finite total. Malformed results offer retry.
+- Initial dates past 275760-09-13 start empty. Controlled period changes clear outdated announcements. After keyboard dismissal with the pointer elsewhere, hovering a tooltip opens it again. Firefox glass no longer depends on recognizing the reduced transparency preference.
+- Existing esbuild-based starters can update their dev dependency to `^0.28.2` and regenerate their lockfile.
 
 ## Coming from 2.5.0
 

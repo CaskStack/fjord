@@ -15,15 +15,16 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // After Escape, only leaving and re-entering, refocusing or clicking reopens help.
   const dismissed = useRef(false);
+  const suppressHover = useRef(false);
   const hover = tooltip ? {
     onPointerEnter: (event: React.PointerEvent) => {
       clearTimeout(timer.current);
       // Entering the panel keeps help open, even across the gap. Only the
       // trigger can open it again after Escape starts the exit animation.
-      if (event.currentTarget === button.current && !dismissed.current) setOpen(true);
+      if (event.currentTarget === button.current && !suppressHover.current) setOpen(true);
     },
     onPointerLeave: (event: React.PointerEvent) => {
-      if (event.currentTarget === button.current) dismissed.current = false;
+      if (event.currentTarget === button.current) suppressHover.current = false;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         if (!button.current?.matches(':focus')) setOpen(false);
@@ -32,7 +33,11 @@ export function Popover({ material, trigger, children, tooltip = false }: Popove
   } : undefined;
 
   function close() {
-    if (tooltip) dismissed.current = true;
+    if (tooltip) {
+      dismissed.current = true;
+      // Keyboard dismissal with the pointer elsewhere leaves the first hover available.
+      suppressHover.current = !!(button.current?.matches(':hover') || panel.current?.matches(':hover'));
+    }
     setOpen(false);
     if (!tooltip) button.current?.focus({ preventScroll: true });
   }

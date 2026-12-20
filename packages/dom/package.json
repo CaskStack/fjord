@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-dom",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "description": "Dependency-free Fjord behaviors for native HTML controls",
   "repository": {
     "type": "git",

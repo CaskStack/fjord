@@ -56,6 +56,8 @@ export async function* simulate({report,other,period,group,question,fail},signal
   yield {state:'report',result,groups,suggestion:group==='All'?leader.name:'All'}
 }
 
+// Tool details are rendered and counted as JSON in both hosts.
+const copy=value=>value==null?value:JSON.parse(JSON.stringify(value))
 const initial=()=>({state:'idle',text:''})
 const active=['thinking','searching','calling','writing']
 export function createSession(publish,transport=simulate) {
@@ -84,16 +86,31 @@ export function createSession(publish,transport=simulate) {
     run=initial()
     update({state:'thinking',id,question:params.question,period:params.period,group:params.group})
     try {
+      const allowed=new Set(params.report.rows.map(row=>row.group))
       let report
       for await(const event of transport(params,current.signal)) {
         if(controller!==current) return
-        if(event.state==='report') report=event
-        else if(event.state==='writing') update({state:'writing',text:run.text+event.chunk,result:event.result})
-        else if(event.state==='searching'||event.state==='calling') update({state:event.state,input:event.input})
+        if(report) throw new Error('Unexpected event after report')
+        if(event.state==='report') {
+          const {groups,suggestion}=event
+          if(!Array.isArray(groups) || !groups.length || suggestion===params.group ||
+            (suggestion!=='All' && !allowed.has(suggestion))) throw new Error('Invalid report')
+          const rows=[]
+          for(const {name,count,total} of groups) {
+            if(!allowed.delete(name) || !Number.isSafeInteger(count) || count<0 ||
+              !Number.isFinite(total)) throw new Error('Invalid group')
+            rows.push({name,count,total})
+          }
+          report={groups:rows,suggestion}
+        } else if(event.state==='writing') {
+          if(typeof event.chunk!=='string') throw new Error('Invalid text')
+          update({state:'writing',text:run.text+event.chunk,result:copy(event.result)})
+        } else if(event.state==='searching'||event.state==='calling') {
+          update({state:event.state,input:copy(event.input)})
+        } else throw new Error('Unknown event')
       }
       if(controller!==current) return
-      if(!report || !run.text || !['All',...params.report.rows.map(r=>r.group)].includes(report.suggestion) ||
-          report.suggestion===params.group) throw new Error('Invalid filter')
+      if(!report || !run.text.trim()) throw new Error('Incomplete report')
       controller=null
       update({state:'waiting',report})
     } catch {

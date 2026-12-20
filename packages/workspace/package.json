@@ -1,6 +1,6 @@
 {
   "name": "@caskstack/fjord-workspace",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CaskStack/fjord.git",
@@ -29,8 +29,8 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "@caskstack/fjord-react": "2.5.1",
-    "@caskstack/fjord-charts": "2.5.1"
+    "@caskstack/fjord-react": "2.5.2",
+    "@caskstack/fjord-charts": "2.5.2"
   },
   "peerDependenciesMeta": {
     "react": {

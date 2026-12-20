@@ -73,6 +73,8 @@ export function PeriodSwitcher({label, periods, value, defaultValue, onChange, .
   // Ids identify periods, so only the first period with a given id is offered.
   const unique = periods.filter((p, i) => periods.findIndex(q => q.id === p.id) === i)
   const current = unique.find(p => p.id === wanted) ?? unique[0]
+  // Clear an old live message even on a silent, parent-driven reset.
+  useEffect(() => setStatus(''), [current?.id])
   useEffect(() => {
     const request = asked.current
     if (!request || current?.id === request.from) return

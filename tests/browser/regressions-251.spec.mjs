@@ -1,20 +1,5 @@
 import {test, expect} from '@playwright/test'
-import {build} from 'esbuild'
-
-async function mount(page, contents, origin = false) {
-  // Device storage needs a real origin, not about:blank.
-  if (origin) await page.goto('/examples/')
-  const {outputFiles} = await build({bundle:true, write:false, jsx:'automatic', stdin:{
-    loader:'jsx', resolveDir:process.cwd(), contents,
-  }})
-  await page.setContent('<!doctype html><main></main>')
-  await page.addScriptTag({content:outputFiles[0].text})
-}
-
-const react = `
-  import {createRoot} from 'react-dom/client'
-  const root = createRoot(document.querySelector('main'))
-`
+import {mount,react} from './mount.mjs'
 
 test('Vue dialog stays open when a nested file picker is cancelled', async ({page}) => {
   await mount(page, `

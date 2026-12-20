@@ -124,3 +124,17 @@ The [patch](MIGRATION.md#coming-from-250) shipped five interaction fixes and arc
 ### 2.5.2 candidate
 
 Track the nine follow-up cases separately from the 2.6 effects and assistant CLI work.
+
+[Cross-browser cases](tests/browser/regressions-252.spec.mjs) run in Chromium, Firefox and WebKit. [Session tests](tests/report-assistant.mjs) also exercise malformed streams and retry.
+
+- [x] 1. Reset grid edits and filters across storage keys with overlapping IDs.
+- [x] 2. Refuse stale widget saves and removals, including reused titles and concurrent content edits.
+- [x] 3. Propagate cross-tab deletion and reset. Check storage before writing a stale list.
+- [x] 4. Restore Firefox glass and honor reduced transparency, contrast and solid materials.
+- [x] 5. Notify the current host callback once per same-window change.
+- [x] 6. Keep the report mounted when an assistant response is malformed.
+- [x] 7. Announce a repeated period after an external reset.
+- [x] 8. Reopen a keyboard-dismissed tooltip on the first intentional hover.
+- [x] 9. Normalize out-of-range dates in required and optional inputs.
+
+The root, Laravel-Go example and generated starter use esbuild 0.28.2 as their minimum. The [2.5.1 manual](examples/docs/archive/2.5.1.html.gz) remains available. Run [release checks](RELEASE.md) on the candidate SHA before merging. Production verification remains a separate release step.

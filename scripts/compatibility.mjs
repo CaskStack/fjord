@@ -79,13 +79,17 @@ for (const engine of [chromium,firefox,webkit]) {
     await expect(guests).toHaveAttribute('aria-selected','true')
     await expect(guests).not.toHaveAttribute('data-fj-pulling')
     const tabs = page.locator('.fc-gallery [role=tablist]')
-    // An unknown transparency query can suppress the whole glass block.
-    // Check the native tab indicator in engines that take the opaque path.
-    if (await page.evaluate(()=>matchMedia('not (prefers-reduced-transparency:reduce)').matches)) {
-      await expect(guests).toHaveCSS('text-decoration-line',/underline/)
-    } else {
+    // An unsupported preference is not an opt-out. Require actual blur
+    // as well as a visible selection in the offline glass gallery.
+    const nativeTabs=await page.evaluate(()=>!CSS.supports('backdrop-filter:blur(1px)') ||
+      matchMedia('(forced-colors:active),(prefers-contrast:more)').matches)
+    if (nativeTabs) {
       await expect(guests).toHaveCSS('border-bottom-width','3px')
       await expect(tabs).toHaveCSS('backdrop-filter','none')
+    } else {
+      await expect(guests).toHaveCSS('text-decoration-line',/underline/)
+      const opaque=await page.evaluate(()=>matchMedia('(prefers-reduced-transparency:reduce)').matches)
+      await expect(tabs).toHaveCSS('backdrop-filter',opaque?'none':/blur\(/)
     }
     await expect.poll(()=>tabs.evaluate(el=>el.style.getPropertyValue('--fj-selection-lens'))).toBe('')
     await expect(page.locator('.fc-gallery .fj-stepper input')).toHaveCSS('box-shadow',/inset/)

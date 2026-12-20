@@ -47,25 +47,31 @@ const motion = page => page.locator('main svg').first().evaluate(svg => {
 })
 const finish = page => page.evaluate(()=>document.getAnimations().forEach(a=>a.finish()))
 const slow = 'style="--fj-motion-time:20s"'
-// Hide the second series and report on its fading copy from inside the page.
-const hide = async () => {
-  const frame = () => new Promise(resolve=>requestAnimationFrame(resolve));
+// Click and sample inside the page. A busy runner can skip every frame
+// between the initial style and removal of the ghost after 300ms.
+const toggleSeries = async selector => {
   [...document.querySelectorAll('button')].find(b=>b.textContent.includes('Online')).click()
-  // The copy lives for a fixed 300ms of wall time, so sample frame by frame
-  // rather than after a fixed delay that a busy machine can overshoot.
-  let ghost = null
-  for (let i = 0; i < 20 && !ghost; i++) { await frame(); ghost = document.querySelector('svg .fj-chart-ghost') }
-  if (!ghost) return null
-  const seen = {
-    pointer:ghost.getAttribute('pointer-events'),
-    blue:ghost.querySelectorAll('[fill="#087dba"],[stroke="#087dba"]').length,
-    paths:[...ghost.querySelectorAll('path')].map(p=>p.getAttribute('d')),
-    transitions:ghost.getAnimations().map(a=>a.transitionProperty),
-    entry:[...new Set(document.querySelector('main svg').getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean))],
+  await Promise.resolve()
+  let group = document.querySelector(selector)
+  for (let i=0; i<20 && !group; i++) {
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    group = document.querySelector(selector)
   }
-  let opacity = 1
-  for (let i = 0; i < 20 && ghost.isConnected && opacity === 1; i++) { await frame(); if (ghost.isConnected) opacity = Number(getComputedStyle(ghost).opacity) }
-  return {...seen,opacity}
+  if (!group) return null
+  const animations = group.getAnimations()
+  const fade = animations.find(a=>a.transitionProperty==='opacity')
+  const state = fade?.playState
+  if (fade) fade.currentTime = fade.effect.getComputedTiming().endTime/2
+  return {
+    pointer:group.getAttribute('pointer-events'),
+    blue:group.querySelectorAll('[fill="#087dba"],[stroke="#087dba"]').length,
+    paths:[...group.querySelectorAll('path')].map(p=>p.getAttribute('d')),
+    transitions:animations.map(a=>a.transitionProperty),
+    entry:[...new Set(document.querySelector('main svg').getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean))],
+    state,
+    endpoints:fade?.effect.getKeyframes().map(frame=>Number(frame.opacity)),
+    opacity:Number(getComputedStyle(group).opacity),
+  }
 }
 
 async function download(page,format) {
@@ -103,12 +109,14 @@ test('a series hidden from the legend fades out and a returning series fades in'
     await mount(page,{config:config(kind)},{attrs:slow})
     await finish(page)
     // The fade lasts under 300ms, so it is observed inside the page in one go.
-    const seen = await page.evaluate(hide)
+    const seen = await page.evaluate(toggleSeries,'svg .fj-chart-ghost')
     expect(seen,kind).not.toBeNull()
     // The copy draws the leaving series only, takes no pointer input and runs no entry.
     expect(seen.pointer).toBe('none')
     expect(seen.blue,kind).toBe(0)
     expect(seen.transitions).toEqual(['opacity'])
+    expect(seen.state).toBe('running')
+    expect(seen.endpoints).toEqual([1,0])
     expect(seen.opacity).toBeGreaterThan(0)
     expect(seen.opacity).toBeLessThan(1)
     expect(seen.entry,kind).toEqual([])
@@ -120,11 +128,13 @@ test('a series hidden from the legend fades out and a returning series fades in'
     await expect(page.getByRole('button',{name:'Online'})).toHaveAttribute('aria-pressed','false')
     const ghost = page.locator('svg .fj-chart-ghost')
     await expect(ghost).toHaveCount(0)
-    await page.getByRole('button',{name:'Online'}).click()
-    const back = page.locator('svg g[data-fj-return]')
-    await expect(back).toHaveCount(1)
-    expect(await back.evaluate(el=>el.getAnimations().map(a=>a.transitionProperty))).toContain('opacity')
-    expect(Number(await back.evaluate(el=>getComputedStyle(el).opacity))).toBeLessThan(1)
+    const back = await page.evaluate(toggleSeries,'svg g[data-fj-return]')
+    await expect(page.locator('svg g[data-fj-return]')).toHaveCount(1)
+    expect(back.transitions).toContain('opacity')
+    expect(back.state).toBe('running')
+    expect(back.endpoints).toEqual([0,1])
+    expect(back.opacity).toBeGreaterThan(0)
+    expect(back.opacity).toBeLessThan(1)
   }
 })
 

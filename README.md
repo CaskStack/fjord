@@ -4,7 +4,7 @@ An open-source design system by CaskStack. Fjord pairs CSS with React 19 compone
 
 [Documentation](https://caskstack.github.io/fjord/docs/) · [Theme designer](https://caskstack.github.io/fjord/docs/#theme) · [Explore Fjord Studio](https://caskstack.github.io/fjord/) · [Campaign workspace](https://caskstack.github.io/fjord/#workspace)
 
-[Integration plan and nine-reference checklist](INTEGRATION-PLAN.md)
+[Remaining roadmap and review checklist](ROADMAP.md) · [Integration plan and nine-reference checklist](INTEGRATION-PLAN.md) · [Claude handoff](CLAUDE.md)
 
 ## Report assistant in 2.5
 

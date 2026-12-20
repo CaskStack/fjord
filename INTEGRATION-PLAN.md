@@ -2,7 +2,7 @@
 
 Start with a single job. A campaign manager changes the reporting period, investigates a change, asks an assistant about it, approves a filter and exports the matching rows. Ship this workflow in Studio, the gallery and a starter built from the public archives. Use it to decide which effects make an action easier to discover or understand.
 
-Versions below are proposed milestones. A checked patch item means the fix and its regression test are in the source tree. Keep design items open until the delivery checklist is complete. The nine sites are design references supplied in the brief. The initial review could not access their pages. Record the exact example reviewed, what to adapt, what to omit and why before implementing each direction. Use original Fjord assets and behavior.
+Versions through 2.5.1 are released. [The remaining roadmap](ROADMAP.md) expands the proposed 2.6 milestone and tracks unfinished acceptance work. A checked patch item means the fix and its regression test are in the source tree. Keep design items open until the delivery checklist is complete. The nine sites are design references supplied in the brief. The initial review could not access their pages. Record the exact example reviewed, what to adapt, what to omit and why before implementing each direction. Use original Fjord assets and behavior.
 
 ## Starting point at 2.2.0
 
@@ -66,13 +66,13 @@ The [Studio motion suite](tests/browser/studio-motion.spec.mjs) covers six scena
 - [EvilCharts · Brush](https://evilcharts.com/docs/recharts/ui/brush) shows the full series in a miniature strip beneath a draggable window. Fjord uses two labeled keyboard controls for the visible range. Keep the chart CSV at three SMS campaigns after narrowing the plot. A miniature overview could help with longer series, but adds little for a report with seven campaigns.
 - [EvilCharts · Radar Chart](https://evilcharts.com/docs/recharts/radar-chart/static) compares filled series on shared axes and offers line and glow variants. Keep optional glow and the existing Fjord renderer. Disable radar for fewer than three categories, negative data or a zero maximum. Preserve the saved widget when the filter changes.
 
-Review suggestions and remote pages use local fixtures. The streaming assistant remains in 2.5.
+Review suggestions and remote pages use local fixtures. Version 2.5 added the streaming assistant.
 
 **Verification.** Run `npm run test:browser -- studio-blocks` after building. The [browser scenarios](tests/browser/studio-blocks.spec.mjs) cover the application, gallery, mobile navigation, download contents and source parity. [Node regressions](tests/workspace-analytics.mjs) cover invalid ranges, data and layout preservation. The [registry rehearsal](scripts/registry.mjs) builds the generated workspace after a clean install and the [release checks](scripts/release-check.mjs) type-check its source against packed declarations. A separate Vite build of the local starter showed 1,865 messages for SMS last week and exported exactly 625, 900 and 340 messages. The saved radar widget returned after reload.
 
 Studio measured 645.16 KiB raw and 187.86 KiB gzipped, up from 530.92 and 153.27. See [budgets](RELEASE.md). The [GitHub Actions run for 8dc216a](https://github.com/CaskStack/fjord/actions/runs/50437995682) passed the full 366-test Chromium suite, three-engine offline compatibility checks, 22 Firefox and WebKit Studio scenarios and the Laravel/Go job. [Blade and Livewire](https://github.com/CaskStack/fjord/actions/runs/50437995690) passed separately. GitHub hosted the browser runs because local Firefox and WebKit downloads returned HTTP 403.
 
-All ten packages and internal peers now target 2.4.0. The [2.3.0 manual](examples/docs/archive/2.3.0.html.gz) was rebuilt from tag v2.3.0. Local verification passed 233 Node tests, the packed installation and TypeScript checks, archive checksums and the Cloudflare build. Physical device checks, assistive technology review, rendering measurements and publication remain open.
+The 2.4 release aligned all ten packages and internal peers at 2.4.0. The [2.3.0 manual](examples/docs/archive/2.3.0.html.gz) was rebuilt from tag v2.3.0. Local verification passed 233 Node tests, the packed installation and TypeScript checks, archive checksums and the Cloudflare build. Physical device checks, assistive technology review, rendering measurements and publication remain open.
 
 ### 2.5 · AI workspace
 
@@ -80,7 +80,7 @@ All ten packages and internal peers now target 2.4.0. The [2.3.0 manual](example
 - [x] Suggest a reversible filter. Apply it once on approval. Leave the report unchanged on denial, stop or error. Ignore late results, allow retry and restore focus.
 - [x] Build standalone React and Vue examples using the same scenarios. Document the React dependency of the Workspace dashboard and the host responsibilities for authorization and execution.
 
-**2.5.0 release candidate.** All ten packages and internal peers target 2.5.0. The [2.4.0 manual](examples/docs/archive/2.4.0.html.gz) is preserved from 67ffd94. Open `dist/index.html#assistant` or choose **Ask report assistant** in [Blocks](examples/blocks.jsx). Review [the example and transport contract](examples/assistant/README.md). [Session tests](tests/report-assistant.mjs) exercise late events and repeated decisions. [Browser tests](tests/browser/studio-assistant.spec.mjs) compare approved results to campaign exports, change periods during approval and retry on phone layouts. Run `npm run test:browser -- studio-assistant` after building.
+**2.5.0 released.** All ten packages and internal peers target 2.5.0. The [2.4.0 manual](examples/docs/archive/2.4.0.html.gz) is preserved from 67ffd94. Open `dist/index.html#assistant` or choose **Ask report assistant** in [Blocks](examples/blocks.jsx). Review [the example and transport contract](examples/assistant/README.md). [Session tests](tests/report-assistant.mjs) exercise late events and repeated decisions. [Browser tests](tests/browser/studio-assistant.spec.mjs) compare approved results to campaign exports, change periods during approval and retry on phone layouts. Run `npm run test:browser -- studio-assistant` after building.
 
 **Orb UI review.** Four rendered examples informed the implementation.
 
@@ -95,9 +95,11 @@ All ten packages and internal peers now target 2.4.0. The [2.3.0 manual](example
 
 The [Firefox fix run](https://github.com/CaskStack/fjord/actions/runs/50445496881) passed 372 Chromium tests, 30 Firefox and WebKit Studio tests, and all three offline checks. An intermittent Chromium failure in the first run also exposed a tooltip reopening after Escape. The [nested dialog regression](tests/browser/layer-material.spec.mjs) reproduces a late pointer event during dismissal. Only the trigger can reopen the tooltip.
 
-Use the [release branch runs](https://github.com/CaskStack/fjord/actions/workflows/test.yml?query=branch%3Arelease%2F2.5.0) to verify the tip. The test job runs the full Chromium suite. Compatibility runs offline checks in all three browsers and the Studio motion, blocks and assistant scenarios in Firefox and WebKit. Physical device, assistive technology and published artifact verification remain open for 2.5.
+**Production verification.** [Release CI](https://github.com/CaskStack/fjord/actions/runs/50446547538), [main](https://github.com/CaskStack/fjord/actions/runs/50448278388) and [v2.5.0](https://github.com/CaskStack/fjord/actions/runs/50448279025) passed at `942b23e`. [Workers Builds](https://github.com/CaskStack/fjord/runs/155660345480) deployed it. The separate GitHub Cloudflare job skipped its deploy steps. Production checks verified ten archives, nine MCP tools and 122 components. The live Studio build matched the release bytes. Five browser checks covered the [assistant](https://fjordui.com/studio/#assistant), gallery Blocks, both standalone phone hosts and glass rendering. Physical device, assistive technology and downstream review remain open.
 
 ### 2.6 · Effects and complete templates
+
+Follow the [implementation sequence and evidence checklist](ROADMAP.md). Begin with the five pending design comparisons and baseline measurements. Reuse the existing shader renderer and optional assistant slot. The nine reference checkboxes stay open until the shared definition of done is met.
 
 - [ ] Add shader presets only where they serve a demonstrated use. Expose palette, speed, pixel ratio, static preview and copyable settings in the designer. Pause hidden effects and release GPU resources on teardown.
 - [ ] Package complete report and assistant templates through the CLI. Document offline setup, framework peers and fallback behavior. Verify generated projects build without edits.
@@ -114,3 +116,11 @@ Attach evidence in the implementing PR and link it beside the relevant checklist
 - [ ] Record keyboard, physical touch, screen reader, forced color, reduced motion and no-WebGL results using [the accessibility guide](ACCESSIBILITY.md).
 - [ ] Compare bundle and rendering cost with the baseline. Run `npm test`, `node scripts/distribute.mjs`, `npm run test:browser` and `npm run test:compat`.
 - [ ] Verify published examples, CLI starters, registry, MCP catalog, versioned docs, manifest and downloadable archive checksums. Record outstanding checks separately.
+
+### 2.5.1 released
+
+The [patch](MIGRATION.md#coming-from-250) shipped five interaction fixes and archived the 2.5.0 manual. Production checks verified ten package archives, 122 components and nine MCP tools. Main subsequently updated go.laravel.com to 0.4.0.
+
+### 2.5.2 candidate
+
+Track the nine follow-up cases separately from the 2.6 effects and assistant CLI work.
